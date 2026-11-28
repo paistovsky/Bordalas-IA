@@ -2,7 +2,7 @@
 
 **Si eres el Claude que acaba de despertarse: lee solo esto.**
 
-Actualizado: 28/11/2026, 14:20 de Madrid (rafaga de la tarde del sab: verde, sin movimientos).
+Actualizado: 28/11/2026, 18:50 de Madrid (parte del sab: Ramon baja a Revulsivo).
 
 ## El mandato
 
@@ -351,6 +351,13 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
   Bordalas-IA-clean; no es lo mismo).
 
 ## Bitacora de despertares
+
+- **28/11 18:50 (parte del sab; J14 en juego).** Ramon Enriquez,
+  segunda suplencia seguida estando sano (Osasuna el 22/11 y Athletic hoy;
+  FF 0 % en los dos onces): **baja a Revulsivo** en
+  `config/correcciones_jerarquia.json` hasta el 19/12, para que Pepe deje de
+  ponerlo en el once. Dani Lorenzo, titular hoy. El once de la J14 no se
+  toca. Falta un medio titular (~2,5 M como mucho): se busca el mar 01/12.
 
 - **28/11 14:20 (rafaga de la tarde, corta; J14 en juego).** Ciclos:
   verdes (#3261 a #3267). Saldo 2.978.149, comprometido 2.519.900 (Sarr,

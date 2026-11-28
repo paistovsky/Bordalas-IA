@@ -44,6 +44,29 @@ Ventanas de la J12 (vie 06/11 21:00): la mejora y la orden con venta
 emparejada pujan hasta la vuelta del jue 05/11 04:50 (40 h). Despues, solo
 lo que pague la caja entera.
 
+## 28/11/2026, 18:45 de Madrid (J14 en juego hasta el lun 30/11; J23 adelantada: mie 02/12 19:00)
+
+Datos de Pepe (vuelta de las 18:13) y FF (once confirmado del Malaga-Athletic,
+3-4). 13 en plantilla: entra Javi Rodriguez (ganado hoy, 2.369.475). Saldo
+2.978.149; puja viva de la cartera por Mamadou Sarr (DEF, 2.519.900; se
+resuelve el dom 07:00): +458 k neto aunque se gane, la J23 del miercoles
+puntua.
+- MED **Ramon Enriquez: SUPLENTE (perdio el puesto).** Segunda suplencia
+  seguida estando sano (dom 22/11 en Osasuna y hoy con el Athletic; FF 0 % en
+  los dos onces). Funes juega con Merino y Cajuste.
+- MED Dani Lorenzo: TITULAR (hoy de inicio).
+- El resto, como ayer: Remiro, Kike, Cabrera, Iglesias (apercibido),
+  Olasagasti, Ivan, Yamal, Roberto y Boye TITULARES; Javi Rodriguez y
+  Zubeldia, banquillo.
+Quedan en la J14: Boye (hoy 21:00, en el Bernabeu), Yamal (dom 16:15, en
+Riazor), Remiro, Kike e Iglesias (dom 21:00, con el Sevilla), Cabrera y
+Roberto (lun 21:00, Espanyol-Getafe). El once de la J14 sigue congelado
+(Ramon dentro: no se toca).
+**Hecho:** Ramon baja a Revulsivo en `config/correcciones_jerarquia.json`
+hasta el 19/12, para que Pepe deje de ponerlo en el once. Quedan cinco
+defensas (seis si entra Sarr) y cuatro medios, uno suplente: falta un medio
+titular de ~2,5 M como mucho. Se busca desde el mar 01/12. No mas defensas.
+
 ## 27/11/2026, 18:45 de Madrid (J14 HOY 21:00, Levante-Racing)
 
 Datos de Pepe (vuelta de las 18:07) y FF (paginas de hoy). 12 en plantilla
@@ -265,15 +288,3 @@ Lorenzo 70, **Ramon 50**, Yamal 95, Roberto 80, Boye 90, Zubeldia 60
 (banquillo; J13 en Santander). Precios: Yamal +100 k (26,1 M), Kike +70 k;
 bajan Boye -50 k, Roberto -40 k. Saldo 4.958.524, sin pujas. **Hecho:
 nada.**
-
-## 14/11/2026, 18:45 de Madrid (paron; J13: vie 20/11 21:00)
-
-Modo ahorro: solo datos de Pepe (vuelta de las 18:07). Ya somos 13: entro
-**Zubeldia** (969.900, la rotacion; «ok», 60 %, rotacion, J13 en Racing).
-Los 13, «ok», sin lesiones ni sanciones. Panel: Gulacsi 90, Iglesias 95,
-Kike 95, Chust 90, Olasagasti 80, Ivan 70, Dani Lorenzo 70, **Ramon 50**,
-Yamal 95, Roberto 80, Boye 90, Zubeldia 60, **Cardona 30** (sale: esta
-publicado y la rotacion espera una oferta del Computer >= 99 % de su
-valor). Precios: Yamal +90 k (26,0 M), Kike +60 k; bajan Cardona,
-Gulacsi, Ivan, Roberto y Boye -30 k. Sin pujas. **Hecho: nada.**
-
