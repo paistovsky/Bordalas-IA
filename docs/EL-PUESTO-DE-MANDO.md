@@ -2,7 +2,7 @@
 
 **Si eres el Claude que acaba de despertarse: lee solo esto.**
 
-Actualizado: 28/11/2026, 18:50 de Madrid (parte del sab: Ramon baja a Revulsivo).
+Actualizado: 28/11/2026, 20:55 de Madrid (lab de la noche del sab: sin movimientos de los rivales).
 
 ## El mandato
 
@@ -351,6 +351,18 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
   Bordalas-IA-clean; no es lo mismo).
 
 ## Bitacora de despertares
+
+- **28/11 20:55 (lab de la noche del sab, corto; J14 en juego).** Desde
+  el reset de las 07:00 nadie ha movido mercado (tablon sin compras ni
+  ventas). Patrimonio igual que esta manana: Pollo 131,5 M, Luismi 117,7
+  M, nosotros 68,6 M. **Luismi esta en -5,79 M y Manzagool en -3,09 M**
+  tras comprar el sab con la J14 ya empezada: para el control de caja del
+  adelantado (mie 02/12 19:00) tienen que vender ~5,8 M y ~3,1 M el lun o
+  el mar; atentos a lo que suelten al Computer. Nuestra cartera: Espi
+  +31.300 (1.669.900 -> 1.701.200 en 3 dias); Sarr pujado a 2.519.900
+  sobre 2.420.000 (+4,1 %, tramo viejo); con las primas medidas habria
+  ido a 2.449.900 (70 k menos). Se encienden el mar 01/12, como estaba
+  previsto. Hoy no se construye nada.
 
 - **28/11 18:50 (parte del sab; J14 en juego).** Ramon Enriquez,
   segunda suplencia seguida estando sano (Osasuna el 22/11 y Athletic hoy;
