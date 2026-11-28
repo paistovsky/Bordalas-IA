@@ -2,7 +2,7 @@
 
 **Si eres el Claude que acaba de despertarse: lee solo esto.**
 
-Actualizado: 28/11/2026, 20:55 de Madrid (lab de la noche del sab: sin movimientos de los rivales).
+Actualizado: 28/11/2026, 21:20 de Madrid (rafaga de la noche del sab: verde, sin movimientos).
 
 ## El mandato
 
@@ -351,6 +351,12 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
   Bordalas-IA-clean; no es lo mismo).
 
 ## Bitacora de despertares
+
+- **28/11 21:20 (rafaga de la noche, corta).** Ciclos: verdes (#3267 a
+  #3274). Saldo 2.978.149, comprometido 2.519.900 (Sarr, dom 07:00):
+  +458.249. Ramon baja a Revulsivo (parte). Luismi y Manzagool en rojo
+  para el adelantado del mie (lab). Turno del gestor de la J23 adelantada
+  en pie.
 
 - **28/11 20:55 (lab de la noche del sab, corto; J14 en juego).** Desde
   el reset de las 07:00 nadie ha movido mercado (tablon sin compras ni
