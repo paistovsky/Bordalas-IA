@@ -4195,3 +4195,7 @@
 {"dia":"2026-11-28","id":42395,"name":"Bright Ede","value":0,"price":350000,"bid":0,"live_bid":0,"decision":"NO_DISPONIBLE","intent":null,"seller":"COMPUTER"}
 {"dia":"2026-11-28","id":43172,"name":"Bouare","value":0,"price":520000,"bid":0,"live_bid":0,"decision":"SIN_VALOR","intent":null,"seller":"COMPUTER"}
 {"dia":"2026-11-28","id":11196,"name":"Lemar","value":0,"price":3700000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":null,"seller":"MANAGER"}
+{"dia":"2026-11-28","id":26048,"name":"Tchouameni","value":5914284,"price":5820000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":"SPECULATION","seller":"MANAGER"}
+{"dia":"2026-11-28","id":25398,"name":"Pubill","value":4583062,"price":4510000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":"SPECULATION","seller":"MANAGER"}
+{"dia":"2026-11-28","id":33531,"name":"Ejuke","value":2669813,"price":2620000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":"SPECULATION","seller":"MANAGER"}
+{"dia":"2026-11-28","id":38422,"name":"Redondo","value":1613214,"price":1580000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":"SPECULATION","seller":"MANAGER"}
