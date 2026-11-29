@@ -2,7 +2,7 @@
 
 **Si eres el Claude que acaba de despertarse: lee solo esto.**
 
-Actualizado: 29/11/2026, 10:55 de Madrid (lab de la manana del dom).
+Actualizado: 29/11/2026, 14:20 de Madrid (rafaga de la tarde del dom: verde, sin movimientos).
 
 ## El mandato
 
@@ -351,6 +351,10 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
   Bordalas-IA-clean; no es lo mismo).
 
 ## Bitacora de despertares
+
+- **29/11 14:20 (rafaga de la tarde, corta).** Ciclos: verdes (#3284 a
+  #3290). Saldo 2.978.149, comprometido 309.900 (Marc Santos): +2.668.249.
+  Turno del gestor de la J23 adelantada en pie (mie 10:52).
 
 - **29/11 10:55 (lab de la manana del dom, corto; J14 en juego).** Reset
   de las 07:00: Pollo se lleva a **Sarr por 2.577.000** (+6,5 % sobre
