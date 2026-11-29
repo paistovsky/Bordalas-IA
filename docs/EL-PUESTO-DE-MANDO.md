@@ -2,7 +2,7 @@
 
 **Si eres el Claude que acaba de despertarse: lee solo esto.**
 
-Actualizado: 29/11/2026, 14:20 de Madrid (rafaga de la tarde del dom: verde, sin movimientos).
+Actualizado: 29/11/2026, 20:55 de Madrid (lab de la noche del dom: sin movimientos).
 
 ## El mandato
 
@@ -351,6 +351,13 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
   Bordalas-IA-clean; no es lo mismo).
 
 ## Bitacora de despertares
+
+- **29/11 20:55 (lab de la noche del dom, corto; J14 en juego).** Tablon
+  sin compras ni ventas desde el reset de las 07:00: Luismi (-6,19 M),
+  Manzagool (-3,09 M) y Pollo (-2,39 M) aun no han vendido para el control
+  de caja del adelantado (mie 19:00). Nosotros +2.668.249 (Marc Santos
+  309.900, lun 07:00). Nada que construir; el mar 01/12: encender las
+  primas medidas y medir «vender solo con oferta >= valor».
 
 - **29/11 14:20 (rafaga de la tarde, corta).** Ciclos: verdes (#3284 a
   #3290). Saldo 2.978.149, comprometido 309.900 (Marc Santos): +2.668.249.
