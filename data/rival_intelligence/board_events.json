@@ -270299,5 +270299,24 @@
         "reason": "dailyStreak"
       }
     ]
+  },
+  {
+    "event_id": "fe312393a1b40612d0bc7f31",
+    "date": 1795993962,
+    "type": "bonus",
+    "fixed": false,
+    "title": "",
+    "author": null,
+    "content": [
+      {
+        "user": {
+          "id": 14175949,
+          "name": "Pepe Bordalás",
+          "icon": "i/u/14175949.png"
+        },
+        "amount": 250000,
+        "reason": "dailyStreak"
+      }
+    ]
   }
 ]
