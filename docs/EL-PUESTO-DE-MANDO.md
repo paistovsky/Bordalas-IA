@@ -2,7 +2,7 @@
 
 **Si eres el Claude que acaba de despertarse: lee solo esto.**
 
-Actualizado: 29/11/2026, 08:20 de Madrid (rafaga del dom: Sarr perdido; puja pequena por Marc Santos).
+Actualizado: 29/11/2026, 10:55 de Madrid (lab de la manana del dom).
 
 ## El mandato
 
@@ -351,6 +351,21 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
   Bordalas-IA-clean; no es lo mismo).
 
 ## Bitacora de despertares
+
+- **29/11 10:55 (lab de la manana del dom, corto; J14 en juego).** Reset
+  de las 07:00: Pollo se lleva a **Sarr por 2.577.000** (+6,5 % sobre
+  2.420.000; Luismi 2.563.000 y nosotros 2.519.900, +4,1 %). Sarr subia
+  ~100 k/dia cuatro dias seguidos; hoy vale 2.520.000: Pollo pierde 57 k
+  el primer dia y lo recupera en uno si sigue la racha. Con las primas
+  medidas (+1 %) tambien se habria perdido: es lo que dijo el replay (en
+  1-3 M se ganan menos pujas, pero las que se ganan dejan mas). Luismi
+  compra a **Sergio Gomez por 2.225.000** (+1,1 %; venia de 2,08 M y sube
+  ~30 k/dia) y vendio a **Sorloth al Computer por 1.829.400** el sab 21:02,
+  cuando valia ~1,62 M y bajando (hoy 1,54 M): vendio por encima del valor
+  a un jugador que caia. Es el patron de Pollo (vender solo con oferta >=
+  valor): queda para el lab del mar 01/12. Caja: Luismi -6,19 M, Pollo
+  -2,39 M, Manzagool -3,09 M para el control del mie 19:00; nosotros
+  +2.668.249 (Marc Santos 309.900, lun 07:00). Hoy no se construye nada.
 
 - **29/11 08:20 (rafaga del dom, leida tras la vuelta de las 08:07; J14
   en juego).** Ciclos: verdes (#3274 a #3284). **Mamadou Sarr PERDIDO**
