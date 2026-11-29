@@ -44,6 +44,36 @@ Ventanas de la J12 (vie 06/11 21:00): la mejora y la orden con venta
 emparejada pujan hasta la vuelta del jue 05/11 04:50 (40 h). Despues, solo
 lo que pague la caja entera.
 
+## 29/11/2026, 18:45 de Madrid (J14 acaba el lun 30/11; J23 adelantada mie 02/12 19:00; J15 vie 04/12 21:00)
+
+Datos de Pepe (vuelta de las 18:07) y FF (paginas de hoy, 18:40). 13 en
+plantilla. Puja viva por Marc Santos (Levante, DEF, 309.900; lun 07:00): FF
+90 %, sano, debuto de titular con 16 anos. Saldo 2.978.149: +2.668.249 para
+el adelantado. J14: 17 pts y Yamal aun sin puntuar en Biwenger (1-5 en
+Riazor). Semana de Copa (mar-jue): ojo a rotaciones en la J15.
+- **Adelantado (mie 02/12):** Remiro TITULAR 80 (hoy 21:00 con el Sevilla;
+  mie 19:00 con el Madrid); Zubeldia DUDA 50 (mie 19:00); Yamal TITULAR 100
+  (mie 21:30 con el Atletico).
+- DEF: Kike 95 y Iglesias 95 (apercibido) TITULARES (hoy 21:00 en Anoeta);
+  Cabrera 90 TITULAR (lun 21:00 con el Getafe); **Javi Rodriguez DUDA: 0 %
+  en el once confirmado del Celta-Villarreal de hoy** (primera suplencia;
+  venia de 70 %).
+- MED: Olasagasti 90 e Ivan 80 TITULARES (J15: sab 05/12 en Vallecas y con
+  el Depor); **Dani DUDA 50** (-1 en la J14; J15: lun 07/12 en Sevilla);
+  Ramon SUPLENTE 40 (Revulsivo desde ayer). **El Malaga ficha a Corona de
+  director deportivo y deja en sus manos el futuro de Funes:** si cambia el
+  entrenador, se revisa la correccion de Ramon.
+- DEL: Roberto 90 TITULAR (lun 21:00); **Boye DUDA 50: no jugo en el 1-2 del
+  Bernabeu** (jugo Mariano; «Mariano reabre el debate en la delantera»).
+  Primera suplencia: sin correccion todavia. J15: vie 04/12 21:00 con el
+  Espanyol.
+**Hecho: nada.** En riesgo para la J15: el medio (Dani 50, Ramon 40) y Boye
+(50), sin recambio en la plantilla. Hoy en el Computer no hay un medio que
+sirva (Moncayola apercibido y bajando; Bernal y Saliba lesionados). Lun y
+mar los rivales tienen que vender (Luismi -6,19 M, Manzagool -3,09 M, Pollo
+-2,39 M): se mira el mercado del mar 01/12. La mejora del once abre su
+ventana de 40 h el mie 05:00.
+
 ## 28/11/2026, 18:45 de Madrid (J14 en juego hasta el lun 30/11; J23 adelantada: mie 02/12 19:00)
 
 Datos de Pepe (vuelta de las 18:13) y FF (once confirmado del Malaga-Athletic,
@@ -277,14 +307,3 @@ M), Yamal +60 k (26,16 M); bajan Roberto y Boye -40 k, Ivan -30 k. Saldo
 4.958.524, sin pujas. La hucha, apagada hoy (orden del dueno): desde la
 vuelta de las 19:07 la ronda puede comprar con deuda hasta el mie.
 **Hecho: nada en la plantilla.**
-
-## 15/11/2026, 18:45 de Madrid (paron; J13: vie 20/11 21:00)
-
-Modo ahorro: solo datos de Pepe (vuelta de las 18:07). Somos 12: **Sergi
-Cardona vendido** al Computer (1.682.700, 07:22; la rotacion cerro el
-cambio por Zubeldia). Los 12, «ok», sin lesiones ni sanciones. Panel:
-Gulacsi 90, Iglesias 95, Kike 95, Chust 90, Olasagasti 80, Ivan 70, Dani
-Lorenzo 70, **Ramon 50**, Yamal 95, Roberto 80, Boye 90, Zubeldia 60
-(banquillo; J13 en Santander). Precios: Yamal +100 k (26,1 M), Kike +70 k;
-bajan Boye -50 k, Roberto -40 k. Saldo 4.958.524, sin pujas. **Hecho:
-nada.**
