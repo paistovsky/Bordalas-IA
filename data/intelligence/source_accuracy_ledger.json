@@ -4997,7 +4997,7 @@
         "1599": {
           "player_name": "Jonny Castro",
           "team": "Alavés",
-          "appearances_at_prediction": 11,
+          "appearances_at_prediction": 12,
           "sources": {
             "ANALITICA_FANTASY": 25.0
           },
@@ -5036,7 +5036,7 @@
         "17482": {
           "player_name": "Dituro",
           "team": "Elche",
-          "appearances_at_prediction": 13,
+          "appearances_at_prediction": 14,
           "sources": {},
           "consensus": "UNCERTAIN",
           "consensus_probability": 50.0
@@ -5075,7 +5075,7 @@
         "37525": {
           "player_name": "Yusi Enríquez",
           "team": "Alavés",
-          "appearances_at_prediction": 10,
+          "appearances_at_prediction": 11,
           "sources": {
             "ANALITICA_FANTASY": 25.0
           },
@@ -5085,7 +5085,7 @@
         "37898": {
           "player_name": "Hugo Rincón",
           "team": "Athletic",
-          "appearances_at_prediction": 8,
+          "appearances_at_prediction": 9,
           "sources": {
             "FUTBOLFANTASY": 50.0,
             "ANALITICA_FANTASY": 25.0

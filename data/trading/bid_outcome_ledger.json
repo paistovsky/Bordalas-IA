@@ -2341,11 +2341,11 @@
    "trend_days": null,
    "seller_user_id": null,
    "placed_at": "2026-11-28T06:20:41.729600+00:00",
-   "outcome": "PENDING",
-   "resolved_at": null,
-   "winning_amount": null,
-   "margin": null,
-   "event_id": null
+   "outcome": "LOST",
+   "resolved_at": "2026-11-29T06:20:38.859302+00:00",
+   "winning_amount": 2577000,
+   "margin": 155832,
+   "event_id": "263a5628426824269d5d8f3e"
   }
  }
 }
