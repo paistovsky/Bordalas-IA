@@ -2,7 +2,7 @@
 
 **Si eres el Claude que acaba de despertarse: lee solo esto.**
 
-Actualizado: 28/11/2026, 21:20 de Madrid (rafaga de la noche del sab: verde, sin movimientos).
+Actualizado: 29/11/2026, 08:20 de Madrid (rafaga del dom: Sarr perdido; puja pequena por Marc Santos).
 
 ## El mandato
 
@@ -351,6 +351,13 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
   Bordalas-IA-clean; no es lo mismo).
 
 ## Bitacora de despertares
+
+- **29/11 08:20 (rafaga del dom, leida tras la vuelta de las 08:07; J14
+  en juego).** Ciclos: verdes (#3274 a #3284). **Mamadou Sarr PERDIDO**
+  (2.577.000 se lo llevo otro). Saldo 2.978.149; puja nueva por **Marc
+  Santos 309.900** (lun 07:00): saldo - pujas = **+2.668.249**. Proximo
+  control de caja: J23 adelantada, mie 02/12 19:00. Turno del gestor en
+  pie (mie 10:52).
 
 - **28/11 21:20 (rafaga de la noche, corta).** Ciclos: verdes (#3267 a
   #3274). Saldo 2.978.149, comprometido 2.519.900 (Sarr, dom 07:00):
