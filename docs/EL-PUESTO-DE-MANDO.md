@@ -2,7 +2,7 @@
 
 **Si eres el Claude que acaba de despertarse: lee solo esto.**
 
-Actualizado: 29/11/2026, 20:55 de Madrid (lab de la noche del dom: sin movimientos).
+Actualizado: 29/11/2026, 21:20 de Madrid (rafaga de la noche del dom: verde, sin movimientos).
 
 ## El mandato
 
@@ -351,6 +351,11 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
   Bordalas-IA-clean; no es lo mismo).
 
 ## Bitacora de despertares
+
+- **29/11 21:20 (rafaga de la noche, corta).** Ciclos: verdes (#3290 a
+  #3297). Saldo 2.978.149, comprometido 309.900: +2.668.249. Boye y Javi
+  Rodriguez suplentes por primera vez (parte). Turno del gestor de la J23
+  adelantada en pie (mie 10:52).
 
 - **29/11 20:55 (lab de la noche del dom, corto; J14 en juego).** Tablon
   sin compras ni ventas desde el reset de las 07:00: Luismi (-6,19 M),
