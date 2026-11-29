@@ -177,12 +177,12 @@
       "last_rerolled_at": "2026-09-19T14:14:50.484872+00:00"
     },
     "11800": {
-      "reroll_count": 1,
+      "reroll_count": 2,
       "best_offer_seen": 0,
       "offers": [],
-      "best_offer_rejected": 2474900,
-      "last_rerolled_offer_id": 1602970485,
-      "last_rerolled_at": "2026-09-22T13:28:16.008327+00:00"
+      "best_offer_rejected": 4530600,
+      "last_rerolled_offer_id": 3754262658,
+      "last_rerolled_at": "2026-11-29T07:12:34.160222+00:00"
     },
     "31707": {
       "reroll_count": 1,
