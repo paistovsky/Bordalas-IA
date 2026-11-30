@@ -270382,5 +270382,32 @@
         "amount": 3047400
       }
     ]
+  },
+  {
+    "event_id": "0b656b0c216b026562ec4036",
+    "date": 1796040720,
+    "type": "adminText",
+    "fixed": true,
+    "title": "¡Atención: Jornada 23!",
+    "author": null,
+    "content": "<p><a href=\"https://biwenger.as.com/blog/la-jornada-23-en-biwenger-fantasy-empieza-el-miercoles/\"><img src=\"https://cdn.biwenger.com/cdn-cgi/image/f=avif/campaigns/2026/football/jornada-adelantada/tablon.jpg\" alt=\"\" /></a></p>\r\n<p style=\"text-align: center;\">[button url=\"https://biwenger.as.com/blog/la-jornada-23-en-biwenger-fantasy-empieza-el-miercoles/\"]M&aacute;s informaci&oacute;n&nbsp;[/button]</p>"
+  },
+  {
+    "event_id": "cb18b62e73cc883fd7204d0a",
+    "date": 1796042051,
+    "type": "bonus",
+    "fixed": false,
+    "title": "",
+    "author": null,
+    "content": [
+      {
+        "user": {
+          "id": 14178736,
+          "name": "Mex"
+        },
+        "amount": 250000,
+        "reason": "dailyStreak"
+      }
+    ]
   }
 ]
