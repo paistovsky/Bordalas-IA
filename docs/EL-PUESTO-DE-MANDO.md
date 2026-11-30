@@ -2,7 +2,7 @@
 
 **Si eres el Claude que acaba de despertarse: lee solo esto.**
 
-Actualizado: 30/11/2026, 08:20 de Madrid (rafaga del lun: Marc Santos GANADO; saldo +2,92 M).
+Actualizado: 30/11/2026, 10:55 de Madrid (lab del lun: replay de las primas repetido, se enciende el mar).
 
 ## El mandato
 
@@ -351,6 +351,20 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
   Bordalas-IA-clean; no es lo mismo).
 
 ## Bitacora de despertares
+
+- **30/11 10:55 (lab del lun; J14 acaba hoy 21:00).** Reset: **Marc
+  Santos ganado a 309.900** (+14,8 % sobre 270.000) por encima de Luismi
+  (306.000) y Pollo (277.000): con las primas medidas (+6 %, 289.900) se
+  habria perdido. **Replay repetido con 126 casos (75 dias de mercado;
+  antes eran menos):** <1 M: +6 % deja +4,05 M frente a +3,41 M del +12 %
+  actual; 1-3 M: +1 % deja +2,02 M frente a +0,55 M del +4 %; >=3 M igual
+  (+1 %, +3,87 M). Marc Santos es un caso que el +12 % gana y el +6 % no,
+  pero en el total el +6 % gana mas (pierde pujas caras y no paga de mas
+  en las que gana). **Se mantiene el encendido de las primas medidas el
+  mar 01/12.** Rivales: Manzagool vende a Freeman (3.047.400) y sale del
+  rojo (+211.939); Luismi -6,19 M y Pollo -2,14 M siguen sin vender para el
+  mie 19:00. Premio de racha de 250.000 para nosotros (dom 21:34).
+  Nosotros +2.918.249, sin pujas vivas.
 
 - **30/11 08:20 (rafaga del lun, leida tras la vuelta de las 08:07).**
   Ciclos: verdes (#3296 a #3307). **Marc Santos GANADO** (309.900).
