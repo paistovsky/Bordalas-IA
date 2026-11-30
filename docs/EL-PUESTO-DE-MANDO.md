@@ -2,7 +2,7 @@
 
 **Si eres el Claude que acaba de despertarse: lee solo esto.**
 
-Actualizado: 30/11/2026, 20:55 de Madrid (lab de la noche del lun: sin movimientos).
+Actualizado: 30/11/2026, 21:20 de Madrid (rafaga de la noche del lun: verde, sin movimientos).
 
 ## El mandato
 
@@ -351,6 +351,12 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
   Bordalas-IA-clean; no es lo mismo).
 
 ## Bitacora de despertares
+
+- **30/11 21:20 (rafaga de la noche, corta).** Ciclos: verdes (#3313 a
+  #3320). Saldo +2.918.249, 0 pujas. Parte: Boye tuvo un virus;
+  **Zubeldia enfermo para el adelantado del mie** (Remiro y Yamal son los
+  que cuentan alli). Turno del gestor de la J23 adelantada en pie (mie
+  10:52).
 
 - **30/11 20:55 (lab de la noche del lun, corto; J14 acaba a las 23:00).**
   Tablon sin compras ni ventas de rivales desde el reset. Luismi (-6,19 M)
