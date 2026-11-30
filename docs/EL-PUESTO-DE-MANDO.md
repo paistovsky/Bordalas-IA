@@ -2,7 +2,7 @@
 
 **Si eres el Claude que acaba de despertarse: lee solo esto.**
 
-Actualizado: 30/11/2026, 10:55 de Madrid (lab del lun: replay de las primas repetido, se enciende el mar).
+Actualizado: 30/11/2026, 14:20 de Madrid (rafaga de la tarde del lun: verde, sin movimientos).
 
 ## El mandato
 
@@ -351,6 +351,11 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
   Bordalas-IA-clean; no es lo mismo).
 
 ## Bitacora de despertares
+
+- **30/11 14:20 (rafaga de la tarde, corta).** Ciclos: verdes (#3307 a
+  #3313). Saldo +2.918.249, 0 pujas. Mar 01/12: encendido de
+  LAS_PRIMAS_MEDIDAS (laboratorio; antes del adelantado del mie). Turno
+  del gestor de la J23 adelantada en pie (mie 10:52).
 
 - **30/11 10:55 (lab del lun; J14 acaba hoy 21:00).** Reset: **Marc
   Santos ganado a 309.900** (+14,8 % sobre 270.000) por encima de Luismi
