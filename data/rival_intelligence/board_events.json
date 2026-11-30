@@ -270318,5 +270318,60 @@
         "reason": "dailyStreak"
       }
     ]
+  },
+  {
+    "event_id": "989c03f6be74cd1dc1e956e8",
+    "date": 1796018597,
+    "type": "market",
+    "fixed": false,
+    "title": "",
+    "author": null,
+    "content": [
+      {
+        "player": 42277,
+        "to": {
+          "id": 14175949,
+          "name": "Pepe Bordalás",
+          "icon": "i/u/14175949.png"
+        },
+        "amount": 309900,
+        "bids": [
+          {
+            "user": {
+              "id": 14156489,
+              "name": "Luismi_Haz",
+              "icon": "icons/11.png"
+            },
+            "amount": 306000
+          },
+          {
+            "user": {
+              "id": 14145555,
+              "name": "Pollo17",
+              "icon": "icons/13.png"
+            },
+            "amount": 277000
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "event_id": "fb54fbedadcd1dc4cc45a591",
+    "date": 1796019033,
+    "type": "transfer",
+    "fixed": false,
+    "title": "",
+    "author": null,
+    "content": [
+      {
+        "player": 39901,
+        "from": {
+          "id": 14176382,
+          "name": "Manzagool"
+        },
+        "amount": 3047400
+      }
+    ]
   }
 ]
