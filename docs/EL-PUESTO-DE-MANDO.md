@@ -2,7 +2,7 @@
 
 **Si eres el Claude que acaba de despertarse: lee solo esto.**
 
-Actualizado: 30/11/2026, 14:20 de Madrid (rafaga de la tarde del lun: verde, sin movimientos).
+Actualizado: 30/11/2026, 20:55 de Madrid (lab de la noche del lun: sin movimientos).
 
 ## El mandato
 
@@ -351,6 +351,14 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
   Bordalas-IA-clean; no es lo mismo).
 
 ## Bitacora de despertares
+
+- **30/11 20:55 (lab de la noche del lun, corto; J14 acaba a las 23:00).**
+  Tablon sin compras ni ventas de rivales desde el reset. Luismi (-6,19 M)
+  y Pollo (-2,14 M) siguen sin vender a 46 h del control de caja del
+  adelantado (mie 19:00): si no venden el mar, la J23 no les puntua.
+  Biwenger confirma en el blog que la J23 empieza el miercoles (Real
+  Sociedad-Real Madrid y Barca-Atletico). Nosotros +2.918.249, sin pujas.
+  Manana: encender las primas medidas (protocolo completo).
 
 - **30/11 14:20 (rafaga de la tarde, corta).** Ciclos: verdes (#3307 a
   #3313). Saldo +2.918.249, 0 pujas. Mar 01/12: encendido de
