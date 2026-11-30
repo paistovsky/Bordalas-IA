@@ -2,7 +2,7 @@
 
 **Si eres el Claude que acaba de despertarse: lee solo esto.**
 
-Actualizado: 29/11/2026, 21:20 de Madrid (rafaga de la noche del dom: verde, sin movimientos).
+Actualizado: 30/11/2026, 08:20 de Madrid (rafaga del lun: Marc Santos GANADO; saldo +2,92 M).
 
 ## El mandato
 
@@ -351,6 +351,14 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
   Bordalas-IA-clean; no es lo mismo).
 
 ## Bitacora de despertares
+
+- **30/11 08:20 (rafaga del lun, leida tras la vuelta de las 08:07).**
+  Ciclos: verdes (#3296 a #3307). **Marc Santos GANADO** (309.900).
+  Saldo **+2.918.249** (con la racha), 0 pujas. Proximo control de caja:
+  J23 adelantada, mie 02/12 19:00 (turno del gestor 10:52). **Revision de
+  Raphinha (la que fije el 10/11 para hoy):** sin objeto; la hucha la
+  apago el dueno el 16/11 y la operacion quedo en «si sale, el gestor
+  escribe `fichar` a mano». No ha salido al mercado. Se cierra el punto.
 
 - **29/11 21:20 (rafaga de la noche, corta).** Ciclos: verdes (#3290 a
   #3297). Saldo 2.978.149, comprometido 309.900: +2.668.249. Boye y Javi
