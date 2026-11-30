@@ -44,6 +44,31 @@ Ventanas de la J12 (vie 06/11 21:00): la mejora y la orden con venta
 emparejada pujan hasta la vuelta del jue 05/11 04:50 (40 h). Despues, solo
 lo que pague la caja entera.
 
+## 30/11/2026, 18:45 de Madrid (J14 acaba HOY 21:00; J23 adelantada mie 02/12 19:00; J15 vie 04/12 21:00)
+
+Datos de Pepe (vuelta de las 18:07) y FF (paginas de hoy, 18:40). 14 en
+plantilla: entra **Marc Santos** (ganado hoy, 309.900; FF 90 %, vale
+310.000, +40 k/dia). Saldo 2.918.249 sin pujas vivas (incluye el premio de
+racha de 250.000). J14: 40 pts con Cabrera y Roberto por jugar.
+- **Adelantado (mie 02/12, Real Sociedad-Real Madrid 19:00 y Barca-Atletico
+  21:30):** Remiro TITULAR 70 (-4 en el 2-4 con el Sevilla; «Remiro encuentra
+  en Matarazzo su ultimo defensor»; Aramburu sancionado para el miercoles);
+  **Zubeldia DUDA 50: enfermo el dom, «al margen» hoy, Biwenger lo marca
+  lesionado**; Yamal TITULAR 95 (16 pts en Riazor).
+- DEF: Kike 95 y Iglesias 95 (apercibido) TITULARES (J15: lun 07/12 con el
+  Malaga); Cabrera 90 TITULAR (HOY 21:00); Javi Rodriguez TITULAR 70 (vuelve
+  a 70 tras el 0 % del dom); Marc Santos 90 (J15: sab 05/12 en Vallecas).
+- MED: Olasagasti 90 e Ivan 80 TITULARES; **Dani DUDA 50**; Ramon SUPLENTE 40
+  (Revulsivo). **Corona ratifica a Funes:** sigue el entrenador, sigue la
+  correccion de Ramon.
+- DEL: Roberto 90 TITULAR (HOY 21:00); **Boye: no jugo en el Bernabeu por un
+  virus** (Alaves, hoy 14:07), no por perder el puesto: DUDA 50 hasta que
+  entrene; J15 vie 04/12 21:00 con el Espanyol.
+**Hecho: nada.** El adelantado lo lleva el turno del gestor del mie (10:52)
+y el cierre de la J23 (10:45): si Zubeldia no se recupera, no debe estar en
+el once del miercoles. El medio de la J15 sigue flojo (Dani 50, Ramon 40):
+se mira el mercado del mar 01/12.
+
 ## 29/11/2026, 18:45 de Madrid (J14 acaba el lun 30/11; J23 adelantada mie 02/12 19:00; J15 vie 04/12 21:00)
 
 Datos de Pepe (vuelta de las 18:07) y FF (paginas de hoy, 18:40). 13 en
@@ -296,14 +321,3 @@ Boye 90, **Zubeldia 70 (sube: titular en el panel)**, Logan 50. Precios:
 Kike +60 k (4,37 M), Yamal +60 k; bajan Roberto y Boye -40 k. Saldo
 4.518.624, sin pujas. **Hecho: nada** (Ramon: si el jueves sigue al
 margen, el cierre del vie pone a otro medio).
-
-## 16/11/2026, 18:45 de Madrid (paron; J13: vie 20/11 21:00)
-
-Modo ahorro: solo datos de Pepe (vuelta de las 18:07). Los 12, «ok», sin
-lesiones ni sanciones. Panel igual: Gulacsi 90, Iglesias 95, Kike 95,
-Chust 90, Olasagasti 80, Ivan 70, Dani Lorenzo 70, **Ramon 50**, Yamal 95,
-Roberto 80, Boye 90, Zubeldia 60 (banquillo). Precios: Kike +60 k (4,31
-M), Yamal +60 k (26,16 M); bajan Roberto y Boye -40 k, Ivan -30 k. Saldo
-4.958.524, sin pujas. La hucha, apagada hoy (orden del dueno): desde la
-vuelta de las 19:07 la ronda puede comprar con deuda hasta el mie.
-**Hecho: nada en la plantilla.**
