@@ -2,7 +2,7 @@
 
 **Si eres el Claude que acaba de despertarse: lee solo esto.**
 
-Actualizado: 01/12/2026, 08:35 de Madrid (supervision del mar: los 0,89 M son Zubeldia, no el premio).
+Actualizado: 01/12/2026, 11:05 de Madrid (lab del mar: se encienden LAS_PRIMAS_MEDIDAS).
 
 ## El mandato
 
@@ -351,6 +351,26 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
   Bordalas-IA-clean; no es lo mismo).
 
 ## Bitacora de despertares
+
+- **01/12 11:05 (lab del mar): SE ENCIENDE BORDALAS_LAS_PRIMAS_MEDIDAS.**
+  La cartera puja +6 % (<1 M), +1 % (1-3 M) y +1 % (>=3 M) en vez de +12 /
+  +4 / +1 %. Por que: replay con 126 subastas del Computer que subian (75
+  dias de mercado): <1 M +4,05 M frente a +3,41 M; 1-3 M +2,02 M frente a
+  +0,55 M; >=3 M igual. Se pierden pujas (Marc Santos se habria ido a
+  Luismi: 306.000 contra 289.900), pero las que se ganan no se pagan de
+  mas. Pruebas: ensayo #49 verde; verja con `--con
+  BORDALAS_LAS_PRIMAS_MEDIDAS` NOMBRADO y el calendario real, verde en 3.11
+  y 3.13 (240/240); paso 0 en el arbol final. Martes: permitido (ni jue ni
+  vie; la caja del adelantado de manana no cambia: hoy no hay pujas
+  vivas y el saldo es 3,81 M). Marcha atras: quitar la linea del YAML.
+  **Lo que deja el dueno hoy (Pablo Garcia, Racing, 3,15 M):** nadie pujo
+  porque la cartera y la rendija tienen un tope de 3.000.000 por
+  operacion; ademas es revulsivo (FF 50 %) y la racha va sin demanda (-32).
+  Al laboratorio: medir el tramo >=3 M a +1 % (el replay dice +3,87 M en
+  29 de 61) y si conviene subir el tope con caja; se construye apagado el
+  lun 07/12. **Jornada rara (J23 partida):** al dueno, «ignorar la primera
+  parte»: el miercoles Luismi tiene 10 jugadores de esos cuatro equipos y
+  Pollo 11; nosotros 2 (Remiro y Yamal).
 
 - **01/12 08:35 (supervision del mar).** **Correccion a la entrada de las
   08:20:** los +0,89 M no son el premio de la J14. Son **Zubeldia vendido
