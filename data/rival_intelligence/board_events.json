@@ -271101,5 +271101,24 @@
         "responses": []
       }
     }
+  },
+  {
+    "event_id": "1daf5282c0a34b915cb40f61",
+    "date": 1796080364,
+    "type": "transfer",
+    "fixed": false,
+    "title": "",
+    "author": null,
+    "content": [
+      {
+        "player": 8376,
+        "from": {
+          "id": 14175949,
+          "name": "Pepe Bordalás",
+          "icon": "i/u/14175949.png"
+        },
+        "amount": 890000
+      }
+    ]
   }
 ]
