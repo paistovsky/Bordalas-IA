@@ -2,7 +2,7 @@
 
 **Si eres el Claude que acaba de despertarse: lee solo esto.**
 
-Actualizado: 01/12/2026, 14:20 de Madrid (rafaga de la tarde del mar: verde con LAS_PRIMAS_MEDIDAS).
+Actualizado: 01/12/2026, 20:55 de Madrid (lab de la noche del mar: cierre de la J14).
 
 ## El mandato
 
@@ -351,6 +351,16 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
   Bordalas-IA-clean; no es lo mismo).
 
 ## Bitacora de despertares
+
+- **01/12 20:55 (lab de la noche del mar).** **Cierre de la J14 (mar
+  17:05):** Luismi 72 (2,16 M), Pollo 69 (2,07 M), Manzagool 68, nosotros 53
+  (1,59 M). General: **Luismi 681, nosotros 680, Pollo 677**. Nuestro once
+  hizo 53 con Boye sin jugar (virus) y Dani -1: el hueco con ellos esta
+  en el once, y el once en el dinero (patrimonio: Pollo 135,9 M, Luismi
+  122,4 M, nosotros 71,1 M). Pollo, aun con el premio, sigue en -65.863 a
+  23 h del control del adelantado. Sin compras ni ventas de rivales hoy.
+  Nosotros: saldo 5.398.249, sin pujas; la cartera no ha pujado hoy (las
+  primas medidas se estrenan en la ronda del mie). Nada que construir.
 
 - **01/12 14:20 (rafaga de la tarde, corta).** LAS_PRIMAS_MEDIDAS
   encendido por el laboratorio (c3575bb, 10:57); desde entonces verdes
