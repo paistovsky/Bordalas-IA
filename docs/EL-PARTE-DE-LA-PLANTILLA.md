@@ -44,6 +44,27 @@ Ventanas de la J12 (vie 06/11 21:00): la mejora y la orden con venta
 emparejada pujan hasta la vuelta del jue 05/11 04:50 (40 h). Despues, solo
 lo que pague la caja entera.
 
+## 01/12/2026, 18:45 de Madrid (J23 adelantada MANANA mie 02/12 19:00; J15 vie 04/12 21:00)
+
+Datos de Pepe (vuelta de las 18:07) y FF (paginas de hoy, 18:40). 13 en
+plantilla (Zubeldia vendido por el parte, lun 00:12, 890.000). Saldo
+**5.398.249** sin pujas vivas (+1,59 M desde la manana: el premio de la
+J14). Pollo aun en -65.863 para el control de manana a las 19:00.
+- **Adelantado (mie 02/12):** Remiro TITULAR 99 (previa de FF; Real
+  Sociedad-Real Madrid 19:00; Aramburu fuera); Yamal TITULAR 95 (Barca-
+  Atletico 21:30; Flick solo cambia a Rodri). Los dos en el once guardado.
+- DEF: Kike 95 e Iglesias 95 (apercibido) TITULARES (lun 07/12 con el
+  Malaga); Cabrera 90 TITULAR (vie 04/12 21:00 en Vitoria); Javi Rodriguez
+  70 (J15 en el Camp Nou; baja 100 k hoy); Marc Santos 90 (sab 05/12 en
+  Vallecas; +50 k).
+- MED: Olasagasti 90 e Ivan 80 TITULARES; **Dani DUDA 50**; Ramon SUPLENTE 40.
+- DEL: Roberto 80 TITULAR (0-0 con el Getafe; Sarabia «anuncia cambios»
+  para la Copa); **Boye 50: recuperado del virus y convocado para la Copa**
+  (vuelve a contar para la J15 contra el Espanyol).
+**Hecho: nada.** Mercado del Computer de hoy sin un medio que sirva (Gavi
+30 % en el Barca, Oscar Valentin bajando). El medio de la J15 lo mira la
+mejora del once (ventana de 40 h desde el mie 05:00); caja de sobra (5,4 M).
+
 ## 30/11/2026, 18:45 de Madrid (J14 acaba HOY 21:00; J23 adelantada mie 02/12 19:00; J15 vie 04/12 21:00)
 
 Datos de Pepe (vuelta de las 18:07) y FF (paginas de hoy, 18:40). 14 en
@@ -308,16 +329,3 @@ Iglesias 95, Kike 95, Chust 90, Olasagasti 80, Ivan 70, Dani Lorenzo 70,
 Ramon 50, Yamal 95, Roberto 80, Boye 90, Zubeldia 70, Logan Costa 50
 (cartera). Precios: Kike +80 k (4,45 M), Zubeldia y Logan +20 k; bajan
 Roberto y Boye -40 k. Saldo 4.518.624, sin pujas. **Hecho: nada.**
-
-## 17/11/2026, 18:45 de Madrid (J13: vie 20/11 21:00; caja vie 15:00)
-
-Datos de Pepe (vuelta de las 18:07) y la lista de lesionados de FF de hoy.
-Somos 13: entra **Logan Costa** (439.900, la ronda/cartera; 50 %,
-reserva; se revende). Ninguno de los nuestros en la lista de lesionados de
-FF salvo **Ramon: «trabajo al margen» desde el 10/11, FF lo da disponible
-para la J13 (50 %)**. Panel: Gulacsi 90, Iglesias 95, Kike 95, Chust 90,
-Olasagasti 80, Ivan 70, Dani Lorenzo 70, Ramon 50, Yamal 95, Roberto 80,
-Boye 90, **Zubeldia 70 (sube: titular en el panel)**, Logan 50. Precios:
-Kike +60 k (4,37 M), Yamal +60 k; bajan Roberto y Boye -40 k. Saldo
-4.518.624, sin pujas. **Hecho: nada** (Ramon: si el jueves sigue al
-margen, el cierre del vie pone a otro medio).
