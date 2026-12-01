@@ -626,6 +626,14 @@ jobs:
       # 3.11 y 3.13; paso 0 en el arbol final. Marcha atras: quitar esta linea.
       BORDALAS_EL_ONCE_NO_SE_TOCA_EN_JUEGO: "1"
 
+      # ENCENDIDO 01/12 11:10 — BORDALAS_LAS_PRIMAS_MEDIDAS.
+      # La cartera puja +6 % por debajo de 1 M y +1 % de 1 M para arriba (antes
+      # +12 / +4 / +1 %). Replay con 126 subastas del Computer que subian: <1 M
+      # +4,05 M frente a +3,41 M; 1-3 M +2,02 M frente a +0,55 M. Ensayo #49
+      # verde; verja con --con NOMBRADO y calendario real verde en 3.11 y 3.13;
+      # paso 0 en el arbol final. Marcha atras: quitar esta linea.
+      BORDALAS_LAS_PRIMAS_MEDIDAS: "1"
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
