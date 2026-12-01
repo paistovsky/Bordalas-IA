@@ -4352,3 +4352,4 @@
 {"dia":"2026-12-01","id":39736,"name":"Paco Cortés","value":0,"price":150000,"bid":0,"live_bid":0,"decision":"SIN_VALOR","intent":null,"seller":"COMPUTER"}
 {"dia":"2026-12-01","id":42261,"name":"Jorge Domínguez","value":0,"price":180000,"bid":0,"live_bid":0,"decision":"SIN_VALOR","intent":null,"seller":"COMPUTER"}
 {"dia":"2026-12-01","id":11196,"name":"Lemar","value":0,"price":3580000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":null,"seller":"MANAGER"}
+{"dia":"2026-12-01","id":15289,"name":"Lunin","value":0,"price":440000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":null,"seller":"MANAGER"}

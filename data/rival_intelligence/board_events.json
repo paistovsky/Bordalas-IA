@@ -271506,5 +271506,20 @@
         "comments": 0
       }
     }
+  },
+  {
+    "event_id": "24b0cfb6fa9f68a68704e69c",
+    "date": 1796159346,
+    "type": "leagueSettings",
+    "fixed": false,
+    "title": "",
+    "author": {
+      "id": 14145555,
+      "name": "Pollo17",
+      "icon": "icons/13.png"
+    },
+    "content": {
+      "splitRound": "rollingLockout"
+    }
   }
 ]
