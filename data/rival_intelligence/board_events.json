@@ -271148,5 +271148,23 @@
         "amount": 1614200
       }
     ]
+  },
+  {
+    "event_id": "e8daae2c9006f4181c3b2145",
+    "date": 1796102359,
+    "type": "transfer",
+    "fixed": false,
+    "title": "",
+    "author": null,
+    "content": [
+      {
+        "player": 18174,
+        "from": {
+          "id": 14176382,
+          "name": "Manzagool"
+        },
+        "amount": 6878100
+      }
+    ]
   }
 ]
