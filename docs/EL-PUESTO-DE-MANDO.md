@@ -2,7 +2,7 @@
 
 **Si eres el Claude que acaba de despertarse: lee solo esto.**
 
-Actualizado: 01/12/2026, 08:20 de Madrid (rafaga del mar: verde; caja del adelantado del mie en verde).
+Actualizado: 01/12/2026, 08:35 de Madrid (supervision del mar: los 0,89 M son Zubeldia, no el premio).
 
 ## El mandato
 
@@ -351,6 +351,19 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
   Bordalas-IA-clean; no es lo mismo).
 
 ## Bitacora de despertares
+
+- **01/12 08:35 (supervision del mar).** **Correccion a la entrada de las
+  08:20:** los +0,89 M no son el premio de la J14. Son **Zubeldia vendido
+  al Computer por 890.000** (lun 30/11 00:12, vuelta #46533645785, paso «El
+  parte vende»: lesionado en Biwenger, enfermo y fuera del once; valor
+  910.000, suelo 864.500). El premio de la J14 aun no ha llegado: el once
+  hizo **50 pts** (Cabrera 7, Roberto 3 el lun), 627 en la general sin
+  sumar todavia. Once escrito para la J15: 4-3-3 con Remiro; Kike, Cabrera,
+  Iglesias, Javi Rodriguez; Olasagasti, Ivan, Dani; Yamal, Roberto, Boye.
+  Del adelantado solo juegan Remiro y Yamal. Lista de objetivos: ninguno
+  en el Computer. Orden sin nada que limpiar. Rivales: Luismi vende a
+  Pubill (4.673.500) y Redondo (1.614.200) y sale del rojo (+97 k);
+  Manzagool vende 6.878.100 (+7,09 M); **Pollo sigue en -2,14 M**.
 
 - **01/12 08:20 (rafaga del mar, leida tras la vuelta de las 08:07).**
   Ciclos: verdes (#3318 a #3330). Saldo **+3.808.249** (sube 0,89 M: el
