@@ -2,7 +2,7 @@
 
 **Si eres el Claude que acaba de despertarse: lee solo esto.**
 
-Actualizado: 30/11/2026, 21:20 de Madrid (rafaga de la noche del lun: verde, sin movimientos).
+Actualizado: 01/12/2026, 08:20 de Madrid (rafaga del mar: verde; caja del adelantado del mie en verde).
 
 ## El mandato
 
@@ -351,6 +351,13 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
   Bordalas-IA-clean; no es lo mismo).
 
 ## Bitacora de despertares
+
+- **01/12 08:20 (rafaga del mar, leida tras la vuelta de las 08:07).**
+  Ciclos: verdes (#3318 a #3330). Saldo **+3.808.249** (sube 0,89 M: el
+  premio de la J14), 0 pujas, nada comprado ni vendido en el reset. La
+  caja del adelantado de manana (mie 02/12 19:00) en verde con 3,8 M. Hoy:
+  encendido de LAS_PRIMAS_MEDIDAS (laboratorio). Turno del gestor del
+  adelantado en pie (mie 10:52).
 
 - **30/11 21:20 (rafaga de la noche, corta).** Ciclos: verdes (#3313 a
   #3320). Saldo +2.918.249, 0 pujas. Parte: Boye tuvo un virus;
