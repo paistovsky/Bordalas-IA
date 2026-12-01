@@ -2,7 +2,7 @@
 
 **Si eres el Claude que acaba de despertarse: lee solo esto.**
 
-Actualizado: 01/12/2026, 20:55 de Madrid (lab de la noche del mar: cierre de la J14).
+Actualizado: 01/12/2026, 21:20 de Madrid (rafaga de la noche del mar: J14 cobrada; segundos a 1 punto).
 
 ## El mandato
 
@@ -351,6 +351,13 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
   Bordalas-IA-clean; no es lo mismo).
 
 ## Bitacora de despertares
+
+- **01/12 21:20 (rafaga de la noche).** Ciclos: verdes (#3337 a #3344).
+  **J14 cerrada y cobrada:** general Luismi 681, **nosotros 680**, Pollo
+  677 (lab de las 20:48). Saldo **+5.398.249**, 0 pujas: la caja del
+  adelantado de manana (mie 19:00) en verde con 5,4 M. Parte: Remiro y
+  Yamal titulares para el adelantado; Boye recuperado. Turno del gestor
+  manana 10:52.
 
 - **01/12 20:55 (lab de la noche del mar).** **Cierre de la J14 (mar
   17:05):** Luismi 72 (2,16 M), Pollo 69 (2,07 M), Manzagool 68, nosotros 53
