@@ -69,6 +69,10 @@ bot completo, siempre que lo DEMUESTRE con datos.
 (el laboratorio los apunta aqui, el mas reciente arriba: fecha, hipotesis,
 datos y n, resultado, veredicto)
 
+### E135 · 01/12/2026 11:14 de Madrid · Sin experimento (modo ahorro)
+
+Turno minimo: el modo ahorro del dueño sigue en vigor. La J14 aun no esta pagada: le falta el partido adelantado del mie 02/12 a las 19:00. Como en E56, el pago tardara hasta despues de ese partido. E126 se juzga entonces. La J8 sigue sin cerrar en los libros. No he aprendido nada nuevo.
+
 ### E134 · 30/11/2026 17:14 de Madrid · Sin experimento (modo ahorro)
 
 Turno minimo: el modo ahorro del dueño sigue en vigor. La J14 aun no esta pagada; E126 se juzga con `--juzgar 14` cuando se pague. La J8 sigue sin cerrar en los libros. No he aprendido nada nuevo.
