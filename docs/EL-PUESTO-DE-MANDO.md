@@ -2,7 +2,7 @@
 
 **Si eres el Claude que acaba de despertarse: lee solo esto.**
 
-Actualizado: 01/12/2026, 11:05 de Madrid (lab del mar: se encienden LAS_PRIMAS_MEDIDAS).
+Actualizado: 01/12/2026, 14:20 de Madrid (rafaga de la tarde del mar: verde con LAS_PRIMAS_MEDIDAS).
 
 ## El mandato
 
@@ -351,6 +351,11 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
   Bordalas-IA-clean; no es lo mismo).
 
 ## Bitacora de despertares
+
+- **01/12 14:20 (rafaga de la tarde, corta).** LAS_PRIMAS_MEDIDAS
+  encendido por el laboratorio (c3575bb, 10:57); desde entonces verdes
+  (#3333 a #3337). Saldo +3.808.249, 0 pujas. Turno del gestor del
+  adelantado (J23) manana mie 10:52.
 
 - **01/12 11:05 (lab del mar): SE ENCIENDE BORDALAS_LAS_PRIMAS_MEDIDAS.**
   La cartera puja +6 % (<1 M), +1 % (1-3 M) y +1 % (>=3 M) en vez de +12 /
