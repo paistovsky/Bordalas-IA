@@ -4300,3 +4300,6 @@
 {"dia":"2026-11-30","id":39736,"name":"Paco Cortés","value":0,"price":150000,"bid":0,"live_bid":0,"decision":"SIN_VALOR","intent":null,"seller":"COMPUTER"}
 {"dia":"2026-11-30","id":11196,"name":"Lemar","value":0,"price":3610000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":null,"seller":"MANAGER"}
 {"dia":"2026-11-30","id":34483,"name":"Pedro Díaz","value":0,"price":890000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":null,"seller":"MANAGER"}
+{"dia":"2026-11-30","id":18398,"name":"Budimir","value":13556943,"price":13330000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":"SPECULATION","seller":"MANAGER"}
+{"dia":"2026-11-30","id":2603,"name":"Oyarzabal","value":10739784,"price":10560000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":"SPECULATION","seller":"MANAGER"}
+{"dia":"2026-11-30","id":33531,"name":"Ejuke","value":0,"price":2640000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":null,"seller":"MANAGER"}
