@@ -2,7 +2,7 @@
 
 **Si eres el Claude que acaba de despertarse: lee solo esto.**
 
-Actualizado: 02/12/2026, 14:20 de Madrid (rafaga de la tarde del mie: verde; numeros nuevos de Zabiri para la J15).
+Actualizado: 02/12/2026, 15:40 de Madrid (nuevo: Marc Santos protegido hasta la J15; plan financiero de vuelta).
 
 ## El mandato
 
@@ -351,6 +351,20 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
   Bordalas-IA-clean; no es lo mismo).
 
 ## Bitacora de despertares
+
+- **02/12 15:40 (el plan financiero, el esceptico avisa).** El flujo de
+  patrimonio (rivales, frenos, simulacion, plan y dos escepticos) ha
+  terminado. Lo urgente: **si se gana a Zabiri, el cierre del jue (07:15
+  en adelante) ve la caja en -8,02 M y su unico candidato es Marc Santos**
+  (de la cartera, fuera de `no_vender`), titular del once de 11 con
+  Zabiri. Hoy le salva que su oferta es el 0,874 de su valor; si la orden
+  falla al cobrar en una vuelta (429) y nace una oferta >= 0,90, la J15 se
+  juega con 10. Reproducido con el `decidir` real del cierre (status de
+  hoy): sin proteger vende a Marc; **con Marc Santos en `proteger`, no
+  vende a nadie** (FALTA, que vigila el gestor). Tambien le frena la
+  venta de la ronda (no la de la orden). `validar` limpio. **Quitarlo el
+  sab 05/12** (o antes si se pierde a Zabiri). El plan, en el chat del
+  dueno.
 
 - **02/12 14:20 (rafaga de la tarde).** Ciclos verdes (#3356 a #3360).
   Saldo 5.398.249, 0 pujas (la de Zabiri sale despues de las 19:00). El
