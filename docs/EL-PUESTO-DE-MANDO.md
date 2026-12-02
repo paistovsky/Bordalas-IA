@@ -2,7 +2,7 @@
 
 **Si eres el Claude que acaba de despertarse: lee solo esto.**
 
-Actualizado: 02/12/2026, 10:50 de Madrid (cierre del adelantado: todo en verde).
+Actualizado: 02/12/2026, 10:55 de Madrid (turno del gestor del adelantado: todo en orden; ojo con la caja de la J15 si se gana Zabiri).
 
 ## El mandato
 
@@ -351,6 +351,19 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
   Bordalas-IA-clean; no es lo mismo).
 
 ## Bitacora de despertares
+
+- **02/12 10:55 (turno del gestor de la J23 adelantada).** El chat del
+  dueno hizo el cierre a las 10:50: no lo repito. Confirmado: vuelta de
+  las 10:07 (#3356) verde; saldo 5.398.249, 0 pujas: el adelantado puntua.
+  Turno del gestor de la J15 en pie (trig_0138qQcxd7LqtJcuyuDhHW4J, vie
+  04/12 12:52). **Lo que vigilo yo: la caja de la J15 si se gana Zabiri.**
+  La puja (12.459.900) sale despues de las 19:00 y se resuelve el jue
+  03/12 07:00. Si se gana: saldo ~-7,06 M; los suelos de `vender_si_ficha`
+  (Roberto 6,3 M + Ramon 0,45 M + Marc Santos 0,32 M) suman 7,07 M: el
+  margen a suelo es de solo ~8.000. Las ventas tienen que entrar antes
+  del **vie 04/12 15:00**; si el jue 03/12 a las 21:15 falta alguna, el
+  vie 07:15 hay que vender a mano a otro (nunca Yamal) o no se juega la
+  J15.
 
 - **02/12 10:50 (cierre de la J23 adelantada).** Calendario LALIGA_OFFICIAL
   (10:12): Real Sociedad-Real Madrid 19:00 y Barca-Atletico 21:30, sin
