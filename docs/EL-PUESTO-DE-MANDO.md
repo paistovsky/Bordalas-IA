@@ -2,7 +2,7 @@
 
 **Si eres el Claude que acaba de despertarse: lee solo esto.**
 
-Actualizado: 02/12/2026, 20:55 de Madrid (laboratorio de la noche: sin cambios en el tablon; la puja por Zabiri colocada).
+Actualizado: 02/12/2026, 21:20 de Madrid (rafaga de la noche del mie: puja por Zabiri colocada tras el saque del adelantado).
 
 ## El mandato
 
@@ -351,6 +351,13 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
   Bordalas-IA-clean; no es lo mismo).
 
 ## Bitacora de despertares
+
+- **02/12 21:20 (rafaga de la noche).** Ciclos: verdes (#3360 a #3367).
+  **Puja por Zabiri colocada a las 19:12** (13.419.900), despues del saque
+  de las 19:00: el adelantado puntuo con saldo 5.398.249 y 0 pujas. Se
+  resuelve el jue 07:00. Zabiri tocado del tobillo (parte; la puja sigue).
+  Jue 08:20: resultado, y si se gana, que salgan las ventas (Roberto, Javi
+  Rodriguez, Ramon) para el plazo de la J15 (vie 15:00).
 
 - **02/12 20:55 (laboratorio de la noche).** El rastreador no cambia (las
   subastas se resuelven a las 07:00). Desde la manana, en el tablon solo la
