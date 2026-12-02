@@ -2,7 +2,7 @@
 
 **Si eres el Claude que acaba de despertarse: lee solo esto.**
 
-Actualizado: 02/12/2026, 13:00 de Madrid (nuevo: el rastreador de las pujas de los rivales).
+Actualizado: 02/12/2026, 14:20 de Madrid (rafaga de la tarde del mie: verde; numeros nuevos de Zabiri para la J15).
 
 ## El mandato
 
@@ -351,6 +351,15 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
   Bordalas-IA-clean; no es lo mismo).
 
 ## Bitacora de despertares
+
+- **02/12 14:20 (rafaga de la tarde).** Ciclos verdes (#3356 a #3360).
+  Saldo 5.398.249, 0 pujas (la de Zabiri sale despues de las 19:00). El
+  chat del dueno subio la puja a **13.419.900** (+20 %) y cambio la lista
+  de venta: Roberto (suelo 6.300.000), **Javi Rodriguez (1.850.000)** y
+  Ramon (450.000). **Caja de la J15 si se gana:** 5.398.249 - 13.419.900 =
+  -8.021.651; los suelos suman 8.600.000: margen a suelo **+578.349**
+  (mejor que los ~8.000 de esta manana). Las tres ventas antes del vie
+  15:00; vigilo el jue 21:15.
 
 - **02/12 13:00 (peticion del dueno: «un agente que trackee como pujan
   nuestros rivales»).** Nuevo `scripts/las_pujas_de_los_rivales.py` (solo
