@@ -35,14 +35,60 @@ hay caja y habra competencia.
 | Exposito (Espanyol) | MED | 4,47 M | el peor medio | +5-8 % | lo vendimos el 23/10 por Boye |
 | ~~Agoume (Sevilla)~~ **PERDIDO el 22/11: es de Pollo17 (4.080.000, +0,2 %). Estuvo en el Computer todo el sab 21/11 a 4,06 M y no lo vi en la supervision; la mejora lo freno por «no sube» (+10 k) y por la confirmada de la J13** | MED | 3,36 M | el peor medio | +5-8 % | 9 de 9 titular |
 | Ivan Martin (Racing) | MED | 2,76 M | el peor medio | +5-8 % | FF 90. **NUESTRO** desde el 02/11 (2.779.900; sale Pablo Ibanez) |
-| Zabiri (Racing) | DEL | 7,54 M (02/11: 7,98 M, +20 k) | Roberto Fernandez | +10-20 % | 77 pts en 11 (ult. 5: 0, 11, 3, 9, 2); APERCIBIDO hoy; solo en el parón (09-19/11), si no esta apercibido y la caja lo paga **02/12: en el Computer a 11,18 M (+220 k/dia, 117 pts en 14, FF 95 %, apercibido). Fichar a 13.419.900 (+20,0 %; subida a las 12:35); si llega, salen Roberto, Javi Rodriguez y Ramon. Se resuelve el jue 03/12 07:00.** |
-| Fer Nino (Elche) | DEL | 02/11: 6,37 M, +20 k | Roberto Fernandez | +10-15 % | 70 pts en 11 (ult. 5: 3, 7, 3, 2, 17), iguala a Roberto (69) y cuesta ~0,8 M menos; anadido por el dueno el 02/11. Ojeador 02/11: 4,1 pts por jornada J12-J17 (Roberto 4,6): el peor de los tres 02/12: en el Computer a 4,48 M y bajando; 77 pts en 14 (5,5/partido): no mejora a Boye (6,5) ni a Roberto (6,14). No se puja. |
+| Zabiri (Racing) | DEL | 7,54 M (02/11: 7,98 M, +20 k) | Roberto Fernandez | +10-20 % | 77 pts en 11 (ult. 5: 0, 11, 3, 9, 2); APERCIBIDO hoy; solo en el parón (09-19/11), si no esta apercibido y la caja lo paga **02/12: en el Computer a 11,18 M (+220 k/dia, 117 pts en 14, FF 95 %, apercibido). Fichar a 13.419.900 (+20,0 %; subida a las 12:35); si llega, salen Roberto, Javi Rodriguez y Ramon. Se resuelve el jue 03/12 07:00.** **02/12 tarde: golpe en el tobillo en el entrenamiento (FF: contusion, disponible para la J15, 95 %).** |
+| Fer Nino (Elche) | DEL | 02/11: 6,37 M, +20 k | Roberto Fernandez | +10-15 % | 70 pts en 11 (ult. 5: 3, 7, 3, 2, 17), iguala a Roberto (69) y cuesta ~0,8 M menos; anadido por el dueno el 02/11. Ojeador 02/11: 4,1 pts por jornada J12-J17 (Roberto 4,6): el peor de los tres 02/12: en el Computer a 4,48 M y bajando; 77 pts en 14 (5,5/partido): no mejora a Boye (6,5) ni a Roberto (6,14). No se puja. **02/12 19:15: en `no_pujar` hasta el jue 08:22 (la mejora lo cogeria si Boye baja del 47 %).** |
 | Brugue (Levante) | DEL | 02/11: 4,83 M, plano | Roberto Fernandez | tope 4,9 M | **03/11: Pollo lo vendio al Computer (5.044.800): libre otra vez; puede salir en el mercado.** 69 pts en 10, pero 52 en 5 en casa y 17 en 5 fuera; no tira penaltis. Lo anuncia **Pollo17** a 5,22 M (hasta el mie 04/11 08:28). 02/11: NO se le oferta a Pollo (ver la bitacora del 02/11 22:30). Se mira en el paron: si sale al Computer, si Roberto pierde el puesto con Sarabia o si puntua fuera |
 | **Raphinha (Barcelona)** | DEL | 02/11: 24,72 M | Roberto Fernandez y Boye | ~29 M (+15-20 %) | **OBJETIVO PRINCIPAL: OPERACION RAPHINHA (02/11).** 144 pts en 10. Hucha desde el mar 10/11 (objetivo 16 M). Si sale al mercado del Computer: AVISAR y hacer la cuenta ese mismo dia (ver la bitacora del 02/11 18:05) |
 
 Ventanas de la J12 (vie 06/11 21:00): la mejora y la orden con venta
 emparejada pujan hasta la vuelta del jue 05/11 04:50 (40 h). Despues, solo
 lo que pague la caja entera.
+
+## 02/12/2026, 19:15 de Madrid (J23 adelantada en juego HOY; J15 vie 04/12 21:00)
+
+Datos de Pepe (vuelta de las 18:07) y FF (paginas de hoy, 18:40-19:00); 3
+lectores, recambio, «que hace Pepe solo» y un esceptico. 13 en plantilla.
+Saldo **5.398.249**, sin pujas vivas a las 19:00; la de Zabiri (13.419.900)
+sale desde las 19:07 y se resuelve el jue 07:00.
+- **J23 de hoy:** Remiro TITULAR 100 (**once confirmado** contra el Madrid,
+  Marrero suplente; J15 en Villarreal sab 18:30, FF sin dato aun, ~90
+  nuestro); Yamal TITULAR 95 (once de Flick ensayado; sale a las 20:30; J15
+  con el Celta sab 21:00, FF 90).
+- DEF: Kike 95 e Iglesias 95 TITULARES (lun 07/12 con el Malaga; los dos
+  entrenan; **Iglesias apercibido: lo dice su entrenador**, una amarilla y
+  fuera de la J16); Cabrera 90 TITULAR (vie 21:00 en Vitoria; Sarabia avisa
+  de cambios para el viernes); **Javi Rodriguez DUDA: FF 70 (igual), JP ~50
+  (pelea con Alvaro Nunez y Caceres); el 60 es nuestro**; convocado para la
+  Copa de hoy en A Lomba (si juega 90', peor); baja 120 k; Marc Santos 90
+  TITULAR (sab 16:15 en Vallecas; reservado en Copa; Manu Sanchez y Toljan
+  lesionados).
+- MED: Olasagasti 90 e Ivan 80 TITULARES (los dos reservados en Copa);
+  **Dani DUDA 50: FF lo pone en el banquillo de su once probable** (3.er
+  suplente; salio al descanso en la J14); Ramon SUPLENTE 40 (sigue la
+  correccion a Revulsivo hasta el 19/12). Pista: el once del Malaga en la
+  Copa del jue 21:00 en Coria.
+- DEL: Roberto 80 TITULAR («principal candidato a continuar»; tira los
+  penaltis); **Boye DUDA 50: sano, marco en la Copa (entro en el 57), pero
+  FF da Boye 50 / Mariano 50 para el otro puesto junto a Toni Martinez**;
+  es el primer partido de la J15 (vie 21:00).
+- **Zabiri (la puja): golpe en el tobillo en el entrenamiento de hoy**
+  (choque con Arana; se retiro antes de acabar). FF: «Contusion en el
+  tobillo - Disponible para la jornada 15», 95 %, riesgo bajo; Biwenger
+  'warned'. Si Biwenger lo pasa a duda o lesionado antes del jue 04:50, la
+  orden retira la puja sola. Su proximo entrenamiento (jue 11:00) es despues
+  de que se resuelva.
+**Huecos de la J15:** sin Zabiri, el medio (Dani 50, detras solo Ramon
+40). Con Zabiri (11 justos, sin banquillo): medio (Dani) y delantera (Boye
+50; Zabiri tocado). Recambios del Computer de hoy: Soler (Real Sociedad,
+MED, 4,85 M, bajando) no cabe con Zabiri (-4,05 M en la J15); Fer Nino no
+mejora a Boye. **No se puja por nadie.**
+**Hecho:** Fer Nino a `no_pujar` hasta el jue 08:22: con Boye al 47 % o
+menos, la mejora pujaria 4.529.900 por el y con Zabiri la caja del jue
+quedaria en -12,55 M. **Antes del vie 20:45** (no con la J15 empezada):
+Marc por Javi si FF baja a Javi; si Boye sale suplente (once del Alaves,
+vie ~20:00), 5-3-2 o 4-4-2. Sin Zabiri, buscar un medio titular en el
+mercado del jue con la caja. Cobro de Roberto, Javi y Ramon: **jue 07:15**
+(ya estan publicados), no el viernes.
 
 ## 01/12/2026, 18:45 de Madrid (J23 adelantada MANANA mie 02/12 19:00; J15 vie 04/12 21:00)
 
@@ -318,14 +364,3 @@ Zubeldia 70 (titular en el panel; fuera por «puntua menos que Chust» en un
 o Ramon siguen en duda con el once probable de FF, un 4-3-3 con Zubeldia
 puede valer mas que un medio al 50 %. Saldo 4.518.624, sin pujas: la J13
 empieza en positivo. **Hecho: nada.**
-
-## 18/11/2026, 18:45 de Madrid (J13: vie 20/11 21:00; caja vie 15:00)
-
-Datos de Pepe (vuelta de las 18:07) y la lista de lesionados de FF de hoy.
-Ninguno de los 13 en la lista de FF; **Ramon ya no sale en ella** (ayer:
-«trabajo al margen»), sigue al 50 % en el panel. Yamal solo sale en un
-titular de prensa de la seleccion (no es parte medico). Panel: Gulacsi 90,
-Iglesias 95, Kike 95, Chust 90, Olasagasti 80, Ivan 70, Dani Lorenzo 70,
-Ramon 50, Yamal 95, Roberto 80, Boye 90, Zubeldia 70, Logan Costa 50
-(cartera). Precios: Kike +80 k (4,45 M), Zubeldia y Logan +20 k; bajan
-Roberto y Boye -40 k. Saldo 4.518.624, sin pujas. **Hecho: nada.**

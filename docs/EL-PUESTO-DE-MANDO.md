@@ -2,7 +2,7 @@
 
 **Si eres el Claude que acaba de despertarse: lee solo esto.**
 
-Actualizado: 02/12/2026, 18:35 de Madrid (segunda mirada a la J23 adelantada: verde).
+Actualizado: 02/12/2026, 19:20 de Madrid (parte diario: Fer Nino a no_pujar; Zabiri con un golpe en el tobillo, la puja sigue).
 
 ## El mandato
 
@@ -351,6 +351,16 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
   Bordalas-IA-clean; no es lo mismo).
 
 ## Bitacora de despertares
+
+- **02/12 19:20 (parte diario, con esceptico).** Riesgo en la J15: Boye 50
+  (pelea con Mariano), Dani 50 (FF lo pone en el banquillo), Javi DUDA (FF
+  70, JP ~50). **Zabiri: golpe en el tobillo en el entrenamiento de hoy;
+  FF «disponible para la J15», 95 %.** La puja sigue (si Biwenger lo pasa a
+  duda o lesionado antes del jue 04:50, la orden la retira sola). **Fer Nino
+  a `no_pujar` hasta el jue 08:22:** con Boye al 47 % o menos la mejora
+  pujaria 4.529.900 y, con Zabiri, la caja del jue quedaria en -12,55 M.
+  Sin recambios: Soler no cabe con Zabiri. Cobro de los tres que salen: jue
+  07:15 (ya publicados). Detalle en `docs/EL-PARTE-DE-LA-PLANTILLA.md`.
 
 - **02/12 18:35 (segunda mirada a la J23 adelantada).** Vuelta de las
   18:07 (#46931658085) verde, y las de las 16:07 y 17:07 tambien (ya con
