@@ -271557,6 +271557,77 @@
     }
   },
   {
+    "event_id": "f2e5438600d391df54b4410e",
+    "date": 1796061619,
+    "type": "bettingPool",
+    "fixed": false,
+    "title": "",
+    "author": null,
+    "content": {
+      "pool": {
+        "id": 645478,
+        "until": 1796234400,
+        "expired": true,
+        "mode": "bet",
+        "games": [
+          {
+            "id": 50937,
+            "date": 1796234400,
+            "status": "finished",
+            "home": {
+              "id": 13,
+              "name": "Real Sociedad",
+              "slug": "real-sociedad",
+              "score": 0
+            },
+            "away": {
+              "id": 15,
+              "name": "Real Madrid",
+              "slug": "real-madrid",
+              "score": 4
+            }
+          },
+          {
+            "id": 50935,
+            "date": 1796243400,
+            "status": "firstTime",
+            "home": {
+              "id": 3,
+              "name": "Barcelona",
+              "slug": "barcelona",
+              "score": 0
+            },
+            "away": {
+              "id": 2,
+              "name": "Atlético",
+              "slug": "atletico",
+              "score": 0
+            }
+          }
+        ],
+        "prizes": [],
+        "competition": "la-liga",
+        "round": {
+          "id": 4921,
+          "name": "Jornada 23",
+          "short": "J23",
+          "season": {
+            "id": "2027",
+            "name": "Temporada 2026/2027",
+            "slug": "2026-2027"
+          }
+        },
+        "global": true,
+        "credits": {
+          "required": 1,
+          "prizes": true
+        },
+        "description": "<p style='text-align: center'>Envíanos tu <strong>pronóstico</strong> para los partidos de la jornada y podrás <strong>ganar créditos</strong></p>",
+        "responses": []
+      }
+    }
+  },
+  {
     "event_id": "1daf5282c0a34b915cb40f61",
     "date": 1796080364,
     "type": "transfer",
