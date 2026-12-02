@@ -2,7 +2,7 @@
 
 **Si eres el Claude que acaba de despertarse: lee solo esto.**
 
-Actualizado: 02/12/2026, 17:00 de Madrid (nuevo: el plan del patrimonio; CUALQUIER_SUBIDA y EL_LIBRO_DE_LA_RONDA hechos y apagados).
+Actualizado: 02/12/2026, 18:35 de Madrid (segunda mirada a la J23 adelantada: verde).
 
 ## El mandato
 
@@ -352,7 +352,16 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
 
 ## Bitacora de despertares
 
-- **02/12 17:00 (el plan del patrimonio).** Escrito en
+- **02/12 18:35 (segunda mirada a la J23 adelantada).** Vuelta de las
+  18:07 (#46931658085) verde, y las de las 16:07 y 17:07 tambien (ya con
+  el codigo de CUALQUIER_SUBIDA/EL_LIBRO_DE_LA_RONDA apagado). Saldo
+  5.398.249, **0 pujas vivas**, cierre EN_POSITIVO. La orden: Zabiri
+  NADA/EL_RELOJ (0,8 h a la jornada): la puja sale desde la vuelta de las
+  19:07. Remiro y Yamal en el once vivo y «ok». FF: Real Sociedad,
+  alineacion confirmada (18:14) con Remiro al 100 %; Barcelona aun
+  probable, Yamal 95 %.
+
+- **02/12 15:45 (el plan del patrimonio).** Escrito en
   `docs/EL-PLAN-DEL-PATRIMONIO.md` con las cifras de los escepticos, no las
   del plan: **unos +0,05 M/semana, de 1 a 1,5 M hasta mayo**. La brecha
   (51-65 M) es revalorizacion de lo que compran subiendo y aguantan; vender
