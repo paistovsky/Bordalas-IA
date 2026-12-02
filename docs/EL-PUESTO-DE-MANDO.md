@@ -2,7 +2,7 @@
 
 **Si eres el Claude que acaba de despertarse: lee solo esto.**
 
-Actualizado: 02/12/2026, 12:35 de Madrid (puja por Zabiri subida a +20 %).
+Actualizado: 02/12/2026, 13:00 de Madrid (nuevo: el rastreador de las pujas de los rivales).
 
 ## El mandato
 
@@ -351,6 +351,18 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
   Bordalas-IA-clean; no es lo mismo).
 
 ## Bitacora de despertares
+
+- **02/12 13:00 (peticion del dueno: «un agente que trackee como pujan
+  nuestros rivales»).** Nuevo `scripts/las_pujas_de_los_rivales.py` (solo
+  observa; no lo lee ninguna decision): lee las pujas de cada subasta del
+  Computer del tablon y escribe `docs/LAS-PUJAS-DE-LOS-RIVALES.md` (prima
+  por manager y tramo, ultimas 10 pujas de Luismi, Pollo y Manzagool, cara
+  a cara con nosotros y la prima que hace falta para ganar). Lo corre el
+  laboratorio (10:47 y 20:47). Primera lectura: Luismi puja por casi todo
+  (94 pujas, +1,8 % de mediana) y gana por insistencia; Pollo manda en los
+  caros (>=8 M: 7 de 9, p75 +22,5 %) y nos gana 7 de 9 cara a cara;
+  Manzagool, +14,7 % de mediana. Para Zabiri, nuestro +20 % pasa el p90 de
+  Luismi (+17,5 %) y de Manzagool (+19,5 %); el riesgo es Pollo.
 
 - **02/12 12:35 (pregunta del dueno: «va a ser una puja competida»).**
   **Puja por Zabiri subida a 13.419.900 (+20,0 %).** El +11,4 % era el
