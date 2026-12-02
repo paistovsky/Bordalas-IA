@@ -2,7 +2,7 @@
 
 **Si eres el Claude que acaba de despertarse: lee solo esto.**
 
-Actualizado: 02/12/2026, 10:50 de Madrid (cierre del adelantado: todo en verde).
+Actualizado: 02/12/2026, 11:00 de Madrid (lab del mie: Pablo Garcia, lesionado, a Manzagool por +15,9 %).
 
 ## El mandato
 
@@ -351,6 +351,20 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
   Bordalas-IA-clean; no es lo mismo).
 
 ## Bitacora de despertares
+
+- **02/12 11:00 (lab del mie, corto; J23 adelantada a las 19:00).** La
+  liga queda en «rollingLockout» (lun 22:09: jornada unica con bloqueo
+  progresivo). Reset: **Pablo Garcia a Manzagool por 3.650.000 (+15,9 %)**;
+  Pollo pujo 3.507.000 (+11,3 %) y Luismi 3.362.000 (+6,7 %). Se lesiono la
+  noche antes en la Copa: hoy Biwenger lo marca «doubt» y vale 3.220.000
+  (-430 k para Manzagool). El tope de 3 M y su 50 % de titular nos
+  libraron. Luismi vende a Ejuke al Computer por 2.685.300 (valor 2,53 M:
+  otra vez por encima del valor) y compra a Gavi (1.231.000, +12 %). Pollo
+  vende a Lunin (459.700) y sale del rojo (+393.837) para esta tarde. Para
+  Zabiri: en la pelea por Pablo Garcia las pujas fueron +6,7 / +11,3 /
+  +15,9 %; nuestra puja, +11,4 %, es la que la caja aguanta en el peor
+  caso (no se sube). Nosotros: 5.398.249, sin pujas. Nada que construir
+  (miercoles: solo marcha atras).
 
 - **02/12 10:50 (cierre de la J23 adelantada).** Calendario LALIGA_OFFICIAL
   (10:12): Real Sociedad-Real Madrid 19:00 y Barca-Atletico 21:30, sin
