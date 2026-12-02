@@ -2,7 +2,7 @@
 
 **Si eres el Claude que acaba de despertarse: lee solo esto.**
 
-Actualizado: 02/12/2026, 09:00 de Madrid (supervision del mie: fichar a Zabiri, sale Roberto).
+Actualizado: 02/12/2026, 10:50 de Madrid (cierre del adelantado: todo en verde).
 
 ## El mandato
 
@@ -351,6 +351,14 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
   Bordalas-IA-clean; no es lo mismo).
 
 ## Bitacora de despertares
+
+- **02/12 10:50 (cierre de la J23 adelantada).** Calendario LALIGA_OFFICIAL
+  (10:12): Real Sociedad-Real Madrid 19:00 y Barca-Atletico 21:30, sin
+  cambios. Caja: saldo 5.398.249, 0 pujas vivas. Once vivo = el
+  recomendado, con Remiro (ok, 99 %) y Yamal (ok, 95 %); Zubeldia ya no es
+  nuestro. Ciclos verdes (#46823238438 a #46847785113). La orden por
+  Zabiri: NADA (EL_RELOJ, a 8,8 h), como se simulo: no habra puja viva a
+  las 19:00. Segunda mirada programada a las 18:30.
 
 - **02/12 09:00 (supervision del mie): ZABIRI EN EL COMPUTER -> `fichar`.**
   Lista de objetivos: Zabiri (Racing, 11.180.000, +220 k/dia, 117 pts en
