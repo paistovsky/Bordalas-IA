@@ -2,7 +2,7 @@
 
 **Si eres el Claude que acaba de despertarse: lee solo esto.**
 
-Actualizado: 02/12/2026, 08:20 de Madrid (rafaga del mie, dia del adelantado: caja en verde).
+Actualizado: 02/12/2026, 09:00 de Madrid (supervision del mie: fichar a Zabiri, sale Roberto).
 
 ## El mandato
 
@@ -351,6 +351,24 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
   Bordalas-IA-clean; no es lo mismo).
 
 ## Bitacora de despertares
+
+- **02/12 09:00 (supervision del mie): ZABIRI EN EL COMPUTER -> `fichar`.**
+  Lista de objetivos: Zabiri (Racing, 11.180.000, +220 k/dia, 117 pts en
+  14 = 8,36/partido, FF 95 %, apercibido; descanso en la Copa) y Fer Nino
+  (4,48 M, bajando, 5,5/partido: no mejora a nadie). Orden del dueno del
+  02/11: Roberto sale cuando entre Zabiri. **Puja 12.459.900 (+11,4 %)**;
+  `vender_si_ficha` (si_esta Zabiri): Roberto (suelo 6.300.000), Ramon
+  (450.000) y Marc Santos (320.000). Caja: saldo 5.398.249 + suelos =
+  12.468.249 >= la puja (suelos por debajo del minimo visto en 139 ventas
+  al Computer: 0,942 del valor). Reloj simulado con el calendario real: a
+  las 10:07 y 18:07 NADA (EL_RELOJ, la J23 a <40 h): a las 19:00 no hay
+  puja viva (regla de la casa); puja desde la vuelta de las 19:07 hasta la
+  de las 04:50; jue 07:15 publica a los tres; vie 07:15 cobra (14 h antes
+  de la J15). Si se pierde, nada se vende y se limpia el jue. Riesgo que
+  queda: el cierre del jue vera la caja en rojo (no cuenta ventas
+  pendientes) y no tiene a quien vender fuera del once: FALTA en su plan,
+  sin efecto. Escéptico: en linea (modo ahorro), sin agentes. Lo demas:
+  reset sin movimientos; Pollo en -65.863; Luismi 681, nosotros 680.
 
 - **02/12 08:20 (rafaga del mie, dia de la J23 adelantada; leida tras la
   vuelta de las 08:07).** Ciclos: verdes (#3343 a #3354). Saldo
