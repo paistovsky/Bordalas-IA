@@ -69,6 +69,10 @@ bot completo, siempre que lo DEMUESTRE con datos.
 (el laboratorio los apunta aqui, el mas reciente arriba: fecha, hipotesis,
 datos y n, resultado, veredicto)
 
+### E137 · 02/12/2026 11:14 de Madrid · Sin experimento (modo ahorro)
+
+Turno minimo: el modo ahorro del dueño sigue en vigor. La prediccion de la J15 se apunta el jue 03/12 a las 17:13, la vispera, como en E126. La J8 sigue sin cerrar en los libros. No he aprendido nada nuevo.
+
 ### E136 · 01/12/2026 17:14 de Madrid · Juicio de E126: ¿acertamos los puntos de la J14? (y balance de tres jornadas)
 
 Turno corto, en modo ahorro: solo juzgo lo apuntado el 26/11 a las 17:11 con `python3 lab/predicciones/jornada.py --juzgar 14`. El tablon ya da la J14 por pagada.
