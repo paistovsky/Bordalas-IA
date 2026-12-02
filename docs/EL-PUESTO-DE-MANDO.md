@@ -2,7 +2,7 @@
 
 **Si eres el Claude que acaba de despertarse: lee solo esto.**
 
-Actualizado: 02/12/2026, 15:40 de Madrid (nuevo: Marc Santos protegido hasta la J15; plan financiero de vuelta).
+Actualizado: 02/12/2026, 17:00 de Madrid (nuevo: el plan del patrimonio; CUALQUIER_SUBIDA y EL_LIBRO_DE_LA_RONDA hechos y apagados).
 
 ## El mandato
 
@@ -351,6 +351,19 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
   Bordalas-IA-clean; no es lo mismo).
 
 ## Bitacora de despertares
+
+- **02/12 17:00 (el plan del patrimonio).** Escrito en
+  `docs/EL-PLAN-DEL-PATRIMONIO.md` con las cifras de los escepticos, no las
+  del plan: **unos +0,05 M/semana, de 1 a 1,5 M hasta mayo**. La brecha
+  (51-65 M) es revalorizacion de lo que compran subiendo y aguantan; vender
+  lo hacemos igual. Hecho y **apagado** (commit 1f0bf963, verja 241/241,
+  6.000 casos al azar identicos a la version anterior):
+  `BORDALAS_EL_LIBRO_DE_LA_RONDA` (encender el **lun 07/12**) y
+  `BORDALAS_CUALQUIER_SUBIDA` (por debajo de 3 M basta con que suba; no
+  compra si el reset cae en una ronda; encender el **mar 08/12**). No se
+  hacen: el colchon que ve ventas, la compra del jueves, quitar el tope,
+  subir primas. Laboratorio del mar 08/12: la mejora vende primero al que
+  baja.
 
 - **02/12 15:40 (el plan financiero, el esceptico avisa).** El flujo de
   patrimonio (rivales, frenos, simulacion, plan y dos escepticos) ha
