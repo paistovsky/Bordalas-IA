@@ -271521,5 +271521,24 @@
     "content": {
       "splitRound": "rollingLockout"
     }
+  },
+  {
+    "event_id": "5ff6936a9ca5bc0090841ad8",
+    "date": 1796179470,
+    "type": "transfer",
+    "fixed": false,
+    "title": "",
+    "author": null,
+    "content": [
+      {
+        "player": 33531,
+        "from": {
+          "id": 14156489,
+          "name": "Luismi_Haz",
+          "icon": "icons/11.png"
+        },
+        "amount": 2685300
+      }
+    ]
   }
 ]

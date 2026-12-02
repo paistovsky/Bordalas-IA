@@ -4353,3 +4353,6 @@
 {"dia":"2026-12-01","id":42261,"name":"Jorge Domínguez","value":0,"price":180000,"bid":0,"live_bid":0,"decision":"SIN_VALOR","intent":null,"seller":"COMPUTER"}
 {"dia":"2026-12-01","id":11196,"name":"Lemar","value":0,"price":3580000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":null,"seller":"MANAGER"}
 {"dia":"2026-12-01","id":15289,"name":"Lunin","value":0,"price":440000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":null,"seller":"MANAGER"}
+{"dia":"2026-12-01","id":38290,"name":"Hancko","value":5471998,"price":5380000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":"SPECULATION","seller":"MANAGER"}
+{"dia":"2026-12-01","id":1995,"name":"Iñaki Williams","value":4920178,"price":4820000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":"SPECULATION","seller":"MANAGER"}
+{"dia":"2026-12-01","id":41087,"name":"Konaté","value":0,"price":6630000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":null,"seller":"MANAGER"}
