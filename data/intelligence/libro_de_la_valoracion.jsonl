@@ -4388,3 +4388,4 @@
 {"dia":"2026-12-02","id":11196,"name":"Lemar","value":0,"price":3540000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":null,"seller":"MANAGER"}
 {"dia":"2026-12-02","id":15289,"name":"Lunin","value":0,"price":440000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":null,"seller":"MANAGER"}
 {"dia":"2026-12-02","id":41087,"name":"Konaté","value":0,"price":6480000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":null,"seller":"MANAGER"}
+{"dia":"2026-12-02","id":43185,"name":"Mamadou Sarr","value":2736200,"price":2690000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":"SPECULATION","seller":"MANAGER"}
