@@ -370,6 +370,16 @@ QUE_HACE = {
         "Repetidas las 123 subastas de jugadores que subian desde septiembre, "
         "pagar de mas por los disputados hace perder: con estas primas la "
         "cartera habria ganado unos 2 M mas en dos meses.",
+    "BORDALAS_CUALQUIER_SUBIDA":
+        "La cartera puja por cualquier jugador de menos de 3 M que suba, no solo "
+        "por los que suben un minimo por tramo: es el tramo donde la liga gana "
+        "dinero y los rivales se llevaron 32 de 40. De 3 M para arriba, como "
+        "siempre. Y no compra si el reset que resuelve la puja cae con una "
+        "jornada en juego.",
+    "BORDALAS_EL_LIBRO_DE_LA_RONDA":
+        "La cartera apunta, una vez al dia y cada vez que puja, que freno dejo "
+        "fuera a cada jugador del mercado (o cuanto se pujo). Solo anota: sirve "
+        "para saber por que se escapan pujas que las reglas permitian.",
     "BORDALAS_LA_ORDEN_EN_LOS_MANAGERS":
         "Cuando otro manager hace una oferta por un jugador que la orden del "
         "gestor manda conservar o proteger, Pepe ya no la acepta ni le contesta "

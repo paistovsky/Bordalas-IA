@@ -291,6 +291,123 @@ def la_cartera_activa() -> bool:
         return False
 
 
+# CUALQUIER SUBIDA (02/12/2026, plan del patrimonio con dos escepticos)
+#
+#     El tramo de 1-3 M que sube es donde la liga gana dinero (compras al
+#     Computer que subian, desde el 01/10: +17,1 M sobre 74 M, +23 %) y
+#     los rivales se llevaron 32 de los 40 jugadores-dia; la ronda gano 4.
+#     Simulacion de cartera sobre el historico (04/10-02/12, 300 sorteos
+#     de ofertas U(0,95-1,05)): quitar la subida minima por tramo es lo que
+#     mas pesa (A +2,8 -> +4,6 M); los escepticos la recortan a +0,02 a
+#     +0,07 M/semana en produccion (dos operaciones, Loureiro y Drkusic,
+#     hacen el 70 %), pero el SIGNO aguanta en las dos mitades, sin esas
+#     dos y con las pujas rivales un 1 % mas altas. Por encima de 3 M la
+#     subida minima SI acierta (los frenados le dejaron -8,0 M al rival):
+#     ahi no se toca.
+#
+#     Con `ENV_CUALQUIER_SUBIDA`, en `decidir`:
+#       1. Por debajo de `TOPE_POR_VIAJE` (por el valor de hoy) basta con
+#          que suba (`priceIncrement` > 0). De 3 M para arriba, la
+#          subida minima de siempre. Todo lo demas igual: estado ok,
+#          juega, tope, colchon, hueco, 40 h, primas.
+#       2. EL RESET EN RONDA (el esceptico del riesgo): no se puja si el
+#          reset de las 07:00 que resuelve la puja cae dentro de una
+#          ronda en juego (aplazados incluidos), la misma guardia que la
+#          rotacion. Con `rollingLockout` (01/12) no se sabe cuando mira
+#          Biwenger la caja; 51 de 108 pujas del libro de pujas se
+#          resolvieron con una ronda en juego. En duda (None), no se puja.
+#          Vale para TODAS las compras de la ronda con el interruptor.
+#     `la_subida_minima` no se toca: la usan la mejora y la subasta.
+#     Nace APAGADA.
+ENV_CUALQUIER_SUBIDA = "BORDALAS_CUALQUIER_SUBIDA"
+
+
+def cualquier_subida_activa() -> bool:
+    try:
+        return str(os.environ.get(ENV_CUALQUIER_SUBIDA, "")).strip().lower() in {
+            "1", "true", "si", "sí", "yes", "on"}
+    except Exception:                               # noqa: BLE001
+        return False
+
+
+def el_reset_cae_en_ronda(ahora, calendario=None):
+    """
+    True si el proximo reset de las 07:00 de Madrid (el que resuelve una
+    puja de ahora) cae dentro de una ronda en juego (`jornada_en_curso`:
+    del primer partido a 3 h despues del ultimo, aplazados incluidos);
+    False si no. None si no se puede saber. Nunca lanza.
+    """
+    try:
+        from src.actions.la_rotacion import los_resets
+        from src.analysis.la_proxima_jornada import jornada_en_curso
+
+        if not isinstance(ahora, datetime):
+            return None
+        _, proximo = los_resets(ahora)
+        return bool(jornada_en_curso(proximo, calendario if calendario is not None else CALENDARIO))
+    except Exception:                               # noqa: BLE001
+        return None
+
+
+# EL LIBRO DE LA RONDA (02/12/2026, el esceptico de los datos)
+#
+#     La ronda no deja rastro de lo que decide: solo `la_ronda.json` (lo
+#     comprado). Repitiendo `decidir` con el estado de cada dia a las 07:15,
+#     17 veces habria pujado y solo hay 10 pujas reales (Ndukwe y Marcos
+#     Alonso, ~+0,88 M con las primas de hoy). Sin saber que freno mordio
+#     en cada vuelta no se puede arreglar. Con `ENV_LIBRO_DE_LA_RONDA`,
+#     `correr` apunta en `LIBRO_DE_LA_RONDA` una linea por vuelta en la que
+#     cambia algo (la primera del dia de mercado, o la que puja): el corte
+#     (si no llego a mirar el mercado), el colchon, el hueco, lo
+#     disponible y, por cada jugador del mercado, el freno que lo dejo
+#     fuera o la puja. Solo anota: ninguna decision lo lee. Nace APAGADO.
+ENV_LIBRO_DE_LA_RONDA = "BORDALAS_EL_LIBRO_DE_LA_RONDA"
+LIBRO_DE_LA_RONDA = RAIZ / "data" / "trading" / "libro_de_la_ronda.jsonl"
+
+
+def el_libro_de_la_ronda_activo() -> bool:
+    try:
+        return str(os.environ.get(ENV_LIBRO_DE_LA_RONDA, "")).strip().lower() in {
+            "1", "true", "si", "sí", "yes", "on"}
+    except Exception:                               # noqa: BLE001
+        return False
+
+
+def apuntar_la_ronda(traza, acciones, ahora, ruta=None) -> bool:
+    """
+    Apunta `traza` (lo que `decidir` relleno) en el libro si es la primera
+    vuelta del dia de mercado o si la ronda puja en esta. True si escribio.
+    Nunca lanza.
+    """
+    try:
+        if not isinstance(traza, dict) or ahora is None:
+            return False
+        from src.actions.la_rotacion import el_dia_de_mercado
+
+        dia = el_dia_de_mercado(ahora).isoformat()
+        puja = any((a or {}).get("accion") == "PUJAR" for a in acciones or [])
+        ruta = Path(ruta or LIBRO_DE_LA_RONDA)
+        ultimo_dia = None
+        try:
+            with ruta.open("rb") as fh:
+                fh.seek(0, 2)
+                fh.seek(max(0, fh.tell() - 65_536))
+                lineas = [x for x in fh.read().decode("utf-8", "ignore").splitlines() if x.strip()]
+            if lineas:
+                ultimo_dia = (json.loads(lineas[-1]) or {}).get("dia")
+        except Exception:                           # noqa: BLE001
+            ultimo_dia = None
+        if not puja and ultimo_dia == dia:
+            return False
+        fila = {"at": ahora.isoformat(), "dia": dia, "puja": puja, **traza}
+        ruta.parent.mkdir(parents=True, exist_ok=True)
+        with ruta.open("a", encoding="utf-8") as fh:
+            fh.write(json.dumps(fila, ensure_ascii=False, default=str) + "\n")
+        return True
+    except Exception:                               # noqa: BLE001
+        return False
+
+
 def los_que_aguanta(libro_ruta=None) -> set:
     """
     Los del libro de la ronda mientras LA CARTERA está encendida: ni el
@@ -624,12 +741,91 @@ def juega(ficha: dict) -> bool:
     return (_int(ficha.get("points"), 0) or 0) / partidos >= PUNTOS_POR_PARTIDO
 
 
+def el_freno(pid, precio, ficha, plantilla, nuestras_pujas, protegidos,
+             cualquier_subida=False):
+    """
+    El freno que deja fuera de la ronda a un jugador del mercado, o None
+    si es candidato: los que suben de verdad, estan bien y juegan. La
+    subida minima va por el valor de hoy (la ficha; si no, lo que pide).
+    Con `cualquier_subida` (`ENV_CUALQUIER_SUBIDA`), por debajo de
+    `TOPE_POR_VIAJE` basta con que suba. Pura.
+    """
+    ficha = ficha or {}
+    if not precio:
+        return "SIN_PRECIO"
+    if pid in plantilla:
+        return "PLANTILLA"
+    if pid in nuestras_pujas:
+        return "PUJA_VIVA"
+    if pid in protegidos:
+        return "PROTEGIDO"
+    if str(ficha.get("status") or "").lower() != "ok":
+        return "ESTADO"
+    sube = _int(ficha.get("priceIncrement"), 0) or 0
+    valor = _int(ficha.get("price")) or precio
+    minima = la_subida_minima(valor)
+    if sube <= 0:
+        return "NO_SUBE"
+    if minima is None:
+        return "SIN_PRECIO"
+    if sube < minima and not (cualquier_subida and valor < TOPE_POR_VIAJE):
+        return "SUBIDA_MINIMA"
+    if not juega(ficha):
+        return "NO_JUEGA"
+    return None
+
+
+def _anotar(traza, **campos) -> None:
+    """EL LIBRO DE LA RONDA: mete `campos` en la traza. Nunca lanza."""
+    try:
+        if isinstance(traza, dict):
+            traza.update(campos)
+    except Exception:                               # noqa: BLE001
+        pass
+
+
+def _anotar_el_mercado(traza, mercado, fichas, plantilla, nuestras_pujas,
+                       protegidos, cualquier_subida) -> dict:
+    """
+    EL LIBRO DE LA RONDA: por cada jugador del mercado, su precio, valor,
+    subida y el freno de `el_freno` ("CANDIDATO" si pasa). Devuelve
+    {pid: fila} para ir apuntando lo que pasa despues. Nunca lanza.
+    """
+    filas = {}
+    try:
+        if not isinstance(traza, dict):
+            return filas
+        lista = traza.setdefault("mercado", [])
+        for pid, precio in (mercado or {}).items():
+            ficha = (fichas or {}).get(pid) or {}
+            freno = el_freno(pid, precio, ficha, plantilla, nuestras_pujas,
+                             protegidos, cualquier_subida)
+            fila = {"id": pid, "precio": _int(precio), "valor": _int(ficha.get("price")),
+                    "sube": _int(ficha.get("priceIncrement")), "freno": freno or "CANDIDATO"}
+            lista.append(fila)
+            filas[pid] = fila
+    except Exception:                               # noqa: BLE001
+        pass
+    return filas
+
+
+def _anotar_freno(filas, pid, freno, puja=None) -> None:
+    try:
+        if pid in filas:
+            filas[pid]["freno"] = freno
+            if puja is not None:
+                filas[pid]["puja"] = puja
+    except Exception:                               # noqa: BLE001
+        pass
+
+
 def decidir(
     *, mercado, fichas, nuestras_pujas, plantilla, ofertas_del_computer,
     en_venta, maximo_de_puja, minutos_al_reset, horas_jornada, libro,
     protegidos=frozenset(), puede_escribir=True, en_curso=False,
     cartera=False, de_managers=frozenset(), saldo=None,
     solo_lo_que_paga=False, hucha=None,
+    cualquier_subida=False, reset_en_ronda=None, traza=None,
 ) -> list:
     """Qué hace la ronda en esta vuelta. Pura.
 
@@ -654,10 +850,35 @@ def decidir(
                  no basta: su 92 % pagaria con el dinero de la hucha. Las
                  salidas (aceptar, publicar) no cambian. None o no
                  activa: lo de siempre.
+        cualquier_subida  CUALQUIER SUBIDA (`ENV_CUALQUIER_SUBIDA`): por
+                 debajo de `TOPE_POR_VIAJE` basta con que suba, y no se
+                 compra si `reset_en_ronda` no es False
+        reset_en_ronda  el reset que resuelve la puja cae en una ronda en
+                 juego (`el_reset_cae_en_ronda`; None: no se sabe)
+        traza    EL LIBRO DE LA RONDA (`ENV_LIBRO_DE_LA_RONDA`): un dict
+                 que `decidir` rellena con lo que decide (solo anota)
     """
 
     acciones = []
     protegidos = set(protegidos or ())
+    anota = isinstance(traza, dict)
+    if anota:
+        try:
+            _anotar(traza, corte=None, mercado=[], saldo=_int(saldo),
+                    maximo_de_puja=_int(maximo_de_puja),
+                    horas_jornada=(None if horas_jornada is None
+                                   else round(float(horas_jornada), 2)),
+                    cualquier_subida=bool(cualquier_subida),
+                    reset_en_ronda=reset_en_ronda)
+        except Exception:                           # noqa: BLE001
+            pass
+
+    def _cortar(corte, **extra):
+        if anota:
+            _anotar(traza, corte=corte, **extra)
+            _anotar_el_mercado(traza, mercado, fichas, plantilla, nuestras_pujas,
+                               protegidos, cualquier_subida)
+        return acciones
 
     # 4. SALIR de lo comprado por la ronda.
     for pid, pagado in (libro or {}).items():
@@ -694,7 +915,14 @@ def decidir(
         or horas_jornada is None
         or horas_jornada < HORAS_SIN_COMPRAR
     ):
-        return acciones
+        return _cortar("NO_PUEDE_ESCRIBIR" if not puede_escribir
+                       else "SIN_CALENDARIO" if horas_jornada is None
+                       else "CERCA_DE_LA_JORNADA")
+
+    # CUALQUIER SUBIDA: el reset que resuelve la puja, fuera de una ronda
+    # en juego (en duda, no se compra).
+    if cualquier_subida and reset_en_ronda is not False:
+        return _cortar("RESET_EN_RONDA" if reset_en_ronda else "RESET_SIN_SABER")
 
     # LA CARTERA: como mucho `MAXIMO_EN_PLANTILLA` entre plantilla y pujas,
     # y EL COLCHÓN: saldo - todas las pujas vivas + lo que daría vender ya
@@ -703,10 +931,10 @@ def decidir(
     if cartera:
         hueco = MAXIMO_EN_PLANTILLA - len(plantilla or ()) - len(nuestras_pujas or {})
         if hueco <= 0 or _int(saldo) is None:
-            return acciones
+            return _cortar("SIN_HUECO" if hueco <= 0 else "SIN_SALDO", hueco=hueco)
         colchon = el_colchon(saldo, nuestras_pujas, libro, plantilla, fichas)
         if colchon <= 0:
-            return acciones
+            return _cortar("COLCHON_AGOTADO", hueco=hueco, colchon=colchon)
 
     # 2. Lo que ya lleva la ronda: pujas vivas + lo comprado, a lo pagado.
     expuesto = 0
@@ -726,20 +954,21 @@ def decidir(
             disponible = min(disponible,
                              (_int(hucha.get("maximo_para_gastar"), 0) or 0) - RESERVA)
 
-    # 1. Los que suben de verdad, están bien y juegan; el que más sube
-    # (en proporción a su precio) primero. La subida mínima va por el
-    # valor de hoy (la ficha; si no, lo que pide).
+    # 1. Los que suben de verdad, están bien y juegan (`el_freno`); el que
+    # más sube (en proporción a su precio) primero.
+    filas = {}
+    if anota:
+        _anotar(traza, hueco=hueco, colchon=colchon, disponible=disponible,
+                expuesto=expuesto)
+        filas = _anotar_el_mercado(traza, mercado, fichas, plantilla, nuestras_pujas,
+                                   protegidos, cualquier_subida)
     candidatos = []
     for pid, precio in mercado.items():
         ficha = fichas.get(pid) or {}
-        if not precio or pid in plantilla or pid in nuestras_pujas or pid in protegidos:
-            continue
-        if str(ficha.get("status") or "").lower() != "ok":
+        if el_freno(pid, precio, ficha, plantilla, nuestras_pujas, protegidos,
+                    cualquier_subida) is not None:
             continue
         sube = _int(ficha.get("priceIncrement"), 0) or 0
-        minima = la_subida_minima(_int(ficha.get("price")) or precio)
-        if sube <= 0 or minima is None or sube < minima or not juega(ficha):
-            continue
         candidatos.append((sube / precio, pid, precio, sube))
 
     tope = TOPE_POR_VIAJE
@@ -750,6 +979,7 @@ def decidir(
             # menos de 1 M que sube el 2 % y lejos de la jornada, a la
             # prima de la cartera. Los topes y el colchón, abajo, igual.
             if not lo_que_paga(precio, sube, fichas.get(pid), horas_jornada):
+                _anotar_freno(filas, pid, "SOLO_LO_QUE_PAGA")
                 continue
             puja = la_puja_de_la_cartera(precio, sube)
         elif (cartera and pid not in de_managers and puja <= tope
@@ -757,8 +987,11 @@ def decidir(
             # La prima nunca deja fuera a uno que cabe a precio + 1 %.
             puja = min(la_puja_de_la_cartera(precio, sube), tope)
         if puja > tope or (TOPE_TOTAL is not None and expuesto + puja > TOPE_TOTAL) or puja > disponible:
+            _anotar_freno(filas, pid, "TOPE_POR_VIAJE" if puja > tope else
+                          "DISPONIBLE" if puja > disponible else "TOPE_TOTAL", puja)
             continue
         if libre_de_la_hucha is not None and puja > libre_de_la_hucha:
+            _anotar_freno(filas, pid, "HUCHA", puja)
             continue
         if hueco is not None and hueco <= 0:
             break
@@ -766,6 +999,7 @@ def decidir(
             valor = _int((fichas.get(pid) or {}).get("price"), 0) or precio
             coste = puja - LIQUIDA_CARTERA * valor
             if colchon - coste < 0:
+                _anotar_freno(filas, pid, "COLCHON", puja)
                 continue
             colchon -= coste
         expuesto += puja
@@ -778,7 +1012,14 @@ def decidir(
             "accion": "PUJAR", "player_id": pid, "importe": puja,
             "pide": precio, "sube": sube, "sustituye": None, "ronda": True,
         })
+        _anotar_freno(filas, pid, "PUJA", puja)
 
+    if anota:
+        # Los candidatos que no llego a mirar: se acabo el hueco.
+        for fila in filas.values():
+            if fila.get("freno") == "CANDIDATO":
+                fila["freno"] = "HUECO"
+        _anotar(traza, colchon_tras=colchon, hueco_tras=hueco)
     return acciones
 
 
@@ -865,6 +1106,17 @@ def correr(cycle, minutos_al_reset, escritor_factory=None,
             if _la_hucha.esta_activa(h):
                 con_la_hucha["hucha"] = h
                 salida["hucha"] = _la_hucha.el_resumen(h)
+        # CUALQUIER SUBIDA y EL LIBRO DE LA RONDA (02/12/2026): apagados,
+        # ni se mira el reset ni se anota nada (lo de siempre).
+        extra = {}
+        if cualquier_subida_activa():
+            extra["cualquier_subida"] = True
+            extra["reset_en_ronda"] = el_reset_cae_en_ronda(ahora)
+            salida["cualquier_subida"] = {"activa": True,
+                                          "reset_en_ronda": extra["reset_en_ronda"]}
+        traza = {} if el_libro_de_la_ronda_activo() else None
+        if traza is not None:
+            extra["traza"] = traza
         acciones = decidir(
             mercado=mercado, fichas=fichas,
             nuestras_pujas=foto["nuestras_pujas"], plantilla=foto["plantilla"],
@@ -877,8 +1129,12 @@ def correr(cycle, minutos_al_reset, escritor_factory=None,
             cartera=la_cartera_activa(), de_managers=frozenset(vendedores),
             saldo=foto.get("saldo"),
             solo_lo_que_paga=la_ronda_solo_lo_que_paga_activa(),
-            **con_la_hucha,
+            **con_la_hucha, **extra,
         )
+        if traza is not None:
+            salida["libro_de_la_ronda"] = apuntar_la_ronda(
+                traza, acciones, ahora,
+                ruta=(Path(libro_ruta).parent / "libro_de_la_ronda.jsonl") if libro_ruta else None)
         if la_cartera_activa():
             salida["cartera"] = {"activa": True, "saldo": foto.get("saldo"),
                                  "en_plantilla": len(foto["plantilla"]),

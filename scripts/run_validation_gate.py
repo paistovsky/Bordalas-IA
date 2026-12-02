@@ -686,6 +686,12 @@ TESTS = [
     # Las primas medidas (24/11/2026): la cartera puja +6 % por debajo de
     # 1 M y +1 % en el resto (repeticion de 123 subastas). Apagado.
     "src.analysis.test_las_primas_medidas_v1",
+
+    # Cualquier subida y el libro de la ronda (02/12/2026, plan del
+    # patrimonio): por debajo de 3 M basta con que suba, sin comprar con
+    # el reset dentro de una ronda; y la ronda apunta que freno mordio a
+    # cada jugador. Apagados.
+    "src.analysis.test_cualquier_subida_v1",
 ]
 
 

@@ -392,6 +392,21 @@ LIBROS = (
         ),
     },
     {
+        "ruta": "data/trading/libro_de_la_ronda.jsonl",
+        "que_es": (
+            "Una linea por dia de mercado (y por cada vuelta en que la "
+            "ronda puja): el corte, el colchon, el hueco, lo disponible "
+            "y, por cada jugador del mercado, el freno que lo dejo "
+            "fuera o lo que se pujo."
+        ),
+        "por_que_no_se_reconstruye": (
+            "Lo que decidio la ronda en una vuelta depende de la caja, "
+            "las pujas vivas y el reloj de ese momento, que se pisan. "
+            "Repitiendo `decidir` a las 07:15 salian 17 pujas y solo "
+            "hubo 10: sin el freno de cada vuelta no se sabe por que."
+        ),
+    },
+    {
         "ruta": "data/intelligence/scout_accuracy_ledger.json",
         "que_es": (
             "Quien dijo que un precio subiria, y si acerto."

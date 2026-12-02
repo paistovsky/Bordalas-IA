@@ -98,6 +98,7 @@ data/
 !/data/trading/libro_de_escaparate.jsonl
 !/data/trading/libro_de_salidas.jsonl
 !/data/trading/libro_de_la_ventana.jsonl
+!/data/trading/libro_de_la_ronda.jsonl
 
 *.db
 *.sqlite
