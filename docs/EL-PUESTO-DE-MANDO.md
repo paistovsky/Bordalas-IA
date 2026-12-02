@@ -2,7 +2,7 @@
 
 **Si eres el Claude que acaba de despertarse: lee solo esto.**
 
-Actualizado: 01/12/2026, 21:20 de Madrid (rafaga de la noche del mar: J14 cobrada; segundos a 1 punto).
+Actualizado: 02/12/2026, 08:20 de Madrid (rafaga del mie, dia del adelantado: caja en verde).
 
 ## El mandato
 
@@ -351,6 +351,11 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
   Bordalas-IA-clean; no es lo mismo).
 
 ## Bitacora de despertares
+
+- **02/12 08:20 (rafaga del mie, dia de la J23 adelantada; leida tras la
+  vuelta de las 08:07).** Ciclos: verdes (#3343 a #3354). Saldo
+  **+5.398.249, 0 pujas**: la caja del adelantado (19:00) en verde con 5,4
+  M. Turno del chat del dueno a las 10:45 y el mio a las 10:52.
 
 - **01/12 21:20 (rafaga de la noche).** Ciclos: verdes (#3337 a #3344).
   **J14 cerrada y cobrada:** general Luismi 681, **nosotros 680**, Pollo
