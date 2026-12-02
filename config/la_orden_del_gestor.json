@@ -7,8 +7,8 @@
     {
       "player_id": 42610,
       "nombre": "Zabiri",
-      "puja": 12459900,
-      "por_que": "02/12 08:50, el gestor (supervision; orden del dueno del 02/11: Roberto sale cuando entre Fer Nino, Zabiri u otro delantero titular que de buenos puntos). Zabiri (Racing, DEL, 11.180.000, +220 k/dia, 117 pts en 14 = 8,36/partido, FF 95 %, Clave, apercibido) frente a Roberto 6,14 y Boye 6,5: +2,2 pts por jornada. Puja +11,4 %. EL RELOJ no deja pujar hasta despues del saque del adelantado (mie 19:00: a 10,8 h; desde la vuelta de las 19:07 la J15 queda a 49,9 h): a las 19:00 no hay puja viva y la J23 empieza con 5,4 M. Se resuelve el jue 03/12 07:00."
+      "puja": 13419900,
+      "por_que": "02/12 08:50, el gestor (supervision; orden del dueno del 02/11: Roberto sale cuando entre Fer Nino, Zabiri u otro delantero titular que de buenos puntos). Zabiri (Racing, DEL, 11.180.000, +220 k/dia, 117 pts en 14 = 8,36/partido, FF 95 %, Clave, apercibido) frente a Roberto 6,14 y Boye 6,5: +2,2 pts por jornada. 02/12 12:30: puja subida de 12.459.900 (+11,4 %) a 13.419.900 (+20,0 %): en las 16 subastas del Computer de jugadores de >5 M con dos o mas pujadores, el ganador pago mediana +13-15 % y en 6 de 16 mas del 20 % (con +11,4 % se habrian ganado 5 de 16; con +20 %, 10). EL RELOJ no deja pujar hasta despues del saque del adelantado (mie 19:00); desde la vuelta de las 19:07. Se resuelve el jue 03/12 07:00."
     }
   ],
   "no_pujar": [
@@ -27,7 +27,7 @@
   ],
   "vender_si_ficha": {
     "si_esta": 42610,
-    "por_que": "02/12 08:50, el gestor: si llega Zabiri (jue 03/12 07:00) se publican Roberto, Ramon y Marc Santos en la vuelta de las 07:15 y se cobran con la oferta del Computer del vie 04/12 07:03-07:15, 14 h antes de la J15 (vie 21:00). Suelos por debajo del minimo visto (139 ventas al Computer: minimo 0,942 del valor, mediana 1,023): saldo 5.398.249 + suelos 7.070.000 = 12.468.249 >= puja 12.459.900. Once 4-3-3: Remiro; Kike, Cabrera, Iglesias, Javi Rodriguez; Olasagasti, Ivan, Dani; Yamal, Zabiri, Boye. Si Zabiri no llega, esta linea no hace nada y se borra el jue a las 08:22.",
+    "por_que": "02/12 12:30, el gestor: si llega Zabiri (jue 03/12 07:00) se publican Roberto, Javi Rodriguez y Ramon en la vuelta de las 07:15 y se cobran con la oferta del Computer del vie 04/12 07:03-07:15, 14 h antes de la J15 (vie 21:00). Sale Javi (baja ~100 k/dia, J15 en el Camp Nou) en vez de Marc Santos (sube 50 k/dia, FF 90 %): once 4-3-3 Remiro; Kike, Cabrera, Iglesias, Marc Santos; Olasagasti, Ivan, Dani; Yamal, Zabiri, Boye (11 justos). Suelos por debajo del minimo visto (139 ventas al Computer: minimo 0,942 del valor): saldo 5.398.249 + suelos 8.600.000 = 13.998.249 >= puja 13.419.900 (margen 578.349 a suelo). Si Zabiri no llega, esta linea no hace nada y se borra el jue a las 08:22.",
     "jugadores": [
       {
         "player_id": 35678,
@@ -35,14 +35,14 @@
         "suelo": 6300000
       },
       {
+        "player_id": 33839,
+        "nombre": "Javi Rodríguez",
+        "suelo": 1850000
+      },
+      {
         "player_id": 41411,
         "nombre": "Ramón Enríquez",
         "suelo": 450000
-      },
-      {
-        "player_id": 42277,
-        "nombre": "Marc Santos",
-        "suelo": 320000
       }
     ]
   },

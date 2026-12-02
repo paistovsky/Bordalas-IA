@@ -2,7 +2,7 @@
 
 **Si eres el Claude que acaba de despertarse: lee solo esto.**
 
-Actualizado: 02/12/2026, 11:00 de Madrid (lab del mie: Pablo Garcia, lesionado, a Manzagool por +15,9 %).
+Actualizado: 02/12/2026, 12:35 de Madrid (puja por Zabiri subida a +20 %).
 
 ## El mandato
 
@@ -351,6 +351,21 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
   Bordalas-IA-clean; no es lo mismo).
 
 ## Bitacora de despertares
+
+- **02/12 12:35 (pregunta del dueno: «va a ser una puja competida»).**
+  **Puja por Zabiri subida a 13.419.900 (+20,0 %).** El +11,4 % era el
+  techo de la caja, no un calculo de ganar: en las 16 subastas del
+  Computer de jugadores de >5 M con dos o mas pujadores, el ganador pago
+  mediana +13-15 % y 6 de 16 mas del 20 % (con +11,4 % se habrian ganado 5;
+  con +20 %, 10). Para pagarlo, en `vender_si_ficha` sale **Javi
+  Rodriguez** (baja ~100 k/dia, J15 en el Camp Nou; suelo 1.850.000) en
+  vez de Marc Santos (sube 50 k/dia, FF 90 %): se quedan Roberto (suelo
+  6.300.000) y Ramon (450.000). Caja: 5.398.249 + suelos 8.600.000 =
+  13.998.249 >= la puja: **margen a suelo 578.349** (antes 8.349). Once si
+  llega: 4-3-3 Remiro; Kike, Cabrera, Iglesias, Marc Santos; Olasagasti,
+  Ivan, Dani; Yamal, Zabiri, Boye (11 justos). Reloj resimulado: NADA
+  hasta las 18:07, puja desde las 19:07, publica el jue 07:15, cobra el
+  vie 07:15.
 
 - **02/12 11:00 (lab del mie, corto; J23 adelantada a las 19:00).** La
   liga queda en «rollingLockout» (lun 22:09: jornada unica con bloqueo
