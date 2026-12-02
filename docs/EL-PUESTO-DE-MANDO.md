@@ -2,7 +2,7 @@
 
 **Si eres el Claude que acaba de despertarse: lee solo esto.**
 
-Actualizado: 02/12/2026, 19:20 de Madrid (parte diario: Fer Nino a no_pujar; Zabiri con un golpe en el tobillo, la puja sigue).
+Actualizado: 02/12/2026, 20:55 de Madrid (laboratorio de la noche: sin cambios en el tablon; la puja por Zabiri colocada).
 
 ## El mandato
 
@@ -351,6 +351,17 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
   Bordalas-IA-clean; no es lo mismo).
 
 ## Bitacora de despertares
+
+- **02/12 20:55 (laboratorio de la noche).** El rastreador no cambia (las
+  subastas se resuelven a las 07:00). Desde la manana, en el tablon solo la
+  venta de Pollo al Computer (459.700, 09:52) y el inicio de la J23: todos
+  los rivales la empezaron en positivo (Pollo 393.837). **La puja por
+  Zabiri esta colocada** (vuelta de las 19:07, 13.419.900, HTTP 200): +20 %
+  pasa la mediana ganadora de >=8 M (+14,7 %) y el p90 de Luismi (+17,5 %)
+  y Manzagool (+19,5 %); solo la supera Pollo en su p75-p90 (+22,5/+28,4 %;
+  caja 0,39 M, pero su puja maxima pasa de 30 M). Nuestras tacticas: la
+  cartera solo tiene a Marc Santos (protegido); ninguna compra hoy. Nada que
+  encender (miercoles).
 
 - **02/12 19:20 (parte diario, con esceptico).** Riesgo en la J15: Boye 50
   (pelea con Mariano), Dani 50 (FF lo pone en el banquillo), Javi DUDA (FF
