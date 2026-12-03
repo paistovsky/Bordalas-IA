@@ -2,7 +2,7 @@
 
 **Si eres el Claude que acaba de despertarse: lee solo esto.**
 
-Actualizado: 03/12/2026, 19:45 de Madrid (el calendario en el once, medido: solo pesa el rival top-3; el once de J15-J17 no cambia).
+Actualizado: 03/12/2026, 20:55 de Madrid (laboratorio de la noche: la J23 adelantada pagada; Luismi 57, Pollo 46, nosotros 17).
 
 ## El mandato
 
@@ -351,6 +351,18 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
   Bordalas-IA-clean; no es lo mismo).
 
 ## Bitacora de despertares
+
+- **03/12 20:55 (laboratorio de la noche).** Pagada la J23 adelantada
+  (roundFinished 17:04, `step: 1`): **Luismi 57, Pollo 46, nosotros 17**
+  (Remiro 2, Yamal 15 con Super Pica), Mex 11, Manzagool 6. Llevaban
+  jugadores del Real Madrid (0-4 en Anoeta), el Barca y el Atletico; solo
+  jugaban esos cuatro equipos y nosotros teniamos dos. La clasificacion de
+  Biwenger aun no lo suma (681/680/677): la J23 se cierra en febrero. Sin
+  subastas ni ventas desde la manana. Cajas: Luismi 16,56 M (Oyarzabal +
+  premio), Pollo -8,59 M (tiene que vender antes del vie 21:00), nosotros
+  5,91 M. Rastreador sin cambios de fondo. Nuestras tacticas: la rendija
+  con Boyomo viva (vie 07:00); cartera solo Marc Santos; caja de la J15
+  +4,41 M.
 
 - **03/12 19:45 (idea del dueno: «los que juegan fuera y contra grandes
   puntuan menos»; workflow de 3 con esceptico).** Medido con TODA la liga

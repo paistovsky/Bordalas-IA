@@ -15,7 +15,7 @@ Actualizado con el tablon hasta el 03/12/2026 07:07 (hora de Madrid, invierno). 
 
 | Manager | Pujas | Ganadas | % gana | Prima mediana | p90 | Por los que suben | Pujas >=8 M | Ultimos 14 dias (pujas / ganadas) |
 |---|---|---|---|---|---|---|---|---|
-| Luismi_Haz | 93 | 49 | 53 % | +1.9 % | +16.8 % | 93 % | 9 | 17 / 7 |
+| Luismi_Haz | 92 | 48 | 52 % | +1.8 % | +16.8 % | 93 % | 9 | 17 / 7 |
 | Pollo17 | 65 | 40 | 62 % | +5.4 % | +19.3 % | 91 % | 10 | 11 / 8 |
 | Pepe Bordalás | 32 | 17 | 53 % | +1.1 % | +12.8 % | 91 % | 1 | 9 / 5 |
 | Manzagool | 30 | 16 | 53 % | +14.2 % | +29.5 % | 100 % | 5 | 4 / 3 |
@@ -27,7 +27,7 @@ Actualizado con el tablon hasta el 03/12/2026 07:07 (hora de Madrid, invierno). 
 
 | Tramo | Pujas | Ganadas | Prima mediana | p75 | p90 | Prima cuando gana (mediana) |
 |---|---|---|---|---|---|---|
-| <1 M | 13 | 7 | +3.1 % | +8.8 % | +20.5 % | +6.6 % |
+| <1 M | 12 | 6 | +3.1 % | +13.3 % | +20.5 % | +8.8 % |
 | 1-3 M | 35 | 19 | +1.3 % | +9.6 % | +13.1 % | +1.3 % |
 | 3-8 M | 36 | 21 | +1.0 % | +7.0 % | +18.0 % | +0.7 % |
 | >=8 M | 9 | 2 | +7.5 % | +12.2 % | +18.3 % | +9.6 % |
