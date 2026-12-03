@@ -4420,3 +4420,4 @@
 {"dia":"2026-12-03","id":42748,"name":"Parrott","value":0,"price":1850000,"bid":0,"live_bid":0,"decision":"SIN_VALOR","intent":null,"seller":"COMPUTER"}
 {"dia":"2026-12-03","id":43261,"name":"Azón","value":0,"price":950000,"bid":0,"live_bid":0,"decision":"SIN_VALOR","intent":null,"seller":"COMPUTER"}
 {"dia":"2026-12-03","id":11196,"name":"Lemar","value":0,"price":3510000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":null,"seller":"MANAGER"}
+{"dia":"2026-12-03","id":41200,"name":"Gordon","value":12102597,"price":11900000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":"SPECULATION","seller":"MANAGER"}

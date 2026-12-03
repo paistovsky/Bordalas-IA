@@ -272523,5 +272523,24 @@
         ]
       }
     ]
+  },
+  {
+    "event_id": "2d8f4b8b8bdae71e1c9ff567",
+    "date": 1796280079,
+    "type": "transfer",
+    "fixed": false,
+    "title": "",
+    "author": null,
+    "content": [
+      {
+        "player": 1952,
+        "from": {
+          "id": 14145555,
+          "name": "Pollo17",
+          "icon": "icons/13.png"
+        },
+        "amount": 4425100
+      }
+    ]
   }
 ]
