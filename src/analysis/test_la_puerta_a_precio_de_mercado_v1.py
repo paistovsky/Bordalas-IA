@@ -135,6 +135,11 @@ def _correr(puerta: bool):
     entorno = {k: os.environ.get(k)
                for k in (ronda.ENV, ronda.ENV_PUERTA, "BORDALAS_LA_HUCHA")}
     viejos = (ronda.horas_a_la_jornada, ronda._puede_escribir, proxima.jornada_en_curso)
+    # CUALQUIER SUBIDA (03/12/2026): con su interruptor puesto (paso 0, o en
+    # produccion) la ronda mira el reset y la proxima ronda en el calendario
+    # real; sin calendario o con una ronda partida cerca dejaria de pujar y
+    # esta guardia, que mide la puerta, saldria roja: el reloj, fijo.
+    viejos_reloj = (ronda.el_reset_cae_en_ronda, ronda.la_proxima_ronda_es_partida)
     e = _Escritor()
     try:
         os.environ[ronda.ENV] = "1"
@@ -145,6 +150,8 @@ def _correr(puerta: bool):
             os.environ.pop(ronda.ENV_PUERTA, None)
         ronda.horas_a_la_jornada = lambda ahora: 100.0
         ronda._puede_escribir = lambda ahora: True
+        ronda.el_reset_cae_en_ronda = lambda ahora, calendario=None: False
+        ronda.la_proxima_ronda_es_partida = lambda ahora, calendario=None: False
         proxima.jornada_en_curso = lambda ahora, ruta=None: False
         with tempfile.TemporaryDirectory() as d:
             r = ronda.correr({"snapshot": _snapshot()}, 120,
@@ -155,6 +162,7 @@ def _correr(puerta: bool):
         return r, e
     finally:
         ronda.horas_a_la_jornada, ronda._puede_escribir, proxima.jornada_en_curso = viejos
+        ronda.el_reset_cae_en_ronda, ronda.la_proxima_ronda_es_partida = viejos_reloj
         for k, v in entorno.items():
             if v is None:
                 os.environ.pop(k, None)

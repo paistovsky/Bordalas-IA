@@ -321,6 +321,16 @@ def la_cartera_activa() -> bool:
 #          rivales compran sobre todo de sabado a lunes. En duda (None),
 #          no se puja. Vale para TODAS las compras de la ronda con el
 #          interruptor.
+#       3. SOLO CON CAJA (03/12, el esceptico del encendido acelerado):
+#          si la proxima ronda es PARTIDA (la J8 aplazada del mie 09/12) o
+#          falta menos de `HORAS_PRIMA` (64 h) para la proxima, la ronda
+#          solo puja lo que paga la caja: saldo - todas las pujas vivas -
+#          lo pujado en esta vuelta >= la puja. Asi lo comprado de sabado a
+#          lunes antes de un aplazado no hay que venderlo en las 43 h que
+#          quedan tras la jornada (el cierre no vende con una ronda en
+#          juego), y entre 40 y 64 h el cierre no vende para pagar pujas
+#          que podria retirar (el choque 1). Lejos de una ronda entera, el
+#          colchon de siempre. Sin saber si es partida, solo con caja.
 #     `la_subida_minima` no se toca: la usan la mejora y la subasta.
 #     Nace APAGADA.
 ENV_CUALQUIER_SUBIDA = "BORDALAS_CUALQUIER_SUBIDA"
@@ -364,6 +374,28 @@ def el_reset_cae_en_ronda(ahora, calendario=None):
                 if r.get("aparte") or (_int(r.get("partidos"), 0) or 0) < PARTIDOS_DE_UNA_RONDA:
                     return True
         return False
+    except Exception:                               # noqa: BLE001
+        return None
+
+
+def la_proxima_ronda_es_partida(ahora, calendario=None):
+    """
+    True si la proxima ronda que no ha empezado (la que pone el plazo de
+    la caja) es PARTIDA: de adelantados o aplazados (`aparte`, o con menos
+    de `PARTIDOS_DE_UNA_RONDA` partidos). False si es una ronda entera.
+    None si no se puede saber. Nunca lanza.
+    """
+    try:
+        from src.analysis.la_proxima_jornada import las_rondas
+
+        if not isinstance(ahora, datetime):
+            return None
+        rondas = las_rondas(calendario if calendario is not None else CALENDARIO)
+        futuras = sorted((r for r in rondas if r["inicio"] > ahora), key=lambda r: r["inicio"])
+        if not futuras:
+            return None
+        r = futuras[0]
+        return bool(r.get("aparte") or (_int(r.get("partidos"), 0) or 0) < PARTIDOS_DE_UNA_RONDA)
     except Exception:                               # noqa: BLE001
         return None
 
@@ -845,6 +877,7 @@ def decidir(
     cartera=False, de_managers=frozenset(), saldo=None,
     solo_lo_que_paga=False, hucha=None,
     cualquier_subida=False, reset_en_ronda=None, traza=None,
+    solo_con_caja=False,
 ) -> list:
     """Qué hace la ronda en esta vuelta. Pura.
 
@@ -877,6 +910,10 @@ def decidir(
                  sabe)
         traza    EL LIBRO DE LA RONDA (`ENV_LIBRO_DE_LA_RONDA`): un dict
                  que `decidir` rellena con lo que decide (solo anota)
+        solo_con_caja  con `cualquier_subida`: cada puja tiene que caber
+                 en saldo - todas las pujas vivas - lo pujado en esta
+                 vuelta (sin saldo, no se puja). Sin `cualquier_subida`,
+                 no cuenta
     """
 
     acciones = []
@@ -991,6 +1028,19 @@ def decidir(
         sube = _int(ficha.get("priceIncrement"), 0) or 0
         candidatos.append((sube / precio, pid, precio, sube))
 
+    # SOLO CON CAJA (03/12/2026): lo que paga la caja sin vender a nadie.
+    caja_libre = None
+    solo_con_caja = bool(solo_con_caja and cualquier_subida)
+    if solo_con_caja:
+        try:
+            caja_libre = None if _int(saldo) is None else _int(saldo) - sum(
+                _int((p or {}).get("amount"), 0) or 0 for p in (nuestras_pujas or {}).values()
+                if isinstance(p, dict))
+        except Exception:                           # noqa: BLE001
+            caja_libre = None
+        if anota:
+            _anotar(traza, solo_con_caja=True, caja_libre=caja_libre)
+
     tope = TOPE_POR_VIAJE
     for _, pid, precio, sube in sorted(candidatos, reverse=True):
         puja = la_puja(precio)
@@ -1015,6 +1065,9 @@ def decidir(
             continue
         if hueco is not None and hueco <= 0:
             break
+        if solo_con_caja and (caja_libre is None or caja_libre - puja < 0):
+            _anotar_freno(filas, pid, "SOLO_CON_CAJA", puja)
+            continue
         if colchon is not None:
             valor = _int((fichas.get(pid) or {}).get("price"), 0) or precio
             coste = puja - LIQUIDA_CARTERA * valor
@@ -1024,6 +1077,8 @@ def decidir(
             colchon -= coste
         expuesto += puja
         disponible -= puja
+        if solo_con_caja and caja_libre is not None:
+            caja_libre -= puja
         if libre_de_la_hucha is not None:
             libre_de_la_hucha -= puja
         if hueco is not None:
@@ -1129,11 +1184,17 @@ def correr(cycle, minutos_al_reset, escritor_factory=None,
         # CUALQUIER SUBIDA y EL LIBRO DE LA RONDA (02/12/2026): apagados,
         # ni se mira el reset ni se anota nada (lo de siempre).
         extra = {}
+        horas = horas_a_la_jornada(ahora)
         if cualquier_subida_activa():
             extra["cualquier_subida"] = True
             extra["reset_en_ronda"] = el_reset_cae_en_ronda(ahora)
+            partida = la_proxima_ronda_es_partida(ahora)
+            extra["solo_con_caja"] = (partida is not False or horas is None
+                                      or horas < HORAS_PRIMA)
             salida["cualquier_subida"] = {"activa": True,
-                                          "reset_en_ronda": extra["reset_en_ronda"]}
+                                          "reset_en_ronda": extra["reset_en_ronda"],
+                                          "proxima_partida": partida,
+                                          "solo_con_caja": extra["solo_con_caja"]}
         traza = {} if el_libro_de_la_ronda_activo() else None
         if traza is not None:
             extra["traza"] = traza
@@ -1143,7 +1204,7 @@ def correr(cycle, minutos_al_reset, escritor_factory=None,
             ofertas_del_computer=foto["ofertas_del_computer"],
             en_venta=foto["en_venta"], maximo_de_puja=foto["maximo_de_puja"],
             minutos_al_reset=minutos_al_reset,
-            horas_jornada=horas_a_la_jornada(ahora), libro=libro,
+            horas_jornada=horas, libro=libro,
             protegidos=protegidos(), puede_escribir=_puede_escribir(ahora),
             en_curso=jornada_en_curso(ahora, CALENDARIO),
             cartera=la_cartera_activa(), de_managers=frozenset(vendedores),

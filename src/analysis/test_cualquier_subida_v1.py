@@ -22,7 +22,9 @@ QUE SE COMPRUEBA
     6. La traza: el corte y el freno de cada jugador; `apuntar_la_ronda`
        escribe la primera vuelta del dia de mercado y las que pujan.
     7. `correr` con los dos encendidos escribe el libro al lado del de la
-       ronda; apagados, no.
+       ronda; apagados, no. La verja no escribe en el libro de verdad.
+    8. SOLO CON CAJA: con la proxima ronda partida o a menos de 64 h, cada
+       puja cabe en saldo - pujas vivas; `la_proxima_ronda_es_partida`.
     8. Con basura no lanza.
 """
 
@@ -310,8 +312,66 @@ def test_correr_con_y_sin_el_libro():
             r = R.correr({"snapshot": snapshot}, 600, libro_ruta=ruta, ahora=ahora)
             assert r["libro_de_la_ronda"] is True, r
             assert r["cualquier_subida"]["activa"] is True
+            # SOLO CON CAJA, con el reloj fijo (la verja corre con y sin el
+            # calendario de verdad): proxima partida -> solo con caja;
+            # entera y a 100 h -> el colchon; entera a 50 h -> solo con caja;
+            # sin saberlo -> solo con caja.
+            viejos = (R.la_proxima_ronda_es_partida, R.horas_a_la_jornada)
+            try:
+                for partida, horas, esperado in ((True, 100.0, True), (False, 100.0, False),
+                                                 (False, 50.0, True), (None, 100.0, True),
+                                                 (False, None, True)):
+                    R.la_proxima_ronda_es_partida = lambda ahora, calendario=None, p=partida: p
+                    R.horas_a_la_jornada = lambda ahora, ruta=None, h=horas: h
+                    r = R.correr({"snapshot": snapshot}, 600, libro_ruta=ruta, ahora=ahora)
+                    assert r["cualquier_subida"]["solo_con_caja"] is esperado, (partida, horas, r)
+            finally:
+                R.la_proxima_ronda_es_partida, R.horas_a_la_jornada = viejos
             fila = json.loads(libro.read_text().splitlines()[-1])
             assert fila["dia"] == "2026-10-13" and fila["corte"], fila
+
+
+def test_solo_con_caja():
+    # Saldo 2,5 M y una puja viva de 1,0 M: caja libre 1,5 M. Con
+    # cualquier subida, los candidatos son 6 (2,0 M), 1 (1,5 M) y 2 (600 k);
+    # solo con caja se pujan los que caben por orden de subida/precio.
+    vivas = {99: {"amount": 1_000_000, "offer_id": 1}}
+    t = {}
+    a = _decidir(cualquier_subida=True, reset_en_ronda=False, solo_con_caja=True,
+                 saldo=2_500_000, nuestras_pujas=vivas, traza=t)
+    pujas = {x["player_id"]: x["importe"] for x in a if x["accion"] == "PUJAR"}
+    assert sum(pujas.values()) <= 1_500_000, pujas
+    assert pujas, a
+    frenos = {f["id"]: f["freno"] for f in t["mercado"]}
+    assert "SOLO_CON_CAJA" in frenos.values(), frenos
+    assert t["solo_con_caja"] is True and t["caja_libre"] == 1_500_000
+    # Sin el modo, el colchon de siempre deja pujar mas.
+    b = _decidir(cualquier_subida=True, reset_en_ronda=False, saldo=2_500_000,
+                 nuestras_pujas=vivas)
+    assert sum(x["importe"] for x in b if x["accion"] == "PUJAR") > sum(pujas.values())
+    # Sin saldo, nada.
+    assert _pujados(_decidir(cualquier_subida=True, reset_en_ronda=False,
+                             solo_con_caja=True, saldo=None)) == []
+    # Con la caja en rojo, nada.
+    assert _pujados(_decidir(cualquier_subida=True, reset_en_ronda=False,
+                             solo_con_caja=True, saldo=-1)) == []
+    # Sin cualquier subida, solo_con_caja no cuenta (lo de siempre).
+    assert _decidir(solo_con_caja=True) == _decidir()
+
+
+def test_la_proxima_ronda_es_partida():
+    # Martes 20/10: la proxima es el aplazado de la J6 (1 partido): partida.
+    assert R.la_proxima_ronda_es_partida(_utc(2026, 10, 20, 5, 15), CAL) is True
+    # Sabado 17/10, con la J9 jugandose: la proxima es el aplazado: partida.
+    assert R.la_proxima_ronda_es_partida(_utc(2026, 10, 17, 9, 0), CAL) is True
+    # Jueves 22/10: la proxima es la J10 entera.
+    assert R.la_proxima_ronda_es_partida(_utc(2026, 10, 22, 5, 15), CAL) is False
+    # Martes 13/10: la J9 entera.
+    assert R.la_proxima_ronda_es_partida(_utc(2026, 10, 13, 15, 0), CAL) is False
+    # Sin rondas por delante o con basura: no se sabe.
+    assert R.la_proxima_ronda_es_partida(_utc(2027, 1, 1, 0, 0), CAL) is None
+    assert R.la_proxima_ronda_es_partida(None, CAL) is None
+    assert R.la_proxima_ronda_es_partida(_utc(2026, 10, 13, 15, 0), {}) is None
 
 
 def test_la_verja_no_escribe_en_el_libro_de_verdad():
