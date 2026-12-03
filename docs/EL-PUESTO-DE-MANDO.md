@@ -2,7 +2,7 @@
 
 **Si eres el Claude que acaba de despertarse: lee solo esto.**
 
-Actualizado: 03/12/2026, 11:20 de Madrid (laboratorio de la manana; revision adversarial del encendido en marcha).
+Actualizado: 03/12/2026, 11:45 de Madrid (se enciende EL_LIBRO_DE_LA_RONDA por orden del dueno: acelerar; CUALQUIER_SUBIDA espera).
 
 ## El mandato
 
@@ -351,6 +351,28 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
   Bordalas-IA-clean; no es lo mismo).
 
 ## Bitacora de despertares
+
+- **03/12 11:45 (acelerar: orden del dueno, «hay que acelerarlo y ponerlo
+  en funcionamiento ASAP»).** Revision adversarial (workflow de 4: cuando
+  mira Biwenger la caja, semana simulada, laboratorio de la mejora y
+  esceptico). **1) Biwenger mira la caja al primer partido** en las rondas
+  enteras: 29 casos de rojo a mitad de ronda entera (Luismi 6, Pollo 7,
+  nosotros 7 con el saldo real de la API) y todos cobraron; el unico
+  castigo es la J6 de Luismi (ronda partida, rojo al primer partido).
+  `rollingLockout` aun sin probar: el pago de la J15 (mar 08/12 ~17:05) lo
+  dira. **2) Se enciende HOY `BORDALAS_EL_LIBRO_DE_LA_RONDA`** (solo anota;
+  la fuga de la verja ya arreglada en 4ce56551; --con verde en 3.11 y 3.13;
+  ensayo #50). **3) `CUALQUIER_SUBIDA` ESPERA:** encendido ya, lo de sabado
+  a lunes habria que venderlo antes de la J8 aplazada (mie 20:00, ronda
+  partida: el precedente es la J6 de Luismi) con solo Ramon fuera del once;
+  la mejora puede ademas dejar -1 M a 64 h; y la ronda puja entre 40 y 64 h
+  y el cierre vende para pagar pujas que podria retirar (choque 1). El
+  esceptico acepta adelantarla al **sabado** solo en version «solo con
+  caja» cerca de una ronda partida o a menos de 64 h, con el test de la
+  puerta arreglado. **4) Laboratorio de la mejora:** vender primero al que
+  baja vale poco aqui (~+0,5 M hasta mayo; 1 caso en 7 semanas); elegir al
+  que sube ya lo hace SOLO_SI_SUBE. Correccion: la mejora es el 29 % del
+  volumen, no el 65 % (la orden, el 37 %).
 
 - **03/12 11:20 (laboratorio de la manana).** Desde anoche: **Luismi vende a
   Oyarzabal al Computer a las 05:22 (11.135.700; comprado el 30/10 por
