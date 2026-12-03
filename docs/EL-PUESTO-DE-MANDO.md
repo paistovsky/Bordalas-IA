@@ -2,7 +2,7 @@
 
 **Si eres el Claude que acaba de despertarse: lee solo esto.**
 
-Actualizado: 03/12/2026, 20:55 de Madrid (laboratorio de la noche: la J23 adelantada pagada; Luismi 57, Pollo 46, nosotros 17).
+Actualizado: 03/12/2026, 21:20 de Madrid (rafaga de la noche del jue: YAMAL LESIONADO hasta despues de Navidad; adelantado 17 pts).
 
 ## El mandato
 
@@ -351,6 +351,18 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
   Bordalas-IA-clean; no es lo mismo).
 
 ## Bitacora de despertares
+
+- **03/12 21:20 (rafaga de la noche).** Ciclos verdes (#3383 a #3390).
+  **Dos golpes:** (1) **Yamal lesionado hasta despues de Navidad** (parte de
+  las 19:08); el once de la J15 sale 5-3-2 con Marc Santos. (2) J23
+  adelantada: **nosotros 17**, Luismi 57, Pollo 46: la general se nos
+  escapa unos 40 puntos. Saldo **5.908.249** (+510.000 del adelantado),
+  puja viva Boyomo 1.493.924: +4.414.325 para la J15. **Debate para el
+  dueno:** con ~4,4 M libres y sin Yamal 4-5 jornadas, el dinero solo sirve
+  si acaba en puntos: un delantero titular que juegue ya vale mas que la
+  caja quieta. Yamal NO se vende (regla del dueno). Lo planteo al chat del
+  dueno; la compra la decide la mejora del once o una `fichar`, no yo esta
+  noche (jueves). Turno del gestor de la J15 en pie (vie 12:52).
 
 - **03/12 20:55 (laboratorio de la noche).** Pagada la J23 adelantada
   (roundFinished 17:04, `step: 1`): **Luismi 57, Pollo 46, nosotros 17**
