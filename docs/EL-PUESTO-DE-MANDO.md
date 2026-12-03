@@ -2,7 +2,7 @@
 
 **Si eres el Claude que acaba de despertarse: lee solo esto.**
 
-Actualizado: 02/12/2026, 21:20 de Madrid (rafaga de la noche del mie: puja por Zabiri colocada tras el saque del adelantado).
+Actualizado: 03/12/2026, 08:20 de Madrid (rafaga del jue: Zabiri PERDIDO; caja de la J15 en verde).
 
 ## El mandato
 
@@ -351,6 +351,15 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
   Bordalas-IA-clean; no es lo mismo).
 
 ## Bitacora de despertares
+
+- **03/12 08:20 (rafaga del jue, leida tras la vuelta de las 08:07).**
+  Ciclos: verdes (#3366 a #3377). **Zabiri PERDIDO**: se lo llevo otro por
+  14.787.000 (nuestra puja 13.419.900, +20 %). Roberto, Javi Rodriguez y
+  Ramon se quedan (el `vender_si_ficha` solo actua si Zabiri es nuestro).
+  Saldo 5.398.249; puja nueva por **Boyomo 1.493.924** (vie 07:00): saldo -
+  pujas = **+3.904.325**. La J15 (vie 15:00) en verde sin vender nada.
+  Queda la linea `fichar` de Zabiri en la orden: la limpia su chat. Turno
+  del gestor de la J15 en pie (vie 12:52).
 
 - **02/12 21:20 (rafaga de la noche).** Ciclos: verdes (#3360 a #3367).
   **Puja por Zabiri colocada a las 19:12** (13.419.900), despues del saque
