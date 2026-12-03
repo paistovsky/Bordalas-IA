@@ -45,6 +45,33 @@ Ventanas de la J12 (vie 06/11 21:00): la mejora y la orden con venta
 emparejada pujan hasta la vuelta del jue 05/11 04:50 (40 h). Despues, solo
 lo que pague la caja entera.
 
+## 03/12/2026, 19:05 de Madrid (J15 vie 04/12 21:00; YAMAL LESIONADO hasta despues de Navidad)
+
+Datos de Pepe (vuelta de las 18:07) y FF (18:40-19:00); 3 lectores, recambio,
+«que hace Pepe solo» y un esceptico. 13 en plantilla. Saldo **5.908.249**
+(+510.000: el premio de la J23 adelantada); puja viva de la rendija por
+Boyomo (1.493.924, vie 07:00): saldo - pujas **+4.414.325**.
+- **YAMAL LESIONADO 0**: parte oficial del Barca (03/12 14:42), biceps
+  femoral del muslo derecho; vuelve a entrenar despues del paron navideno.
+  Se pierde J15 (Celta), J16 (Malaga) y J17 (Real Sociedad). **Biwenger aun
+  'ok'** y el monitor lo deja en el once (vara Dios, KEEP_LINEUP): si no lo
+  marca antes de la vuelta del vie 20:07, el dueno pone a mano el 5-3-2
+  entre el final de esa vuelta y las 20:45, sin vuelta extra despues.
+- POR: Remiro TITULAR 90 (sab 18:30 en Villarreal; Matarazzo lo respalda).
+- DEF: Kike 95 e Iglesias 95 (apercibido, lo dice su entrenador) TITULARES
+  (suplentes en la Copa de hoy); Cabrera 90 TITULAR (vie 21:00); Javi
+  Rodriguez TITULAR 75 (FF 80; sube); Marc Santos TITULAR 90 (sab 16:15).
+- MED: Olasagasti 90 e Ivan 80 TITULARES; Dani DUDA 50; Ramon SUPLENTE 40.
+- DEL: Roberto 80 TITULAR; **Boye TITULAR 70** (sube: FF 50 -> 70 a las
+  17:28, con Toni Martinez en la previa).
+- Boyomo (puja de la rendija): TITULAR 70 (dom 14:00 con el Elche).
+**Once para la J15 sin Yamal: 5-3-2** Remiro; Kike, Iglesias, Cabrera,
+Javi, Marc Santos; Olasagasti, Ivan, Dani; Roberto, Boye (~45,5 esperados,
++3,2 sobre el 4-3-3 con Yamal a 0). Si Boye NO esta convocado: 5-4-1 con
+Ramon. **No se ficha:** Fer Nino (4,44 M, FF 70, baja 30 dias) no cabe con
+Boyomo viva y resta frente a Marc; Soler (4,79 M) pasa el tope de la R1.
+**Hecho:** el aviso del vie 20:12 (comprobar el once y avisar al dueno).
+
 ## 02/12/2026, 19:15 de Madrid (J23 adelantada en juego HOY; J15 vie 04/12 21:00)
 
 Datos de Pepe (vuelta de las 18:07) y FF (paginas de hoy, 18:40-19:00); 3
@@ -353,15 +380,3 @@ Banquillo: Zubeldia 70 (dom 16:15, en Santander), Logan Costa 50. Remiro
 la Real, sigue negociando) se resuelve el sab 07:00. Caja 4.768.624 (1,19 M
 con Remiro). **Hecho: nada** (Pepe elige Ramon sobre un 4-3-3 con Zubeldia;
 la diferencia es pequena).
-
-## 19/11/2026, 18:45 de Madrid (J13: MANANA vie 20/11 21:00; caja 15:00)
-
-Datos de Pepe (vuelta de las 18:07) y la lista de lesionados de FF: ninguno
-de los 13 en ella. Once de Pepe hoy, 3-4-3: Gulacsi 90; Iglesias 95, Kike
-95, Chust 90; Olasagasti 80, **Ivan 60 (baja de 70: duda)**, Dani Lorenzo
-70, **Ramon 50 (duda)**; Yamal 95, Boye 90, Roberto 80. Banquillo:
-Zubeldia 70 (titular en el panel; fuera por «puntua menos que Chust» en un
-3-4-3) y Logan Costa 50. **A mirar en el cierre de manana (12:45):** si Ivan
-o Ramon siguen en duda con el once probable de FF, un 4-3-3 con Zubeldia
-puede valer mas que un medio al 50 %. Saldo 4.518.624, sin pujas: la J13
-empieza en positivo. **Hecho: nada.**

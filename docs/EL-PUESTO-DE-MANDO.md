@@ -2,7 +2,7 @@
 
 **Si eres el Claude que acaba de despertarse: lee solo esto.**
 
-Actualizado: 03/12/2026, 15:05 de Madrid (estudio de puntos perdidos J1-J14: la J8 abierta pone a Pollo delante; un medio titular es la palanca).
+Actualizado: 03/12/2026, 19:05 de Madrid (YAMAL LESIONADO hasta despues de Navidad; el once de la J15 a mano si Biwenger no lo marca).
 
 ## El mandato
 
@@ -351,6 +351,16 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
   Bordalas-IA-clean; no es lo mismo).
 
 ## Bitacora de despertares
+
+- **03/12 19:05 (parte: YAMAL LESIONADO).** Parte oficial del Barca (14:42):
+  biceps femoral; no vuelve hasta despues de Navidad (J15, J16 y J17). FF
+  0 %, Biwenger aun 'ok': **el monitor lo deja en el once** (vara Dios,
+  KEEP_LINEUP en todas las vueltas de hoy). Nadie lo vende (el parte lo
+  excluye por nombre; `proteger`). Once de la J15: 5-3-2 con Marc Santos;
+  si Biwenger no lo marca antes del vie 20:07, el dueno lo pone a mano tras
+  esa vuelta y antes de las 20:45 (aviso del vie 20:12). Sin fichajes (el
+  esceptico: Fer Nino no cabe y resta; Soler pasa el tope). Saldo 5.908.249
+  (+510.000 de la J23 adelantada).
 
 - **03/12 15:05 (estudio de puntos perdidos, J1-J14; workflow de 3 con
   esceptico).** Puntos de cada jugador de la API de Biwenger (sistema 5,
