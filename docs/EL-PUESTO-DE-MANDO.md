@@ -2,7 +2,7 @@
 
 **Si eres el Claude que acaba de despertarse: lee solo esto.**
 
-Actualizado: 03/12/2026, 08:40 de Madrid (supervision: Zabiri perdido con Pollo; orden limpia; J15 en verde).
+Actualizado: 03/12/2026, 11:20 de Madrid (laboratorio de la manana; revision adversarial del encendido en marcha).
 
 ## El mandato
 
@@ -351,6 +351,19 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
   Bordalas-IA-clean; no es lo mismo).
 
 ## Bitacora de despertares
+
+- **03/12 11:20 (laboratorio de la manana).** Desde anoche: **Luismi vende a
+  Oyarzabal al Computer a las 05:22 (11.135.700; comprado el 30/10 por
+  10.541.000: +5,6 % en 34 dias, aun subia +30 k)**, horas antes de que se
+  resolviera Zabiri (pujo 13.231.000): hizo caja ANTES de saber si ganaba.
+  **Pollo gana a Zabiri (14.787.000, +32 %)** y vende a Cancelo (4.425.100);
+  queda en **-9,97 M** de caja con la J15 el vie 21:00: tiene que vender ~10
+  M antes. Patrimonio: Pollo 133,8 M (-2,6 M desde ayer: el +32 % se paga),
+  Luismi 123,3 M, nosotros 71,4 M. Rastreador sin cambios desde las 08:35.
+  Nuestras tacticas: cartera solo con Marc Santos (protegido); rendija:
+  puja por Boyomo (1.493.924, vie 07:00); caja de la J15 +3,9 M. Lo que se
+  aplica: el encendido acelerado de EL_LIBRO_DE_LA_RONDA y CUALQUIER_SUBIDA
+  (freno solo en rondas partidas), con su revision adversarial en marcha.
 
 - **03/12 08:40 (supervision de la manana).** **Zabiri: Pollo17 14.787.000
   (+32,3 %)**; nosotros 13.419.900 (+20 %), segundos; Luismi 13.231.000
