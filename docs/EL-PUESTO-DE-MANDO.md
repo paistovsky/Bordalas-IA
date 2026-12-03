@@ -2,7 +2,7 @@
 
 **Si eres el Claude que acaba de despertarse: lee solo esto.**
 
-Actualizado: 03/12/2026, 12:20 de Madrid (EL_LIBRO_DE_LA_RONDA encendido y escribiendo; CUALQUIER_SUBIDA solo con caja, lista para el sabado).
+Actualizado: 03/12/2026, 14:20 de Madrid (rafaga de la tarde del jue: verde con EL_LIBRO_DE_LA_RONDA).
 
 ## El mandato
 
@@ -351,6 +351,15 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
   Bordalas-IA-clean; no es lo mismo).
 
 ## Bitacora de despertares
+
+- **03/12 14:20 (rafaga de la tarde).** Ciclos verdes (#3377 a #3383),
+  las tres ultimas con EL_LIBRO_DE_LA_RONDA encendido (chat del dueno,
+  bad8360, 11:45; solo anota, por orden del dueno de acelerar). **Nota del
+  gestor (debate, no lo toco):** es un encendido en jueves, contra la
+  regla de «nada se enciende jue/vie»; lo acepto porque solo escribe un
+  libro y lo pidio el dueno, pero el de CUALQUIER_SUBIDA debe esperar al
+  sabado como dice su chat. Saldo 5.398.249 - Boyomo 1.493.924 =
+  +3.904.325 para la J15.
 
 - **03/12 12:20 (el libro, comprobado; la palanca, lista).** Primera vuelta
   con `EL_LIBRO_DE_LA_RONDA` (12:07, #47092789420): verde; una linea del dia
