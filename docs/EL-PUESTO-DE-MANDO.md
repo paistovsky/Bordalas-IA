@@ -2,7 +2,7 @@
 
 **Si eres el Claude que acaba de despertarse: lee solo esto.**
 
-Actualizado: 03/12/2026, 08:20 de Madrid (rafaga del jue: Zabiri PERDIDO; caja de la J15 en verde).
+Actualizado: 03/12/2026, 08:40 de Madrid (supervision: Zabiri perdido con Pollo; orden limpia; J15 en verde).
 
 ## El mandato
 
@@ -351,6 +351,21 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
   Bordalas-IA-clean; no es lo mismo).
 
 ## Bitacora de despertares
+
+- **03/12 08:40 (supervision de la manana).** **Zabiri: Pollo17 14.787.000
+  (+32,3 %)**; nosotros 13.419.900 (+20 %), segundos; Luismi 13.231.000
+  (+18,3 %). Pollo vendio a 1952 al Computer a las 07:41 (4.425.100) para
+  pagarlo. El rastreador lo confirma: el riesgo era Pollo (su p90 de >=8 M
+  era +28,4 %; esta vez +32 %). **Orden limpia:** fuera `fichar` de Zabiri y
+  su `vender_si_ficha` (Roberto, Javi y Ramon se quedan); Fer Nino fuera de
+  `no_pujar`; **Marc Santos sigue en `proteger` hasta la J15** por otro
+  motivo: unico defensa de recambio con Javi en DUDA (quitar el mar 08/12).
+  `validar` None. Pepe solo: la rendija puja 1.493.924 por **Boyomo**
+  (Osasuna, DEF, FF 70 %, fuera de la Copa para la liga; se resuelve el vie
+  07:00). Caja de la J15: 5.398.249 - 1.493.924 = **+3.904.325**, sin
+  vender nada. Mercado de hoy: ningun objetivo de la lista (Fer Nino no
+  mejora); Soler (MED, 4,79 M, 9 dias bajando, FF sin dato para la J15) no
+  cabe en la caja libre: no se ficha. J23 adelantada: Remiro +2, Yamal +14.
 
 - **03/12 08:20 (rafaga del jue, leida tras la vuelta de las 08:07).**
   Ciclos: verdes (#3366 a #3377). **Zabiri PERDIDO**: se lo llevo otro por
