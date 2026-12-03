@@ -378,6 +378,11 @@ QUE_HACE = {
         "jornada partida (adelantados o aplazados); en una jornada entera, si. Y "
         "si la proxima jornada es partida o falta menos de 64 h, solo compra lo "
         "que paga la caja, sin contar con vender.",
+    "BORDALAS_LA_VEDA_DEL_APLAZADO":
+        "Entre el final de una jornada y el aplazado de una jornada anterior (la J8 "
+        "del miercoles 09/12), Pepe no guarda el once: en esa jornada aun puntua "
+        "un jugador nuestro ya vendido (Unai Lopez) y un once nuevo podria "
+        "quitarlo. Cuando acaba el aplazado, se guarda el de la siguiente.",
     "BORDALAS_EL_LIBRO_DE_LA_RONDA":
         "La cartera apunta, una vez al dia y cada vez que puja, que freno dejo "
         "fuera a cada jugador del mercado (o cuanto se pujo). Solo anota: sirve "

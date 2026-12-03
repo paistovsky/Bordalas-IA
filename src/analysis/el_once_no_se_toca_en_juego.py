@@ -46,6 +46,28 @@ QUE NO HACE
     ni el mercado: solo el once del monitor viejo.
 
     Nace APAGADO: `ENV`.
+
+LA VEDA DEL APLAZADO (03/12/2026, estudio de puntos perdidos J1-J14)
+
+    La J8 sigue abierta hasta el Rayo-Athletic del mie 09/12 20:00, y
+    nuestro once de la J8 lleva a Unai Lopez (Rayo, ya vendido): en las
+    partes aplazadas de la J1 y la J6 los vendidos puntuaron con el once de
+    la parte principal (Yeray 2, Manu Sanchez 3, Oriol Rey 3). Pero el
+    21/11 un once guardado a mitad de la J13 se aplico a la J13, y la liga
+    puso el 01/12 `rollingLockout`: si entre el final de la J15 y el
+    aplazado Biwenger toma el aplazado como «la proxima ronda», un once
+    guardado el martes podria cambiar el hueco de Unai por alguien que no
+    juega ese partido.
+
+    Con `ENV_VEDA`: el once NO se guarda si la proxima ronda que no ha
+    empezado es un APLAZADO de una jornada anterior (una ronda partida
+    -`aparte` o con menos de `PARTIDOS_DE_UNA_RONDA` partidos- cuya
+    jornada es menor que la de la ultima ronda ENTERA ya terminada). Asi,
+    del final de la J15 (lun ~24:00) al final del Rayo-Athletic (mie
+    ~23:00) no se toca; despues, el once de la J16 se guarda como siempre
+    (la J16 empieza el vie 11/12 21:00). Un ADELANTADO (la J23 del 02/12:
+    jornada mayor que la ultima jugada) no veda: ahi si hay que poner el
+    once. Sin calendario, no veda (como arriba). Nace APAGADA.
 """
 
 import os
@@ -61,6 +83,55 @@ def activo() -> bool:
         return str(os.environ.get(ENV, "")).strip().lower() in ENCENDIDO
     except Exception:                               # noqa: BLE001
         return False
+
+
+ENV_VEDA = "BORDALAS_LA_VEDA_DEL_APLAZADO"
+PARTIDOS_DE_UNA_RONDA = 5       # menos, o aparte: una ronda partida (como en la rotacion)
+
+
+def la_veda_activa() -> bool:
+    try:
+        return str(os.environ.get(ENV_VEDA, "")).strip().lower() in ENCENDIDO
+    except Exception:                               # noqa: BLE001
+        return False
+
+
+def en_veda(ahora=None, calendario=None):
+    """
+    El aplazado que veda el once ahora, como «J8 aplazada (09/12 20:00)»,
+    o None si no hay veda o no se sabe. Veda: no hay ronda en juego y la
+    proxima ronda que no ha empezado es partida y de una jornada MENOR que
+    la de la ultima ronda entera ya terminada. No lee el interruptor.
+    Nunca lanza.
+    """
+
+    try:
+        from src.analysis.la_proxima_jornada import MARGEN_FINAL, las_rondas, _ahora
+
+        ahora = _ahora(datetime.now(timezone.utc) if ahora is None else ahora)
+        rondas = las_rondas(calendario)
+        if not rondas:
+            return None
+        if any(r["inicio"] <= ahora <= r["fin"] + MARGEN_FINAL for r in rondas):
+            return None
+
+        def partida(r):
+            return bool(r.get("aparte") or (int(r.get("partidos") or 0) < PARTIDOS_DE_UNA_RONDA))
+
+        jugadas = [int(r["jornada"]) for r in rondas
+                   if r["fin"] + MARGEN_FINAL < ahora and not partida(r)
+                   and r.get("jornada") is not None]
+        futuras = sorted((r for r in rondas if r["inicio"] > ahora), key=lambda r: r["inicio"])
+        if not jugadas or not futuras:
+            return None
+        proxima = futuras[0]
+        if proxima.get("jornada") is None or not partida(proxima):
+            return None
+        if int(proxima["jornada"]) >= max(jugadas):
+            return None
+        return f"J{proxima['jornada']} aplazada ({proxima['inicio']:%d/%m %H:%M})"
+    except Exception:                               # noqa: BLE001
+        return None
 
 
 def en_juego(ahora=None, calendario=None):
@@ -86,17 +157,25 @@ def en_juego(ahora=None, calendario=None):
 def por_que_no_se_guarda(ahora=None, calendario=None):
     """
     None si el once se puede guardar. Si no (interruptor encendido y una
-    ronda en juego), el motivo. Nunca lanza.
+    ronda en juego, o la veda del aplazado encendida y en veda), el
+    motivo. Nunca lanza.
     """
 
     try:
-        if not activo():
-            return None
-        ronda = en_juego(ahora, calendario)
-        if not ronda:
-            return None
-        return (f"EL_ONCE_NO_SE_TOCA_EN_JUEGO: la {ronda} se esta jugando; "
-                "el once guardado ahora valdria para los partidos que quedan "
-                "de esa ronda. Se guarda al terminar.")
+        if activo():
+            ronda = en_juego(ahora, calendario)
+            if ronda:
+                return (f"EL_ONCE_NO_SE_TOCA_EN_JUEGO: la {ronda} se esta jugando; "
+                        "el once guardado ahora valdria para los partidos que quedan "
+                        "de esa ronda. Se guarda al terminar.")
+        # LA VEDA DEL APLAZADO (03/12/2026): con su interruptor.
+        if la_veda_activa():
+            aplazado = en_veda(ahora, calendario)
+            if aplazado:
+                return (f"LA_VEDA_DEL_APLAZADO: la proxima ronda es la {aplazado}, de "
+                        "una jornada ya empezada; un once guardado ahora podria "
+                        "cambiar los huecos que quedan por jugar en ella. Se guarda "
+                        "cuando acabe.")
+        return None
     except Exception:                               # noqa: BLE001
         return None

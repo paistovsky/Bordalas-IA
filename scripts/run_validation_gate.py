@@ -692,6 +692,11 @@ TESTS = [
     # el reset dentro de una ronda; y la ronda apunta que freno mordio a
     # cada jugador. Apagados.
     "src.analysis.test_cualquier_subida_v1",
+
+    # La veda del aplazado (03/12/2026, estudio de puntos perdidos): entre
+    # el final de una jornada y el aplazado de una anterior no se guarda el
+    # once (la J8: Unai Lopez, vendido, aun puntua). Apagada.
+    "src.analysis.test_la_veda_del_aplazado_v1",
 ]
 
 
