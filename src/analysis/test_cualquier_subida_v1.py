@@ -314,6 +314,26 @@ def test_correr_con_y_sin_el_libro():
             assert fila["dia"] == "2026-10-13" and fila["corte"], fila
 
 
+def test_la_verja_no_escribe_en_el_libro_de_verdad():
+    """La verja corre en cada vuelta con los interruptores de produccion y
+    sus pruebas llaman a `correr` con fotos vacias y sin `libro_ruta`: el
+    libro de verdad no se toca (03/12/2026)."""
+    claves = {"BORDALAS_LA_RONDA_DE_LA_MANANA": "1", R.ENV_CARTERA: "1", R.ENV_PUERTA: None,
+              ENV_SUBIDA: "1", ENV_LIBRO: "1"}
+    viejo = R.LIBRO_DE_LA_RONDA
+    with tempfile.TemporaryDirectory() as d:
+        R.LIBRO_DE_LA_RONDA = Path(d) / "libro_de_la_ronda.jsonl"
+        try:
+            with _Entorno(**claves):
+                for cycle in ({"snapshot": None}, None, {"snapshot": {"catalog": 7}},
+                              {"snapshot": {"league": {"user": {"id": 77}}}}):
+                    r = R.correr(cycle, 10)
+                    assert not r.get("libro_de_la_ronda"), r
+            assert not R.LIBRO_DE_LA_RONDA.exists()
+        finally:
+            R.LIBRO_DE_LA_RONDA = viejo
+
+
 def test_con_basura_no_lanza():
     assert _pujados(_decidir(traza="x")) == [6]
     assert _pujados(_decidir(traza=[])) == [6]

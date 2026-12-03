@@ -1151,8 +1151,17 @@ def correr(cycle, minutos_al_reset, escritor_factory=None,
             solo_lo_que_paga=la_ronda_solo_lo_que_paga_activa(),
             **con_la_hucha, **extra,
         )
+        # Solo con una foto fiable (la misma regla que `limpiar_el_libro`:
+        # `yo` conocido, plantilla con alguien y las ofertas del mercado
+        # leidas). La verja corre en cada vuelta de produccion con los
+        # interruptores puestos, y sus pruebas llaman a `correr` con fotos
+        # vacias y sin `libro_ruta`: sin esto, cada hora apuntaban una
+        # linea de mentira en el libro de verdad, y como solo se apunta la
+        # primera vuelta del dia, tapaban la de la vuelta real (03/12).
         if traza is not None:
-            salida["libro_de_la_ronda"] = apuntar_la_ronda(
+            fiable = (yo is not None and bool(foto.get("plantilla"))
+                      and isinstance((snapshot.get("market") or {}).get("offers"), list))
+            salida["libro_de_la_ronda"] = fiable and apuntar_la_ronda(
                 traza, acciones, ahora,
                 ruta=(Path(libro_ruta).parent / "libro_de_la_ronda.jsonl") if libro_ruta else None)
         if la_cartera_activa():
