@@ -634,6 +634,17 @@ jobs:
       # paso 0 en el arbol final. Marcha atras: quitar esta linea.
       BORDALAS_LAS_PRIMAS_MEDIDAS: "1"
 
+      # ENCENDIDO 03/12 11:50 — BORDALAS_EL_LIBRO_DE_LA_RONDA (orden del dueno:
+      # «acelerarlo y ponerlo en funcionamiento ASAP»; jueves con su permiso).
+      # Solo anota: la ronda escribe en data/trading/libro_de_la_ronda.jsonl, la
+      # primera vuelta de cada dia de mercado y cada vuelta que puja, el freno
+      # que dejo fuera a cada jugador del mercado (o la puja). Ninguna decision
+      # lo lee. Solo con una foto fiable (la verja de cada vuelta no escribe).
+      # Revision adversarial (workflow de 4) ENCENDER; --con verde en 3.11 y
+      # 3.13 con el calendario real; ensayo #50; paso 0 en el arbol final.
+      # Marcha atras: quitar esta linea.
+      BORDALAS_EL_LIBRO_DE_LA_RONDA: "1"
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
