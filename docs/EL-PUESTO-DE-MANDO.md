@@ -2,7 +2,7 @@
 
 **Si eres el Claude que acaba de despertarse: lee solo esto.**
 
-Actualizado: 03/12/2026, 19:05 de Madrid (YAMAL LESIONADO hasta despues de Navidad; el once de la J15 a mano si Biwenger no lo marca).
+Actualizado: 03/12/2026, 19:45 de Madrid (el calendario en el once, medido: solo pesa el rival top-3; el once de J15-J17 no cambia).
 
 ## El mandato
 
@@ -351,6 +351,22 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
   Bordalas-IA-clean; no es lo mismo).
 
 ## Bitacora de despertares
+
+- **03/12 19:45 (idea del dueno: «los que juegan fuera y contra grandes
+  puntuan menos»; workflow de 3 con esceptico).** Medido con TODA la liga
+  (552 jugadores, 4.329 actuaciones, sistema 5 + Super Pica, cada jugador
+  contra su propia media): **contra Barca, Madrid y Atletico** los de campo
+  puntuan menos (DEF x0,65, MED x0,85, DEL x0,75; aguanta en las dos mitades
+  y con datos solo anteriores; el Betis NO: x1,00). **Casa/fuera no sirve
+  para decidir** (acierta el 51 %) y al portero no se le ajusta. Prueba de
+  decision: el ajuste top-3 acierta el 60 % y gana +0,9 por cambio; los
+  factores actuales de Pepe (sede + top-6 + valor), el 54 % (no
+  significativo). **El once de J15, J16 y J17 no cambia:** 5-3-2 con Javi
+  tambien en el Camp Nou (2,46 frente a 0,98 de Ramon). Pepe NO usa el
+  calendario en el once (`BORDALAS_EL_CALENDARIO_EN_EL_ONCE` apagado, y con
+  factores que no aguantan). Se rehace con solo top-3 (DEF 0,65 / MED 0,85 /
+  DEL 0,75, portero 1,0) y se enciende antes de la J18 (03/01, primera
+  jornada en que pesa: Espanyol-Barca, Cabrera y Roberto).
 
 - **03/12 19:05 (parte: YAMAL LESIONADO).** Parte oficial del Barca (14:42):
   biceps femoral; no vuelve hasta despues de Navidad (J15, J16 y J17). FF
