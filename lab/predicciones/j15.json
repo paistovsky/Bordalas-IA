@@ -1,0 +1,38 @@
+{
+ "jornada": 15,
+ "foto": "2026-12-03T17:13:28",
+ "pred": {
+  "Luismi_Haz": {
+   "vara": 50.97,
+   "calibrada": 72.06
+  },
+  "Pepe Bordalás": {
+   "vara": 40.45,
+   "calibrada": 53.82
+  },
+  "Pollo17": {
+   "vara": 54.41,
+   "calibrada": 74.49
+  },
+  "Manzagool": {
+   "vara": 51.26,
+   "calibrada": 68.92
+  },
+  "Mex": {
+   "vara": 37.07,
+   "calibrada": 53.85
+  },
+  "DiosMande a Rodri al Palancas": {
+   "vara": 0,
+   "calibrada": 0
+  },
+  "Prinzipote": {
+   "vara": 32.19,
+   "calibrada": 46.18
+  },
+  "Alvaro Retamosa Sanguino": {
+   "vara": 27.56,
+   "calibrada": 41.84
+  }
+ }
+}

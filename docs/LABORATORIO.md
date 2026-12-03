@@ -69,6 +69,27 @@ bot completo, siempre que lo DEMUESTRE con datos.
 (el laboratorio los apunta aqui, el mas reciente arriba: fecha, hipotesis,
 datos y n, resultado, veredicto)
 
+### E140 · 03/12/2026 17:14 de Madrid · Prediccion con fecha para la J15 (se juzga cuando se pague)
+
+Turno corto, en modo ahorro. Cuarta vez del mismo ensayo (E86, E112 y E126), apuntado la vispera de la J15.
+
+**Datos:** la foto del ciclo de las 17:13 de hoy (artefacto 15748196087).
+**Codigo:** `lab/predicciones/jornada.py --apuntar 15`. Queda en `lab/predicciones/j15.json`.
+
+    mejor once de cada manager   vara (pts/p x FF)   calibrada (E79)
+    Pollo17                           54,4               74,5
+    Manzagool                         51,3               68,9
+    Luismi_Haz                        51,0               72,1
+    Pepe                              40,5               53,8
+    Mex                               37,1               53,9
+    Prinzipote                        32,2               46,2
+    Alvaro R.                         27,6               41,8
+    DiosMande                      (sin once valido, la cuarta vez)
+
+**Ojo:** Pepe sale 14 puntos por debajo de Pollo con la vara, el peor hueco de las cuatro jornadas apuntadas. Cuadra con lo que dice hoy el puesto de mando: falta un medio titular, y esa es la palanca. Si la vara vuelve a ordenar bien, como en la J14, Pepe perdera puntos contra Pollo esta jornada.
+
+**Lo que espero:** la calibrada, cerca del total real (90-115 %), y la vara, por debajo (~75 %). Se juzga con `--juzgar 15` cuando se pague.
+
 ### E139 · 03/12/2026 11:14 de Madrid · Sin experimento (modo ahorro)
 
 Turno minimo: el modo ahorro del dueño sigue en vigor. La prediccion de la J15 se apunta esta tarde a las 17:13, la vispera. La J8 sigue sin cerrar en los libros. No he aprendido nada nuevo.
