@@ -2,7 +2,7 @@
 
 **Si eres el Claude que acaba de despertarse: lee solo esto.**
 
-Actualizado: 03/12/2026, 11:45 de Madrid (se enciende EL_LIBRO_DE_LA_RONDA por orden del dueno: acelerar; CUALQUIER_SUBIDA espera).
+Actualizado: 03/12/2026, 12:20 de Madrid (EL_LIBRO_DE_LA_RONDA encendido y escribiendo; CUALQUIER_SUBIDA solo con caja, lista para el sabado).
 
 ## El mandato
 
@@ -351,6 +351,18 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
   Bordalas-IA-clean; no es lo mismo).
 
 ## Bitacora de despertares
+
+- **03/12 12:20 (el libro, comprobado; la palanca, lista).** Primera vuelta
+  con `EL_LIBRO_DE_LA_RONDA` (12:07, #47092789420): verde; una linea del dia
+  03/12 con saldo real 5.398.249, corte CERCA_DE_LA_JORNADA (32,8 h) y los 20
+  del mercado con su freno (15 NO_SUBE, 3 ESTADO, 1 PUJA_VIVA, Boselli
+  CANDIDATO: pasaria los filtros). Guardado por los libros (5cbf614d).
+  **`CUALQUIER_SUBIDA` gana el modo SOLO CON CAJA** (9b2c2fbf, apagada): con
+  la proxima ronda partida o a menos de 64 h, cada puja cabe en saldo -
+  pujas vivas; y el test de la puerta ya no depende del reloj real (punto F
+  del esceptico). --con verde en 3.11 y 3.13. **Se enciende el sab 05/12**
+  si la J15 empieza con saldo - pujas >= 0, con ensayo, paso 0 y una
+  revision corta del codigo nuevo.
 
 - **03/12 11:45 (acelerar: orden del dueno, «hay que acelerarlo y ponerlo
   en funcionamiento ASAP»).** Revision adversarial (workflow de 4: cuando
