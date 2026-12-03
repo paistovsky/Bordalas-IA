@@ -2,7 +2,7 @@
 
 **Si eres el Claude que acaba de despertarse: lee solo esto.**
 
-Actualizado: 03/12/2026, 14:20 de Madrid (rafaga de la tarde del jue: verde con EL_LIBRO_DE_LA_RONDA).
+Actualizado: 03/12/2026, 15:05 de Madrid (estudio de puntos perdidos J1-J14: la J8 abierta pone a Pollo delante; un medio titular es la palanca).
 
 ## El mandato
 
@@ -351,6 +351,27 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
   Bordalas-IA-clean; no es lo mismo).
 
 ## Bitacora de despertares
+
+- **03/12 15:05 (estudio de puntos perdidos, J1-J14; workflow de 3 con
+  esceptico).** Puntos de cada jugador de la API de Biwenger (sistema 5,
+  AS+SofaScore; **la Super Pica suma**: +14 para nosotros), cuadrados al
+  punto con el tablon en las 16 partes pagadas. **1) La J8 sigue abierta**
+  hasta el Rayo-Athletic (mie 09/12 20:00): provisional Pollo 74, nosotros
+  44 (Unai Lopez, ya vendido, puede sumar: los vendidos puntuaron en las
+  partes aplazadas de la J1 y la J6). Al cerrarla, **Pollo ~751, nosotros
+  ~724**; lo de Luismi depende de su J8 (empezo en -57.812, como su J4, que
+  cobro). **2) Nuestros onces ya sacan casi todo** lo que da la plantilla:
+  680 de 740 a toro pasado, pero solo 4-5 previsibles. **La diferencia es
+  la calidad de las plazas 4-11, sobre todo el medio** (4,0 por plaza; Luismi
+  6,8 con medios de 10,5 M). **Reglas que aguantan:** R1 un medio titular
+  (FF >=80, >=4 pts/partido, <=4 M; +1,5/jornada; a la lista de objetivos,
+  solo con caja hasta el mie 22:00); R2 un recambio sano por linea (Marc
+  Santos protegido tambien para la J16); R3 nadie guarda once entre el final
+  de la J15 y el del Rayo-Athletic (Unai) - a construir; R4 el viernes de
+  20:05 a 20:45, el once oficial del primer partido (Boye) - vuelta extra a
+  mano si hace falta. **Descartadas:** segundo portero (0 ceros de portero
+  en J1-J14), equipos grandes (a igual precio no puntuan mas), cambiar el
+  dibujo o el factor de linea (-4 en J10-J14).
 
 - **03/12 14:20 (rafaga de la tarde).** Ciclos verdes (#3377 a #3383),
   las tres ultimas con EL_LIBRO_DE_LA_RONDA encendido (chat del dueno,
