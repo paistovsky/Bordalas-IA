@@ -310,16 +310,21 @@ def la_cartera_activa() -> bool:
 #          que suba (`priceIncrement` > 0). De 3 M para arriba, la
 #          subida minima de siempre. Todo lo demas igual: estado ok,
 #          juega, tope, colchon, hueco, 40 h, primas.
-#       2. EL RESET EN RONDA (el esceptico del riesgo): no se puja si el
-#          reset de las 07:00 que resuelve la puja cae dentro de una
-#          ronda en juego (aplazados incluidos), la misma guardia que la
-#          rotacion. Con `rollingLockout` (01/12) no se sabe cuando mira
-#          Biwenger la caja; 51 de 108 pujas del libro de pujas se
-#          resolvieron con una ronda en juego. En duda (None), no se puja.
-#          Vale para TODAS las compras de la ronda con el interruptor.
+#       2. EL RESET EN RONDA PARTIDA (el esceptico del riesgo, 02/12;
+#          acotada el 03/12): no se puja si el reset de las 07:00 que
+#          resuelve la puja cae dentro de una ronda PARTIDA en juego
+#          (adelantados o aplazados): la liga las juega con
+#          `rollingLockout` (01/12) y no se sabe cuando mira Biwenger la
+#          caja. En una ronda ENTERA si se puja, como siempre: Biwenger
+#          mira la caja al primer partido, 51 de 108 pujas del libro de
+#          pujas se resolvieron con una ronda en juego sin castigo, y los
+#          rivales compran sobre todo de sabado a lunes. En duda (None),
+#          no se puja. Vale para TODAS las compras de la ronda con el
+#          interruptor.
 #     `la_subida_minima` no se toca: la usan la mejora y la subasta.
 #     Nace APAGADA.
 ENV_CUALQUIER_SUBIDA = "BORDALAS_CUALQUIER_SUBIDA"
+PARTIDOS_DE_UNA_RONDA = 5       # menos, o aparte: una ronda partida (como en la rotacion)
 
 
 def cualquier_subida_activa() -> bool:
@@ -333,18 +338,32 @@ def cualquier_subida_activa() -> bool:
 def el_reset_cae_en_ronda(ahora, calendario=None):
     """
     True si el proximo reset de las 07:00 de Madrid (el que resuelve una
-    puja de ahora) cae dentro de una ronda en juego (`jornada_en_curso`:
-    del primer partido a 3 h despues del ultimo, aplazados incluidos);
-    False si no. None si no se puede saber. Nunca lanza.
+    puja de ahora) cae dentro de una ronda PARTIDA en juego: una de
+    adelantados o aplazados (`aparte`, o con menos de
+    `PARTIDOS_DE_UNA_RONDA` partidos), del primer partido a 3 h despues
+    del ultimo. Son las que la liga juega con `rollingLockout` (01/12) y
+    no sabemos cuando mira Biwenger la caja. False si cae fuera de ronda o
+    dentro de una ronda ENTERA (03/12/2026: ahi Biwenger mira la caja al
+    primer partido; los rivales cierran en rojo a mitad de ronda sin
+    castigo -Luismi 77 de 93 dias- y es cuando mas compran: el 60 % de los
+    viajes de Luismi se compran de sabado a lunes). None si no se puede
+    saber. Nunca lanza.
     """
     try:
         from src.actions.la_rotacion import los_resets
-        from src.analysis.la_proxima_jornada import jornada_en_curso
+        from src.analysis.la_proxima_jornada import MARGEN_FINAL, las_rondas
 
         if not isinstance(ahora, datetime):
             return None
         _, proximo = los_resets(ahora)
-        return bool(jornada_en_curso(proximo, calendario if calendario is not None else CALENDARIO))
+        rondas = las_rondas(calendario if calendario is not None else CALENDARIO)
+        if not rondas:
+            return None
+        for r in rondas:
+            if r["inicio"] <= proximo <= r["fin"] + MARGEN_FINAL:
+                if r.get("aparte") or (_int(r.get("partidos"), 0) or 0) < PARTIDOS_DE_UNA_RONDA:
+                    return True
+        return False
     except Exception:                               # noqa: BLE001
         return None
 
@@ -853,8 +872,9 @@ def decidir(
         cualquier_subida  CUALQUIER SUBIDA (`ENV_CUALQUIER_SUBIDA`): por
                  debajo de `TOPE_POR_VIAJE` basta con que suba, y no se
                  compra si `reset_en_ronda` no es False
-        reset_en_ronda  el reset que resuelve la puja cae en una ronda en
-                 juego (`el_reset_cae_en_ronda`; None: no se sabe)
+        reset_en_ronda  el reset que resuelve la puja cae en una ronda
+                 partida en juego (`el_reset_cae_en_ronda`; None: no se
+                 sabe)
         traza    EL LIBRO DE LA RONDA (`ENV_LIBRO_DE_LA_RONDA`): un dict
                  que `decidir` rellena con lo que decide (solo anota)
     """
@@ -922,7 +942,7 @@ def decidir(
     # CUALQUIER SUBIDA: el reset que resuelve la puja, fuera de una ronda
     # en juego (en duda, no se compra).
     if cualquier_subida and reset_en_ronda is not False:
-        return _cortar("RESET_EN_RONDA" if reset_en_ronda else "RESET_SIN_SABER")
+        return _cortar("RESET_EN_RONDA_PARTIDA" if reset_en_ronda else "RESET_SIN_SABER")
 
     # LA CARTERA: como mucho `MAXIMO_EN_PLANTILLA` entre plantilla y pujas,
     # y EL COLCHÓN: saldo - todas las pujas vivas + lo que daría vender ya

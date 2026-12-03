@@ -13,10 +13,12 @@ QUE SE COMPRUEBA
     3. Encendido y con el reset fuera de ronda: ese se puja. De 3 M para
        arriba, la subida minima de siempre. Lo que no sube, no esta ok o
        no juega, fuera igual.
-    4. Encendido y con el reset dentro de una ronda (o sin saberlo): no
-       se puja nada; vender, igual.
-    5. `el_reset_cae_en_ronda` con un calendario de mentira (la J9 del
-       viernes al lunes y un aplazado el miercoles).
+    4. Encendido y con el reset dentro de una ronda partida (o sin
+       saberlo): no se puja nada; vender, igual.
+    5. `el_reset_cae_en_ronda` con un calendario de mentira: dentro de una
+       ronda ENTERA (la J9 del viernes al lunes) se puja; dentro de una
+       PARTIDA (la J11 de dos partidos) no; un aplazado que acaba antes
+       del reset, tampoco frena.
     6. La traza: el corte y el freno de cada jugador; `apuntar_la_ronda`
        escribe la primera vuelta del dia de mercado y las que pujan.
     7. `correr` con los dos encendidos escribe el libro al lado del de la
@@ -172,19 +174,29 @@ def _p(j, casa, fuera, cuando):
     return {"matchday": j, "home": f"Equipo {casa}", "away": f"Equipo {fuera}", "kickoff": cuando}
 
 
-# La J9 del viernes 16/10 21:00 al lunes 19/10 21:00; el aplazado de la J6
-# el miercoles 21/10 a las 20:00; la J10 del 23/10 al 26/10.
+# La J9 (entera, 5 partidos) del viernes 16/10 21:00 al lunes 19/10 21:00;
+# el aplazado de la J6 el miercoles 21/10 a las 20:00; la J10 (entera) del
+# 23/10 al 26/10; y una ronda PARTIDA de la J11 (2 partidos) del sabado
+# 31/10 20:00 al domingo 01/11 12:00.
 CAL = {"matchdays": [
     {"matchday": 9, "matches": [
         _p(9, 7, 1, "2026-10-16T21:00:00+02:00"),
+        _p(9, 8, 9, "2026-10-17T16:00:00+02:00"),
+        _p(9, 2, 10, "2026-10-17T18:30:00+02:00"),
         _p(9, 3, 4, "2026-10-18T14:00:00+02:00"),
         _p(9, 5, 6, "2026-10-19T21:00:00+02:00"),
     ]},
     {"matchday": 6, "matches": [_p(6, 11, 12, "2026-10-21T20:00:00+02:00")]},
     {"matchday": 10, "matches": [
         _p(10, 7, 8, "2026-10-23T21:00:00+02:00"),
+        _p(10, 9, 10, "2026-10-24T16:00:00+02:00"),
+        _p(10, 1, 2, "2026-10-24T18:30:00+02:00"),
         _p(10, 3, 4, "2026-10-25T14:00:00+01:00"),
         _p(10, 5, 6, "2026-10-26T21:00:00+01:00"),
+    ]},
+    {"matchday": 11, "matches": [
+        _p(11, 1, 2, "2026-10-31T20:00:00+01:00"),
+        _p(11, 3, 4, "2026-11-01T12:00:00+01:00"),
     ]},
 ]}
 
@@ -196,16 +208,21 @@ def _utc(*a):
 def test_el_reset_cae_en_ronda():
     # Martes 13/10 por la tarde: el reset del miercoles, sin ronda.
     assert R.el_reset_cae_en_ronda(_utc(2026, 10, 13, 15, 0), CAL) is False
-    # Viernes 16/10 por la tarde: el reset del sabado cae en la J9.
-    assert R.el_reset_cae_en_ronda(_utc(2026, 10, 16, 15, 0), CAL) is True
-    # Domingo 18/10: el reset del lunes, en la J9 (acaba el lunes 21:00).
-    assert R.el_reset_cae_en_ronda(_utc(2026, 10, 18, 15, 0), CAL) is True
+    # Viernes 16/10 por la tarde: el reset del sabado cae en la J9, que es
+    # una ronda ENTERA: se puja (Biwenger mira la caja al primer partido).
+    assert R.el_reset_cae_en_ronda(_utc(2026, 10, 16, 15, 0), CAL) is False
+    # Domingo 18/10: el reset del lunes, tambien en la J9 entera.
+    assert R.el_reset_cae_en_ronda(_utc(2026, 10, 18, 15, 0), CAL) is False
     # Lunes 19/10 a las 07:15: el reset del martes, ya fuera.
     assert R.el_reset_cae_en_ronda(_utc(2026, 10, 19, 5, 15), CAL) is False
     # Miercoles 21/10 por la noche (aplazado jugandose): el reset del
     # jueves 07:00 cae despues de las 3 h de margen, fuera.
     assert R.el_reset_cae_en_ronda(_utc(2026, 10, 21, 21, 0), CAL) is False
-    # Basura: no se sabe.
+    # Sabado 31/10 por la tarde: el reset del domingo cae en la ronda
+    # PARTIDA de la J11 (2 partidos): no se puja.
+    assert R.el_reset_cae_en_ronda(_utc(2026, 10, 31, 15, 0), CAL) is True
+    # Sin calendario o con basura: no se sabe.
+    assert R.el_reset_cae_en_ronda(_utc(2026, 10, 13, 15, 0), {}) is None
     assert R.el_reset_cae_en_ronda(None, CAL) is None
     assert R.el_reset_cae_en_ronda("x", CAL) is None
 
@@ -228,7 +245,7 @@ def test_la_traza():
     assert {f["id"]: f["freno"] for f in t["mercado"]}[6] == "CANDIDATO"
     t = {}
     _decidir(cualquier_subida=True, reset_en_ronda=True, traza=t)
-    assert t["corte"] == "RESET_EN_RONDA"
+    assert t["corte"] == "RESET_EN_RONDA_PARTIDA"
     t = {}
     _decidir(saldo=-9_000_000, traza=t)
     assert t["corte"] == "COLCHON_AGOTADO" and t["colchon"] <= 0

@@ -374,8 +374,8 @@ QUE_HACE = {
         "La cartera puja por cualquier jugador de menos de 3 M que suba, no solo "
         "por los que suben un minimo por tramo: es el tramo donde la liga gana "
         "dinero y los rivales se llevaron 32 de 40. De 3 M para arriba, como "
-        "siempre. Y no compra si el reset que resuelve la puja cae con una "
-        "jornada en juego.",
+        "siempre. Y no compra si el reset que resuelve la puja cae dentro de una "
+        "jornada partida (adelantados o aplazados); en una jornada entera, si.",
     "BORDALAS_EL_LIBRO_DE_LA_RONDA":
         "La cartera apunta, una vez al dia y cada vez que puja, que freno dejo "
         "fuera a cada jugador del mercado (o cuanto se pujo). Solo anota: sirve "
