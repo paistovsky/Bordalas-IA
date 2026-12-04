@@ -2,7 +2,7 @@
 
 **Si eres el Claude que acaba de despertarse: lee solo esto.**
 
-Actualizado: 04/12/2026, 14:20 de Madrid (rafaga de la tarde del vie: caja de la J15 en verde a 40 min del plazo).
+Actualizado: 04/12/2026, 20:20 de Madrid (FALLO: la vuelta de las 20:07 saco a Cabrera, titular confirmado; el dueno lo devuelve a mano).
 
 ## El mandato
 
@@ -351,6 +351,20 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
   Bordalas-IA-clean; no es lo mismo).
 
 ## Bitacora de despertares
+
+- **04/12 20:20 (segunda mirada de la J15: FALLO DE PEPE).** Acta oficial del
+  Alaves-Espanyol (FF): Boye 100, Roberto 100 y **Cabrera titular**. Pero la
+  vuelta de las 20:07 (#47404925984) **guardo un 4-4-2 sin Cabrera y con
+  Ramon**: en el status.json de esa vuelta Cabrera sale con
+  starter_probability None, consenso null y weekly_expected_value None (el
+  tablero de FF, actualizado a las 19:12 UTC con las alineaciones
+  confirmadas, no lo casa: en las confirmadas sale como «Leandro Cabrera»?),
+  y sin dato el monitor lo trata como fuera. **Se pide al dueno el 5-3-2 a
+  mano antes de las 20:45** (Remiro; Kike, Cabrera, Iglesias, Javi, Marc
+  Santos; Olasagasti, Ivan, Dani; Roberto, Boye). **A ARREGLAR (no hoy):** un
+  jugador sin dato del tablero en la ultima vuelta antes del cierre no puede
+  caer del once (usar el ultimo dato bueno, o no tocar a un titular sin
+  dato); investigar el casado de nombres de FF con alineacion confirmada.
 
 - **04/12 14:20 (rafaga de la tarde; J15 hoy).** Ciclos verdes (#3403 a
   #3406). Saldo 5.908.249 - Tarrega 2.209.543 = +3.698.706 a 40 min del
