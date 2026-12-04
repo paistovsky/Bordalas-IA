@@ -45,6 +45,29 @@ Ventanas de la J12 (vie 06/11 21:00): la mejora y la orden con venta
 emparejada pujan hasta la vuelta del jue 05/11 04:50 (40 h). Despues, solo
 lo que pague la caja entera.
 
+## 04/12/2026, 19:00 de Madrid (J15 HOY 21:00; Yamal lesionado)
+
+Datos de Pepe (vuelta de las 18:07) y FF (18:40); 3 lectores y un esceptico.
+Saldo 5.908.249; puja de la rendija por Tarrega (Valencia, DEF, 2.209.543,
+sab 07:00): saldo - pujas **+3.698.706**. Once guardado por Pepe: **5-3-2**
+sin Yamal (Biwenger ya 'injured').
+- POR: Remiro TITULAR 90 (sab 18:30 en Villarreal; convocado).
+- DEF: Kike 95 e Iglesias 95 (apercibido) TITULARES (lun 21:00; reservados
+  en la Copa); Cabrera TITULAR 90 (HOY 21:00; 6 de 6 periodicos); Javi
+  Rodriguez TITULAR 75 (sab 21:00 en el Camp Nou; convocado); Marc Santos
+  TITULAR 90 (sab 16:15; convocado).
+- MED: Olasagasti 90 e Ivan 80 TITULARES (convocados); **Dani DUDA 40** (baja:
+  jugo 90' en la Copa con los suplentes); Ramon SUPLENTE 40.
+- DEL: Roberto TITULAR 85 y **Boye TITULAR 75** (HOY 21:00; convocado; la
+  prensa los pone a los dos); Yamal LESIONADO 0.
+- Tarrega (puja): TITULAR 85 (dom 18:30 en Getafe).
+**El esceptico: el 5-3-2 es el mejor** (4-4-2 con Ramon empata o pierde por
+poco; 5-4-1 pierde 0,5-0,8). **Hecho: nada.** A las 20:12, con el acta del
+Alaves-Espanyol: Boye/Roberto suplentes -> no se toca; fuera del acta ->
+5-4-1 con Ramon; Cabrera suplente o fuera -> 4-4-2 con Ramon. Para la J16:
+Iglesias apercibido (una amarilla el lunes y fuera); el umbral de Javi
+frente a Ramon esta entre el 38 y el 67 % segun el modelo (no el 31 %).
+
 ## 03/12/2026, 19:05 de Madrid (J15 vie 04/12 21:00; YAMAL LESIONADO hasta despues de Navidad)
 
 Datos de Pepe (vuelta de las 18:07) y FF (18:40-19:00); 3 lectores, recambio,
@@ -362,21 +385,3 @@ pero **la regla de la casa: el once no se toca con la jornada empezada**
 (y desde hoy lo impide tambien EL_ONCE_NO_SE_TOCA_EN_JUEGO). **Hecho: nada.**
 Para la J14 (vie 27/11): el medio es el punto flojo (Ramon 50, Ivan 60,
 Dani 70, todos bajando); mirar recambio en el mercado el mar 24.
-
-## 20/11/2026, 18:45 de Madrid (J13: HOY 21:00; cierre 20:45)
-
-Datos de Pepe (vuelta de las 18:07) y FF (paginas de equipo de hoy).
-Ninguno en la lista de lesionados. Once 3-4-3, 11 «ok»:
-- POR Gulacsi 90 (dom 14:00, en el Camp Nou).
-- DEF Iglesias 95, Kike 95 (sab 18:30, derbi con el Betis); Chust 90 (lun
-  21:00, en Levante).
-- MED Olasagasti 80 (lun 21:00); **Ivan 60** (dom 16:15, Racing-Real;
-  FF 60 %); Dani Lorenzo 70 (dom 18:30, en Osasuna); **Ramon 50** (dom
-  18:30; FF 18/11: «se incorpora al grupo»; sigue al 50 %).
-- DEL Yamal 95 (dom 14:00); Boye 90 (sab 14:00); Roberto 70 (HOY 21:00,
-  Athletic-Espanyol; once oficial ~20:00).
-Banquillo: Zubeldia 70 (dom 16:15, en Santander), Logan Costa 50. Remiro
-(puja viva, 3.579.900; FF 95 %; rechazo la primera oferta de renovacion de
-la Real, sigue negociando) se resuelve el sab 07:00. Caja 4.768.624 (1,19 M
-con Remiro). **Hecho: nada** (Pepe elige Ramon sobre un 4-3-3 con Zubeldia;
-la diferencia es pequena).
