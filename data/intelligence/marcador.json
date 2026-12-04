@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-04T20:13:25.818141",
+  "updated_at": "2026-12-04T21:13:25.765269",
   "jornadas": {
     "4899": {
       "round_id": 4899,
@@ -3881,6 +3881,259 @@
             26271,
             35678,
             12494
+          ]
+        }
+      }
+    },
+    "4913": {
+      "round_id": 4913,
+      "clave": "RONDA_EN_JUEGO",
+      "ronda_de_biwenger": 4921,
+      "escritura": 2,
+      "visto": "2026-12-04T21:13:25.765269",
+      "datos_de": "2026-12-04T21:12:25.223949+00:00",
+      "escrito_en": "2026-12-04T21:13:25.765269",
+      "clasificacion": [
+        {
+          "user_id": 14156489,
+          "name": "Luismi_Haz",
+          "points": 738
+        },
+        {
+          "user_id": 14145555,
+          "name": "Pollo17",
+          "points": 723
+        },
+        {
+          "user_id": 14175949,
+          "name": "Pepe Bordalás",
+          "points": 697
+        },
+        {
+          "user_id": 14176382,
+          "name": "Manzagool",
+          "points": 592
+        },
+        {
+          "user_id": 14178736,
+          "name": "Mex",
+          "points": 571
+        },
+        {
+          "user_id": 14151726,
+          "name": "DiosMande a Rodri al Palancas",
+          "points": 514
+        },
+        {
+          "user_id": 14154203,
+          "name": "Prinzipote",
+          "points": 509
+        },
+        {
+          "user_id": 14456960,
+          "name": "Alvaro Retamosa Sanguino",
+          "points": 433
+        }
+      ],
+      "mi_user_id": 14175949,
+      "mi_once": {
+        "formation": "4-4-2",
+        "players": [
+          7003,
+          28115,
+          23840,
+          33839,
+          42277,
+          29661,
+          12403,
+          41418,
+          41411,
+          12494,
+          35678
+        ],
+        "guardado": "2026-12-04T19:13:06+00:00",
+        "regla": "PRIMERA_VISTA",
+        "visto_en": "2026-12-04T21:12:25.223949+00:00"
+      },
+      "once_editable": {
+        "formation": "4-4-2",
+        "players": [
+          7003,
+          28115,
+          23840,
+          33839,
+          42277,
+          29661,
+          12403,
+          41418,
+          41411,
+          12494,
+          35678
+        ],
+        "guardado": "2026-12-04T19:13:06+00:00",
+        "visto_en": "2026-12-04T21:12:25.223949+00:00"
+      },
+      "plantilla": [
+        {
+          "id": 7003,
+          "name": "Remiro",
+          "position": 1
+        },
+        {
+          "id": 11800,
+          "name": "Cabrera",
+          "position": 2
+        },
+        {
+          "id": 12403,
+          "name": "Iván Martín",
+          "position": 3
+        },
+        {
+          "id": 12494,
+          "name": "Boyé",
+          "position": 4
+        },
+        {
+          "id": 23840,
+          "name": "Juan Iglesias",
+          "position": 2
+        },
+        {
+          "id": 26271,
+          "name": "Yamal",
+          "position": 4
+        },
+        {
+          "id": 28115,
+          "name": "Kike Salas",
+          "position": 2
+        },
+        {
+          "id": 29661,
+          "name": "Olasagasti",
+          "position": 3
+        },
+        {
+          "id": 33839,
+          "name": "Javi Rodríguez",
+          "position": 2
+        },
+        {
+          "id": 35678,
+          "name": "Roberto Fernández",
+          "position": 4
+        },
+        {
+          "id": 41411,
+          "name": "Ramón Enríquez",
+          "position": 3
+        },
+        {
+          "id": 41418,
+          "name": "Dani Lorenzo",
+          "position": 3
+        },
+        {
+          "id": 42277,
+          "name": "Marc Santos",
+          "position": 2
+        }
+      ],
+      "totales": {
+        "7003": 56,
+        "11800": 60,
+        "12403": 53,
+        "12494": 78,
+        "23840": 74,
+        "26271": 177,
+        "28115": 74,
+        "29661": 73,
+        "33839": 42,
+        "35678": 86,
+        "41411": 32,
+        "41418": 45,
+        "42277": 18
+      },
+      "once_alternativo": {
+        "formation": "4-3-3",
+        "players": [
+          7003,
+          23840,
+          28115,
+          33839,
+          11800,
+          29661,
+          12403,
+          41418,
+          12494,
+          35678,
+          26271
+        ],
+        "vara": "base"
+      },
+      "nombres": {
+        "7003": "Remiro",
+        "11800": "Cabrera",
+        "12403": "Iván Martín",
+        "12494": "Boyé",
+        "23840": "Juan Iglesias",
+        "26271": "Yamal",
+        "28115": "Kike Salas",
+        "29661": "Olasagasti",
+        "33839": "Javi Rodríguez",
+        "35678": "Roberto Fernández",
+        "41411": "Ramón Enríquez",
+        "41418": "Dani Lorenzo",
+        "42277": "Marc Santos"
+      },
+      "onces_por_vara": {
+        "base": {
+          "formation": "4-3-3",
+          "players": [
+            7003,
+            23840,
+            28115,
+            33839,
+            11800,
+            29661,
+            12403,
+            41418,
+            12494,
+            35678,
+            26271
+          ]
+        },
+        "factores": {
+          "formation": "3-4-3",
+          "players": [
+            7003,
+            23840,
+            28115,
+            33839,
+            29661,
+            12403,
+            41418,
+            41411,
+            12494,
+            35678,
+            26271
+          ]
+        },
+        "actual": {
+          "formation": "4-3-3",
+          "players": [
+            7003,
+            28115,
+            23840,
+            33839,
+            42277,
+            29661,
+            12403,
+            41418,
+            26271,
+            12494,
+            35678
           ]
         }
       }
