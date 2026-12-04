@@ -69,6 +69,10 @@ bot completo, siempre que lo DEMUESTRE con datos.
 (el laboratorio los apunta aqui, el mas reciente arriba: fecha, hipotesis,
 datos y n, resultado, veredicto)
 
+### E141 · 04/12/2026 11:14 de Madrid · Sin experimento (modo ahorro)
+
+Turno minimo: el modo ahorro del dueño sigue en vigor. La J15 empieza hoy y su prediccion ya esta apuntada (E140), asi que se juzgara cuando se pague. La J8 sigue sin cerrar en los libros. No he aprendido nada nuevo.
+
 ### E140 · 03/12/2026 17:14 de Madrid · Prediccion con fecha para la J15 (se juzga cuando se pague)
 
 Turno corto, en modo ahorro. Cuarta vez del mismo ensayo (E86, E112 y E126), apuntado la vispera de la J15.
