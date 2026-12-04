@@ -1,6 +1,18 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-05T00:08+01:00",
+   "tipo": "mercado",
+   "titulo": "Retirada la puja por Tárrega",
+   "texto": "Era una puja del carril (2,2 M) por un sexto defensa que no entra en el once. Se retira antes del reparto de las 07:00 para tener caja para un portero esta semana."
+  },
+  {
+   "fecha": "2026-12-05T00:08+01:00",
+   "tipo": "hecho",
+   "titulo": "Plan nuevo: rehacer el núcleo por etapas",
+   "texto": "Revisión completa de Pepe (19 agentes). Alinea bien (92-97 % de lo posible); falla la plantilla (portero y medio) y 17 piezas que deciden cada una por su lado. Esta semana: portero del Computer y once sin huecos a 0. Tras la J15: vuelta más segura y menos escritores. En el parón: un cerebro único que solo manda si gana en puntos reales. Pizarra: docs/EL-PLAN-DEL-GESTOR.md"
+  },
+  {
    "fecha": "2026-12-04T22:49+01:00",
    "tipo": "once",
    "titulo": "Corregido: Cabrera era suplente",
