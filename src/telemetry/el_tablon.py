@@ -383,6 +383,13 @@ QUE_HACE = {
         "del miercoles 09/12), Pepe no guarda el once: en esa jornada aun puntua "
         "un jugador nuestro ya vendido (Unai Lopez) y un once nuevo podria "
         "quitarlo. Cuando acaba el aplazado, se guarda el de la siguiente.",
+    "BORDALAS_EL_QUE_SE_QUEDA_SIN_DATO":
+        "Cuando FF publica la alineacion confirmada, el que no sale en ella queda "
+        "al 0 % (no sin dato) y en el once que se escribe no cuenta con que salga "
+        "del banquillo: no se mete a un suplente confirmado (Cabrera, 04/12). Y un "
+        "titular nuestro del once, sano, que en una vuelta se queda sin dato de FF "
+        "conserva su ultimo dato de ese dia en vez de caerse del once (nunca con la "
+        "confirmada de la jornada).",
     "BORDALAS_EL_LIBRO_DE_LA_RONDA":
         "La cartera apunta, una vez al dia y cada vez que puja, que freno dejo "
         "fuera a cada jugador del mercado (o cuanto se pujo). Solo anota: sirve "

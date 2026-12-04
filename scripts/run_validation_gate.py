@@ -697,6 +697,12 @@ TESTS = [
     # el final de una jornada y el aplazado de una anterior no se guarda el
     # once (la J8: Unai Lopez, vendido, aun puntua). Apagada.
     "src.analysis.test_la_veda_del_aplazado_v1",
+
+    # El que se queda sin dato (04/12/2026, Cabrera en la J15): quien no
+    # sale en la confirmada de FF queda al 0 % (no sin dato) y en el once
+    # que se escribe no sale del banquillo; el titular nuestro del once
+    # que se queda sin dato conserva el ultimo del dia. Apagado.
+    "src.analysis.test_el_que_se_queda_sin_dato_v1",
 ]
 
 

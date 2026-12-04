@@ -261,6 +261,22 @@ def build_starter_lookup(board: dict | None = None) -> dict:
     if board_rejection(board):
         return {}
 
+    # EL QUE SE QUEDA SIN DATO (04/12/2026). Con el interruptor, la
+    # ficha al 0 % de la confirmada de la jornada del tablero lleva
+    # `suplente_en_la_confirmada`, y la copiada del ultimo dato del dia
+    # su `ultimo_dato_bueno` (`el_que_se_queda_sin_dato.las_marcas`).
+    # A quien no le toca, ni una clave. Apagado, ni se mira.
+    marcas_sin_dato = None
+
+    try:
+        from src.analysis import el_que_se_queda_sin_dato as _sin_dato
+
+        if _sin_dato.activa():
+            marcas_sin_dato = _sin_dato.las_marcas
+
+    except Exception:                               # noqa: BLE001
+        marcas_sin_dato = None
+
     lookup: dict[int, dict] = {}
 
     for row in ((board or {}).get("players") or []):
@@ -331,6 +347,11 @@ def build_starter_lookup(board: dict | None = None) -> dict:
             "inferred": False,
             "parser_role": (row.get("match") or {}).get("method"),
         }
+
+        if marcas_sin_dato is not None:
+            lookup[int(player_id)].update(
+                marcas_sin_dato(row, (board or {}).get("matchday"))
+            )
 
     # ========================================================
     # CUANDO FF SE EQUIVOCA DE ESCALON (22/08/2026)

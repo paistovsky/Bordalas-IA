@@ -856,6 +856,7 @@ jobs:
             data/calendar/laliga_calendar.json
             data/calendar/calendar_changes.jsonl
             data/intelligence/jornada_perfecta_lineups.json
+            data/intelligence/futbolfantasy_board.json
             data/rival_intelligence/rival_intelligence.json
             data/competitive_negotiations/state.json
             data/trading/position_ledger.json

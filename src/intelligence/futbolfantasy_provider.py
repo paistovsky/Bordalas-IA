@@ -867,6 +867,20 @@ ENV_LA_JORNADA_DE_CADA_PAGINA = "BORDALAS_LA_JORNADA_DE_CADA_PAGINA"   # nace AP
 PAGINAS_PARA_LA_ALARMA = 3
 
 
+def _el_que_se_queda_sin_dato() -> bool:
+    """EL QUE SE QUEDA SIN DATO (04/12/2026), leido al llamarse en
+    `src/analysis/el_que_se_queda_sin_dato.py` (el unico lector). Nunca
+    lanza: si no se puede saber, apagado."""
+
+    try:
+        from src.analysis.el_que_se_queda_sin_dato import activa
+
+        return bool(activa())
+
+    except Exception:                               # noqa: BLE001
+        return False
+
+
 def la_jornada_de_cada_pagina() -> bool:
     """`BORDALAS_LA_JORNADA_DE_CADA_PAGINA`, leido al llamarse. Nunca
     lanza."""
@@ -1859,11 +1873,24 @@ def refresh_board(
         ya no dice la jornada). HIT, STALE_FALLBACK y TOPPED_UP dejan
         las marcas como estaban. Ni un numero cambia. Apagado, ni una
         clave mas.
+
+    EL QUE SE QUEDA SIN DATO (04/12/2026, con su interruptor)
+
+        Al objetivo que se queda sin ficha en esta vuelta:
+        FUERA_DE_LA_CONFIRMADA (0 % explicito) si la pagina de su
+        equipo es la confirmada de la jornada con once al 100 % y el no
+        esta en ella; EL_ULTIMO_DATO_DEL_DIA si es nuestro, del once
+        guardado y `ok`, y su pagina NO es esa confirmada. Lo dice
+        `metadata.sin_dato`. Si no le toca a nadie, el tablero es el de
+        siempre. Ver `src/analysis/el_que_se_queda_sin_dato.py`.
     """
 
     # Una vez por tablero: todas las paginas de esta vuelta, con la
     # misma regla.
     cada_pagina = la_jornada_de_cada_pagina()
+
+    # EL QUE SE QUEDA SIN DATO, una vez por tablero tambien.
+    sin_dato = _el_que_se_queda_sin_dato()
 
     cache = load_board()
 
@@ -1997,6 +2024,10 @@ def refresh_board(
     # jornada es (solo con LA JORNADA DE CADA PAGINA).
     sin_jornada = []
 
+    # De que jornada es cada pagina bajada en esta vuelta y sus filas
+    # (solo con EL QUE SE QUEDA SIN DATO).
+    paginas_sin_dato = {}
+
     for team_name, targets in sorted(por_equipo.items()):
 
         slug = team_slug(team_name)
@@ -2046,6 +2077,19 @@ def refresh_board(
 
         else:
             equipos_meta[team_name] = pagina["team"]
+
+        # EL QUE SE QUEDA SIN DATO: la jornada de la pagina hace falta
+        # aunque LA JORNADA DE CADA PAGINA este apagada. Entonces se lee
+        # aparte, y `parse_team_page` se sigue llamando como siempre.
+        if sin_dato:
+            paginas_sin_dato[team_name] = {
+                "page": (
+                    pagina.get("page")
+                    if cada_pagina
+                    else la_jornada_de_la_pagina(html)
+                ) or {},
+                "filas": pagina["players"],
+            }
 
         plantillas[team_name] = {
             "at": datetime.now(timezone.utc).isoformat(),
@@ -2112,6 +2156,43 @@ def refresh_board(
             for player_id, entry in cacheados.items()
             if player_id in vigentes and player_id not in nuevos
         ] + jugadores
+
+    # EL QUE SE QUEDA SIN DATO (04/12/2026): el objetivo que se queda
+    # sin ficha en esta vuelta, resuelto con el tablero anterior. Si
+    # falla, nada: el tablero de siempre.
+    resumen_sin_dato = None
+
+    if sin_dato:
+
+        try:
+            from src.analysis.el_que_se_queda_sin_dato import resolver
+
+            nuevas, resumen_sin_dato = resolver(
+                objetivos=objetivos,
+                cubiertos={entry["player_id"] for entry in jugadores},
+                anterior=cache,
+                jornada=matchday,
+                paginas=paginas_sin_dato,
+                foto=snapshot,
+                ahora=datetime.now(timezone.utc),
+            )
+
+            for entrada in nuevas:
+
+                parte = ausencias.get(
+                    (entrada.get("ff") or {}).get("slug")
+                )
+
+                if parte:
+                    entrada["absence"] = parte
+
+                metodo = (entrada.get("match") or {}).get("method")
+                metodos[metodo] = metodos.get(metodo, 0) + 1
+
+                jugadores.append(entrada)
+
+        except Exception:                           # noqa: BLE001
+            resumen_sin_dato = None
 
     cubiertos = {entry["player_id"] for entry in jugadores}
 
@@ -2235,6 +2316,12 @@ def refresh_board(
             "error": None,
         },
     }
+
+    # EL QUE SE QUEDA SIN DATO: a quien se le puso ficha y como, y quien
+    # del once guardado se quedo sin dato igualmente. Solo si hay
+    # alguien: si no, ni la clave.
+    if resumen_sin_dato and any(resumen_sin_dato.values()):
+        salida["metadata"]["sin_dato"] = resumen_sin_dato
 
     # LA JORNADA DE CADA PAGINA (25/10/2026): lo que hay que ver de
     # un vistazo. De las FICHAS, no de `teams`: al completar, una ficha

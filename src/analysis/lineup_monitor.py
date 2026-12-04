@@ -1058,6 +1058,22 @@ def _el_once_que_se_puede_escribir() -> bool:
         return False
 
 
+def _el_que_se_queda_sin_dato() -> bool:
+    """
+    Si el once QUE SE ESCRIBE le da vara 0 al suplente de la alineacion
+    confirmada (EL QUE SE QUEDA SIN DATO, `el_que_se_queda_sin_dato`).
+    Nunca lanza: si no se puede saber, no.
+    """
+
+    try:
+        from src.analysis.el_que_se_queda_sin_dato import activa
+
+        return bool(activa())
+
+    except Exception:                               # noqa: BLE001
+        return False
+
+
 def _no_se_puede_escribir(lineup: dict) -> bool:
     """
     True solo si el once trae la marca del once que se puede escribir
@@ -1104,12 +1120,25 @@ def build_lineup_monitor_state(
     #     el lesionado dentro. Pedido aqui, el once que llega a
     #     SAVE_LINEUP es uno que el ejecutor acepta. Apagado, la llamada
     #     de siempre (`que_se_puede_escribir=False`).
+    #
+    # EL SUPLENTE DE LA CONFIRMADA, TAMBIEN SOLO AQUI (04/12/2026)
+    #
+    #     La vuelta de las 21:07 del 04/12 pedia volver a meter a Cabrera,
+    #     suplente en la alineacion confirmada del Espanyol, porque su
+    #     escalon le daba un 50 % de salir del banquillo. Con el
+    #     interruptor, en el once que se escribe su vara es 0. Apagado, ni
+    #     se pasa el argumento: la llamada de siempre.
     lineup = (
         build_lineup(
             snapshot,
             con_calendario=_el_once_mira_el_calendario(),
             sin_los_que_se_van=_el_once_sin_los_que_se_van(),
             que_se_puede_escribir=_el_once_que_se_puede_escribir(),
+            **(
+                {"con_la_confirmada": True}
+                if _el_que_se_queda_sin_dato()
+                else {}
+            ),
         )
     )
 

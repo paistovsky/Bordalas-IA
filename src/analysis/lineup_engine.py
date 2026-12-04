@@ -114,6 +114,18 @@ def board_from_single_source() -> dict:
                         "probability": senal.get("probability"),
                     },
                 },
+
+                # EL QUE SE QUEDA SIN DATO (04/12/2026): las marcas del
+                # lookup, solo si las trae (interruptor puesto y le
+                # toca). Si no, la ficha de siempre.
+                **{
+                    clave: senal[clave]
+                    for clave in (
+                        "suplente_en_la_confirmada",
+                        "ultimo_dato_bueno",
+                    )
+                    if clave in senal
+                },
             }
         )
 
@@ -906,10 +918,18 @@ def prepare_players(
     ahora=None,
     calendario: dict | None = None,
     clasificacion=None,
+    con_la_confirmada: bool = False,
 ) -> list[dict]:
     """
     Una ficha por jugador de la plantilla, con el score que ordena el
     once.
+
+    `con_la_confirmada` (04/12/2026, EL QUE SE QUEDA SIN DATO): SOLO el
+    once que se escribe (`lineup_monitor`, con el interruptor puesto).
+    Quien lleva en el lookup `suplente_en_la_confirmada` -0 % en la
+    alineacion CONFIRMADA de la jornada- tiene vara 0: no se le cuenta
+    la entrada desde el banquillo de su escalon como si fuera un
+    pronostico. Por defecto NO: quien valora ve la vara de siempre.
 
     `con_calendario` pide el calendario del once
     (`el_once_mira_el_calendario`, interruptor
@@ -1153,6 +1173,10 @@ def prepare_players(
         dios_forzado = False
         dios_sin_motivo = False
 
+        # EL SUPLENTE DE LA CONFIRMADA (04/12/2026): solo con
+        # `con_la_confirmada` y la marca del lookup.
+        suplente_confirmado = False
+
         if es_dios:
 
             dios_sentado, dios_motivo = god_is_ruled_out(
@@ -1228,6 +1252,28 @@ def prepare_players(
                         "hierarchy_value": jerarquia.get("value"),
                     }),
                 )
+
+                # EL SUPLENTE DE LA CONFIRMADA NO SALE DEL BANQUILLO
+                # (04/12/2026). La vuelta de las 21:07 del 04/12 queria
+                # volver a meter a Cabrera, suplente confirmado (0 %),
+                # porque su escalon (Clave) le daba un 50 % de entrar
+                # desde el banquillo y eso le ganaba a Ramon al 40 %. Con
+                # la alineacion ya publicada eso no es un pronostico:
+                # participacion 0, vara 0. Solo en el once que se
+                # escribe (`con_la_confirmada`); apagado, ni se mira.
+                if con_la_confirmada:
+
+                    from src.analysis.el_que_se_queda_sin_dato import (
+                        sin_banquillo,
+                    )
+
+                    suplente_confirmado = sin_banquillo(
+                        starter,
+                        starter_probability,
+                    )
+
+                    if suplente_confirmado:
+                        expected_value = 0.0
 
                 # EL CALENDARIO ENTRA AQUI, Y SOLO AQUI (12/10/2026)
                 #
@@ -1438,6 +1484,14 @@ def prepare_players(
                     starter.get(
                         "consensus"
                     ),
+
+                # Solo a quien le toco la regla del suplente de la
+                # confirmada: a los demas, ni la clave.
+                **(
+                    {"suplente_en_la_confirmada": True}
+                    if suplente_confirmado
+                    else {}
+                ),
 
                 # Lo que ordena el once. Viaja hasta el dashboard
                 # para que se pueda ver POR QUE entra cada uno,
@@ -2262,6 +2316,7 @@ def build_lineup(
     con_calendario: bool = False,
     sin_los_que_se_van: bool = False,
     que_se_puede_escribir: bool = False,
+    con_la_confirmada: bool = False,
 ) -> dict:
     """
     El mejor once de la plantilla.
@@ -2285,6 +2340,12 @@ def build_lineup(
     once completo sin dudosos (un Dios en duda juega); si no lo hay, el
     que lleva menos; y la salida trae la marca que lee el ejecutor
     (`el_once_que_se_puede_escribir`). Sin el, ni una linea nueva corre.
+
+    `con_la_confirmada=True`, igual: SOLO el once que se escribe, con
+    EL QUE SE QUEDA SIN DATO puesto (`el_que_se_queda_sin_dato`). El
+    suplente de la alineacion CONFIRMADA de la jornada (0 %) tiene vara
+    0 (`prepare_players`). Sin el, `prepare_players` se llama como
+    siempre.
     """
 
     if lineup_intelligence is None:
@@ -2314,6 +2375,13 @@ def build_lineup(
 
             con_calendario=
                 con_calendario,
+
+            # Solo si se pide: sin el, la llamada de siempre.
+            **(
+                {"con_la_confirmada": True}
+                if con_la_confirmada
+                else {}
+            ),
         )
     )
 
