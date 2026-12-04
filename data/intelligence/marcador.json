@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-04T04:56:37.186392",
+  "updated_at": "2026-12-04T07:20:57.194581",
   "jornadas": {
     "4899": {
       "round_id": 4899,
@@ -3637,34 +3637,34 @@
       "clave": "RONDA_DE_BIWENGER",
       "ronda_de_biwenger": 4921,
       "escritura": 2,
-      "visto": "2026-12-04T04:56:37.186392",
-      "datos_de": "2026-12-04T04:56:13.470113+00:00",
-      "escrito_en": "2026-12-04T04:56:37.186392",
+      "visto": "2026-12-04T07:20:57.194581",
+      "datos_de": "2026-12-04T07:20:50.504180+00:00",
+      "escrito_en": "2026-12-04T07:20:57.194581",
       "clasificacion": [
         {
           "user_id": 14156489,
           "name": "Luismi_Haz",
-          "points": 681
-        },
-        {
-          "user_id": 14175949,
-          "name": "Pepe Bordalás",
-          "points": 680
+          "points": 738
         },
         {
           "user_id": 14145555,
           "name": "Pollo17",
-          "points": 677
+          "points": 723
+        },
+        {
+          "user_id": 14175949,
+          "name": "Pepe Bordalás",
+          "points": 697
         },
         {
           "user_id": 14176382,
           "name": "Manzagool",
-          "points": 586
+          "points": 592
         },
         {
           "user_id": 14178736,
           "name": "Mex",
-          "points": 560
+          "points": 571
         },
         {
           "user_id": 14151726,
@@ -3674,12 +3674,12 @@
         {
           "user_id": 14154203,
           "name": "Prinzipote",
-          "points": 505
+          "points": 509
         },
         {
           "user_id": 14456960,
           "name": "Alvaro Retamosa Sanguino",
-          "points": 427
+          "points": 433
         }
       ],
       "mi_user_id": 14175949,
@@ -3703,22 +3703,22 @@
         "visto_en": "2026-12-02T19:12:39.793017+00:00"
       },
       "once_editable": {
-        "formation": "4-3-3",
+        "formation": "5-3-2",
         "players": [
           7003,
           28115,
           11800,
           23840,
           33839,
+          42277,
           29661,
           12403,
           41418,
-          26271,
           35678,
           12494
         ],
-        "guardado": "2026-11-30T23:12:19+00:00",
-        "visto_en": "2026-12-04T04:56:13.470113+00:00"
+        "guardado": "2026-12-04T06:20:37+00:00",
+        "visto_en": "2026-12-04T07:20:50.504180+00:00"
       },
       "plantilla": [
         {
