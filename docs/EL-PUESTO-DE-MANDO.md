@@ -2,7 +2,7 @@
 
 **Si eres el Claude que acaba de despertarse: lee solo esto.**
 
-Actualizado: 04/12/2026, 20:55 de Madrid (laboratorio de la noche: Pollo llega a la J15 en positivo vendiendo 3; Luismi con 19 fichas).
+Actualizado: 04/12/2026, 21:20 de Madrid (rafaga de la noche: J15 empezada en verde; el fallo del once de Cabrera, a arreglar el sab).
 
 ## El mandato
 
@@ -351,6 +351,18 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
   Bordalas-IA-clean; no es lo mismo).
 
 ## Bitacora de despertares
+
+- **04/12 21:20 (rafaga de la noche; la J15 ya ha empezado).** Ciclos
+  verdes (#3406 a #3413). Caja al saque: 5.908.249 - Tarrega 2.209.543 =
+  +3.698.706: la J15 puntua. **El fallo de las 20:07 (entrada de las 20:20
+  del chat del dueno):** Pepe saco del once a Cabrera, titular confirmado,
+  porque el tablero de FF no lo caso (nombre distinto: «Leandro Cabrera»)
+  y sin dato lo trato como fuera. No se si el dueno lo devolvio a mano
+  antes de las 20:45 (lo veremos en el punto de Cabrera). **Arreglo
+  pendiente para el sab 05/12 (no hoy, viernes):** un titular sin dato en
+  la ultima vuelta antes del cierre no cae del once (ultimo dato bueno o
+  no se toca). Lo apunto como trabajo del gestor si el chat del dueno no
+  lo coge antes del sab 14:15.
 
 - **04/12 20:55 (laboratorio de la noche).** Antes de la J15 (21:00): **Pollo
   pasa de -8,59 M a +833.837 y de 17 a 14 fichas** (vende 3 en el dia; aun no
