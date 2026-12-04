@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-04T22:49+01:00",
+   "tipo": "once",
+   "titulo": "Corregido: Cabrera era suplente",
+   "texto": "La investigacion lo ha confirmado con la pagina oficial de FutbolFantasy: Cabrera salio suplente en el Alaves-Espanyol. El 4-4-2 con Ramon que puso Pepe era el once bueno; no perdimos puntos. Lo que si fallaba: con el banquillo publicado, Pepe queria volver a meterle. Arreglado (apagado); se enciende el lunes o el martes, antes de la J16."
+  },
+  {
    "fecha": "2026-12-04T22:20+01:00",
    "tipo": "hecho",
    "titulo": "Modo ligero y todo al panel",
@@ -10,13 +16,13 @@
    "fecha": "2026-12-04T22:05+01:00",
    "tipo": "hecho",
    "titulo": "Agentes de guardia",
-   "texto": "Nuevos: la caza del medio (07:31, cada dia: se puja el mismo dia con +3 %), el guardian del once (13:14 y 20:14: compara el once con el acta del primer partido) y el marcador de la carrera (martes 18:13). Sab: se enciende CUALQUIER_SUBIDA. Lun: la veda del aplazado. Antes de la J16: el arreglo del titular sin dato."
+   "texto": "Nuevos: la caza del medio (07:31, cada dia: se puja el mismo dia con +3 %), el guardian del once (13:14 y 20:14: compara el once con el acta del primer partido) y el marcador de la carrera (martes 18:13). Sab: se enciende CUALQUIER_SUBIDA. Lun: la veda del aplazado. Antes de la J16: encender el arreglo de los datos de la alineacion confirmada."
   },
   {
    "fecha": "2026-12-04T22:05+01:00",
    "tipo": "marcador",
    "titulo": "La carrera, 04/12",
-   "texto": "Puntos oficiales: Luismi 681, nosotros 680, Pollo 677. Con lo pagado de las jornadas a medias (J23 parte 1: Luismi 57, Pollo 46, nosotros 17; J8 provisional: Pollo 74, nosotros 44) vamos por detras. Patrimonio: Pollo 136,0 M, Luismi 125,1 M, nosotros 71,9 M. J15: empezamos con el 4-4-2 (Ramon por Cabrera) por un fallo de datos de Pepe a las 20:07; el arreglo esta en marcha."
+   "texto": "Puntos oficiales: Luismi 681, nosotros 680, Pollo 677. Con lo pagado de las jornadas a medias (J23 parte 1: Luismi 57, Pollo 46, nosotros 17; J8 provisional: Pollo 74, nosotros 44) vamos por detras. Patrimonio: Pollo 136,0 M, Luismi 125,1 M, nosotros 71,9 M. J15: empezamos con el 4-4-2 con Ramon; era el once bueno (Cabrera salio suplente en la alineacion oficial)."
   }
  ]
 }

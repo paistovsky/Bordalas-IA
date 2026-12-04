@@ -2,7 +2,7 @@
 
 **Si eres el Claude que acaba de despertarse: lee solo esto.**
 
-Actualizado: 04/12/2026, 21:20 de Madrid (rafaga de la noche: J15 empezada en verde; el fallo del once de Cabrera, a arreglar el sab).
+Actualizado: 05/12/2026, 00:15 de Madrid (CORRECCION: Cabrera era SUPLENTE en la J15; el 4-4-2 con Ramon era el bueno. Arreglo EL_QUE_SE_QUEDA_SIN_DATO en main, apagado; encender lun 07 o mar 08).
 
 ## El mandato
 
@@ -352,6 +352,26 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
 
 ## Bitacora de despertares
 
+- **05/12 00:15 CORRECCION DEL CASO CABRERA (investigacion + esceptico).**
+  **Cabrera NO fue titular en la J15**: la pagina CONFIRMADA de FF del
+  Espanyol lo da `isSuplente` al 0 % (centrales: Riedel y Drkusic); Pol
+  Lozano y Selu Diallo, igual. El 4-4-2 con Ramon de las 20:07 era el once
+  BUENO, aunque por un motivo equivocado: a las 19:12 FF servia la confirmada
+  solo con las filas de los once titulares, y quien no tenia fila se quedo
+  sin dato (no al 0 %). El nombre SI casa («Cabrera» = «Leandro Cabrera»).
+  Las entradas de las 20:20 y 21:20 de abajo estan MAL: no se perdieron
+  puntos, y el 5-3-2 que se pidio a mano habria alineado a un suplente (no
+  llego a ponerse). El fallo de verdad era el contrario: con el banquillo ya
+  publicado (21:07), Pepe queria volver a meter a Cabrera al 0 % porque la
+  vara da a un Clave un 50 % de salir desde el banquillo. **Arreglo
+  `BORDALAS_EL_QUE_SE_QUEDA_SIN_DATO` (apagado, en main):** quien no sale en
+  la confirmada queda al 0 % y el suplente confirmado no sale del banquillo
+  en el once que se escribe; un titular nuestro del once sin dato conserva
+  el ultimo dato del dia (nunca con una confirmada, ni con su jornada
+  ilegible; ok o apercibido). Verja 244/244 sin y con el interruptor.
+  futbolfantasy_board.json va ahora al artefacto de diagnostico. **Encender
+  lun 07 o mar 08** (un interruptor por rafaga), antes de la J16.
+
 - **04/12 22:20 (chat del dueno: «Todo al panel web. Consume el minimo de
   tokens, pero gana la liga»).** (1) EL PANEL DEL GESTOR (81356168): los
   agentes apuntan con `python3 scripts/apuntar_en_el_panel.py TIPO "TITULO"
@@ -387,7 +407,7 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
   Nosotros: saldo 5.908.249, puja de la rendija por Tarrega (sab 07:00):
   saldo - pujas +3.698.706. Rastreador al dia. Nada que construir (viernes).
 
-- **04/12 20:20 (segunda mirada de la J15: FALLO DE PEPE).** Acta oficial del
+- **04/12 20:20 (segunda mirada de la J15: ~~FALLO DE PEPE~~ MAL: ver la correccion del 05/12 00:15; Cabrera era suplente).** Acta oficial del
   Alaves-Espanyol (FF): Boye 100, Roberto 100 y **Cabrera titular**. Pero la
   vuelta de las 20:07 (#47404925984) **guardo un 4-4-2 sin Cabrera y con
   Ramon**: en el status.json de esa vuelta Cabrera sale con
