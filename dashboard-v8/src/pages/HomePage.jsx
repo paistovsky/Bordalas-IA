@@ -1,4 +1,5 @@
 import PitchXI from "../components/PitchXI";
+import ElGestorPanel from "../components/ElGestorPanel";
 import PujasVivasPanel from "../components/PujasVivasPanel";
 import TablonPanel from "../components/TablonPanel";
 import StandingsIntelPanel from "../components/StandingsIntelPanel";
@@ -56,6 +57,10 @@ export default function HomePage({ data }) {
 
   return (
     <>
+      {/* 00. EL GESTOR (04/12/2026, «todo al panel web»): lo que
+          hacen y ven los agentes, lo más reciente arriba. */}
+      <ElGestorPanel data={data} />
+
       {/* 0. QUÉ HA PASADO HOY EN LA LIGA. Si la telemetría no
           publica `tablon`, no sale nada. */}
       <TablonPanel data={data} />

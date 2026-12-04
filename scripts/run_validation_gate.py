@@ -697,6 +697,10 @@ TESTS = [
     # el final de una jornada y el aplazado de una anterior no se guarda el
     # once (la J8: Unai Lopez, vendido, aun puntua). Apagada.
     "src.analysis.test_la_veda_del_aplazado_v1",
+
+    # El panel del gestor (04/12/2026, «todo al panel web»): los agentes
+    # apuntan en docs/EL-PANEL-DEL-GESTOR.json y el panel lo pinta arriba.
+    "src.telemetry.test_el_panel_del_gestor_v1",
 ]
 
 

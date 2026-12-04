@@ -1,0 +1,16 @@
+{
+ "entradas": [
+  {
+   "fecha": "2026-12-04T22:05+01:00",
+   "tipo": "hecho",
+   "titulo": "Agentes de guardia",
+   "texto": "Nuevos: la caza del medio (07:31, cada dia: se puja el mismo dia con +3 %), el guardian del once (13:14 y 20:14: compara el once con el acta del primer partido) y el marcador de la carrera (martes 18:13). Sab: se enciende CUALQUIER_SUBIDA. Lun: la veda del aplazado. Antes de la J16: el arreglo del titular sin dato."
+  },
+  {
+   "fecha": "2026-12-04T22:05+01:00",
+   "tipo": "marcador",
+   "titulo": "La carrera, 04/12",
+   "texto": "Puntos oficiales: Luismi 681, nosotros 680, Pollo 677. Con lo pagado de las jornadas a medias (J23 parte 1: Luismi 57, Pollo 46, nosotros 17; J8 provisional: Pollo 74, nosotros 44) vamos por detras. Patrimonio: Pollo 136,0 M, Luismi 125,1 M, nosotros 71,9 M. J15: empezamos con el 4-4-2 (Ramon por Cabrera) por un fallo de datos de Pepe a las 20:07; el arreglo esta en marcha."
+  }
+ ]
+}

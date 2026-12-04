@@ -3636,6 +3636,16 @@ def _los_cambios(snapshot, toda) -> dict:
                 "error": f"{type(error).__name__}: {error}"}
 
 
+def _el_parte_del_gestor() -> dict:
+    try:
+        from src.telemetry.el_tablon import el_parte_del_gestor
+
+        return el_parte_del_gestor()
+    except Exception as error:                      # noqa: BLE001
+        return {"ok": False, "entradas": [], "n": 0,
+                "error": f"{type(error).__name__}: {error}"}
+
+
 def _las_reglas_encendidas() -> dict:
     try:
         from src.telemetry.el_tablon import las_reglas_encendidas
@@ -6894,6 +6904,8 @@ def build_dashboard_state() -> dict:
         # para LIGA (lo que movio cada rival) y ESTRATEGIA.
         "tablon_semana": _el_tablon_del_dia(snapshot, horas=168),
         "reglas": _las_reglas_encendidas(),
+        # EL PANEL DEL GESTOR (04/12/2026, «todo al panel web»).
+        "gestor": _el_parte_del_gestor(),
         "orden": _la_orden_para_el_panel(),
         "cambios": _los_cambios(snapshot, _toda_la_liga),
 
