@@ -510,3 +510,4 @@
 {"detected_at": "2026-11-30T15:11:22.266626+01:00", "type": "KICKOFF_CHANGED", "matchday": 17, "home": "Deportivo Alavés", "away": "Elche CF", "old_kickoff": "2026-12-20T17:00:00+01:00", "new_kickoff": "2026-12-20T18:30:00+01:00"}
 {"detected_at": "2026-11-30T15:11:22.266626+01:00", "type": "KICKOFF_CHANGED", "matchday": 17, "home": "RC Deportivo", "away": "Real Madrid", "old_kickoff": "2026-12-20T17:00:00+01:00", "new_kickoff": "2026-12-20T21:00:00+01:00"}
 {"detected_at": "2026-11-30T15:11:22.266626+01:00", "type": "KICKOFF_CHANGED", "matchday": 17, "home": "Athletic Club", "away": "Real Betis", "old_kickoff": "2026-12-20T17:00:00+01:00", "new_kickoff": "2026-12-21T21:00:00+01:00"}
+{"detected_at": "2026-12-04T11:12:21.143249+01:00", "type": "KICKOFF_CHANGED", "matchday": 17, "home": "Getafe CF", "away": "Levante UD", "old_kickoff": "2026-12-20T17:00:00+01:00", "new_kickoff": "2026-12-20T18:30:00+01:00"}
