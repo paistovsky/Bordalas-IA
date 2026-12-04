@@ -273212,5 +273212,42 @@
         "amount": 732000
       }
     ]
+  },
+  {
+    "event_id": "53d153dcdadb1ac0c764ac44",
+    "date": 1796373806,
+    "type": "transfer",
+    "fixed": false,
+    "title": "",
+    "author": null,
+    "content": [
+      {
+        "player": 43185,
+        "from": {
+          "id": 14145555,
+          "name": "Pollo17",
+          "icon": "icons/13.png"
+        },
+        "amount": 2756700
+      },
+      {
+        "player": 10276,
+        "from": {
+          "id": 14145555,
+          "name": "Pollo17",
+          "icon": "icons/13.png"
+        },
+        "amount": 5003700
+      },
+      {
+        "player": 34599,
+        "from": {
+          "id": 14145555,
+          "name": "Pollo17",
+          "icon": "icons/13.png"
+        },
+        "amount": 1661500
+      }
+    ]
   }
 ]
