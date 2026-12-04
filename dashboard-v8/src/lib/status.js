@@ -283,6 +283,8 @@ export function normalizeStatus(raw = {}) {
     // interruptores de producción con lo que hace cada uno.
     tablonSemana: raw.tablon_semana ?? null,
     reglas: raw.reglas ?? null,
+    // El panel del gestor (04/12/2026, «todo al panel web»).
+    gestor: raw.gestor ?? null,
 
     // LA ORDEN DEL GESTOR (30/09/2026). A por quién va Pepe, a
     // quién vende para pagarlo y a quién no toca. La leen la

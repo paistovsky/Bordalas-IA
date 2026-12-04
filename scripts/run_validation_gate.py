@@ -703,6 +703,10 @@ TESTS = [
     # que se escribe no sale del banquillo; el titular nuestro del once
     # que se queda sin dato conserva el ultimo del dia. Apagado.
     "src.analysis.test_el_que_se_queda_sin_dato_v1",
+
+    # El panel del gestor (04/12/2026, «todo al panel web»): los agentes
+    # apuntan en docs/EL-PANEL-DEL-GESTOR.json y el panel lo pinta arriba.
+    "src.telemetry.test_el_panel_del_gestor_v1",
 ]
 
 

@@ -16,6 +16,7 @@ EL TABLON DEL DIA, EN EL PANEL (29/09/2026)
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 from zoneinfo import ZoneInfo
 
 
@@ -459,6 +460,30 @@ QUE_HACE = {
     "BORDALAS_SOLVENCIA_POR_SU_PLAZO":
         "Vigila que el saldo esté en positivo antes de que empiece la jornada.",
 }
+
+
+# EL PANEL DEL GESTOR (04/12/2026). El dueno: «Todo al panel web.
+# Consume el minimo de tokens». Los agentes apuntan en
+# docs/EL-PANEL-DEL-GESTOR.json (scripts/apuntar_en_el_panel.py) y el
+# panel lo pinta arriba en Inicio. Solo vista.
+PANEL_DEL_GESTOR = Path(__file__).resolve().parents[2] / "docs" / "EL-PANEL-DEL-GESTOR.json"
+
+
+def el_parte_del_gestor(ruta=None, n: int = 20) -> dict:
+    """`{"ok", "entradas": [{"fecha", "tipo", "titulo", "texto"}], "n"}`,
+    lo mas reciente primero. Nunca lanza."""
+
+    try:
+        import json as _json
+
+        datos = _json.loads(Path(ruta or PANEL_DEL_GESTOR).read_text(encoding="utf-8"))
+        entradas = [e for e in (datos.get("entradas") or []) if isinstance(e, dict)]
+        entradas = [{k: e.get(k) for k in ("fecha", "tipo", "titulo", "texto")} for e in entradas]
+        entradas.sort(key=lambda e: str(e.get("fecha") or ""), reverse=True)
+        return {"ok": True, "entradas": entradas[:n], "n": len(entradas[:n])}
+    except Exception as error:                      # noqa: BLE001
+        return {"ok": False, "entradas": [], "n": 0,
+                "error": f"{type(error).__name__}: {error}"}
 
 
 def las_reglas_encendidas() -> dict:
