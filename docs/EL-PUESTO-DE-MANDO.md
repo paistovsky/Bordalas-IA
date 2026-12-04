@@ -2,7 +2,7 @@
 
 **Si eres el Claude que acaba de despertarse: lee solo esto.**
 
-Actualizado: 03/12/2026, 21:20 de Madrid (rafaga de la noche del jue: YAMAL LESIONADO hasta despues de Navidad; adelantado 17 pts).
+Actualizado: 04/12/2026, 08:20 de Madrid (rafaga del vie, dia de la J15: saldo - pujas +3,70 M).
 
 ## El mandato
 
@@ -351,6 +351,13 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
   Bordalas-IA-clean; no es lo mismo).
 
 ## Bitacora de despertares
+
+- **04/12 08:20 (rafaga del vie, dia del cierre de la J15; leida tras la
+  vuelta de las 08:07).** Ciclos verdes (#3389 a #3400). **Boyomo
+  PERDIDO** (1.623.000). Saldo **5.908.249**; puja nueva por **Tarrega
+  2.209.543** (sab 07:00): saldo - pujas = **+3.698.706**: la J15 pasa el
+  plazo de las 15:00 en verde. Viernes: nada se enciende. Turnos de la J15:
+  chat del dueno 12:45, gestor 12:52.
 
 - **03/12 21:20 (rafaga de la noche).** Ciclos verdes (#3383 a #3390).
   **Dos golpes:** (1) **Yamal lesionado hasta despues de Navidad** (parte de
