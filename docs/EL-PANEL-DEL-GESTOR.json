@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-04T22:20+01:00",
+   "tipo": "hecho",
+   "titulo": "Modo ligero y todo al panel",
+   "texto": "Desde hoy los agentes apuntan aqui y solo escriben al chat si tienes que hacer algo a mano. Menos rutinas: fuera los informes que solo contaban cosas y los duplicados; se quedan la manana (08:22, con la caza del medio), el guardian del once (13:14 y 20:14), el parte (18:37), el laboratorio de rivales (20:47) y el marcador (martes)."
+  },
+  {
    "fecha": "2026-12-04T22:05+01:00",
    "tipo": "hecho",
    "titulo": "Agentes de guardia",

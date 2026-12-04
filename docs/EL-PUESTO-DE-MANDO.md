@@ -352,6 +352,21 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
 
 ## Bitacora de despertares
 
+- **04/12 22:20 (chat del dueno: «Todo al panel web. Consume el minimo de
+  tokens, pero gana la liga»).** (1) EL PANEL DEL GESTOR (81356168): los
+  agentes apuntan con `python3 scripts/apuntar_en_el_panel.py TIPO "TITULO"
+  "TEXTO"` en docs/EL-PANEL-DEL-GESTOR.json; status.json lo publica como
+  `gestor` y Inicio lo pinta arriba. **Regla nueva: lo que antes se contaba
+  en el chat va al panel; al chat solo lo que el dueno tenga que hacer a
+  mano.** (2) MODO LIGERO: sin workflows salvo para decidir una compra o
+  venta o para la revision antes de encender. Apagadas (no borradas): el
+  mercado de la manana, el informe del dia, la jornada en vivo (no puede
+  actuar: el once no se toca con la ronda empezada), el laboratorio de la
+  otra sesion, el gestor de 3 rafagas y sus dos turnos duplicados (J8 y
+  J16; los de esta sesion se quedan). La caza del medio entra en la
+  supervision de las 08:22 (que ahora tambien mira los ciclos rojos). El
+  laboratorio de rivales, una vez al dia (20:47). El parte, sin workflow.
+
 - **04/12 21:20 (rafaga de la noche; la J15 ya ha empezado).** Ciclos
   verdes (#3406 a #3413). Caja al saque: 5.908.249 - Tarrega 2.209.543 =
   +3.698.706: la J15 puntua. **El fallo de las 20:07 (entrada de las 20:20
