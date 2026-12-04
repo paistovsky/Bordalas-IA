@@ -2,7 +2,7 @@
 
 **Si eres el Claude que acaba de despertarse: lee solo esto.**
 
-Actualizado: 04/12/2026, 10:55 de Madrid (laboratorio: el barrido de Luismi, medido).
+Actualizado: 04/12/2026, 12:55 de Madrid (cierre de la J15: todo en verde; nada a mano).
 
 ## El mandato
 
@@ -351,6 +351,18 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
   Bordalas-IA-clean; no es lo mismo).
 
 ## Bitacora de despertares
+
+- **04/12 12:55 (turno del cierre de la J15, chat del dueno).** Primer
+  partido confirmado: **hoy 21:00 Alaves-Espanyol** (los 10 de la J15 con
+  fuente LALIGA_OFFICIAL). **Caja:** saldo 5.908.249, puja viva de la
+  rendija por Tarrega 2.209.543 (sab 07:00): saldo - pujas **+3.698.706**
+  (solvency_clock: deficit 0; plazo T-6 14:45). **Once:** 5-3-2 guardado por
+  Pepe sin Yamal (Biwenger ya lo marca lesionado): Remiro; Kike, Cabrera,
+  Iglesias, Javi, Marc Santos; Olasagasti, Ivan, Dani; Roberto, Boye; 11 de
+  11. **Ciclos** de hoy verdes (07:07 a 12:07). Segunda mirada: el aviso del
+  vie 20:12 (once oficial del Alaves-Espanyol). Turno del cierre de la J16
+  creado (vie 11/12 12:45; primer partido Elche-Sevilla, aun MARCA). El de
+  la J8 aplazada (mie 09/12) ya existe. Nada a mano.
 
 - **04/12 10:55 (laboratorio de la manana: el barrido de Luismi).** Sus 5
   compras del reset de las 07:05, con el precio del dia que salieron:
