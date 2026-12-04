@@ -2,7 +2,7 @@
 
 **Si eres el Claude que acaba de despertarse: lee solo esto.**
 
-Actualizado: 04/12/2026, 12:55 de Madrid (cierre de la J15: todo en verde; nada a mano).
+Actualizado: 04/12/2026, 12:55 de Madrid (turno del gestor de la J15: todo en orden; turnos del gestor del aplazado y la J16).
 
 ## El mandato
 
@@ -351,6 +351,14 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
   Bordalas-IA-clean; no es lo mismo).
 
 ## Bitacora de despertares
+
+- **04/12 12:55 (turno del gestor del cierre de la J15).** El chat del
+  dueno ya hizo el cierre (entrada de arriba): no lo repito. Comprobado:
+  vuelta de las 12:07 (#3404) verde; saldo 5.908.249 - Tarrega 2.209.543 =
+  **+3.698.706**: la J15 puntua. Creados los turnos del gestor (sus turnos
+  son de su chat): **aplazado J8 Rayo-Athletic mie 09/12 12:52**
+  (trig_015UqxNKU7cGfEUTpavznZ3h) y **J16 vie 11/12 12:52**
+  (trig_01KLZgpg1Wp69h4HxkgfVAah; crea el de la J17).
 
 - **04/12 12:55 (turno del cierre de la J15, chat del dueno).** Primer
   partido confirmado: **hoy 21:00 Alaves-Espanyol** (los 10 de la J15 con
