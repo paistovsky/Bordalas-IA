@@ -80,8 +80,10 @@ REGLA 23 Y DOCTRINA 50
 from __future__ import annotations
 
 import json
+import os
 from datetime import datetime, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 
 LIBRO = (
@@ -412,6 +414,7 @@ def anotar_el_once(
     desde=None,
     ruta=None,
     matchday=None,
+    extra=None,
 ) -> dict:
     """
     Escribe una linea con el once de esta jornada. Forma fija.
@@ -514,6 +517,10 @@ def anotar_el_once(
             #     13/09, decia 4-4-2 del 08/09 cuando el vigente
             #     era un 3-5-2 del 13/09.
             "origen": "BIWENGER_USER_LINEUP",
+
+            # Solo EL ONCE SE APUNTA DESPUES (05/12/2026) pasa algo
+            # aqui; sin `extra`, la linea de siempre.
+            **(extra if isinstance(extra, dict) else {}),
         }
 
         libro = _ruta(ruta)
@@ -538,6 +545,332 @@ def anotar_el_once(
                 f" anotado a "
                 f"{fila['minutos_de_margen']} min del primer "
                 f"partido."
+            ),
+        }
+
+    except Exception as error:                      # noqa: BLE001
+        return {
+            **salida,
+            "reason": (
+                f"No se pudo anotar el once: "
+                f"{type(error).__name__}: {error}"
+            ),
+        }
+
+
+# ============================================================
+# EL ONCE SE APUNTA DESPUES (05/12/2026)
+# ============================================================
+#
+# Interruptor `BORDALAS_EL_ONCE_SE_APUNTA_DESPUES`, nace APAGADO.
+#
+# EL CASO (J15, vie 04/12)
+#
+#     El libro dice: 5-3-2 con Cabrera, `anotado_en` 19:11:03Z, 49 min
+#     de margen. Biwenger pago un 4-4-2 con Ramon, guardado a las
+#     19:13:06Z por la vuelta de las 20:07 de Madrid.
+#
+#     Se penso que el panel anotaba ANTES de la escritura de su misma
+#     vuelta. No: el panel corre DESPUES de v10 y lee la foto de despues
+#     de escribir (la del artefacto de las 20:13 es
+#     `snapshot_20261204_201317`). Y esa vuelta NO anoto: su veredicto
+#     fue «El primer partido ya empezo», a 47 minutos del saque.
+#
+# LA CAUSA: EL RELOJ DE LA FOTO VA UNA HORA ADELANTADO
+#
+#     El colector sella la foto con `datetime.now()` SIN zona, y el
+#     runner corre con `TZ: Europe/Madrid` (bordalas-live.yml): el sello
+#     es hora de Madrid. `dashboard_state._momento_de_la_foto` lo toma
+#     por UTC. En invierno el reloj del libro va 1 h adelantado (2 h en
+#     verano). Asi que:
+#
+#         19:11 de Madrid (18:11 UTC) se lee 19:11 UTC: «dentro de la
+#         ventana, 49 min antes» -> se anota el once de la vuelta de
+#         las 19:07, 109 min antes del saque y ANTES de que se abra la
+#         ventana de verdad (19:30 de Madrid).
+#
+#         20:13 de Madrid (19:13 UTC) se lee 20:13 UTC: «ya empezo» ->
+#         la ultima vuelta, la que guarda el once bueno, no anota.
+#
+#     Pasa en TODAS las lineas del libro (J9-J15: todas a las 18:09-
+#     19:12 «UTC», o sea una vuelta antes). Cualquier once que la ultima
+#     vuelta cambie se queda sin apuntar.
+#
+# LO QUE HACE, CON EL INTERRUPTOR PUESTO
+#
+#     1. LA HORA BUENA (`la_hora_de_la_foto`): un sello sin zona es hora
+#        de Madrid; con zona, tal cual. Solo para este libro: el resto
+#        del panel sigue con su reloj (eso queda dicho, no arreglado).
+#
+#     2. SE APUNTA LO ULTIMO ANTES DEL SAQUE (`anotar_el_once_despues`).
+#        Con la hora buena, la primera vuelta dentro de la ventana anota
+#        como siempre. Si una vuelta POSTERIOR, aun antes del primer
+#        partido y dentro de la ventana, ve en Biwenger un once distinto
+#        del apuntado (otro dibujo u otros once), REESCRIBE la linea de
+#        esa jornada (una sola linea por jornada, como siempre) con
+#        `reanotado_en` y el `primer_apunte`. Con saques a las 16:15 o
+#        18:30 caben dos vueltas en la ventana: la buena es la ultima.
+#        Despues del saque no se toca nada, igual que hoy.
+#
+# LO QUE NO HACE
+#
+#     No arregla las lineas viejas (J9-J15), no cambia el reloj del
+#     resto del panel ni de `marcador.observar` (sus `datos_de` llevan el
+#     mismo sello de Madrid con «+00:00») y no ve un once que `la_rotacion`
+#     escriba DESPUES del panel en la ultima vuelta (corre detras).
+#
+# Apagado, el panel llama a `anotar_el_once` con su reloj de siempre y
+# la linea es la de hoy. Nunca lanza.
+
+ENV_SE_APUNTA_DESPUES = "BORDALAS_EL_ONCE_SE_APUNTA_DESPUES"   # APAGADO
+
+MADRID = ZoneInfo("Europe/Madrid")
+
+
+def se_apunta_despues() -> bool:
+    """`BORDALAS_EL_ONCE_SE_APUNTA_DESPUES`, leido al llamarse. Nunca
+    lanza."""
+
+    try:
+        return str(
+            os.environ.get(ENV_SE_APUNTA_DESPUES, "")
+        ).strip().lower() in {"1", "true", "si", "yes"}
+
+    except Exception:                               # noqa: BLE001
+        return False
+
+
+def la_hora_de_la_foto(snapshot):
+    """
+    Cuando se tomo la foto, con su zona. `None` si no se puede saber.
+
+    El colector escribe `timestamp` con `datetime.now()` sin zona en un
+    runner con `TZ: Europe/Madrid`: un sello sin zona es hora de MADRID,
+    no UTC. Con zona, se respeta. Nunca lanza.
+    """
+
+    try:
+        marca = (snapshot or {}).get("timestamp")
+
+        if not marca:
+            return None
+
+        cuando = (
+            marca
+            if isinstance(marca, datetime)
+            else datetime.fromisoformat(str(marca))
+        )
+
+        if cuando.tzinfo is None:
+            cuando = cuando.replace(tzinfo=MADRID)
+
+        return cuando.astimezone(timezone.utc)
+
+    except Exception:                               # noqa: BLE001
+        return None
+
+
+def _mismo_once(fila, once) -> bool:
+    """El once de Biwenger es el apuntado: mismos once y mismo dibujo."""
+
+    try:
+        dibujo = (once or {}).get("formation") or (once or {}).get("type")
+
+        return (
+            sorted(safe_int(x) for x in (fila.get("players") or []))
+            == sorted(ids_del_once(once))
+            and str(fila.get("formation") or "") == str(dibujo or "")
+        )
+
+    except Exception:                               # noqa: BLE001
+        return False
+
+
+def _reescribir_la_jornada(libro: Path, ronda: int, fila_nueva: dict) -> bool:
+    """
+    Sustituye la PRIMERA linea de la jornada `ronda` (la que lee
+    `onces_anotados`) por `fila_nueva`. Las demas lineas, tal cual. Se
+    escribe a un temporal y se cambia de un golpe. Nunca lanza.
+    """
+
+    try:
+        lineas = libro.read_text(encoding="utf-8").splitlines()
+
+        salida = []
+        hecha = False
+
+        for linea in lineas:
+
+            if not hecha and linea.strip():
+
+                try:
+                    fila = json.loads(linea)
+
+                except json.JSONDecodeError:
+                    fila = None
+
+                if (
+                    isinstance(fila, dict)
+                    and safe_int(fila.get("round_id")) == ronda
+                ):
+                    salida.append(
+                        json.dumps(fila_nueva, ensure_ascii=False)
+                    )
+                    hecha = True
+                    continue
+
+            salida.append(linea)
+
+        if not hecha:
+            return False
+
+        temporal = libro.with_name(libro.name + ".tmp")
+
+        temporal.write_text(
+            "\n".join(salida) + "\n",
+            encoding="utf-8",
+        )
+
+        os.replace(temporal, libro)
+
+        return True
+
+    except Exception:                               # noqa: BLE001
+        return False
+
+
+def anotar_el_once_despues(
+    round_id,
+    once,
+    primer_partido,
+    ahora,
+    desde=None,
+    ruta=None,
+    matchday=None,
+) -> dict:
+    """
+    EL ONCE SE APUNTA DESPUES (ver el bloque de arriba). Forma fija, la
+    de `anotar_el_once`, mas `reanotado`. `ahora` tiene que venir ya con
+    la hora buena (`la_hora_de_la_foto`). Nunca lanza.
+    """
+
+    salida = {
+        "anotado": False,
+        "reanotado": False,
+        "round_id": safe_int(round_id),
+        "reason": None,
+    }
+
+    try:
+        marca = {"se_apunta_despues": True}
+
+        veredicto = hay_que_anotar(
+            round_id,
+            primer_partido,
+            ahora,
+            once=once,
+            desde=desde,
+            ruta=ruta,
+        )
+
+        if veredicto["anota"]:
+            return {
+                **salida,
+                **anotar_el_once(
+                    round_id,
+                    once,
+                    primer_partido,
+                    ahora,
+                    desde=desde,
+                    ruta=ruta,
+                    matchday=matchday,
+                    extra=marca,
+                ),
+                "reanotado": False,
+            }
+
+        # ¿Ya apuntada, y el once ha cambiado antes del saque?
+        ronda = safe_int(round_id)
+        cuando = _momento(ahora)
+        arranque = _momento(primer_partido)
+        apertura = _momento(desde)
+        ya = onces_anotados(ruta).get(ronda) if ronda else None
+
+        if (
+            ya is None
+            or cuando is None
+            or arranque is None
+            or apertura is None
+            or not (apertura <= cuando < arranque)
+            or len(ids_del_once(once)) != SON_ONCE
+        ):
+            return {**salida, "reason": veredicto["reason"]}
+
+        if _mismo_once(ya, once):
+            return {
+                **salida,
+                "reason": (
+                    f"La jornada {ronda} ya esta anotada "
+                    f"({ya.get('anotado_en')}) y Biwenger tiene el mismo "
+                    f"once."
+                ),
+            }
+
+        # Se escribe la linea nueva en un libro aparte (la forma de
+        # siempre) y se pasa a su sitio en el de verdad.
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as carpeta:
+
+            borrador = Path(carpeta) / "linea.jsonl"
+
+            hecho = anotar_el_once(
+                round_id,
+                once,
+                primer_partido,
+                ahora,
+                desde=desde,
+                ruta=borrador,
+                matchday=matchday or ya.get("matchday"),
+                extra={
+                    **marca,
+                    "reanotado_en": cuando.isoformat(),
+                    "primer_apunte": {
+                        "anotado_en": ya.get("anotado_en"),
+                        "formation": ya.get("formation"),
+                        "players": ya.get("players"),
+                    },
+                },
+            )
+
+            if not hecho.get("anotado"):
+                return {**salida, "reason": hecho.get("reason")}
+
+            fila_nueva = json.loads(
+                borrador.read_text(encoding="utf-8").splitlines()[0]
+            )
+
+        if not _reescribir_la_jornada(_ruta(ruta), ronda, fila_nueva):
+            return {
+                **salida,
+                "reason": (
+                    f"No se pudo reescribir la jornada {ronda}: se queda "
+                    f"la linea de antes."
+                ),
+            }
+
+        return {
+            **salida,
+            "anotado": True,
+            "reanotado": True,
+            "players": fila_nueva["players"],
+            "formation": fila_nueva["formation"],
+            "minutos_de_margen": fila_nueva["minutos_de_margen"],
+            "reason": (
+                f"Once de la jornada {fila_nueva.get('matchday') or ronda} "
+                f"REANOTADO a {fila_nueva['minutos_de_margen']} min del "
+                f"primer partido: Biwenger ya no tenia el once apuntado a "
+                f"las {ya.get('anotado_en')}."
             ),
         }
 

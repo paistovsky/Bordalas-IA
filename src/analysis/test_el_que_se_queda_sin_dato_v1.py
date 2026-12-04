@@ -85,6 +85,10 @@ AJENOS_DEL_ONCE = {
     "BORDALAS_EL_CALENDARIO_EN_EL_ONCE": None,
     "BORDALAS_EL_ONCE_SIN_LOS_QUE_SE_VAN": None,
     "BORDALAS_CALIDAD_ETIQUETA": None,
+    # El once calibrado (05/12/2026): con el 0 % de FF a 0,05 el monitor ya
+    # no pide a Cabrera aunque esto este apagado (`--con`).
+    "BORDALAS_EL_CERO_DE_FF": None,
+    "BORDALAS_EL_ONCE_SIN_FACTOR_DE_LINEA": None,
 }
 
 CABRERA, ROBERTO, KIKE, IGLESIAS, POL = 11800, 35678, 28115, 23840, 17148

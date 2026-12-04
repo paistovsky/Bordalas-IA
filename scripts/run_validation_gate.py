@@ -704,6 +704,16 @@ TESTS = [
     # que se queda sin dato conserva el ultimo del dia. Apagado.
     "src.analysis.test_el_que_se_queda_sin_dato_v1",
 
+    # El once calibrado (05/12/2026, hito 5): en el once que se escribe, el
+    # 0 % exacto de FF juega con 0,05 y no con la tabla de banquillo, y la
+    # vara puede ir sin factor de linea. Dos interruptores, apagados.
+    "src.analysis.test_el_once_calibrado_v1",
+
+    # El once se apunta despues (05/12/2026, hito 5): el libro de onces con
+    # la hora de Madrid (iba una hora adelantado) y reescrito si la ultima
+    # vuelta antes del saque cambia el once. Apagado.
+    "src.analysis.test_el_once_se_apunta_despues_v1",
+
     # El panel del gestor (04/12/2026, «todo al panel web»): los agentes
     # apuntan en docs/EL-PANEL-DEL-GESTOR.json y el panel lo pinta arriba.
     "src.telemetry.test_el_panel_del_gestor_v1",

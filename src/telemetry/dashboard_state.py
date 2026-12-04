@@ -3952,22 +3952,49 @@ def build_dashboard_state() -> dict:
 
         _el_once = once_del_dueno(snapshot)
 
-        _once_congelado = anotar_el_once(
-            round_id=jornada_en_curso(snapshot),
-            once=_el_once,
-            primer_partido=_primer_partido,
-            desde=_ventana_del_once,
+        # EL ONCE SE APUNTA DESPUES (05/12/2026). Con el interruptor, la
+        # hora de la foto es la de Madrid (el sello no lleva zona y el
+        # runner corre en Madrid: leido como UTC, el libro iba una hora
+        # adelantado y apuntaba el once de la vuelta anterior) y una
+        # vuelta posterior aun antes del saque reescribe el once si
+        # Biwenger tiene otro (`el_once_que_jugo`). Apagado, la llamada
+        # de siempre.
+        from src.analysis.el_once_que_jugo import se_apunta_despues
 
-            # LA HORA ES LA DE LA FOTO (doctrina 50). La misma
-            # que usa el resto de la pantalla, y no el reloj del
-            # proceso que la genera.
-            ahora=_momento_de_la_foto(snapshot),
+        if se_apunta_despues():
 
-            # Y LA JORNADA DE LALIGA, la misma de la que salen
-            # `primer_partido` y la ventana. El `round_id` de
-            # Biwenger puede ir retrasado; esta no.
-            matchday=_jornada_laliga,
-        )
+            from src.analysis.el_once_que_jugo import (
+                anotar_el_once_despues,
+                la_hora_de_la_foto,
+            )
+
+            _once_congelado = anotar_el_once_despues(
+                round_id=jornada_en_curso(snapshot),
+                once=_el_once,
+                primer_partido=_primer_partido,
+                desde=_ventana_del_once,
+                ahora=la_hora_de_la_foto(snapshot),
+                matchday=_jornada_laliga,
+            )
+
+        else:
+
+            _once_congelado = anotar_el_once(
+                round_id=jornada_en_curso(snapshot),
+                once=_el_once,
+                primer_partido=_primer_partido,
+                desde=_ventana_del_once,
+
+                # LA HORA ES LA DE LA FOTO (doctrina 50). La misma
+                # que usa el resto de la pantalla, y no el reloj del
+                # proceso que la genera.
+                ahora=_momento_de_la_foto(snapshot),
+
+                # Y LA JORNADA DE LALIGA, la misma de la que salen
+                # `primer_partido` y la ventana. El `round_id` de
+                # Biwenger puede ir retrasado; esta no.
+                matchday=_jornada_laliga,
+            )
 
     except Exception as error:                      # noqa: BLE001
         _once_congelado = {

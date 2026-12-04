@@ -80,6 +80,10 @@ for _nombre in (
     # del monitor trae su marca y la huella de main no cuadra
     # (`--con BORDALAS_EL_ONCE_QUE_SE_PUEDE_ESCRIBIR`).
     "BORDALAS_EL_ONCE_QUE_SE_PUEDE_ESCRIBIR",
+    # EL ONCE CALIBRADO TAMPOCO (05/12/2026). Sin factor de linea el monitor
+    # pide un argumento mas y el once del 26/10 cambia
+    # (`--con BORDALAS_EL_ONCE_SIN_FACTOR_DE_LINEA`).
+    "BORDALAS_EL_CERO_DE_FF", "BORDALAS_EL_ONCE_SIN_FACTOR_DE_LINEA",
 ):
     os.environ.pop(_nombre, None)
 
