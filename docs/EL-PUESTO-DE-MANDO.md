@@ -2,7 +2,7 @@
 
 **Si eres el Claude que acaba de despertarse: lee solo esto.**
 
-Actualizado: 04/12/2026, 08:20 de Madrid (rafaga del vie, dia de la J15: saldo - pujas +3,70 M).
+Actualizado: 04/12/2026, 08:35 de Madrid (supervision: Yamal ya lesionado en Biwenger y Pepe guardo el 5-3-2 solo; Luismi barre el mercado).
 
 ## El mandato
 
@@ -351,6 +351,19 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
   Bordalas-IA-clean; no es lo mismo).
 
 ## Bitacora de despertares
+
+- **04/12 08:35 (supervision de la manana).** **Biwenger ya marca a Yamal
+  'injured' y Pepe guardo solo el 5-3-2** (Remiro; Kike, Cabrera,
+  Iglesias, Javi, Marc Santos; Olasagasti, Ivan, Dani; Roberto, Boye): no
+  hace falta el cambio a mano de las 20:12 (el aviso lo comprobara igual).
+  **Luismi barre el reset de las 07:05: Soler (4.850.001), Ceballos
+  (2.581.000), Boyomo (1.623.000, nos gana: 1.493.559), Boselli (732.000) y
+  Arnau Ortiz (286.000)**, con la caja de Oyarzabal y el premio de la J23.
+  La rendija puja ahora por **Tarrega** (Valencia, DEF, 2.209.543, FF 80,
+  sube +40 k, sin noticias de lesion; vie 07:00 -> sab 07:00, viva al
+  empezar la J15: saldo - pujas **+3.698.706**). Orden sin nada que limpiar.
+  Mercado de hoy: ningun objetivo; ningun medio que pase la R1 (Pablo
+  Martinez 50 %, 3,4 por partido).
 
 - **04/12 08:20 (rafaga del vie, dia del cierre de la J15; leida tras la
   vuelta de las 08:07).** Ciclos verdes (#3389 a #3400). **Boyomo
