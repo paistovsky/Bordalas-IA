@@ -182,6 +182,21 @@ def confirmada_sin_banquillo(titulares=ONCE_DEL_ESPANYOL):
     return _pagina(15, True, titulares)
 
 
+def confirmada_sin_marcas(cabecera=None, selector=None):
+    """La de las 19:12 (solo los once al 100 %) con la jornada ilegible: sin
+    cabecera ni selector, o con marcas que no coinciden."""
+    html = confirmada_sin_banquillo()
+    if cabecera is None:
+        html = html.replace('<h2 class="lineup-title"><span class="jornada">15</span></h2>', "")
+    else:
+        html = html.replace('<span class="jornada">15</span>', f'<span class="jornada">{cabecera}</span>')
+    if selector is None:
+        html = html.replace('<select class="past-alineaciones"><option data-jornada="15" selected>J15</option></select>', "")
+    else:
+        html = html.replace('data-jornada="15" selected>J15', f'data-jornada="{selector}" selected>J{selector}')
+    return html
+
+
 def confirmada_con_banquillo():
     """La de las 20:12: CONFIRMADA J15 con los suplentes al 0 %."""
     return _pagina(15, True, ONCE_DEL_ESPANYOL + [_cabrera(0), _pol(0)])
@@ -480,6 +495,13 @@ def test_la_red_no_salva_al_suplente_confirmado():
     assert _ficha(sin_previa, CABRERA) is None and _ficha(sin_previa, KIKE) is None
     assert sin_previa["metadata"]["sin_dato"]["sin_resolver"] == ["Cabrera", "Kike Salas"]
 
+    # Una confirmada a medias cuya jornada no se lee (esceptico del 04/12):
+    # tampoco se copia el 90 % de las 17:12; Cabrera queda sin resolver.
+    for pagina in (confirmada_sin_marcas(), confirmada_sin_marcas(cabecera=15, selector=14)):
+        ilegible = las_19(t17, encendido=True, espanyol=pagina)
+        assert _ficha(ilegible, CABRERA) is None, _ficha(ilegible, CABRERA)
+        assert "Cabrera" in ilegible["metadata"]["sin_dato"]["sin_resolver"]
+
     # Con el banquillo servido, Cabrera casa al 0 % y no se toca nada.
     t20 = las_19(las_19(t17, encendido=True), encendido=True,
                  espanyol=confirmada_con_banquillo(), sevilla=posible_sevilla(), ahora=A_LAS_20)
@@ -512,6 +534,10 @@ def test_el_ultimo_dato_solo_del_dia_de_los_nuestros_del_once_y_sanos():
     # En duda: no.
     t = las_19(t17, encendido=True, foto=_foto(estados={KIKE: "doubt"}))
     assert _ficha(t, KIKE) is None and t["metadata"]["sin_dato"]["sin_resolver"] == ["Kike Salas"]
+
+    # Apercibido (warned) si: sigue siendo sano (Juan Iglesias en la J16).
+    t = las_19(t17, encendido=True, foto=_foto(estados={KIKE: "warned"}))
+    assert _ficha(t, KIKE)["match"]["method"] == "EL_ULTIMO_DATO_DEL_DIA"
 
     # Del mercado: nunca (Juan Iglesias en venta y sin fila).
     foto = _foto(plantilla=(CABRERA, ROBERTO, KIKE), mercado=(POL, IGLESIAS))

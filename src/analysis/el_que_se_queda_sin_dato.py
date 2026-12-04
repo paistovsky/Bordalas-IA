@@ -396,6 +396,12 @@ def resolver(
                 # Nunca el ultimo dato con la confirmada de esta jornada.
                 continue
 
+            # 1b. Una CONFIRMADA cuya jornada no se lee: tampoco la red.
+            if bajada is not None and pagina.get("lineup") == "CONFIRMADA" and _int(pagina.get("matchday")) is None:
+                if del_once:
+                    resumen["sin_resolver"].append(nombre)
+                continue
+
             # 2. EL ULTIMO DATO DEL DIA: solo los nuestros del once, sanos.
             if not del_once:
                 continue
@@ -404,7 +410,7 @@ def resolver(
 
             if (
                 previa is not None
-                and estados.get(pid) == "ok"
+                and estados.get(pid) in ("ok", "warned")
                 and del_mismo_dia(cuando or desde, ahora)
             ):
                 nuevas.append(ficha_del_ultimo_dato(previa, desde))
