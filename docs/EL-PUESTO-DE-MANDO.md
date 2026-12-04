@@ -2,7 +2,7 @@
 
 **Si eres el Claude que acaba de despertarse: lee solo esto.**
 
-Actualizado: 04/12/2026, 08:35 de Madrid (supervision: Yamal ya lesionado en Biwenger y Pepe guardo el 5-3-2 solo; Luismi barre el mercado).
+Actualizado: 04/12/2026, 10:55 de Madrid (laboratorio: el barrido de Luismi, medido).
 
 ## El mandato
 
@@ -351,6 +351,18 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
   Bordalas-IA-clean; no es lo mismo).
 
 ## Bitacora de despertares
+
+- **04/12 10:55 (laboratorio de la manana: el barrido de Luismi).** Sus 5
+  compras del reset de las 07:05, con el precio del dia que salieron:
+  **Soler +1,3 % (bajaba; 4,43 por partido) y Ceballos +0,0 % (bajaba; 4,25)**:
+  medios que puntuan, al precio, sin rival; **Boyomo +8,9 % y Boselli +7,6 %
+  (subian)**: nos gano a Boyomo con 130 k mas (nuestra rendija puja a ~+0,2
+  %); Arnau Ortiz +14,4 % (250 k). Lo nuevo: Luismi compra MEDIOS que dan
+  puntos aunque bajen (es la plaza donde nos saca 2,8 por jornada) y paga
+  prima solo por los que suben. Rastreador al dia (su tramo 1-3 M: mediana
+  +1,3 %, p90 +13,1 %). Nada que construir hoy (viernes): la R1 (medio
+  titular, FF >=80, >=4 por partido, <=4 M) sigue siendo la respuesta; Soler
+  no la pasaba (FF 60 para la J15).
 
 - **04/12 08:35 (supervision de la manana).** **Biwenger ya marca a Yamal
   'injured' y Pepe guardo solo el 5-3-2** (Remiro; Kike, Cabrera,
