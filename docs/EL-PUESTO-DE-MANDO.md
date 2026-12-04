@@ -2,7 +2,7 @@
 
 **Si eres el Claude que acaba de despertarse: lee solo esto.**
 
-Actualizado: 04/12/2026, 12:55 de Madrid (turno del gestor de la J15: todo en orden; turnos del gestor del aplazado y la J16).
+Actualizado: 04/12/2026, 14:20 de Madrid (rafaga de la tarde del vie: caja de la J15 en verde a 40 min del plazo).
 
 ## El mandato
 
@@ -351,6 +351,10 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
   Bordalas-IA-clean; no es lo mismo).
 
 ## Bitacora de despertares
+
+- **04/12 14:20 (rafaga de la tarde; J15 hoy).** Ciclos verdes (#3403 a
+  #3406). Saldo 5.908.249 - Tarrega 2.209.543 = +3.698.706 a 40 min del
+  plazo de las 15:00: nada nuevo. Rafaga de las 21:15 confirma el saque.
 
 - **04/12 12:55 (turno del gestor del cierre de la J15).** El chat del
   dueno ya hizo el cierre (entrada de arriba): no lo repito. Comprobado:
