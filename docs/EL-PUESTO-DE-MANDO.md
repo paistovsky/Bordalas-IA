@@ -2,7 +2,7 @@
 
 **Si eres el Claude que acaba de despertarse: lee solo esto.**
 
-Actualizado: 04/12/2026, 20:20 de Madrid (FALLO: la vuelta de las 20:07 saco a Cabrera, titular confirmado; el dueno lo devuelve a mano).
+Actualizado: 04/12/2026, 20:55 de Madrid (laboratorio de la noche: Pollo llega a la J15 en positivo vendiendo 3; Luismi con 19 fichas).
 
 ## El mandato
 
@@ -351,6 +351,14 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
   Bordalas-IA-clean; no es lo mismo).
 
 ## Bitacora de despertares
+
+- **04/12 20:55 (laboratorio de la noche).** Antes de la J15 (21:00): **Pollo
+  pasa de -8,59 M a +833.837 y de 17 a 14 fichas** (vende 3 en el dia; aun no
+  estan en el tablon del repo); llega en positivo, como siempre, vendiendo
+  justo antes. **Luismi**: 19 fichas (las 5 del barrido de las 07:05), caja
+  6,49 M. Patrimonio: Pollo 136,0 M, Luismi 125,1 M, nosotros 71,9 M.
+  Nosotros: saldo 5.908.249, puja de la rendija por Tarrega (sab 07:00):
+  saldo - pujas +3.698.706. Rastreador al dia. Nada que construir (viernes).
 
 - **04/12 20:20 (segunda mirada de la J15: FALLO DE PEPE).** Acta oficial del
   Alaves-Espanyol (FF): Boye 100, Roberto 100 y **Cabrera titular**. Pero la
