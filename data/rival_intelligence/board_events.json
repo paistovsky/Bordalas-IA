@@ -273884,5 +273884,24 @@
         "name": "Jornada 15"
       }
     }
+  },
+  {
+    "event_id": "4525ff8b3d4bc59e375e210c",
+    "date": 1796425969,
+    "type": "bonus",
+    "fixed": false,
+    "title": "",
+    "author": null,
+    "content": [
+      {
+        "user": {
+          "id": 14175949,
+          "name": "Pepe Bordalás",
+          "icon": "i/u/14175949.png"
+        },
+        "amount": 250000,
+        "reason": "dailyStreak"
+      }
+    ]
   }
 ]

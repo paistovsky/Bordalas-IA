@@ -2453,6 +2453,27 @@
    "winning_amount": null,
    "margin": null,
    "event_id": null
+  },
+  "26592:2026-12-04T23:12:51.364565+00:00": {
+   "player_id": 26592,
+   "player_name": "Tárrega",
+   "amount": 2210283,
+   "our_value": null,
+   "win_probability": null,
+   "market_price": 2200000,
+   "recommended_bid": 2200660,
+   "intent": "REVENDER",
+   "target_source": "RENDIJA",
+   "market_rate_percent_per_day": null,
+   "market_gate": null,
+   "trend_days": null,
+   "seller_user_id": null,
+   "placed_at": "2026-12-04T23:12:51.364565+00:00",
+   "outcome": "PENDING",
+   "resolved_at": null,
+   "winning_amount": null,
+   "margin": null,
+   "event_id": null
   }
  }
 }
