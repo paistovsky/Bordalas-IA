@@ -475,6 +475,17 @@ QUE_HACE = {
         "Antes de las 07:00 retira las pujas por jugadores que se han lesionado.",
     "BORDALAS_SOLVENCIA_POR_SU_PLAZO":
         "Vigila que el saldo esté en positivo antes de que empiece la jornada.",
+    "BORDALAS_SIN_CARRIL":
+        "Apaga el carril de la rendija: ya no puja para revender (RENDIJA) ni "
+        "apunta nada en sus libros. Las pujas ya puestas y los viajes abiertos "
+        "no se tocan, y el panel lo enseña como APAGADA. La ronda, la mejora, la "
+        "orden y los chollos siguen pujando con lo suyo.",
+    "BORDALAS_SIN_COMPRA_V10":
+        "V10 deja de comprar y de publicar por su cuenta: el BUY de V10 se "
+        "calcula sin pujar (solo se ve en el panel) y la salida de V10.6 ya no "
+        "pone a nadie a la venta. Sigue retirando nuestras contraofertas vivas "
+        "sobre los jugadores que no se venden (CANCEL_COUNTER), y la subida de "
+        "una contraoferta (RAISE_COUNTER) no cambia.",
 }
 
 

@@ -717,6 +717,12 @@ TESTS = [
     # El panel del gestor (04/12/2026, «todo al panel web»): los agentes
     # apuntan en docs/EL-PANEL-DEL-GESTOR.json y el panel lo pinta arriba.
     "src.telemetry.test_el_panel_del_gestor_v1",
+
+    # Menos escritores (05/12/2026, hito 4): el mapa de todo lo que escribe
+    # en Biwenger (docs/LOS-ESCRITORES.md) no se queda viejo, nada escribe
+    # por fuera del cliente, y BORDALAS_SIN_CARRIL y BORDALAS_SIN_COMPRA_V10
+    # leen el patron de la casa. Apagados.
+    "src.analysis.test_menos_escritores_v1",
 ]
 
 

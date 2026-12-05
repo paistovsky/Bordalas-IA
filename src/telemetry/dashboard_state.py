@@ -5969,6 +5969,7 @@ def build_dashboard_state() -> dict:
             viajes_completados,
             un_viaje_cerrado_entero,
             en_vivo,
+            sin_carril,
             ritmo_de_los_candidatos,
             se_apaga_sola,
         )
@@ -6195,7 +6196,11 @@ def build_dashboard_state() -> dict:
             #     panel decia EN VIVO sobre codigo que nadie
             #     llamaba. Lo que enciende el indicador es
             #     `ultima_vuelta`: cuando corrio de verdad.
-            "en_vivo": en_vivo(),
+            #
+            #     Con `BORDALAS_SIN_CARRIL` puesto (05/12/2026) el carril
+            #     no corre: el panel dice APAGADA y no EN VIVO. Quitado,
+            #     lo de siempre.
+            "en_vivo": en_vivo() and not sin_carril(),
             "ultima_vuelta": (
                 (load_full_autonomous_status() or {}).get("carril") or {}
             ).get("ran_at"),
