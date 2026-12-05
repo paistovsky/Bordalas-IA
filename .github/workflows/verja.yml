@@ -1,0 +1,103 @@
+name: La verja (CI)
+
+# LA VERJA EN CI (05/12/2026, hito 3: «la vuelta no se cae ni se queda ciega»)
+#
+#   La verja entera (`scripts/run_validation_gate.py`) corre aqui, en cada
+#   push a main que toque codigo, en Python 3.11 y 3.13. La vuelta horaria
+#   (`bordalas-live.yml`) puede pasar a preguntar su veredicto
+#   (`scripts/la_verja_manda.py`) y correr solo la de humo: los dos pasos
+#   estan APAGADOS hasta que la sesion principal los encienda.
+#
+#   POR QUE AQUI. Desde el 01/10, 8 de las 12 vueltas rojas las tumbo la
+#   propia verja dentro de la vuelta (reloj real, disco, huella de 3.11
+#   frente a 3.13), no Pepe. Aqui un rojo para el codigo, no el once.
+#
+#   SIN ESTADO Y A CUALQUIER HORA. Este job no restaura la cache del estado
+#   ni tiene `data/calendar/laliga_calendar.json` (no esta en git): corre
+#   con lo que hay en git, como un portatil recien clonado. Comprobado el
+#   05/12/2026 sin el calendario y con el reloj movido (sabado de J15 en
+#   juego, zona de silencio, aplazado del miercoles, T-20 de la J16, fin de
+#   año, verano y UTC): el mismo veredicto. La zona horaria es la de
+#   produccion, como en la vuelta.
+#
+#   NO LEE SECRETOS NI ENCIENDE NADA. Los interruptores con los que corre
+#   la verja los saca ella misma del `env` de la vuelta. Solo lectura.
+#
+#   Guardia: `test_la_verja_de_humo_v1`.
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "src/**"
+      - "scripts/**"
+      - "config/**"
+      - ".github/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verja:
+    name: La verja (Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    strategy:
+      fail-fast: false
+      matrix:
+        python:
+          - "3.11"
+          - "3.13"
+
+    env:
+      TZ: Europe/Madrid
+      PYTHONUNBUFFERED: "1"
+      PYTHONIOENCODING: "utf-8"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Python ${{ matrix.python }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Node 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Install dependencies
+        shell: bash
+        run: |
+          python -m pip install --disable-pip-version-check -r requirements.txt
+
+      # A fichero y con el codigo mirado (doctrina 52): nunca a `tail`.
+      - name: La verja entera
+        shell: bash
+        run: |
+          set +e
+          python scripts/run_validation_gate.py > verja.txt 2>&1
+          codigo=$?
+          cat verja.txt
+          echo "codigo de salida de la verja: $codigo"
+          exit $codigo
+
+      # `.verja/` empieza por punto: upload-artifact@v4 (desde la 4.4) deja
+      # fuera los ficheros ocultos si no se le pide.
+      - name: El veredicto
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verja-${{ matrix.python }}-${{ github.run_id }}
+          path: |
+            verja.txt
+            .verja/ultima.json
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 7

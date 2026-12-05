@@ -29,6 +29,13 @@ import tempfile
 from pathlib import Path
 
 
+# EL ENTORNO NO DECIDE ESTA GUARDIA (doctrina 104, 05/12/2026). Con
+# `BORDALAS_MODO_SEGURO` puesto, el escritor frena las pujas y las ventas
+# ANTES del ensayo y el libro del ensayo apunta 3 de 8: es lo que debe
+# hacer, y lo mide `test_el_modo_seguro_v1`. Esta mide el ensayo solo.
+os.environ.pop("BORDALAS_MODO_SEGURO", None)
+
+
 RAIZ = Path(__file__).parents[2]
 
 if str(RAIZ) not in sys.path:

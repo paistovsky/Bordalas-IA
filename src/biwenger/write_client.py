@@ -40,6 +40,165 @@ def en_ensayo() -> bool:
         return True
 
 
+# EL MODO SEGURO (05/12/2026, hito 3: «la vuelta no se cae ni se queda
+# ciega»)
+#
+#     Para la vuelta que corre con la verja de CI en rojo, en curso o
+#     sin check: Pepe sigue cuidando lo que no se puede dejar caer y no
+#     arriesga dinero nuevo. NO es el ensayo:
+#
+#         · el ensayo corta TODAS las escrituras, el once incluido
+#           (`save_lineup`), y devuelve `sent: False` con `success`
+#           True o sin `success`: los motores lo apuntan como hecho y
+#           el estado de la vuelta queda falso. Sirve para el workflow
+#           de ensayo, que no guarda nada; en la vuelta real no.
+#         · el modo seguro DEJA PASAR el once de 11 (`LINEUP`), las
+#           cancelaciones de pujas (`CANCEL_BID`), el cobro de la racha
+#           (`REDEEM_DAILY_STREAK`: solo cobra) y las ventas que el
+#           llamador marca como REPARACION DE CAJA con el parametro
+#           explicito `reparacion_de_caja=True` (aceptar oferta y
+#           publicar). Y BLOQUEA el resto: pujas (`BID`), contraofertas,
+#           rechazos de oferta y las ventas o publicaciones sin esa
+#           marca. Lo bloqueado devuelve `sent: False`, `success: False`
+#           y `blocked: "MODO_SEGURO"`: ningun motor lo cuenta como
+#           hecho (todos miran `success`/`exito`).
+#
+#     Solo con `execute=True`: un DRY-RUN sigue siendo un DRY-RUN.
+#     Apagado (lo de hoy), no cambia nada: ni una peticion, ni una
+#     linea, ni un campo de la respuesta.
+MODO_SEGURO_ENV = "BORDALAS_MODO_SEGURO"
+
+MOTIVO_MODO_SEGURO = "MODO_SEGURO"
+
+# Lo que pasa siempre en modo seguro.
+PASAN_EN_MODO_SEGURO = frozenset(
+    {"LINEUP", "CANCEL_BID", "REDEEM_DAILY_STREAK"}
+)
+
+# Las ventas que pasan SOLO si el llamador las marca como reparacion de
+# caja (`reparacion_de_caja=True`).
+VENTAS_DE_CAJA = frozenset({"ACCEPT_OFFER", "LIST_FOR_SALE"})
+
+
+def modo_seguro() -> bool:
+    """
+    Si esta vuelta corre en modo seguro. Nunca lanza.
+
+    Si no se puede leer el entorno, se trata como apagado: lo de
+    siempre (el interruptor no puede cambiar nada estando ausente).
+    """
+
+    try:
+        import os
+
+        return str(
+            os.environ.get(MODO_SEGURO_ENV, "")
+        ).strip().lower() in {"1", "true", "si", "yes"}
+
+    except Exception:                               # noqa: BLE001
+        return False
+
+
+def frenado_por_el_modo_seguro(resultado) -> bool:
+    """Si ese resultado de escritura es un bloqueo del modo seguro. Nunca lanza."""
+
+    try:
+        return (
+            isinstance(resultado, dict)
+            and resultado.get("blocked") == MOTIVO_MODO_SEGURO
+        )
+
+    except Exception:                               # noqa: BLE001
+        return False
+
+
+def de_reparacion_de_caja(metodo) -> dict:
+    """
+    Los argumentos con los que un llamador marca una venta como
+    reparacion de caja: `{"reparacion_de_caja": True}` si el modo
+    seguro esta puesto y `metodo` acepta el parametro; `{}` si no.
+
+    Asi, apagado, la llamada es EXACTAMENTE la de siempre (y los
+    escritores de mentira de las pruebas, sin ese parametro, no se
+    rompen). Nunca lanza.
+    """
+
+    try:
+        if not modo_seguro():
+            return {}
+
+        import inspect
+
+        parametros = inspect.signature(metodo).parameters
+
+        if "reparacion_de_caja" in parametros or any(
+            p.kind is inspect.Parameter.VAR_KEYWORD
+            for p in parametros.values()
+        ):
+            return {"reparacion_de_caja": True}
+
+        return {}
+
+    except Exception:                               # noqa: BLE001
+        return {}
+
+
+def _bloqueo_del_modo_seguro(
+    request: dict,
+    execute: bool,
+    reparacion_de_caja: bool = False,
+) -> dict | None:
+    """
+    El resultado de NO HECHO si el modo seguro frena esta escritura;
+    None si pasa (o si el modo esta apagado). Nunca lanza: con el
+    modo puesto, si algo falla al decidir, se frena.
+    """
+
+    if not execute or not modo_seguro():
+        return None
+
+    operacion = None
+
+    try:
+        operacion = request.get("operation")
+
+        if operacion in PASAN_EN_MODO_SEGURO:
+
+            if operacion != "LINEUP":
+                return None
+
+            # El once, solo de 11 (la peticion ya lo exige al
+            # construirse; se comprueba otra vez por si acaso).
+            ids = (
+                ((request.get("json") or {}).get("lineup") or {})
+                .get("playersID")
+                or []
+            )
+
+            if len(ids) == 11 and len(set(ids)) == 11:
+                return None
+
+        elif operacion in VENTAS_DE_CAJA and reparacion_de_caja is True:
+            return None
+
+    except Exception:                               # noqa: BLE001
+        pass
+
+    return {
+        **(request if isinstance(request, dict) else {}),
+        "sent": False,
+        "success": False,
+        "blocked": MOTIVO_MODO_SEGURO,
+        "guardia": MOTIVO_MODO_SEGURO,
+        "reason": (
+            f"MODO_SEGURO: {operacion or 'escritura'} no se envia "
+            "(la verja de CI no esta en verde). Solo pasan el once de "
+            "11, las cancelaciones de pujas, la racha y las ventas de "
+            "reparacion de caja."
+        ),
+    }
+
+
 class BiwengerWriteClient:
     """
     Cliente de escritura de Bordalás IA.
@@ -361,6 +520,12 @@ class BiwengerWriteClient:
             )
         )
 
+        # EL MODO SEGURO (05/12/2026): una puja nunca pasa. Apagado, None.
+        frenada = _bloqueo_del_modo_seguro(request, execute)
+
+        if frenada is not None:
+            return frenada
+
         if not execute or self._en_ensayo(request):
             return {
                 **request,
@@ -513,6 +678,13 @@ class BiwengerWriteClient:
                     amount,
             )
         )
+
+        # EL MODO SEGURO (05/12/2026): una contraoferta es vender a
+        # precio especulativo, no pasa. Apagado, None.
+        frenada_segura = _bloqueo_del_modo_seguro(request, execute)
+
+        if frenada_segura is not None:
+            return frenada_segura
 
         # LA ORDEN EN EL ESCRITOR (05/11/2026): con su interruptor, antes
         # del ensayo, se lee la oferta fresca y no se contraoferta la que
@@ -795,11 +967,16 @@ class BiwengerWriteClient:
         self,
         offer_id: int,
         execute: bool = False,
+        reparacion_de_caja: bool = False,
     ) -> dict:
         """
         Acepta una oferta recibida.
 
         DRY-RUN por defecto.
+
+        `reparacion_de_caja`: solo cuenta con `BORDALAS_MODO_SEGURO`
+        puesto (la venta pasa si es para volver a caja >= 0). Apagado,
+        no cambia nada.
         """
 
         request = (
@@ -807,6 +984,15 @@ class BiwengerWriteClient:
                 offer_id=offer_id,
             )
         )
+
+        # EL MODO SEGURO (05/12/2026): vender solo para reparar la caja.
+        # Apagado, None.
+        frenada_segura = _bloqueo_del_modo_seguro(
+            request, execute, reparacion_de_caja
+        )
+
+        if frenada_segura is not None:
+            return frenada_segura
 
         # LA ORDEN EN EL ESCRITOR (05/11/2026): con su interruptor, antes
         # del ensayo, se lee la oferta fresca y no se acepta la que pide a
@@ -974,6 +1160,15 @@ class BiwengerWriteClient:
             )
         )
 
+        # EL MODO SEGURO (05/12/2026): rechazar no hace falta (una oferta
+        # sin contestar no vende nada) y tirarla podria quitarle a la
+        # reparacion de caja la oferta que necesita. No pasa. Apagado,
+        # None.
+        frenada = _bloqueo_del_modo_seguro(request, execute)
+
+        if frenada is not None:
+            return frenada
+
         if not execute or self._en_ensayo(request):
             return {
                 **request,
@@ -1081,7 +1276,15 @@ class BiwengerWriteClient:
         player_id: int,
         price: int,
         execute: bool = False,
+        reparacion_de_caja: bool = False,
     ) -> dict:
+        """
+        Publica un jugador. DRY-RUN por defecto.
+
+        `reparacion_de_caja`: solo cuenta con `BORDALAS_MODO_SEGURO`
+        puesto (la publicacion pasa si es para volver a caja >= 0).
+        Apagado, no cambia nada.
+        """
 
         request = (
             self.build_sale_request(
@@ -1089,6 +1292,16 @@ class BiwengerWriteClient:
                 price=price,
             )
         )
+
+        # EL MODO SEGURO (05/12/2026): publicar solo para reparar la
+        # caja. Apagado, None. Los protegidos de la orden se frenan
+        # igual despues.
+        frenada_segura = _bloqueo_del_modo_seguro(
+            request, execute, reparacion_de_caja
+        )
+
+        if frenada_segura is not None:
+            return frenada_segura
 
         # LOS PROTEGIDOS DE LA ORDEN DEL GESTOR (29/09/2026)
         #
@@ -1242,6 +1455,13 @@ class BiwengerWriteClient:
                 reserve_ids=reserve_ids,
             )
         )
+
+        # EL MODO SEGURO (05/12/2026): el once de 11 PASA siempre (es lo
+        # que no se puede dejar caer). Apagado, None.
+        frenada = _bloqueo_del_modo_seguro(request, execute)
+
+        if frenada is not None:
+            return frenada
 
         if not execute or self._en_ensayo(request):
             return {

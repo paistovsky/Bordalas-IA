@@ -44,6 +44,13 @@ if str(RAIZ) not in sys.path:
     sys.path.insert(0, str(RAIZ))
 
 
+# EL ENTORNO NO DECIDE ESTA GUARDIA (doctrina 104, 05/12/2026). Con
+# `BORDALAS_MODO_SEGURO` puesto el escritor frena la publicacion ANTES de
+# mirar a los protegidos (no sale igual, pero con otro motivo): lo mide
+# `test_el_modo_seguro_v1`. Aqui, la orden sola.
+os.environ.pop("BORDALAS_MODO_SEGURO", None)
+
+
 import src.actions.la_orden_del_gestor as orden_mod        # noqa: E402
 
 

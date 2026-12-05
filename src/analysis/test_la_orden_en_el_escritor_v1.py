@@ -885,7 +885,13 @@ def _huella_de(fuentes: dict) -> str:
 # `la_orden_del_gestor.ejecutar`. El texto, igual en todas las versiones.
 # La misma regla: quien cambie una de ellas a proposito la vuelve a medir
 # con `--medir` en el mismo commit.
-FUENTES_DE_MAIN = "ee8208bf444de8208a8a294830f802eb6a25853e0424f304b143aeb907c33757"
+#
+# Remedida el 05/12/2026 (hito 3, el modo seguro): el escritor gana
+# `modo_seguro`, `_bloqueo_del_modo_seguro` y su llamada en cada escritura,
+# y `ejecutar` marca las ventas del cierre (`_de_caja`). Apagado, la bateria
+# da la MISMA huella que antes (`HUELLAS_DE_MAIN` sin tocar): solo cambia el
+# texto.
+FUENTES_DE_MAIN = "800ba5ed1600aba0a4c62ad666a66a395c397ce8e33ed826f9358d1f4f3a0b36"
 
 
 def medir() -> None:
