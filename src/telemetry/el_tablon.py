@@ -418,6 +418,14 @@ QUE_HACE = {
         "a Biwenger queda apuntada con el motor que la mando y su resultado. En una "
         "puja se apunta ademas si dejaria la caja del proximo plazo por debajo de 1 M "
         "(lo que bloquearia), pero no se frena nada: es la semana en sombra.",
+    "BORDALAS_LAS_ALARMAS":
+        "El panel pone arriba del todo, en INICIO, lo que pide criterio: uno del once "
+        "guardado que no va a jugar o que esta en duda o por debajo del 50 % de titular, "
+        "uno de la plantilla lesionado, en duda o sancionado, una puja viva por uno que "
+        "no esta ok, la caja peor por debajo de 1 M a menos de 64 h del proximo plazo "
+        "(el primer partido de cada ronda y cada fase de una ronda partida), un portero o "
+        "medio del Computer que cumple el criterio del hito 2 y una plantilla de menos de "
+        "14 sanos o sin recambio. Solo avisa: no puja, no vende y no toca el once.",
     "BORDALAS_EL_XP_CALIBRADO":
         "Todavia nada: es el xP medido con puntos reales (puntos por partido "
         "encogidos hacia su posicion, por la probabilidad medida de jugar segun el "

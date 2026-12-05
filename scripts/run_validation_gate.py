@@ -759,6 +759,13 @@ TESTS = [
     # puja que frena el modo seguro queda en el embudo como NO hecha y no
     # reserva caja; con todo apagado, el escritor es el de main.
     "src.analysis.test_el_modo_seguro_en_el_embudo_v1",
+
+    # Las alarmas (05/12/2026, V2): Pepe marca en status.json lo que pide
+    # criterio (hueco o tocado en el once, puja por un tocado, caja justa a
+    # menos de 64 h, candidato del criterio del hito 2, plantilla corta) y
+    # el panel lo pinta arriba en INICIO. Con la foto real del 05/12.
+    # BORDALAS_LAS_ALARMAS, apagado.
+    "src.telemetry.test_las_alarmas_v1",
 ]
 
 
