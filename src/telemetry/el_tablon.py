@@ -421,12 +421,33 @@ QUE_HACE = {
         "a Biwenger queda apuntada con el motor que la mando y su resultado. En una "
         "puja se apunta ademas si dejaria la caja del proximo plazo por debajo de 1 M "
         "(lo que bloquearia), pero no se frena nada: es la semana en sombra.",
+    "BORDALAS_LAS_ALARMAS":
+        "El panel pone arriba del todo, en INICIO, lo que pide criterio: uno del once "
+        "guardado que no va a jugar o que esta en duda o por debajo del 50 % de titular, "
+        "uno de la plantilla lesionado, en duda o sancionado, una puja viva por uno que "
+        "no esta ok, la caja peor por debajo de 1 M a menos de 64 h del proximo plazo "
+        "(el primer partido de cada ronda y cada fase de una ronda partida), un portero o "
+        "medio del Computer que cumple el criterio del hito 2 y una plantilla de menos de "
+        "14 sanos o sin recambio. Solo avisa: no puja, no vende y no toca el once.",
     "BORDALAS_EL_XP_CALIBRADO":
         "Todavia nada: es el xP medido con puntos reales (puntos por partido "
         "encogidos hacia su posicion, por la probabilidad medida de jugar segun el "
         "% de FF, menos contra los cuatro grandes y con el nivel al 100 % de lo "
         "real). Aun no lo usa ni la mejora ni el once; cuando se cablee, la mejora "
         "valorara los cambios con el.",
+    "BORDALAS_EL_ADELANTO_JP":
+        "Una vez por vuelta Pepe lee la pagina de mercado de Jornada Perfecta, que "
+        "da el estado medico antes que Biwenger (el 05/12 tenia a Boye en duda con "
+        "Biwenger en ok), y apunta cada jugador nuestro, objetivo o del mercado en "
+        "el que no coinciden, y cuando Biwenger lo alcanza, para medir cuantas horas "
+        "se adelanta. Las divergencias van en el status.json (adelanto_jp) para las "
+        "alarmas y los agentes. Solo observa: no toca el once, ni puja, ni vende.",
+    "BORDALAS_LA_MEJORA_NUEVA_EN_SOMBRA":
+        "En cada vuelta, la mejora nueva mira el mercado del Computer y apunta que "
+        "cambios haria (comprar a quien cumpla el criterio del plan, sobre todo "
+        "porteros y medios, y vender al titular que sustituye), cuanto pujaria y con que "
+        "probabilidad de ganar, sin dejar la caja por debajo de 1 M al primer "
+        "partido. Solo apunta: no puja ni vende nada en Biwenger.",
     "BORDALAS_EL_LIBRO_DE_LA_RONDA":
         "La cartera apunta, una vez al dia y cada vez que puja, que freno dejo "
         "fuera a cada jugador del mercado (o cuanto se pujo). Solo anota: sirve "

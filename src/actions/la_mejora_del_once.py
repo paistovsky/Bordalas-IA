@@ -2799,6 +2799,15 @@ def main() -> int:
     for h in r.get("hechas") or []:
         print(f"  hecha {h.get('accion')} {h.get('player_id')} exito={h.get('exito')} "
               f"http={h.get('http_status')} {h.get('error') or ''}")
+    # LA MEJORA NUEVA EN SOMBRA (05/12/2026, hito 7): despues de la de
+    # siempre, propone sus cambios y los apunta en su libro; NUNCA escribe
+    # en Biwenger. Apagada, vuelve sin leer nada (`src/gestor/mejora_sombra.py`).
+    try:
+        from src.gestor.mejora_sombra import en_la_vuelta
+
+        en_la_vuelta()
+    except Exception:                               # noqa: BLE001
+        pass
     return 0
 
 

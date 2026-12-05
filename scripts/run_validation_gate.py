@@ -733,6 +733,15 @@ TESTS = [
     # todavia. Apagado.
     "src.analysis.test_el_xp_calibrado_v1",
 
+    # La mejora nueva en sombra (05/12/2026, hito 7): el paquete del
+    # cerebro unico (src/gestor/) con el xP a 3 rondas, la puja medida con
+    # el tablon y el escaparate (P(ganar) por prima, si sube, si da puntos
+    # y quien puja; sin rival +2-3 %, disputado hasta P >= 0,6 con tope
+    # +25 %), el criterio unico del hito 2 y la caja del plan. Solo apunta
+    # en su libro; nunca escribe en Biwenger. Apagada.
+    "src.analysis.test_la_puja_del_gestor_v1",
+    "src.analysis.test_la_mejora_nueva_en_sombra_v1",
+
     # El panel del gestor (04/12/2026, «todo al panel web»): los agentes
     # apuntan en docs/EL-PANEL-DEL-GESTOR.json y el panel lo pinta arriba.
     "src.telemetry.test_el_panel_del_gestor_v1",
@@ -765,6 +774,21 @@ TESTS = [
     # puja que frena el modo seguro queda en el embudo como NO hecha y no
     # reserva caja; con todo apagado, el escritor es el de main.
     "src.analysis.test_el_modo_seguro_en_el_embudo_v1",
+
+    # Las alarmas (05/12/2026, V2): Pepe marca en status.json lo que pide
+    # criterio (hueco o tocado en el once, puja por un tocado, caja justa a
+    # menos de 64 h, candidato del criterio del hito 2, plantilla corta) y
+    # el panel lo pinta arriba en INICIO. Con la foto real del 05/12.
+    # BORDALAS_LAS_ALARMAS, apagado.
+    "src.telemetry.test_las_alarmas_v1",
+
+    # El adelanto de Jornada Perfecta (05/12/2026, V2, en sombra): una lectura
+    # de su pagina de mercado por vuelta como mucho, y cada divergencia con el
+    # estado de Biwenger de nuestros jugadores, objetivos y los del mercado
+    # (Boye en duda en JP y ok en Biwenger) en su libro, hasta que Biwenger
+    # alcanza a JP; se publica en status["adelanto_jp"]. Con un trozo del
+    # HTML de verdad y sin red. BORDALAS_EL_ADELANTO_JP, apagado.
+    "src.analysis.test_el_adelanto_jp_v1",
 ]
 
 

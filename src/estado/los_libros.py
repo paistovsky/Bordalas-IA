@@ -133,6 +133,24 @@ LIBROS = (
         ),
     },
     {
+        "ruta": "data/intelligence/el_adelanto_jp.jsonl",
+        "que_es": (
+            "Una linea por suceso: cada divergencia entre el estado de "
+            "Jornada Perfecta (su pagina de mercado) y el de Biwenger de "
+            "un jugador nuestro, objetivo o del mercado (abre, cambia), y "
+            "como se cierra: Biwenger alcanza a JP (con las horas que iba "
+            "por delante, minimo y maximo), JP lo retira o caduca. Solo "
+            "con `BORDALAS_EL_ADELANTO_JP` (V2, en sombra)."
+        ),
+        "por_que_no_se_reconstruye": (
+            "JP pisa su pagina en cada cambio y el estado de Biwenger "
+            "vive en la foto, que caduca: a que hora dijo cada uno que "
+            "Boye estaba en duda no esta en ninguna otra parte. Sin el "
+            "no se puede medir si JP se adelanta antes de dejarle "
+            "decidir nada."
+        ),
+    },
+    {
         "ruta": "data/intelligence/marcador.json",
         "que_es": (
             "El marcador de la temporada: una entrada por "
@@ -437,6 +455,22 @@ LIBROS = (
         ),
     },
     {
+        "ruta": "data/gestor/plan_sombra.jsonl",
+        "que_es": (
+            "Una linea por vuelta de la mejora nueva en sombra: la caja "
+            "del plan, los cambios que propone (quien entra, quien sale, "
+            "la puja, su prima y P(ganar)), los mejores descartados con su "
+            "motivo y las violaciones de caja. Solo con "
+            "`BORDALAS_LA_MEJORA_NUEVA_EN_SOMBRA` (hito 7, en sombra)."
+        ),
+        "por_que_no_se_reconstruye": (
+            "Lo que habria hecho depende del mercado, la caja y la "
+            "titularidad de esa vuelta, que se pisan. El criterio para "
+            "encenderla pide 0 violaciones en el 100 % de las vueltas en "
+            "sombra: sin el libro no hay vueltas que contar."
+        ),
+    },
+    {
         "ruta": "data/intelligence/scout_accuracy_ledger.json",
         "que_es": (
             "Quien dijo que un precio subiria, y si acerto."
@@ -594,6 +628,16 @@ NO_SON_LIBROS = (
     (
         "data/intelligence/jornada_perfecta_market.json",
         "cache de Jornada Perfecta",
+    ),
+    (
+        "data/intelligence/jp_mercado.json",
+        "cache de Jornada Perfecta: la ultima lectura de /mercado/ y la hora "
+        "del ultimo intento (una peticion por vuelta como mucho)",
+    ),
+    (
+        "data/intelligence/el_adelanto_jp_abiertas.json",
+        "las divergencias abiertas entre vuelta y vuelta; si se pierde, "
+        "`el_adelanto_jp` la rehace de `el_adelanto_jp.jsonl`, que si es libro",
     ),
 
     # Las fotos y sus derivados.

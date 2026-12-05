@@ -1,0 +1,1178 @@
+{
+ "que_es": "La foto real de Pepe del sab 05/12/2026 08:12 (dashboard/data/status.json del artefacto de la vuelta), recortada a lo que miran las alarmas, y los partidos de las jornadas 8, 14, 15, 16, 17 y 23 del calendario de LaLiga de ese dia. Boye y Roberto ok en Biwenger (tocados solo en FF), Yamal lesionado, una puja viva por Barrios y ningun portero que cumpla en el mercado.",
+ "status": {
+  "meta": {
+   "generated_at": "2026-12-05T08:12:43",
+   "snapshot": "data/snapshot_20261205_081215.json",
+   "league_id": 2165477,
+   "current_user_id": 14175949,
+   "mode": "LIVE",
+   "cycle_minutes": 60,
+   "daily_streak": 0
+  },
+  "summary": {
+   "balance": 6158249,
+   "target_matchday": 16,
+   "phase": "NORMAL"
+  },
+  "roster": {
+   "count": 13,
+   "players": [
+    {
+     "id": 7003,
+     "name": "Remiro",
+     "position": 1,
+     "status": "ok",
+     "starter_probability": 90.0,
+     "availability": "DISPONIBLE",
+     "absence": null,
+     "is_starter": true,
+     "team_name": "Real Sociedad",
+     "price": 2610000,
+     "points": 56,
+     "played_home": 8,
+     "played_away": 6
+    },
+    {
+     "id": 28115,
+     "name": "Kike Salas",
+     "position": 2,
+     "status": "ok",
+     "starter_probability": 95.0,
+     "availability": "DISPONIBLE",
+     "absence": null,
+     "is_starter": true,
+     "team_name": "Sevilla",
+     "price": 6050000,
+     "points": 74,
+     "played_home": 6,
+     "played_away": 6
+    },
+    {
+     "id": 11800,
+     "name": "Cabrera",
+     "position": 2,
+     "status": "ok",
+     "starter_probability": 80.0,
+     "availability": "DISPONIBLE",
+     "absence": null,
+     "is_starter": true,
+     "team_name": "Espanyol",
+     "price": 4930000,
+     "points": 60,
+     "played_home": 5,
+     "played_away": 6
+    },
+    {
+     "id": 23840,
+     "name": "Juan Iglesias",
+     "position": 2,
+     "status": "warned",
+     "starter_probability": 95.0,
+     "availability": "SIN_CLASIFICAR",
+     "absence": null,
+     "is_starter": true,
+     "team_name": "Sevilla",
+     "price": 4420000,
+     "points": 74,
+     "played_home": 7,
+     "played_away": 7
+    },
+    {
+     "id": 33839,
+     "name": "Javi Rodríguez",
+     "position": 2,
+     "status": "ok",
+     "starter_probability": 80.0,
+     "availability": "DISPONIBLE",
+     "absence": null,
+     "is_starter": true,
+     "team_name": "Celta",
+     "price": 1990000,
+     "points": 42,
+     "played_home": 5,
+     "played_away": 4
+    },
+    {
+     "id": 42277,
+     "name": "Marc Santos",
+     "position": 2,
+     "status": "ok",
+     "starter_probability": 90.0,
+     "availability": "DISPONIBLE",
+     "absence": null,
+     "is_starter": true,
+     "team_name": "Levante",
+     "price": 550000,
+     "points": 18,
+     "played_home": 3,
+     "played_away": 2
+    },
+    {
+     "id": 29661,
+     "name": "Olasagasti",
+     "position": 3,
+     "status": "ok",
+     "starter_probability": 90.0,
+     "availability": "DISPONIBLE",
+     "absence": null,
+     "is_starter": true,
+     "team_name": "Levante",
+     "price": 3210000,
+     "points": 73,
+     "played_home": 7,
+     "played_away": 7
+    },
+    {
+     "id": 12403,
+     "name": "Iván Martín",
+     "position": 3,
+     "status": "ok",
+     "starter_probability": 80.0,
+     "availability": "DISPONIBLE",
+     "absence": null,
+     "is_starter": true,
+     "team_name": "Racing",
+     "price": 2220000,
+     "points": 53,
+     "played_home": 6,
+     "played_away": 6
+    },
+    {
+     "id": 41418,
+     "name": "Dani Lorenzo",
+     "position": 3,
+     "status": "ok",
+     "starter_probability": 50.0,
+     "availability": "DISPONIBLE",
+     "absence": null,
+     "is_starter": true,
+     "team_name": "Málaga",
+     "price": 1510000,
+     "points": 45,
+     "played_home": 7,
+     "played_away": 6
+    },
+    {
+     "id": 35678,
+     "name": "Roberto Fernández",
+     "position": 4,
+     "status": "ok",
+     "starter_probability": 90.0,
+     "availability": "TOCADO",
+     "absence": {
+      "type": "INJURY",
+      "detail": "Contusión en la rodilla",
+      "since": "04/12",
+      "days_out": 1,
+      "severity": null,
+      "severity_label": null,
+      "prognosis": "",
+      "return_matchday": null,
+      "matchdays_out": null,
+      "basis": "NINGUNA",
+      "injury": {
+       "type": "INJURY",
+       "detail": "Contusión en la rodilla",
+       "since": "04/12",
+       "days_out": 1,
+       "severity": null,
+       "severity_label": null,
+       "prognosis": "",
+       "return_matchday": null,
+       "matchdays_out": null,
+       "basis": "NINGUNA"
+      }
+     },
+     "is_starter": true,
+     "team_name": "Espanyol",
+     "price": 6840000,
+     "points": 95,
+     "played_home": 7,
+     "played_away": 8
+    },
+    {
+     "id": 12494,
+     "name": "Boyé",
+     "position": 4,
+     "status": "ok",
+     "starter_probability": 50.0,
+     "availability": "DUDA",
+     "absence": {
+      "type": "INJURY",
+      "detail": "Molestias en el aductor",
+      "since": "04/12",
+      "days_out": 1,
+      "severity": null,
+      "severity_label": null,
+      "prognosis": "",
+      "return_matchday": null,
+      "matchdays_out": null,
+      "basis": "NINGUNA",
+      "injury": {
+       "type": "INJURY",
+       "detail": "Molestias en el aductor",
+       "since": "04/12",
+       "days_out": 1,
+       "severity": null,
+       "severity_label": null,
+       "prognosis": "",
+       "return_matchday": null,
+       "matchdays_out": null,
+       "basis": "NINGUNA"
+      }
+     },
+     "is_starter": true,
+     "team_name": "Alavés",
+     "price": 4830000,
+     "points": 86,
+     "played_home": 7,
+     "played_away": 6
+    },
+    {
+     "id": 41411,
+     "name": "Ramón Enríquez",
+     "position": 3,
+     "status": "ok",
+     "starter_probability": 40.0,
+     "availability": "DISPONIBLE",
+     "absence": null,
+     "is_starter": false,
+     "team_name": "Málaga",
+     "price": 510000,
+     "points": 32,
+     "played_home": 6,
+     "played_away": 7
+    },
+    {
+     "id": 26271,
+     "name": "Yamal",
+     "position": 4,
+     "status": "injured",
+     "starter_probability": 0.0,
+     "availability": "SIN_CLASIFICAR",
+     "absence": {
+      "type": "INJURY",
+      "detail": "Lesión en el bíceps femoral",
+      "since": "02/12",
+      "days_out": 3,
+      "severity": null,
+      "severity_label": null,
+      "prognosis": "",
+      "return_matchday": null,
+      "matchdays_out": null,
+      "basis": "NINGUNA",
+      "injury": {
+       "type": "INJURY",
+       "detail": "Lesión en el bíceps femoral",
+       "since": "02/12",
+       "days_out": 3,
+       "severity": null,
+       "severity_label": null,
+       "prognosis": "",
+       "return_matchday": null,
+       "matchdays_out": null,
+       "basis": "NINGUNA"
+      }
+     },
+     "is_starter": false,
+     "team_name": "Barcelona",
+     "price": 25850000,
+     "points": 177,
+     "played_home": 8,
+     "played_away": 7
+    }
+   ]
+  },
+  "lineup": {
+   "formation": "5-3-2",
+   "starter_board_matchday": 16,
+   "live": {
+    "known": true,
+    "source": "USER",
+    "live_formation": "4-4-2",
+    "live_player_ids": [
+     7003,
+     12403,
+     12494,
+     23840,
+     28115,
+     29661,
+     33839,
+     35678,
+     41411,
+     41418,
+     42277
+    ],
+    "recommended_formation": "5-3-2",
+    "recommended_ids": [
+     7003,
+     11800,
+     12403,
+     12494,
+     23840,
+     28115,
+     29661,
+     33839,
+     35678,
+     41418,
+     42277
+    ]
+   },
+   "players": [
+    {
+     "id": 7003,
+     "name": "Remiro",
+     "position": 1,
+     "starter_probability": 90.0,
+     "team_name": "Real Sociedad"
+    },
+    {
+     "id": 28115,
+     "name": "Kike Salas",
+     "position": 2,
+     "starter_probability": 95.0,
+     "team_name": "Sevilla"
+    },
+    {
+     "id": 23840,
+     "name": "Juan Iglesias",
+     "position": 2,
+     "starter_probability": 95.0,
+     "team_name": "Sevilla"
+    },
+    {
+     "id": 11800,
+     "name": "Cabrera",
+     "position": 2,
+     "starter_probability": 80.0,
+     "team_name": "Espanyol"
+    },
+    {
+     "id": 33839,
+     "name": "Javi Rodríguez",
+     "position": 2,
+     "starter_probability": 80.0,
+     "team_name": "Celta"
+    },
+    {
+     "id": 42277,
+     "name": "Marc Santos",
+     "position": 2,
+     "starter_probability": 90.0,
+     "team_name": "Levante"
+    },
+    {
+     "id": 29661,
+     "name": "Olasagasti",
+     "position": 3,
+     "starter_probability": 90.0,
+     "team_name": "Levante"
+    },
+    {
+     "id": 12403,
+     "name": "Iván Martín",
+     "position": 3,
+     "starter_probability": 80.0,
+     "team_name": "Racing"
+    },
+    {
+     "id": 41418,
+     "name": "Dani Lorenzo",
+     "position": 3,
+     "starter_probability": 50.0,
+     "team_name": "Málaga"
+    },
+    {
+     "id": 35678,
+     "name": "Roberto Fernández",
+     "position": 4,
+     "starter_probability": 90.0,
+     "team_name": "Espanyol"
+    },
+    {
+     "id": 12494,
+     "name": "Boyé",
+     "position": 4,
+     "starter_probability": 50.0,
+     "team_name": "Alavés"
+    }
+   ]
+  },
+  "solvency_clock": {
+   "available": true,
+   "balance": 6158249,
+   "committed_bids": 8759900,
+   "effective_balance": -2601651,
+   "first_kickoff": "2026-12-11T21:00:00+01:00",
+   "hours_to_deadline": 156.54,
+   "state": "DEUDA_CONTINGENTE"
+  },
+  "exposure": {
+   "committed_total": 8759900,
+   "operations": [
+    {
+     "offer_id": 228551243,
+     "amount": 8759900,
+     "player_ids": [
+      29184
+     ]
+    }
+   ]
+  },
+  "pujas_del_dueno": {
+   "committed": 8759900
+  },
+  "acquisition": {
+   "targets": [
+    {
+     "id": 4245,
+     "name": "Pablo Martínez",
+     "position": 3,
+     "team": "Málaga",
+     "market_price": 820000,
+     "asking_price": 830000,
+     "status": "ok",
+     "starter_probability": 50.0,
+     "seller_kind": "COMPUTER",
+     "outside_computer_market": false,
+     "points": 34,
+     "played": 10,
+     "live_bid": 0,
+     "has_live_bid": false
+    },
+    {
+     "id": 33447,
+     "name": "Jon Martín",
+     "position": 2,
+     "team": "Real Sociedad",
+     "market_price": 3300000,
+     "asking_price": 3300000,
+     "status": "ok",
+     "starter_probability": 50.0,
+     "seller_kind": "COMPUTER",
+     "outside_computer_market": false,
+     "points": 49,
+     "played": 13,
+     "live_bid": 0,
+     "has_live_bid": false
+    },
+    {
+     "id": 30510,
+     "name": "Abde Rebbach",
+     "position": 4,
+     "team": "Alavés",
+     "market_price": 1280000,
+     "asking_price": 1290000,
+     "status": "warned",
+     "starter_probability": 80.0,
+     "seller_kind": "COMPUTER",
+     "outside_computer_market": false,
+     "points": 51,
+     "played": 15,
+     "live_bid": 0,
+     "has_live_bid": false
+    },
+    {
+     "id": 10292,
+     "name": "Arguibide",
+     "position": 2,
+     "team": "Osasuna",
+     "market_price": 740000,
+     "asking_price": 750000,
+     "status": "ok",
+     "starter_probability": 20.0,
+     "seller_kind": "COMPUTER",
+     "outside_computer_market": false,
+     "points": 31,
+     "played": 11,
+     "live_bid": 0,
+     "has_live_bid": false
+    },
+    {
+     "id": 43267,
+     "name": "Sadick",
+     "position": 2,
+     "team": "Rayo Vallecano",
+     "market_price": 740000,
+     "asking_price": 740000,
+     "status": "ok",
+     "starter_probability": 40.0,
+     "seller_kind": "COMPUTER",
+     "outside_computer_market": false,
+     "points": 27,
+     "played": 8,
+     "live_bid": 0,
+     "has_live_bid": false
+    },
+    {
+     "id": 10155,
+     "name": "Unai Núñez",
+     "position": 2,
+     "team": "Espanyol",
+     "market_price": 710000,
+     "asking_price": 710000,
+     "status": "ok",
+     "starter_probability": 30.0,
+     "seller_kind": "COMPUTER",
+     "outside_computer_market": false,
+     "points": 23,
+     "played": 8,
+     "live_bid": 0,
+     "has_live_bid": false
+    },
+    {
+     "id": 31321,
+     "name": "Starfelt",
+     "position": 2,
+     "team": "Celta",
+     "market_price": 660000,
+     "asking_price": 670000,
+     "status": "ok",
+     "starter_probability": 30.0,
+     "seller_kind": "COMPUTER",
+     "outside_computer_market": false,
+     "points": 21,
+     "played": 3,
+     "live_bid": 0,
+     "has_live_bid": false
+    },
+    {
+     "id": 28282,
+     "name": "Juan Cruz",
+     "position": 4,
+     "team": "Málaga",
+     "market_price": 540000,
+     "asking_price": 540000,
+     "status": "ok",
+     "starter_probability": 30.0,
+     "seller_kind": "COMPUTER",
+     "outside_computer_market": false,
+     "points": 25,
+     "played": 9,
+     "live_bid": 0,
+     "has_live_bid": false
+    },
+    {
+     "id": 15289,
+     "name": "Lunin",
+     "position": 1,
+     "team": "Real Madrid",
+     "market_price": 440000,
+     "asking_price": 440000,
+     "status": "ok",
+     "starter_probability": 5.0,
+     "seller_kind": "COMPUTER",
+     "outside_computer_market": false,
+     "points": 9,
+     "played": 2,
+     "live_bid": 0,
+     "has_live_bid": false
+    },
+    {
+     "id": 17369,
+     "name": "Guevara",
+     "position": 3,
+     "team": "Alavés",
+     "market_price": 160000,
+     "asking_price": 160000,
+     "status": "ok",
+     "starter_probability": 30.0,
+     "seller_kind": "COMPUTER",
+     "outside_computer_market": false,
+     "points": 24,
+     "played": 10,
+     "live_bid": 0,
+     "has_live_bid": false
+    },
+    {
+     "id": 19485,
+     "name": "Torró",
+     "position": 3,
+     "team": "Osasuna",
+     "market_price": 620000,
+     "asking_price": 630000,
+     "status": "ok",
+     "starter_probability": 30.0,
+     "seller_kind": "COMPUTER",
+     "outside_computer_market": false,
+     "points": 34,
+     "played": 11,
+     "live_bid": 0,
+     "has_live_bid": false
+    },
+    {
+     "id": 24474,
+     "name": "Robert Navarro",
+     "position": 4,
+     "team": "Athletic",
+     "market_price": 3820000,
+     "asking_price": 3820000,
+     "status": "ok",
+     "starter_probability": 30.0,
+     "seller_kind": "COMPUTER",
+     "outside_computer_market": false,
+     "points": 62,
+     "played": 11,
+     "live_bid": 0,
+     "has_live_bid": false
+    },
+    {
+     "id": 25327,
+     "name": "Unai Santos",
+     "position": 2,
+     "team": "Osasuna",
+     "market_price": 150000,
+     "asking_price": 150000,
+     "status": "ok",
+     "starter_probability": 10.0,
+     "seller_kind": "COMPUTER",
+     "outside_computer_market": false,
+     "points": -1,
+     "played": 3,
+     "live_bid": 0,
+     "has_live_bid": false
+    },
+    {
+     "id": 25400,
+     "name": "Sotelo",
+     "position": 3,
+     "team": "Levante",
+     "market_price": 480000,
+     "asking_price": 480000,
+     "status": "ok",
+     "starter_probability": 30.0,
+     "seller_kind": "COMPUTER",
+     "outside_computer_market": false,
+     "points": 12,
+     "played": 5,
+     "live_bid": 0,
+     "has_live_bid": false
+    },
+    {
+     "id": 35765,
+     "name": "Angel Ortiz",
+     "position": 2,
+     "team": "Betis",
+     "market_price": 190000,
+     "asking_price": 190000,
+     "status": "ok",
+     "starter_probability": 50.0,
+     "seller_kind": "COMPUTER",
+     "outside_computer_market": false,
+     "points": 17,
+     "played": 5,
+     "live_bid": 0,
+     "has_live_bid": false
+    },
+    {
+     "id": 38072,
+     "name": "Castrín",
+     "position": 2,
+     "team": "Sevilla",
+     "market_price": 1720000,
+     "asking_price": 1740000,
+     "status": "warned",
+     "starter_probability": 70.0,
+     "seller_kind": "COMPUTER",
+     "outside_computer_market": false,
+     "points": 48,
+     "played": 13,
+     "live_bid": 0,
+     "has_live_bid": false
+    },
+    {
+     "id": 39736,
+     "name": "Paco Cortés",
+     "position": 4,
+     "team": "Levante",
+     "market_price": 150000,
+     "asking_price": 150000,
+     "status": "ok",
+     "starter_probability": 10.0,
+     "seller_kind": "COMPUTER",
+     "outside_computer_market": false,
+     "points": 10,
+     "played": 6,
+     "live_bid": 0,
+     "has_live_bid": false
+    },
+    {
+     "id": 41097,
+     "name": "Ochoa",
+     "position": 3,
+     "team": "Málaga",
+     "market_price": 150000,
+     "asking_price": 150000,
+     "status": "injured",
+     "starter_probability": 0.0,
+     "seller_kind": "COMPUTER",
+     "outside_computer_market": false,
+     "points": 0,
+     "played": 0,
+     "live_bid": 0,
+     "has_live_bid": false
+    },
+    {
+     "id": 41259,
+     "name": "Sergio Martínez",
+     "position": 3,
+     "team": null,
+     "market_price": 620000,
+     "asking_price": 620000,
+     "status": "ok",
+     "starter_probability": null,
+     "seller_kind": "COMPUTER",
+     "outside_computer_market": false,
+     "points": 18,
+     "played": 2,
+     "live_bid": 0,
+     "has_live_bid": false
+    },
+    {
+     "id": 29184,
+     "name": "Barrios",
+     "position": 3,
+     "team": "Atlético",
+     "market_price": 8670000,
+     "asking_price": 8670000,
+     "status": "ok",
+     "starter_probability": 70.0,
+     "seller_kind": "COMPUTER",
+     "outside_computer_market": false,
+     "points": 65,
+     "played": 12,
+     "live_bid": 8759900,
+     "has_live_bid": true
+    }
+   ]
+  }
+ },
+ "calendario": {
+  "season": "2026/27",
+  "source": "MARCA+LALIGA",
+  "fetched_at": "2026-12-05T07:19:47.645735+01:00",
+  "matches": [
+   {
+    "matchday": 8,
+    "home": "Málaga CF",
+    "away": "RCD Espanyol de Barcelona",
+    "kickoff": "2026-10-09T21:00:00+02:00",
+    "source": "MARCA_CALENDAR"
+   },
+   {
+    "matchday": 8,
+    "home": "Deportivo Alavés",
+    "away": "Atlético de Madrid",
+    "kickoff": "2026-10-10T16:15:00+02:00",
+    "source": "LALIGA_OFFICIAL"
+   },
+   {
+    "matchday": 8,
+    "home": "FC Barcelona",
+    "away": "Getafe CF",
+    "kickoff": "2026-10-10T18:30:00+02:00",
+    "source": "MARCA_CALENDAR"
+   },
+   {
+    "matchday": 8,
+    "home": "Real Madrid",
+    "away": "Villarreal CF",
+    "kickoff": "2026-10-10T21:00:00+02:00",
+    "source": "MARCA_CALENDAR"
+   },
+   {
+    "matchday": 8,
+    "home": "Elche CF",
+    "away": "Celta",
+    "kickoff": "2026-10-11T14:00:00+02:00",
+    "source": "MARCA_CALENDAR"
+   },
+   {
+    "matchday": 8,
+    "home": "Real Sociedad",
+    "away": "RC Deportivo",
+    "kickoff": "2026-10-11T16:15:00+02:00",
+    "source": "MARCA_CALENDAR"
+   },
+   {
+    "matchday": 8,
+    "home": "Real Betis",
+    "away": "CA Osasuna",
+    "kickoff": "2026-10-11T18:30:00+02:00",
+    "source": "LALIGA_OFFICIAL"
+   },
+   {
+    "matchday": 8,
+    "home": "R. Racing Club",
+    "away": "Valencia CF",
+    "kickoff": "2026-10-11T21:00:00+02:00",
+    "source": "MARCA_CALENDAR"
+   },
+   {
+    "matchday": 8,
+    "home": "Levante UD",
+    "away": "Sevilla FC",
+    "kickoff": "2026-10-12T21:00:00+02:00",
+    "source": "MARCA_CALENDAR"
+   },
+   {
+    "matchday": 8,
+    "home": "Rayo Vallecano",
+    "away": "Athletic Club",
+    "kickoff": "2026-12-09T20:00:00+01:00",
+    "source": "MARCA_CALENDAR"
+   },
+   {
+    "matchday": 14,
+    "home": "Levante UD",
+    "away": "R. Racing Club",
+    "kickoff": "2026-11-27T21:00:00+01:00",
+    "source": "MARCA_CALENDAR"
+   },
+   {
+    "matchday": 14,
+    "home": "Real Betis",
+    "away": "Rayo Vallecano",
+    "kickoff": "2026-11-28T14:00:00+01:00",
+    "source": "MARCA_CALENDAR"
+   },
+   {
+    "matchday": 14,
+    "home": "Málaga CF",
+    "away": "Athletic Club",
+    "kickoff": "2026-11-28T16:15:00+01:00",
+    "source": "MARCA_CALENDAR"
+   },
+   {
+    "matchday": 14,
+    "home": "Elche CF",
+    "away": "Atlético de Madrid",
+    "kickoff": "2026-11-28T18:30:00+01:00",
+    "source": "LALIGA_OFFICIAL"
+   },
+   {
+    "matchday": 14,
+    "home": "Real Madrid",
+    "away": "Deportivo Alavés",
+    "kickoff": "2026-11-28T21:00:00+01:00",
+    "source": "LALIGA_OFFICIAL"
+   },
+   {
+    "matchday": 14,
+    "home": "Valencia CF",
+    "away": "CA Osasuna",
+    "kickoff": "2026-11-29T14:00:00+01:00",
+    "source": "MARCA_CALENDAR"
+   },
+   {
+    "matchday": 14,
+    "home": "RC Deportivo",
+    "away": "FC Barcelona",
+    "kickoff": "2026-11-29T16:15:00+01:00",
+    "source": "MARCA_CALENDAR"
+   },
+   {
+    "matchday": 14,
+    "home": "Celta",
+    "away": "Villarreal CF",
+    "kickoff": "2026-11-29T18:30:00+01:00",
+    "source": "MARCA_CALENDAR"
+   },
+   {
+    "matchday": 14,
+    "home": "Real Sociedad",
+    "away": "Sevilla FC",
+    "kickoff": "2026-11-29T21:00:00+01:00",
+    "source": "MARCA_CALENDAR"
+   },
+   {
+    "matchday": 14,
+    "home": "RCD Espanyol de Barcelona",
+    "away": "Getafe CF",
+    "kickoff": "2026-11-30T21:00:00+01:00",
+    "source": "MARCA_CALENDAR"
+   },
+   {
+    "matchday": 15,
+    "home": "Deportivo Alavés",
+    "away": "RCD Espanyol de Barcelona",
+    "kickoff": "2026-12-04T21:00:00+01:00",
+    "source": "MARCA_CALENDAR"
+   },
+   {
+    "matchday": 15,
+    "home": "R. Racing Club",
+    "away": "RC Deportivo",
+    "kickoff": "2026-12-05T14:00:00+01:00",
+    "source": "LALIGA_OFFICIAL"
+   },
+   {
+    "matchday": 15,
+    "home": "Rayo Vallecano",
+    "away": "Levante UD",
+    "kickoff": "2026-12-05T16:15:00+01:00",
+    "source": "LALIGA_OFFICIAL"
+   },
+   {
+    "matchday": 15,
+    "home": "Villarreal CF",
+    "away": "Real Sociedad",
+    "kickoff": "2026-12-05T18:30:00+01:00",
+    "source": "LALIGA_OFFICIAL"
+   },
+   {
+    "matchday": 15,
+    "home": "FC Barcelona",
+    "away": "Celta",
+    "kickoff": "2026-12-05T21:00:00+01:00",
+    "source": "LALIGA_OFFICIAL"
+   },
+   {
+    "matchday": 15,
+    "home": "CA Osasuna",
+    "away": "Elche CF",
+    "kickoff": "2026-12-06T14:00:00+01:00",
+    "source": "LALIGA_OFFICIAL"
+   },
+   {
+    "matchday": 15,
+    "home": "Athletic Club",
+    "away": "Real Madrid",
+    "kickoff": "2026-12-06T16:15:00+01:00",
+    "source": "LALIGA_OFFICIAL"
+   },
+   {
+    "matchday": 15,
+    "home": "Getafe CF",
+    "away": "Valencia CF",
+    "kickoff": "2026-12-06T18:30:00+01:00",
+    "source": "LALIGA_OFFICIAL"
+   },
+   {
+    "matchday": 15,
+    "home": "Atlético de Madrid",
+    "away": "Real Betis",
+    "kickoff": "2026-12-06T21:00:00+01:00",
+    "source": "LALIGA_OFFICIAL"
+   },
+   {
+    "matchday": 15,
+    "home": "Sevilla FC",
+    "away": "Málaga CF",
+    "kickoff": "2026-12-07T21:00:00+01:00",
+    "source": "LALIGA_OFFICIAL"
+   },
+   {
+    "matchday": 16,
+    "home": "Elche CF",
+    "away": "Sevilla FC",
+    "kickoff": "2026-12-11T21:00:00+01:00",
+    "source": "MARCA_CALENDAR"
+   },
+   {
+    "matchday": 16,
+    "home": "Levante UD",
+    "away": "Deportivo Alavés",
+    "kickoff": "2026-12-12T14:00:00+01:00",
+    "source": "MARCA_CALENDAR"
+   },
+   {
+    "matchday": 16,
+    "home": "Villarreal CF",
+    "away": "Rayo Vallecano",
+    "kickoff": "2026-12-12T16:15:00+01:00",
+    "source": "MARCA_CALENDAR"
+   },
+   {
+    "matchday": 16,
+    "home": "Málaga CF",
+    "away": "FC Barcelona",
+    "kickoff": "2026-12-12T18:30:00+01:00",
+    "source": "MARCA_CALENDAR"
+   },
+   {
+    "matchday": 16,
+    "home": "Real Betis",
+    "away": "R. Racing Club",
+    "kickoff": "2026-12-12T21:00:00+01:00",
+    "source": "MARCA_CALENDAR"
+   },
+   {
+    "matchday": 16,
+    "home": "Atlético de Madrid",
+    "away": "Valencia CF",
+    "kickoff": "2026-12-13T14:00:00+01:00",
+    "source": "MARCA_CALENDAR"
+   },
+   {
+    "matchday": 16,
+    "home": "RC Deportivo",
+    "away": "Athletic Club",
+    "kickoff": "2026-12-13T16:15:00+01:00",
+    "source": "MARCA_CALENDAR"
+   },
+   {
+    "matchday": 16,
+    "home": "Real Sociedad",
+    "away": "Getafe CF",
+    "kickoff": "2026-12-13T18:30:00+01:00",
+    "source": "MARCA_CALENDAR"
+   },
+   {
+    "matchday": 16,
+    "home": "Real Madrid",
+    "away": "CA Osasuna",
+    "kickoff": "2026-12-13T21:00:00+01:00",
+    "source": "MARCA_CALENDAR"
+   },
+   {
+    "matchday": 16,
+    "home": "RCD Espanyol de Barcelona",
+    "away": "Celta",
+    "kickoff": "2026-12-14T21:00:00+01:00",
+    "source": "MARCA_CALENDAR"
+   },
+   {
+    "matchday": 17,
+    "home": "Sevilla FC",
+    "away": "R. Racing Club",
+    "kickoff": "2026-12-19T14:00:00+01:00",
+    "source": "MARCA_CALENDAR"
+   },
+   {
+    "matchday": 17,
+    "home": "Valencia CF",
+    "away": "RCD Espanyol de Barcelona",
+    "kickoff": "2026-12-19T16:15:00+01:00",
+    "source": "MARCA_CALENDAR"
+   },
+   {
+    "matchday": 17,
+    "home": "CA Osasuna",
+    "away": "Villarreal CF",
+    "kickoff": "2026-12-19T18:30:00+01:00",
+    "source": "MARCA_CALENDAR"
+   },
+   {
+    "matchday": 17,
+    "home": "FC Barcelona",
+    "away": "Real Sociedad",
+    "kickoff": "2026-12-19T21:00:00+01:00",
+    "source": "MARCA_CALENDAR"
+   },
+   {
+    "matchday": 17,
+    "home": "Rayo Vallecano",
+    "away": "Málaga CF",
+    "kickoff": "2026-12-20T14:00:00+01:00",
+    "source": "MARCA_CALENDAR"
+   },
+   {
+    "matchday": 17,
+    "home": "Celta",
+    "away": "Atlético de Madrid",
+    "kickoff": "2026-12-20T16:15:00+01:00",
+    "source": "MARCA_CALENDAR"
+   },
+   {
+    "matchday": 17,
+    "home": "Getafe CF",
+    "away": "Levante UD",
+    "kickoff": "2026-12-20T18:30:00+01:00",
+    "source": "MARCA_CALENDAR"
+   },
+   {
+    "matchday": 17,
+    "home": "Deportivo Alavés",
+    "away": "Elche CF",
+    "kickoff": "2026-12-20T18:30:00+01:00",
+    "source": "MARCA_CALENDAR"
+   },
+   {
+    "matchday": 17,
+    "home": "RC Deportivo",
+    "away": "Real Madrid",
+    "kickoff": "2026-12-20T21:00:00+01:00",
+    "source": "MARCA_CALENDAR"
+   },
+   {
+    "matchday": 17,
+    "home": "Athletic Club",
+    "away": "Real Betis",
+    "kickoff": "2026-12-21T21:00:00+01:00",
+    "source": "MARCA_CALENDAR"
+   },
+   {
+    "matchday": 23,
+    "home": "Real Sociedad",
+    "away": "Real Madrid",
+    "kickoff": "2026-12-02T19:00:00+01:00",
+    "source": "MARCA_CALENDAR"
+   },
+   {
+    "matchday": 23,
+    "home": "FC Barcelona",
+    "away": "Atlético de Madrid",
+    "kickoff": "2026-12-02T21:30:00+01:00",
+    "source": "MARCA_CALENDAR"
+   },
+   {
+    "matchday": 23,
+    "home": "Deportivo Alavés",
+    "away": "Celta",
+    "kickoff": "2027-02-07T17:00:00+01:00",
+    "source": "MARCA_CALENDAR"
+   },
+   {
+    "matchday": 23,
+    "home": "Athletic Club",
+    "away": "CA Osasuna",
+    "kickoff": "2027-02-07T17:00:00+01:00",
+    "source": "MARCA_CALENDAR"
+   },
+   {
+    "matchday": 23,
+    "home": "RC Deportivo",
+    "away": "Málaga CF",
+    "kickoff": "2027-02-07T17:00:00+01:00",
+    "source": "MARCA_CALENDAR"
+   },
+   {
+    "matchday": 23,
+    "home": "Elche CF",
+    "away": "Levante UD",
+    "kickoff": "2027-02-07T17:00:00+01:00",
+    "source": "MARCA_CALENDAR"
+   },
+   {
+    "matchday": 23,
+    "home": "RCD Espanyol de Barcelona",
+    "away": "Rayo Vallecano",
+    "kickoff": "2027-02-07T17:00:00+01:00",
+    "source": "MARCA_CALENDAR"
+   },
+   {
+    "matchday": 23,
+    "home": "Getafe CF",
+    "away": "Villarreal CF",
+    "kickoff": "2027-02-07T17:00:00+01:00",
+    "source": "MARCA_CALENDAR"
+   },
+   {
+    "matchday": 23,
+    "home": "Real Betis",
+    "away": "Sevilla FC",
+    "kickoff": "2027-02-07T17:00:00+01:00",
+    "source": "MARCA_CALENDAR"
+   },
+   {
+    "matchday": 23,
+    "home": "Valencia CF",
+    "away": "R. Racing Club",
+    "kickoff": "2027-02-07T17:00:00+01:00",
+    "source": "MARCA_CALENDAR"
+   }
+  ]
+ }
+}
