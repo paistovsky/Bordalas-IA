@@ -85,6 +85,9 @@ AJENOS_DEL_ONCE = {
     "BORDALAS_EL_CALENDARIO_EN_EL_ONCE": None,
     "BORDALAS_EL_ONCE_SIN_LOS_QUE_SE_VAN": None,
     "BORDALAS_CALIDAD_ETIQUETA": None,
+    # 05/12: con el paso 0 (todos puestos) la vara plana cambia las
+    # cifras exactas de la J15 (0,340 / 0,315) y la guardia caia.
+    "BORDALAS_VARA_PLANA": None,
 }
 
 CABRERA, ROBERTO, KIKE, IGLESIAS, POL = 11800, 35678, 28115, 23840, 17148
