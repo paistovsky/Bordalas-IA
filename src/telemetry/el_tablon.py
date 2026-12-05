@@ -442,6 +442,12 @@ QUE_HACE = {
         "el que no coinciden, y cuando Biwenger lo alcanza, para medir cuantas horas "
         "se adelanta. Las divergencias van en el status.json (adelanto_jp) para las "
         "alarmas y los agentes. Solo observa: no toca el once, ni puja, ni vende.",
+    "BORDALAS_LA_MEJORA_NUEVA_EN_SOMBRA":
+        "En cada vuelta, la mejora nueva mira el mercado del Computer y apunta que "
+        "cambios haria (comprar a quien cumpla el criterio del plan, sobre todo "
+        "porteros y medios, y vender al titular que sustituye), cuanto pujaria y con que "
+        "probabilidad de ganar, sin dejar la caja por debajo de 1 M al primer "
+        "partido. Solo apunta: no puja ni vende nada en Biwenger.",
     "BORDALAS_EL_LIBRO_DE_LA_RONDA":
         "La cartera apunta, una vez al dia y cada vez que puja, que freno dejo "
         "fuera a cada jugador del mercado (o cuanto se pujo). Solo anota: sirve "

@@ -455,6 +455,22 @@ LIBROS = (
         ),
     },
     {
+        "ruta": "data/gestor/plan_sombra.jsonl",
+        "que_es": (
+            "Una linea por vuelta de la mejora nueva en sombra: la caja "
+            "del plan, los cambios que propone (quien entra, quien sale, "
+            "la puja, su prima y P(ganar)), los mejores descartados con su "
+            "motivo y las violaciones de caja. Solo con "
+            "`BORDALAS_LA_MEJORA_NUEVA_EN_SOMBRA` (hito 7, en sombra)."
+        ),
+        "por_que_no_se_reconstruye": (
+            "Lo que habria hecho depende del mercado, la caja y la "
+            "titularidad de esa vuelta, que se pisan. El criterio para "
+            "encenderla pide 0 violaciones en el 100 % de las vueltas en "
+            "sombra: sin el libro no hay vueltas que contar."
+        ),
+    },
+    {
         "ruta": "data/intelligence/scout_accuracy_ledger.json",
         "que_es": (
             "Quien dijo que un precio subiria, y si acerto."
