@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-05T09:40+01:00",
+   "tipo": "hecho",
+   "titulo": "Versiones nuevas cada semana",
+   "texto": "Desde ahora Pepe sale en versiones: se construyen sábado y miércoles, se publican los martes (acabada la jornada) y en el parón de Navidad cada 3 días. La V1 entra el martes 08/12. Cada versión dirá aquí qué cambia."
+  },
+  {
    "fecha": "2026-12-05T08:45+01:00",
    "tipo": "mercado",
    "titulo": "Cancelada una puja mala: Barrios (8,76 M)",

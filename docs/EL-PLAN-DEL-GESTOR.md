@@ -97,6 +97,44 @@ Rehacer el núcleo POR ETAPAS, sin parar la vuelta horaria:
   Pollo podría quedárselo.
 - Deuda entre rondas: 0 hasta medir la regla de caja con rollingLockout.
 - Avisos: el panel web; el chat solo para acciones manuales urgentes.
+- 05/12: la mejora del once, APAGADA (su primera puja en 72+ vueltas fue
+  Barrios por 8,76 M para +0,64 pts y dejaba la caja en rojo). Ficha la
+  orden con el criterio del H2 hasta que la sustituya la mejora nueva (H7).
+
+## Versiones (encargo del dueño del 05/12: «nuevas versiones cada 3 días o
+## al menos una semana»)
+
+Ritmo:
+- CONSTRUIR: sábado y miércoles. Medir lo de la versión anterior con puntos
+  reales, elegir 2-4 mejoras (por puntos por jornada), construirlas
+  APAGADAS en ramas con revisión adversarial y juntarlas en una rama de
+  versión con todas las verjas y el ensayo.
+- PUBLICAR: martes (acabada la jornada del fin de semana): la rama de
+  versión entra en main con todo apagado; los encendidos van uno por ráfaga
+  (mar y mié; nunca jue/vie ni con una ronda en juego).
+- En el parón (22/12-02/01), sin rondas: una versión cada 3 días.
+- Cada versión deja en el panel, en llano, qué cambia para el dueño.
+
+Versiones:
+- V1 (mar 08/12): sprint 1. El once no alinea al suplente de la confirmada
+  ni al 0 % de FF; modo seguro y verja en CI; menos escritores; libro de
+  caja único en sombra; xP calibrado sin cablear.
+- V2 (mar 15/12): la mejora nueva (H7) en sombra con puntos reales; el libro
+  de caja manda; encender los escritores que se retiran.
+- V3 y siguientes (parón): el cerebro único (H10), por áreas.
+
+Cola de encendidos (uno por ráfaga, en este orden; se tacha al hacerlo):
+1. mar 08/12 09:31 BORDALAS_EL_QUE_SE_QUEDA_SIN_DATO.
+2. mar 08/12 tarde: fusionar V1 (todo apagado).
+3. mié 09/12 BORDALAS_EL_CERO_DE_FF (la prueba hacia atrás no lo mide en
+   puntos: solo mejora el orden de la liga; vigilar el once de la J16).
+4. mar 15/12 BORDALAS_SIN_CARRIL y BORDALAS_LA_ROTACION fuera.
+5. mié 16/12 BORDALAS_LA_CAJA_DE_LA_VUELTA + BORDALAS_LA_VUELTA_CON_TURNO
+   (sombra).
+6. Después: BORDALAS_SIN_COMPRA_V10, BORDALAS_EL_ONCE_SE_APUNTA_DESPUES,
+   BORDALAS_LA_VERJA_MANDA (con LA_VERJA_EN_CI), y lo de la V2.
+No se enciende: BORDALAS_EL_ONCE_SIN_FACTOR_DE_LINEA (empeora 5 pts en
+J10-J14).
 
 ## Pendiente del dueño
 
