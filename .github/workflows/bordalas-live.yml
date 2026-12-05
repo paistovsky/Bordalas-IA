@@ -325,7 +325,12 @@ jobs:
       #   paso 0 con 40; ensayo #38247206025 verde (NADA_QUE_HACER: la
       #   caja de la J9 ya va en -6,1 M con Ivan, Gerard y Moi).
       #   Si la vuelta siguiente sale roja, se quita esta linea y ya.
-      BORDALAS_LA_MEJORA_DEL_ONCE: "1"
+      # APAGADA 05/12 09:00 (plan del gestor, hito 7): su primera puja en
+      #   72+ vueltas fue Barrios por 8.759.900 (+0,64 pts/jornada) con la
+      #   J15 en juego, que dejaba la caja en -2,6 M. Sus fichajes los hace
+      #   la orden con el criterio unico del hito 2 hasta que la sustituya
+      #   la mejora nueva (xP calibrado y caja compartida).
+      # BORDALAS_LA_MEJORA_DEL_ONCE: "1"
 
       # Encendido 13/10 de Madrid. EL CALENDARIO EN LA MEJORA DEL ONCE (el
       #   dueno, 12/10: «antes de la jornada se mira el calendario… mejor
