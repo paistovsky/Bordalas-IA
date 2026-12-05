@@ -435,6 +435,13 @@ QUE_HACE = {
         "% de FF, menos contra los cuatro grandes y con el nivel al 100 % de lo "
         "real). Aun no lo usa ni la mejora ni el once; cuando se cablee, la mejora "
         "valorara los cambios con el.",
+    "BORDALAS_EL_ADELANTO_JP":
+        "Una vez por vuelta Pepe lee la pagina de mercado de Jornada Perfecta, que "
+        "da el estado medico antes que Biwenger (el 05/12 tenia a Boye en duda con "
+        "Biwenger en ok), y apunta cada jugador nuestro, objetivo o del mercado en "
+        "el que no coinciden, y cuando Biwenger lo alcanza, para medir cuantas horas "
+        "se adelanta. Las divergencias van en el status.json (adelanto_jp) para las "
+        "alarmas y los agentes. Solo observa: no toca el once, ni puja, ni vende.",
     "BORDALAS_EL_LIBRO_DE_LA_RONDA":
         "La cartera apunta, una vez al dia y cada vez que puja, que freno dejo "
         "fuera a cada jugador del mercado (o cuanto se pujo). Solo anota: sirve "

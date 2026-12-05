@@ -772,6 +772,14 @@ TESTS = [
     # el panel lo pinta arriba en INICIO. Con la foto real del 05/12.
     # BORDALAS_LAS_ALARMAS, apagado.
     "src.telemetry.test_las_alarmas_v1",
+
+    # El adelanto de Jornada Perfecta (05/12/2026, V2, en sombra): una lectura
+    # de su pagina de mercado por vuelta como mucho, y cada divergencia con el
+    # estado de Biwenger de nuestros jugadores, objetivos y los del mercado
+    # (Boye en duda en JP y ok en Biwenger) en su libro, hasta que Biwenger
+    # alcanza a JP; se publica en status["adelanto_jp"]. Con un trozo del
+    # HTML de verdad y sin red. BORDALAS_EL_ADELANTO_JP, apagado.
+    "src.analysis.test_el_adelanto_jp_v1",
 ]
 
 
