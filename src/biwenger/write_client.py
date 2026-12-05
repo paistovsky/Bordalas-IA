@@ -2,6 +2,17 @@ from typing import Any
 
 from src.biwenger.client import BiwengerClient
 
+# EL EMBUDO DE LAS ESCRITURAS (05/12/2026, hito 6, EN SOMBRA): con
+# `BORDALAS_LA_VUELTA_CON_TURNO`, cinco escrituras (pujar, aceptar, publicar,
+# el once y cancelar) se apuntan con su origen en
+# `data/trading/escrituras.jsonl` y en la caja de la vuelta. Solo apunta.
+# Apagado, cada metodo es el de siempre. Si el embudo no se pudiera importar,
+# los metodos se quedan sin el: el escritor no depende de el.
+try:
+    from src.biwenger.el_embudo import por_el_embudo
+except Exception:                                   # noqa: BLE001
+    por_el_embudo = lambda metodo: (lambda funcion: funcion)    # noqa: E731
+
 
 # Centinela: distingue "no me pasaron cuerpo" de "el cuerpo es None".
 _UNSET = object()
@@ -503,6 +514,7 @@ class BiwengerWriteClient:
                 False,
         }
 
+    @por_el_embudo("place_bid")
     def place_bid(
         self,
         player_id: int,
@@ -815,6 +827,7 @@ class BiwengerWriteClient:
                 False,
         }
 
+    @por_el_embudo("cancel_bid")
     def cancel_bid(
         self,
         offer_id: int,
@@ -963,6 +976,7 @@ class BiwengerWriteClient:
                 False,
         }
 
+    @por_el_embudo("accept_offer")
     def accept_offer(
         self,
         offer_id: int,
@@ -1271,6 +1285,7 @@ class BiwengerWriteClient:
                 False,
         }
 
+    @por_el_embudo("list_player_for_sale")
     def list_player_for_sale(
         self,
         player_id: int,
@@ -1440,6 +1455,7 @@ class BiwengerWriteClient:
                 False,
         }
 
+    @por_el_embudo("save_lineup")
     def save_lineup(
         self,
         player_ids: list[int],

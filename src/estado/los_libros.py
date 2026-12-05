@@ -407,6 +407,36 @@ LIBROS = (
         ),
     },
     {
+        "ruta": "data/trading/escrituras.jsonl",
+        "que_es": (
+            "Una linea por escritura a Biwenger que pasa por el embudo "
+            "(pujar, aceptar, publicar, el once y cancelar): hora, "
+            "vuelta, metodo, jugador, importe, origen, resultado y, en "
+            "una puja, si habria roto la caja del proximo plazo. Solo con "
+            "`BORDALAS_LA_VUELTA_CON_TURNO` (hito 6, en sombra)."
+        ),
+        "por_que_no_se_reconstruye": (
+            "Quien escribio que no lo dice Biwenger: el tablon trae la "
+            "compra, no el motor que pujo. Sin esto, 65 de 112 pujas se "
+            "quedaron sin origen y no se puede medir que motor gana."
+        ),
+    },
+    {
+        "ruta": "data/trading/libro_de_la_caja.jsonl",
+        "que_es": (
+            "La caja de cada vuelta, entera, cuando la siguiente abre la "
+            "suya: la foto, los plazos, las reservas y los resultados de "
+            "cada paso, y la caja_peor al plazo. Solo con "
+            "`BORDALAS_LA_CAJA_DE_LA_VUELTA` (hito 6, en sombra)."
+        ),
+        "por_que_no_se_reconstruye": (
+            "La foto de la vuelta se borra a las 24 y la caja de la "
+            "vuelta se pisa en la siguiente: es la unica cifra de caja "
+            "por vuelta que se puede cuadrar despues con la bitacora del "
+            "saldo."
+        ),
+    },
+    {
         "ruta": "data/intelligence/scout_accuracy_ledger.json",
         "que_es": (
             "Quien dijo que un precio subiria, y si acerto."
@@ -542,6 +572,13 @@ NO_SON_LIBROS = (
         "fallida)",
     ),
     ("data/trading/v10_production_status.json", "estado de la vuelta"),
+    (
+        "data/trading/la_caja_de_la_vuelta.json",
+        "la caja de la vuelta en curso; la abre `run_cycle` antes de "
+        "escribir y se pisa en cada vuelta, y la de la vuelta anterior queda "
+        "entera en "
+        "`libro_de_la_caja.jsonl`, que si es libro",
+    ),
     ("data/trading/la_rotacion_vuelta.txt", "lo que dijo la rotacion en la vuelta, para el artefacto"),
     ("data/trading/el_parte_vuelta.txt", "lo que dijo el parte en la vuelta, para el artefacto"),
     ("data/trading/el_parte_vuelta.json", "lo que mando el parte en la vuelta, para la rotacion"),

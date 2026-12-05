@@ -740,6 +740,12 @@ TESTS = [
     # aqui abajo, `verja.yml` y los pasos inertes del workflow de la
     # vuelta (la verja manda y la verja en CI), apagados.
     "src.analysis.test_la_verja_de_humo_v1",
+
+    # La caja de la vuelta y el embudo de las escrituras (05/12/2026, hito 6,
+    # en sombra): un libro de caja entre procesos con los plazos (el partido
+    # suelto de una jornada empezada no es plazo, E56) y cada escritura
+    # apuntada con su origen y si habria roto la caja. Solo apuntan. Apagados.
+    "src.analysis.test_la_caja_de_la_vuelta_v1",
 ]
 
 

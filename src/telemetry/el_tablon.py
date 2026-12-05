@@ -407,6 +407,17 @@ QUE_HACE = {
         "UTC, iba una hora adelantado y apuntaba el de la vuelta anterior (J15: el "
         "5-3-2 con Cabrera en vez del 4-4-2 con Ramon). Si una vuelta posterior, "
         "aun antes del saque, ve otro once en Biwenger, lo reescribe.",
+    "BORDALAS_LA_CAJA_DE_LA_VUELTA":
+        "Al empezar cada vuelta, Pepe abre un solo libro de caja con el saldo, las "
+        "pujas vivas, los cobros y los plazos (el primer partido de cada ronda; un "
+        "partido suelto de una jornada ya empezada, como la J8 del miercoles, no es "
+        "plazo, pero se marca para medirlo). Todos los pasos de la vuelta apuntan en "
+        "el sus reservas y resultados. Solo apunta: no decide nada.",
+    "BORDALAS_LA_VUELTA_CON_TURNO":
+        "Cada puja, venta publicada, oferta aceptada, cancelacion u once que se envia "
+        "a Biwenger queda apuntada con el motor que la mando y su resultado. En una "
+        "puja se apunta ademas si dejaria la caja del proximo plazo por debajo de 1 M "
+        "(lo que bloquearia), pero no se frena nada: es la semana en sombra.",
     "BORDALAS_EL_LIBRO_DE_LA_RONDA":
         "La cartera apunta, una vez al dia y cada vez que puja, que freno dejo "
         "fuera a cada jugador del mercado (o cuanto se pujo). Solo anota: sirve "
