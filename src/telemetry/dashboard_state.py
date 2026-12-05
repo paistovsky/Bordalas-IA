@@ -3712,6 +3712,42 @@ def _el_parte_del_gestor() -> dict:
                 "error": f"{type(error).__name__}: {error}"}
 
 
+def _publicar_el_adelanto_jp(dashboard: dict, snapshot) -> dict:
+    """
+    EL ADELANTO DE JORNADA PERFECTA (05/12/2026, V2, en sombra).
+
+    Con `BORDALAS_EL_ADELANTO_JP` puesto, `dashboard["adelanto_jp"]` lleva
+    las divergencias entre el estado de JP (su pagina de mercado, como mucho
+    una peticion por vuelta) y el de Biwenger de nuestros jugadores,
+    objetivos y los del mercado, y lo apunta en
+    `data/intelligence/el_adelanto_jp.jsonl` para medir cuanto se adelanta
+    JP. Ver `src/intelligence/el_adelanto_jp.py`. No lo lee ningun motor:
+    ni el once ni las compras o ventas.
+
+    Apagado no importa nada mas, no lee JP ni escribe nada: el status.json
+    es identico. Nunca lanza.
+    """
+
+    try:
+        from src.intelligence import el_adelanto_jp as _adelanto
+
+        if not _adelanto.activo():
+            return dashboard
+    except Exception:                               # noqa: BLE001
+        return dashboard
+
+    try:
+        dashboard["adelanto_jp"] = _adelanto.la_vuelta(snapshot)
+    except Exception as error:                      # noqa: BLE001
+        dashboard["adelanto_jp"] = {
+            "ok": False, "n": 0, "urgentes": 0, "avisos": 0, "altas": 0,
+            "divergencias": [],
+            "sin_mirar": [f"{type(error).__name__}: {error}"],
+        }
+
+    return dashboard
+
+
 def _las_reglas_encendidas() -> dict:
     try:
         from src.telemetry.el_tablon import las_reglas_encendidas
@@ -7084,6 +7120,11 @@ def build_dashboard_state() -> dict:
         snapshot,
         current_user_id=board.get("current_user_id"),
     )
+
+    # EL ADELANTO DE JP (05/12/2026, V2): sobre el payload ya montado. Con
+    # `BORDALAS_EL_ADELANTO_JP` apagado no añade nada ni sale a la red. Va
+    # antes que las alarmas (rama v2-alarmas) para que puedan leerlo.
+    dashboard = _publicar_el_adelanto_jp(dashboard, snapshot)
 
     return dashboard
 

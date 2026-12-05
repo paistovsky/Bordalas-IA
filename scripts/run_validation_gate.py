@@ -759,6 +759,14 @@ TESTS = [
     # puja que frena el modo seguro queda en el embudo como NO hecha y no
     # reserva caja; con todo apagado, el escritor es el de main.
     "src.analysis.test_el_modo_seguro_en_el_embudo_v1",
+
+    # El adelanto de Jornada Perfecta (05/12/2026, V2, en sombra): una lectura
+    # de su pagina de mercado por vuelta como mucho, y cada divergencia con el
+    # estado de Biwenger de nuestros jugadores, objetivos y los del mercado
+    # (Boye en duda en JP y ok en Biwenger) en su libro, hasta que Biwenger
+    # alcanza a JP; se publica en status["adelanto_jp"]. Con un trozo del
+    # HTML de verdad y sin red. BORDALAS_EL_ADELANTO_JP, apagado.
+    "src.analysis.test_el_adelanto_jp_v1",
 ]
 
 

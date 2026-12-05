@@ -108,6 +108,12 @@ NO_SE_PINTAN = {
     #     inventado en una lista de excepciones es exactamente la
     #     podredumbre contra la que existe esta guardia.
     "sombra": "contador de compuertas; sin cuadro hasta los 280",
+
+    # EL ADELANTO DE JP (05/12/2026, V2, en sombra). Solo viaja con
+    # `BORDALAS_EL_ADELANTO_JP` puesto, y es para las alarmas (que lo
+    # convierten en sus filas, ya pintadas) y para los agentes, que leen el
+    # JSON. Un cuadro propio, si hace falta, cuando se mida cuanto adelanta.
+    "adelanto_jp": "para las alarmas y los agentes; se mira en el JSON",
 }
 
 
