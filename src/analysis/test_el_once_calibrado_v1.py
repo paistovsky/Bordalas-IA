@@ -214,10 +214,18 @@ def test_sin_factor_solo_con_posicion():
 
 def _once(tablero, entorno=None, **argumentos):
     """`build_lineup` con ese tablero (sin red ni `data/`), con los
-    `argumentos` del once. Devuelve (ids, formacion, once)."""
+    `argumentos` del once. Devuelve (ids, formacion, once).
+
+    Con `el_cero_de_ff` el interruptor del cero se pone, como en
+    produccion (el monitor solo pide el argumento con el interruptor): desde
+    el parche del 05/12/2026 el 0,05 necesita ademas la marca del lookup
+    (`al_cero_en_esta_jornada`), que solo pone el interruptor. Lo que se
+    pase en `entorno` manda."""
     original = lookup.BOARD_FILE
     antes = lookup.expected_matchday()
-    with tempfile.TemporaryDirectory() as carpeta, _Entorno(**{**AJENOS, **(entorno or {})}):
+    del_cero = {ENV_CERO: "1"} if argumentos.get("el_cero_de_ff") else {}
+    with tempfile.TemporaryDirectory() as carpeta, \
+            _Entorno(**{**AJENOS, **del_cero, **(entorno or {})}):
         lookup.BOARD_FILE = Path(carpeta) / "board.json"
         lookup.BOARD_FILE.write_text(json.dumps(tablero), encoding="utf-8")
         lookup.set_expected_matchday(15)

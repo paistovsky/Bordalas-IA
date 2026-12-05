@@ -85,7 +85,13 @@ COMO SE USA
 
     python3 scripts/la_prueba_del_once.py \\
         --calendario data/calendar/laliga_calendar.json \\
-        [--estados CARPETA ...] [--json SALIDA.json]
+        [--estados CARPETA ...] [--json SALIDA.json] \\
+        [--paginas de_la_ronda|sin_saber|calendario]
+
+    `--paginas` (parche del 05/12/2026): (a) solo pone el 0,05 al 0 % de
+    una pagina de FF de la jornada que se alinea, y las fotos no guardan de
+    que jornada era cada pagina; ver `PAGINAS`. Por defecto, todas de la
+    ronda (el (a) de antes del parche).
 
     El calendario NO esta en git: hay que darselo. Los status.json de los
     artefactos son datos no fiables: se leen como JSON y nada mas (correr
@@ -442,17 +448,82 @@ def la_foto_de_ff(titularidad, primer_saque, ronda):
 
 
 # ------------------------------------------------------------------
+# DE QUE JORNADA ERA CADA PAGINA (parche del 05/12/2026)
+# ------------------------------------------------------------------
+#
+#     Con el parche, (a) solo pone el 0,05 al 0 % de una pagina de FF de la
+#     jornada que se alinea. Las fotos guardadas (la de la mañana en
+#     `la_titularidad_del_dia.jsonl` y la plantilla de los status.json) NO
+#     dicen de que jornada era cada pagina: solo la del tablero
+#     (`ff_jornada`). Tres lecturas, con `--paginas`:
+#
+#         de_la_ronda  todas las paginas de la ronda (la foto es de la
+#                      mañana del primer saque y su `ff_jornada` es la
+#                      ronda): (a) es el de antes del parche.
+#         sin_saber    ninguna se sabe: con el parche, (a) es «hoy».
+#         calendario   estimada con el calendario de LaLiga: la pagina de
+#                      un equipo puede ser de OTRA jornada si su proximo
+#                      partido no es de la ronda o si jugo uno de otra
+#                      jornada en las 48 h anteriores (FF sigue enseñando
+#                      esa confirmada). La Copa no esta en el calendario:
+#                      no se ve. Sin equipo conocido, «no se sabe».
+
+PAGINAS = ("de_la_ronda", "sin_saber", "calendario")
+
+LA_CONFIRMADA_SIGUE = timedelta(hours=48)
+
+
+def equipos_de_otra_jornada(calendario, cuando, ronda):
+    """Los equipos (nombre del calendario) cuya pagina de FF a la hora
+    `cuando` puede ser de otra jornada que `ronda`. None sin hora."""
+    if cuando is None:
+        return None
+    raros = set()
+    equipos = {e for _, _, local, visitante in calendario["partidos"] for e in (local, visitante) if e}
+    for equipo in equipos:
+        todos = partidos_del_equipo(calendario, equipo)
+        # Su partido de la ronda ya empezo (hace menos de 48 h): la pagina es
+        # la de la ronda (la confirmada, en juego o recien jugada).
+        if any(md == ronda and k <= cuando < k + LA_CONFIRMADA_SIGUE for k, md in todos):
+            continue
+        proximos = [md for k, md in todos if k > cuando]
+        previos = [(k, md) for k, md in todos if k <= cuando]
+        if proximos and proximos[0] != ronda:
+            raros.add(equipo)
+        if previos and previos[-1][1] != ronda and cuando - previos[-1][0] < LA_CONFIRMADA_SIGUE:
+            raros.add(equipo)
+    return raros
+
+
+def de_esta_jornada(pid, equipo, paginas, raros):
+    """True (pagina de la ronda), False (de otra) o None (no se sabe), segun
+    la lectura `paginas`."""
+    if paginas == "de_la_ronda":
+        return True
+    if paginas != "calendario" or raros is None:
+        return None
+    suyo = (equipo or {}).get(pid)
+    if not suyo:
+        return None
+    return suyo not in raros
+
+
+# ------------------------------------------------------------------
 # LA VARA Y EL ONCE
 # ------------------------------------------------------------------
 
-def la_vara(jerarquia, titular, posicion, calidad, variante):
+def la_vara(jerarquia, titular, posicion, calidad, variante, de_esta_jornada=True):
+    """La vara de verdad. `de_esta_jornada` (parche del 05/12/2026): el
+    0,05 de (a) solo va al 0 % de una pagina de FF de la jornada que se
+    alinea (True); con False (otra jornada) o None (no se sabe), la tabla de
+    siempre, como en `build_lineup` con la marca del lookup."""
     from src.analysis.lineup_engine import (
         PARTICIPACION_AL_CERO_DE_FF,
         weekly_expected_value,
     )
 
     argumentos = {}
-    if variante in ("cero", "los_dos"):
+    if variante in ("cero", "los_dos") and de_esta_jornada is True:
         argumentos["participacion_al_cero"] = PARTICIPACION_AL_CERO_DE_FF
     if variante in ("sin_factor", "los_dos"):
         argumentos["sin_factor_de_linea"] = True
@@ -476,8 +547,10 @@ def la_calidad(pid, jerarquia, fotos, antes_de, pasada):
     return calidad_para_la_vara(ficha), puntos, partidos
 
 
-def ficha_del_jugador(pid, posicion, ff, estado, calidad, variante):
-    """Lo que el selector necesita de un jugador, con su score."""
+def ficha_del_jugador(pid, posicion, ff, estado, calidad, variante, de_esta_jornada=True):
+    """Lo que el selector necesita de un jugador, con su score.
+    `de_esta_jornada`: si su pagina de FF es de la jornada que se alinea
+    (True), de otra (False) o no se sabe (None); ver `la_vara`."""
     from src.analysis.lineup_engine import (
         MANDATORY_HIERARCHY_BONUS,
         MANDATORY_HIERARCHY_VALUE,
@@ -496,7 +569,7 @@ def ficha_del_jugador(pid, posicion, ff, estado, calidad, variante):
     elif titular is None:
         score = suelo_sin_pronostico()
     else:
-        vara = la_vara(jerarquia, float(titular), posicion, calidad, variante)
+        vara = la_vara(jerarquia, float(titular), posicion, calidad, variante, de_esta_jornada)
         score = vara * 1_000_000.0 + 3_000.0 + float(titular) * 100.0 + (-500.0 if dudoso else 0.0)
         # UN DIOS JUEGA SIEMPRE, salvo 0 % con motivo (aqui: el estado de
         # Biwenger o un parte de FF).
@@ -568,7 +641,7 @@ def el_mejor_a_toro_pasado(plantilla, pos, puntos):
 # LA PRUEBA
 # ------------------------------------------------------------------
 
-def la_prueba(repo, calendario_ruta, carpetas):
+def la_prueba(repo, calendario_ruta, carpetas, paginas="de_la_ronda"):
     datos = repo / "data" / "intelligence"
     marcador = json.loads((datos / "marcador.json").read_text(encoding="utf-8")).get("jornadas") or {}
     titularidad = _leer_jsonl(datos / "la_titularidad_del_dia.jsonl")
@@ -579,7 +652,8 @@ def la_prueba(repo, calendario_ruta, carpetas):
     pasada = puntos_de_la_temporada_pasada(estados)
     fotos = fotos_de_puntos(datos, estados, marcador)
 
-    informe = {"rondas": {}, "no_reconstruibles": {}, "liga": {}, "plantilla": {}, "totales": {}}
+    informe = {"rondas": {}, "no_reconstruibles": {}, "liga": {}, "plantilla": {}, "totales": {},
+               "paginas": paginas}
     pares_plantilla = {v: [] for v in VARIANTES}
     pares_liga = {v: [] for v in VARIANTES + ("ff_x_ppm",)}
     por_ronda = {}
@@ -606,6 +680,7 @@ def la_prueba(repo, calendario_ruta, carpetas):
             nombres.setdefault(int(x["id"]), x.get("name"))
         ff = {int(k): v for k, v in (foto_ff.get("ff") or {}).items()}
         estado_bw = {int(k): v for k, v in (foto_ff.get("biwenger") or {}).items()}
+        raros = equipos_de_otra_jornada(calendario, _instante(foto_ff.get("ff_at") or foto_ff.get("at")), ronda)
 
         puntos = {p: puntos_de_la_ronda(p, ronda, equipo.get(p), calendario, fotos) for p in plantilla}
         con_puntos = sum(1 for p in plantilla if puntos[p]["pts"] is not None)
@@ -622,6 +697,8 @@ def la_prueba(repo, calendario_ruta, carpetas):
             "con_puntos": con_puntos,
             "jugadores": {},
             "variantes": {},
+            "equipos_de_otra_jornada": sorted(raros or []),
+            "al_cero": {"de_la_ronda": 0, "de_otra": 0, "sin_saber": 0},
         }
         for p in plantilla:
             fila["jugadores"][p] = {
@@ -641,7 +718,8 @@ def la_prueba(repo, calendario_ruta, carpetas):
 
         for variante in VARIANTES:
             fichas = [
-                ficha_del_jugador(p, pos.get(p), ff.get(p), estado_bw.get(p), calidades[p], variante)
+                ficha_del_jugador(p, pos.get(p), ff.get(p), estado_bw.get(p), calidades[p], variante,
+                                  de_esta_jornada(p, equipo, paginas, raros))
                 for p in plantilla
             ]
             dibujo, once = elegir_el_once(fichas)
@@ -684,8 +762,11 @@ def la_prueba(repo, calendario_ruta, carpetas):
             posicion = _posicion_de(pid, estados, pos)
             if posicion is None:
                 continue
+            suya = de_esta_jornada(pid, equipo, paginas, raros)
+            if float(titular) == 0.0:
+                fila["al_cero"][{True: "de_la_ronda", False: "de_otra"}.get(suya, "sin_saber")] += 1
             for variante in VARIANTES:
-                par = (la_vara(jer, float(titular), posicion, calidad, variante), r["pts"])
+                par = (la_vara(jer, float(titular), posicion, calidad, variante, suya), r["pts"])
                 pares_liga[variante].append(par)
                 por_ronda.setdefault((ronda, variante), []).append(par)
             pares_liga["ff_x_ppm"].append((float(titular) / 100.0 * ptsprev / partidos, r["pts"]))
@@ -731,14 +812,14 @@ def la_prueba(repo, calendario_ruta, carpetas):
         ys = [b for _, b in pares]
         informe["liga"][clave] = {"n": len(xs), "spearman": spearman(xs, ys), "pearson": _pearson(xs, ys)}
     informe["al_cero_de_ff"] = al_cero
-    informe["tarde"] = la_tarde(estados, calendario, fotos, equipo)
+    informe["tarde"] = la_tarde(estados, calendario, fotos, equipo, paginas)
     informe["sin_temporada_pasada"] = sorted(sin_pasada)
     informe["fotos_de_puntos"] = len(fotos)
     informe["estados"] = len(estados)
     return informe
 
 
-def la_tarde(estados, calendario, fotos, equipo):
+def la_tarde(estados, calendario, fotos, equipo, paginas="de_la_ronda"):
     """
     LA FOTO DE LA TARDE DEL SAQUE (solo con `--estados`). El panel guarda
     la plantilla con lo que FF decia EN ESA VUELTA (`roster.players`:
@@ -761,6 +842,7 @@ def la_tarde(estados, calendario, fotos, equipo):
             if not plantilla:
                 continue
             puntos = {}
+            raros = equipos_de_otra_jornada(calendario, cuando, ronda)
             fichas_por_variante = {v: [] for v in VARIANTES}
             nombres = {}
             for j in plantilla:
@@ -775,7 +857,8 @@ def la_tarde(estados, calendario, fotos, equipo):
                 calidad = calidad_para_la_vara({**j, "hierarchy_value": jer})
                 for variante in VARIANTES:
                     fichas_por_variante[variante].append(
-                        ficha_del_jugador(pid, j.get("position"), ff, j.get("status"), calidad, variante)
+                        ficha_del_jugador(pid, j.get("position"), ff, j.get("status"), calidad, variante,
+                                          de_esta_jornada(pid, equipo, paginas, raros))
                     )
                 puntos[pid] = puntos_de_la_ronda(pid, ronda, equipo.get(pid), calendario, fotos)
             fila = {
@@ -827,6 +910,10 @@ def _f(x, d=3):
 def imprimir(informe):
     print("LA PRUEBA DEL ONCE (hito 5 d) — puntos reales, J10-J15")
     print(f"fotos de puntos: {informe['fotos_de_puntos']}  estados leidos: {informe['estados']}")
+    print(
+        f"(a) con el parche del 05/12: el 0,05 solo al 0 % de una pagina de la ronda. "
+        f"Paginas: {informe.get('paginas', 'de_la_ronda')} (las fotos no guardan la jornada de cada pagina)"
+    )
     print()
     for ronda, motivo in sorted(informe["no_reconstruibles"].items()):
         print(f"J{ronda}: NO se puede reconstruir: {motivo}")
@@ -852,6 +939,12 @@ def imprimir(informe):
             )
             fuera = [nombres[p] for p in fila["jugadores"] if p not in v["once"]]
             print(f"      banquillo: {', '.join(str(x) for x in fuera)}")
+        if fila.get("al_cero"):
+            c = fila["al_cero"]
+            print(
+                f"  liga al 0 %: de la ronda {c['de_la_ronda']}, de otra {c['de_otra']}, sin saber {c['sin_saber']}"
+                f"  (equipos de otra jornada por el calendario: {', '.join(fila.get('equipos_de_otra_jornada') or []) or 'ninguno'})"
+            )
         if fila.get("once_real"):
             r = fila["once_real"]
             print(f"  {'el once que apunto el libro':44s} {r['dibujo']}  {r['puntos']:>3} pts  huecos a 0: {r['huecos_a_0']}  (sin dato: {r['sin_dato']})")
@@ -917,13 +1010,17 @@ def main(argv=None) -> int:
     parser.add_argument("--calendario", default=None, help="laliga_calendar.json (no esta en git)")
     parser.add_argument("--estados", nargs="*", default=[], help="carpetas con artefactos (status.json)")
     parser.add_argument("--json", default=None, help="donde dejar el informe en JSON")
+    parser.add_argument(
+        "--paginas", choices=PAGINAS, default="de_la_ronda",
+        help="de que jornada eran las paginas de FF de las fotos (no se guarda): ver PAGINAS",
+    )
     args = parser.parse_args(argv)
     repo = Path(args.repo)
     calendario = Path(args.calendario) if args.calendario else repo / "data" / "calendar" / "laliga_calendar.json"
     if not calendario.exists():
         print(f"Falta el calendario ({calendario}): no esta en git, hay que darselo con --calendario.")
         return 2
-    informe = la_prueba(repo, calendario, args.estados)
+    informe = la_prueba(repo, calendario, args.estados, args.paginas)
     imprimir(informe)
     if args.json:
         Path(args.json).write_text(json.dumps(informe, ensure_ascii=False, indent=1, default=str), encoding="utf-8")

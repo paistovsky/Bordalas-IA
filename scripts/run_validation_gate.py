@@ -715,6 +715,12 @@ TESTS = [
     # vara puede ir sin factor de linea. Dos interruptores, apagados.
     "src.analysis.test_el_once_calibrado_v1",
 
+    # El cero de la misma jornada (05/12/2026, parche de la V1): con
+    # BORDALAS_EL_CERO_DE_FF, el 0,05 solo va al 0 % de una pagina de FF de
+    # la jornada que se alinea; el de otra jornada o sin jornada legible
+    # sigue con la tabla de banquillo. Apagado, identico.
+    "src.analysis.test_el_cero_de_la_misma_jornada_v1",
+
     # El once se apunta despues (05/12/2026, hito 5): el libro de onces con
     # la hora de Madrid (iba una hora adelantado) y reescrito si la ultima
     # vuelta antes del saque cambia el once. Apagado.
