@@ -598,9 +598,10 @@ def anotar_el_once(
 #
 # LO QUE HACE, CON EL INTERRUPTOR PUESTO
 #
-#     1. LA HORA BUENA (`la_hora_de_la_foto`): un sello sin zona es hora
-#        de Madrid; con zona, tal cual. Solo para este libro: el resto
-#        del panel sigue con su reloj (eso queda dicho, no arreglado).
+#     1. LA HORA BUENA (`la_hora_de_la_foto`): un sello sin zona es la
+#        hora local del proceso, la del `TZ` del job (Madrid); con zona,
+#        tal cual. Solo para este libro: el resto del panel sigue con su
+#        reloj (eso queda dicho, no arreglado).
 #
 #     2. SE APUNTA LO ULTIMO ANTES DEL SAQUE (`anotar_el_once_despues`).
 #        Con la hora buena, la primera vuelta dentro de la ventana anota
@@ -612,6 +613,16 @@ def anotar_el_once(
 #        18:30 caben dos vueltas en la ventana: la buena es la ultima.
 #        Despues del saque no se toca nada, igual que hoy.
 #
+#     3. LA LINEA SE BUSCA POR LA JORNADA DE LALIGA, NO POR EL ROUND
+#        (revision del 05/12). El round de Biwenger puede ir retrasado
+#        (17/09: 5125, la J6 aplazada, con la ventana de la J7 abierta) o
+#        saltar a mitad de jornada (4912, 4913, 4921). Buscando solo por
+#        round, la J6 se reescribia con el once y la jornada de la J7, y
+#        dos rounds en la misma ventana dejaban dos lineas de la J16. Ahora
+#        la linea que se reescribe es la de la MISMA jornada de LaLiga y el
+#        mismo primer partido (`_de_esta_jornada`); la de otra jornada no se
+#        toca nunca, igual que sin el interruptor.
+#
 # LO QUE NO HACE
 #
 #     No arregla las lineas viejas (J9-J15), no cambia el reloj del
@@ -619,11 +630,16 @@ def anotar_el_once(
 #     mismo sello de Madrid con «+00:00») y no ve un once que `la_rotacion`
 #     escriba DESPUES del panel en la ultima vuelta (corre detras).
 #
+#     Tampoco apunta la jornada nueva cuando el round va retrasado y ya
+#     tiene la linea de otra: se pierde, como hoy sin el interruptor.
+#
 # Apagado, el panel llama a `anotar_el_once` con su reloj de siempre y
 # la linea es la de hoy. Nunca lanza.
 
 ENV_SE_APUNTA_DESPUES = "BORDALAS_EL_ONCE_SE_APUNTA_DESPUES"   # APAGADO
 
+# La zona del `TZ` del job. `la_hora_de_la_foto` ya no la fija (lee la
+# local del proceso); la pasan las pruebas para no depender de la maquina.
 MADRID = ZoneInfo("Europe/Madrid")
 
 
@@ -640,13 +656,26 @@ def se_apunta_despues() -> bool:
         return False
 
 
-def la_hora_de_la_foto(snapshot):
+def la_hora_de_la_foto(snapshot, zona=None):
     """
-    Cuando se tomo la foto, con su zona. `None` si no se puede saber.
+    Cuando se tomo la foto, en UTC. `None` si no se puede saber.
 
-    El colector escribe `timestamp` con `datetime.now()` sin zona en un
-    runner con `TZ: Europe/Madrid`: un sello sin zona es hora de MADRID,
-    no UTC. Con zona, se respeta. Nunca lanza.
+    El colector escribe `timestamp` con `datetime.now()` sin zona: la hora
+    LOCAL de su proceso. Con zona, se respeta. Nunca lanza.
+
+    SIN ZONA, LA HORA LOCAL DEL PROCESO, NO MADRID FIJA (revision 05/12)
+
+        Colector (v10) y panel (`build_dashboard`) corren en el mismo job
+        de bordalas-live.yml, que pone `TZ: Europe/Madrid` a todo el job:
+        el sello se lee con la zona local del proceso que lo lee, y hoy
+        eso es Madrid. Con Madrid fija, el dia que el job corriera sin TZ
+        (en UTC) el sello UTC se leeria como Madrid, el reloj iria una hora
+        ATRASADO y el libro podria apuntar un once hasta 60 min despues
+        del saque, justo lo que existe para evitar. Leido como hora local,
+        sale bien en los dos casos.
+
+    `zona` fija la zona del sello a mano (las pruebas, que no pueden
+    depender del TZ de la maquina que corre la verja).
     """
 
     try:
@@ -662,7 +691,13 @@ def la_hora_de_la_foto(snapshot):
         )
 
         if cuando.tzinfo is None:
-            cuando = cuando.replace(tzinfo=MADRID)
+            cuando = (
+                cuando.replace(tzinfo=zona)
+                if zona is not None
+                # Sin zona, `astimezone()` lo toma por hora local del
+                # proceso (la del `TZ` del job).
+                else cuando.astimezone()
+            )
 
         return cuando.astimezone(timezone.utc)
 
@@ -686,11 +721,100 @@ def _mismo_once(fila, once) -> bool:
         return False
 
 
-def _reescribir_la_jornada(libro: Path, ronda: int, fila_nueva: dict) -> bool:
+def _de_esta_jornada(fila, ronda, matchday=None, arranque=None) -> bool:
     """
-    Sustituye la PRIMERA linea de la jornada `ronda` (la que lee
-    `onces_anotados`) por `fila_nueva`. Las demas lineas, tal cual. Se
-    escribe a un temporal y se cambia de un golpe. Nunca lanza.
+    ¿La linea `fila` es la de la jornada que se esta anotando? Nunca lanza.
+
+    LA JORNADA ES LA DE LALIGA, NO EL ROUND DE BIWENGER (revision 05/12)
+
+        La ventana y el primer partido salen del calendario de LaLiga; el
+        round es lo que Biwenger decia que estaba en curso, y puede ir
+        retrasado o saltar a mitad de jornada. Asi que:
+
+        - Las dos traen jornada de LaLiga y no coinciden: es OTRA.
+        - Las dos traen primer partido y no coinciden: es OTRA (u otra
+          temporada con el mismo numero de jornada).
+        - Misma jornada de LaLiga: es ESTA, aunque el round haya cambiado.
+        - A alguna le falta la jornada de LaLiga (lineas de antes del
+          18/09, o llamadas sin ella): por el round, como siempre.
+    """
+
+    try:
+        if not isinstance(fila, dict):
+            return False
+
+        suya = safe_int(fila.get("matchday"))
+        esta = safe_int(matchday)
+
+        if suya and esta and suya != esta:
+            return False
+
+        su_partido = _momento(fila.get("primer_partido"))
+        este_partido = _momento(arranque)
+
+        if (
+            su_partido is not None
+            and este_partido is not None
+            and su_partido != este_partido
+        ):
+            return False
+
+        if suya and esta:
+            return True
+
+        return bool(safe_int(ronda)) and (
+            safe_int(fila.get("round_id")) == safe_int(ronda)
+        )
+
+    except Exception:                               # noqa: BLE001
+        return False
+
+
+def _la_linea_de_esta_jornada(ruta, ronda, matchday=None, arranque=None):
+    """
+    La PRIMERA linea del libro que es de esta jornada (`_de_esta_jornada`),
+    o `None`. La primera, como `onces_anotados`. Nunca lanza.
+    """
+
+    try:
+        libro = _ruta(ruta)
+
+        if not libro.exists():
+            return None
+
+        for linea in libro.read_text(encoding="utf-8").splitlines():
+
+            if not linea.strip():
+                continue
+
+            try:
+                fila = json.loads(linea)
+
+            except json.JSONDecodeError:
+                continue
+
+            if _de_esta_jornada(fila, ronda, matchday, arranque):
+                return fila
+
+        return None
+
+    except Exception:                               # noqa: BLE001
+        return None
+
+
+def _reescribir_la_jornada(
+    libro: Path,
+    ronda: int,
+    fila_nueva: dict,
+    matchday=None,
+    arranque=None,
+) -> bool:
+    """
+    Sustituye la PRIMERA linea de esta jornada (`_de_esta_jornada`, la
+    misma que encuentra `_la_linea_de_esta_jornada`) por `fila_nueva`.
+    Sin `matchday` ni `arranque`, la primera del round `ronda`, la que lee
+    `onces_anotados`. Las demas lineas, tal cual. Se escribe a un temporal
+    y se cambia de un golpe. Nunca lanza.
     """
 
     try:
@@ -709,10 +833,7 @@ def _reescribir_la_jornada(libro: Path, ronda: int, fila_nueva: dict) -> bool:
                 except json.JSONDecodeError:
                     fila = None
 
-                if (
-                    isinstance(fila, dict)
-                    and safe_int(fila.get("round_id")) == ronda
-                ):
+                if _de_esta_jornada(fila, ronda, matchday, arranque):
                     salida.append(
                         json.dumps(fila_nueva, ensure_ascii=False)
                     )
@@ -764,6 +885,11 @@ def anotar_el_once_despues(
     try:
         marca = {"se_apunta_despues": True}
 
+        ronda = safe_int(round_id)
+        cuando = _momento(ahora)
+        arranque = _momento(primer_partido)
+        apertura = _momento(desde)
+
         veredicto = hay_que_anotar(
             round_id,
             primer_partido,
@@ -773,7 +899,27 @@ def anotar_el_once_despues(
             ruta=ruta,
         )
 
-        if veredicto["anota"]:
+        dentro = (
+            cuando is not None
+            and arranque is not None
+            and apertura is not None
+            and apertura <= cuando < arranque
+        )
+
+        # Sin round, fuera de la ventana o con un once a medias no se
+        # añade ni se reescribe nada: lo que diga `hay_que_anotar`, y sin
+        # abrir el libro. (Si `hay_que_anotar` dice que toca, las tres
+        # cosas se cumplen.)
+        if not ronda or not dentro or len(ids_del_once(once)) != SON_ONCE:
+            return {**salida, "reason": veredicto["reason"]}
+
+        # LA LINEA QUE YA TIENE ESTA JORNADA DE LALIGA, si tiene una. Por
+        # jornada y primer partido, no solo por round (ver el bloque de
+        # arriba, punto 3).
+        ya = _la_linea_de_esta_jornada(ruta, ronda, matchday, arranque)
+
+        # Jornada sin linea y toca: la linea de siempre, añadida.
+        if veredicto["anota"] and ya is None:
             return {
                 **salida,
                 **anotar_el_once(
@@ -789,32 +935,66 @@ def anotar_el_once_despues(
                 "reanotado": False,
             }
 
-        # ¿Ya apuntada, y el once ha cambiado antes del saque?
-        ronda = safe_int(round_id)
-        cuando = _momento(ahora)
-        arranque = _momento(primer_partido)
-        apertura = _momento(desde)
-        ya = onces_anotados(ruta).get(ronda) if ronda else None
+        if ya is None:
 
-        if (
-            ya is None
-            or cuando is None
-            or arranque is None
-            or apertura is None
-            or not (apertura <= cuando < arranque)
-            or len(ids_del_once(once)) != SON_ONCE
-        ):
+            # EL ROUND YA TIENE LA LINEA DE OTRA JORNADA (round
+            # retrasado, el caso del 17/09). No se toca: es el once que
+            # jugo esa otra jornada. Lo mismo que sin el interruptor.
+            otra = onces_anotados(ruta).get(ronda)
+
+            if otra is not None:
+                return {
+                    **salida,
+                    "reason": (
+                        f"El round {ronda} de Biwenger ya tiene la linea "
+                        f"de la jornada "
+                        f"{otra.get('matchday') or '?'} de LaLiga "
+                        f"({otra.get('anotado_en')}) y la ventana es de "
+                        f"la {safe_int(matchday) or '?'}: no se toca (el "
+                        f"round va retrasado)."
+                    ),
+                }
+
             return {**salida, "reason": veredicto["reason"]}
 
+        # Ya apuntada: ¿ha cambiado el once antes del saque?
         if _mismo_once(ya, once):
             return {
                 **salida,
                 "reason": (
-                    f"La jornada {ronda} ya esta anotada "
-                    f"({ya.get('anotado_en')}) y Biwenger tiene el mismo "
-                    f"once."
+                    f"La jornada {safe_int(matchday) or ronda} ya esta "
+                    f"anotada ({ya.get('anotado_en')}) y Biwenger tiene el "
+                    f"mismo once."
                 ),
             }
+
+        # EL ROUND DE LA LINEA NUEVA: el de ahora (la jornada pudo
+        # empezar con otro, 4912 -> 4922), salvo que en el libro ese
+        # round ya sea de OTRA jornada (va retrasado): entonces se queda
+        # el que tenia la linea.
+        de_la_ronda = onces_anotados(ruta).get(ronda) if ronda else None
+
+        ronda_nueva = (
+            ronda
+            if ronda and (
+                de_la_ronda is None
+                or _de_esta_jornada(de_la_ronda, ronda, matchday, arranque)
+            )
+            else safe_int(ya.get("round_id")) or ronda
+        )
+
+        # EL PRIMER APUNTE ES EL PRIMERO: si la linea ya se reescribio,
+        # se conserva el suyo.
+        primer_apunte = (
+            ya.get("primer_apunte")
+            if isinstance(ya.get("primer_apunte"), dict)
+            else {
+                "round_id": safe_int(ya.get("round_id")) or None,
+                "anotado_en": ya.get("anotado_en"),
+                "formation": ya.get("formation"),
+                "players": ya.get("players"),
+            }
+        )
 
         # Se escribe la linea nueva en un libro aparte (la forma de
         # siempre) y se pasa a su sitio en el de verdad.
@@ -825,7 +1005,7 @@ def anotar_el_once_despues(
             borrador = Path(carpeta) / "linea.jsonl"
 
             hecho = anotar_el_once(
-                round_id,
+                ronda_nueva,
                 once,
                 primer_partido,
                 ahora,
@@ -835,11 +1015,7 @@ def anotar_el_once_despues(
                 extra={
                     **marca,
                     "reanotado_en": cuando.isoformat(),
-                    "primer_apunte": {
-                        "anotado_en": ya.get("anotado_en"),
-                        "formation": ya.get("formation"),
-                        "players": ya.get("players"),
-                    },
+                    "primer_apunte": primer_apunte,
                 },
             )
 
@@ -850,12 +1026,19 @@ def anotar_el_once_despues(
                 borrador.read_text(encoding="utf-8").splitlines()[0]
             )
 
-        if not _reescribir_la_jornada(_ruta(ruta), ronda, fila_nueva):
+        if not _reescribir_la_jornada(
+            _ruta(ruta),
+            ronda,
+            fila_nueva,
+            matchday=matchday,
+            arranque=arranque,
+        ):
             return {
                 **salida,
                 "reason": (
-                    f"No se pudo reescribir la jornada {ronda}: se queda "
-                    f"la linea de antes."
+                    f"No se pudo reescribir la jornada "
+                    f"{safe_int(matchday) or ronda}: se queda la linea de "
+                    f"antes."
                 ),
             }
 
@@ -863,6 +1046,7 @@ def anotar_el_once_despues(
             **salida,
             "anotado": True,
             "reanotado": True,
+            "round_id": fila_nueva["round_id"],
             "players": fila_nueva["players"],
             "formation": fila_nueva["formation"],
             "minutos_de_margen": fila_nueva["minutos_de_margen"],
@@ -870,7 +1054,14 @@ def anotar_el_once_despues(
                 f"Once de la jornada {fila_nueva.get('matchday') or ronda} "
                 f"REANOTADO a {fila_nueva['minutos_de_margen']} min del "
                 f"primer partido: Biwenger ya no tenia el once apuntado a "
-                f"las {ya.get('anotado_en')}."
+                f"las {ya.get('anotado_en')}"
+                + (
+                    f" (round {safe_int(ya.get('round_id'))} -> "
+                    f"{fila_nueva['round_id']})"
+                    if safe_int(ya.get("round_id")) != fila_nueva["round_id"]
+                    else ""
+                )
+                + "."
             ),
         }
 

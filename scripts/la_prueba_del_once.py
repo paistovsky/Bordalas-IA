@@ -32,6 +32,28 @@ LO QUE RECONSTRUYE, RONDA A RONDA
       primero sin los dudosos y, si no llena, con ellos; gana la que mas
       huecos llena y luego la que mas suma. Como `_todas_las_formaciones`.
 
+EL SELECTOR ES UNA APROXIMACION (revision del 05/12)
+
+    No elige con `lineup_engine.build_lineup`, sino con un selector propio
+    (`ficha_del_jugador` y `elegir_el_once`). La VARA es la de verdad
+    (`weekly_expected_value`), pero el score es vara x 1e6 + 3000 + FF% x
+    100 - 500 si es dudoso, y la regla del Dios: SIN la cobertura por
+    fuente, el calendario, la confirmada (`con_la_confirmada`), el ajuste
+    de local o visitante, los penaltis ni la alineacion externa. Lo que lo
+    apoya: en J10-J14 «hoy» da los mismos onces que apunto el libro, y
+    `test_el_once_calibrado_v1` comprueba que en el caso Cabrera (21:07 del
+    04/12) da el mismo dibujo, los mismos once y la misma vara que
+    `build_lineup` en las cuatro variantes. Fuera de eso, es una
+    aproximacion y se dice en el resumen.
+
+LO QUE MIDE Y LO QUE NO
+
+    Si una variante no cambia ningun once respecto a «hoy», «la suma no
+    empeora» se cumple sin mas y NO es una prueba de que ayude: el resumen
+    cuenta cuantos onces cambia cada variante. Y el Spearman que decide el
+    criterio es el de la LIGA; el de la plantilla (pocos jugador-ronda) se
+    imprime al lado.
+
 LOS PUNTOS REALES
 
     Por jugador y ronda: la resta entre la ultima foto ANTES de su partido
@@ -690,6 +712,15 @@ def la_prueba(repo, calendario_ruta, carpetas):
         informe["plantilla"][variante] = {"n": len(xs), "spearman": spearman(xs, ys)}
         rondas_ok = [f for f in informe["rondas"].values()]
         informe["totales"][variante] = {
+            # Cuantos onces distintos de «hoy» (otro dibujo u otros once).
+            # Con 0, «la suma no empeora» no prueba nada.
+            "onces_cambiados": sum(
+                1
+                for f in rondas_ok
+                if (f["variantes"][variante]["dibujo"], sorted(f["variantes"][variante]["once"]))
+                != (f["variantes"]["hoy"]["dibujo"], sorted(f["variantes"]["hoy"]["once"]))
+            ),
+            "rondas": len(rondas_ok),
             "puntos": sum(f["variantes"][variante]["puntos"] for f in rondas_ok),
             "huecos_a_0": sum(f["variantes"][variante]["huecos_a_0"] for f in rondas_ok),
             "a_0_sin_saber": sum(f["variantes"][variante]["a_0_sin_saber"] for f in rondas_ok),
@@ -836,7 +867,25 @@ def imprimir(informe):
             f"  {NOMBRES_DE_VARIANTE[variante]:44s} puntos {t['puntos']:>4}  huecos a 0 {t['huecos_a_0']}"
             f"  (0 sin saber {t['a_0_sin_saber']}, sin dato {t['sin_dato']})"
             f"  Spearman plantilla {_f(p['spearman'])} (n={p['n']})  liga {_f(l['spearman'])} (n={l['n']})"
+            f"  onces distintos de hoy {t.get('onces_cambiados', 0)} de {t.get('rondas', 0)}"
         )
+    sin_cambios = [
+        NOMBRES_DE_VARIANTE[v]
+        for v in VARIANTES
+        if v != "hoy" and not informe["totales"][v].get("onces_cambiados")
+    ]
+    if sin_cambios:
+        print(
+            "  OJO: " + "; ".join(sin_cambios) + " no cambia ningun once: «la suma no empeora» se "
+            "cumple sin mas y su mejora en puntos NO esta medida."
+        )
+    print(
+        "  OJO: el criterio (Spearman > 0,50) se mira en la LIGA; el de la plantilla es el de al lado."
+    )
+    print(
+        "  OJO: el once sale de un selector APROXIMADO (la vara de verdad, sin cobertura, calendario, "
+        "confirmada ni local/visitante); coincide con build_lineup en el caso Cabrera."
+    )
     l = informe["liga"]["ff_x_ppm"]
     print(f"  {'referencia: FF% x puntos por partido':44s} Spearman liga {_f(l['spearman'])} (n={l['n']})")
     print("  Spearman liga por ronda: " + "  ".join(

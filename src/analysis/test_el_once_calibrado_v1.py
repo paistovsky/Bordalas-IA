@@ -24,6 +24,9 @@ QUE SE COMPRUEBA
        las 21:07 deja el 4-4-2 puesto (KEEP).
     8. La prueba hacia atras: el Spearman con empates y los puntos de la
        ronda con un aplazado, un adelantado y la foto del lunes.
+       Y su selector (una aproximacion: no llama a `build_lineup`) da en el
+       caso Cabrera el mismo dibujo, los mismos once y la misma vara que
+       `build_lineup` en las cuatro variantes.
     9. Con basura no lanza.
 
 Sin red, sin `data/`, con el tablero en carpetas temporales. Cada prueba pone
@@ -386,6 +389,57 @@ def test_la_prueba_del_once_spearman_y_puntos_de_la_ronda():
     assert P.puntos_de_la_ronda(1, 13, None, calendario, fotos)["pts"] is None
 
 
+def test_el_selector_de_la_prueba_es_el_de_build_lineup_en_el_caso_cabrera():
+    """
+    LA PRUEBA ELIGE CON UNA APROXIMACION (revision del 05/12). El guion no
+    llama a `build_lineup`: elige con `ficha_del_jugador` y
+    `elegir_el_once` (la vara de verdad, sin cobertura, calendario,
+    confirmada ni local/visitante). Aqui se comprueba que, con las mismas
+    entradas (el tablero de las 21:07, la foto y la calidad que mide el
+    motor), da el MISMO dibujo, los MISMOS once y la MISMA vara que
+    `build_lineup` en las cuatro variantes.
+    """
+    from scripts import la_prueba_del_once as P
+    from src.analysis.calidad_medida import calidad_para_la_vara
+
+    argumentos = {
+        "hoy": {},
+        "cero": {"el_cero_de_ff": True},
+        "sin_factor": {"sin_factor_de_linea": True},
+        "los_dos": {"el_cero_de_ff": True, "sin_factor_de_linea": True},
+    }
+    assert set(argumentos) == set(P.VARIANTES)
+    esperado = {"hoy": "5-3-2", "cero": "4-4-2", "sin_factor": "5-3-2", "los_dos": "4-4-2"}
+
+    tablero = caso._tablero_del_once(_al_cero())
+    foto = caso._foto(plantilla=list(caso.SQUAD), once=None, mercado=())
+    de_la_foto = {j["id"]: j for j in foto["my_team"]}
+    del_tablero = {e["player_id"]: e for e in tablero["players"]}
+
+    for variante in P.VARIANTES:
+        ids, dibujo, once = _once(tablero, **argumentos[variante])
+        fichas = []
+        for pid, (_, _, _, posicion, _, jerarquia) in caso.SQUAD.items():
+            entrada = del_tablero.get(pid)
+            ff = None if entrada is None else (entrada["starter_probability"], entrada["hierarchy"]["value"], 0)
+            calidad = calidad_para_la_vara({**de_la_foto[pid], "hierarchy_value": jerarquia})
+            fichas.append(P.ficha_del_jugador(pid, posicion, ff, de_la_foto[pid]["status"], calidad, variante))
+        dibujo_prueba, once_prueba = P.elegir_el_once(fichas)
+        assert (dibujo_prueba, sorted(once_prueba)) == (dibujo, ids) == (esperado[variante], ids), \
+            (variante, dibujo_prueba, dibujo)
+        # La misma vara, jugador a jugador (Yamal, lesionado, no tiene).
+        vistos = 0
+        for ficha in fichas:
+            if ficha["vara"] is None:
+                continue
+            assert abs(ficha["vara"] - caso._vara(once, ficha["id"])) < 1e-12, (variante, ficha["id"])
+            vistos += 1
+        assert vistos == len(caso.SQUAD) - 1, (variante, vistos)
+    # Con (a), el 4-4-2 es el de Ramon y sin Cabrera; sin el, al reves.
+    con, sin = _once(tablero, el_cero_de_ff=True)[0], _once(tablero)[0]
+    assert RAMON in con and CABRERA not in con and CABRERA in sin and RAMON not in sin
+
+
 # ------------------------------------------------------------------
 # 9. CON BASURA NO LANZA
 # ------------------------------------------------------------------
@@ -418,6 +472,7 @@ TESTS = [
     test_quien_valora_ve_lo_de_siempre,
     test_el_monitor_pide_solo_con_el_interruptor,
     test_la_prueba_del_once_spearman_y_puntos_de_la_ronda,
+    test_el_selector_de_la_prueba_es_el_de_build_lineup_en_el_caso_cabrera,
     test_con_basura_no_lanza,
 ]
 

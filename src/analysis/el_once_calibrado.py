@@ -60,6 +60,26 @@ LA PRUEBA HACIA ATRAS (05/12/2026, `scripts/la_prueba_del_once.py`)
     puntos: NO lo cumple. Por eso van SEPARADOS y no en un solo
     `BORDALAS_EL_ONCE_CALIBRADO`.
 
+    LO QUE ESA TABLA NO DICE DE (a) (revision del 05/12)
+
+        - La MEJORA EN PUNTOS de (a) NO esta medida: no cambio ningun once
+          de J10-J14, asi que «la suma no empeora» se cumple sin mas (290 =
+          290 con los mismos onces). El unico once que cambia es el de la
+          foto de las 21:12 del 04/12, ya pasado el primer saque y sin
+          puntos.
+        - El criterio se cumple con el Spearman de TODA LA LIGA (0,512 ->
+          0,539). Con nuestros jugadores el Spearman es 0,160 hoy y el
+          mismo con (a) (con artefactos; solo con el repo, 0,105 y 0,105,
+          n=53), lejos de 0,50.
+        - El selector de la prueba es una APROXIMACION al de `build_lineup`
+          (la vara de verdad, sin cobertura, calendario, confirmada ni
+          local/visitante; ver el guion). Coincide con `build_lineup` en
+          el caso Cabrera (`test_el_once_calibrado_v1`) y en J10-J14 «hoy»
+          da los mismos onces que apunto el libro.
+
+        Al proponer el encendido hay que decir las tres cosas, y repetir
+        la prueba con la J15 (y las siguientes) cuando cierren.
+
 Apagados, el monitor llama a `build_lineup` como siempre (ni se pasan los
 argumentos). Nunca lanza: si no se puede saber, apagado.
 """
