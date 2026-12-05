@@ -88,6 +88,8 @@ jobs:
           echo "codigo de salida de la verja: $codigo"
           exit $codigo
 
+      # `.verja/` empieza por punto: upload-artifact@v4 (desde la 4.4) deja
+      # fuera los ficheros ocultos si no se le pide.
       - name: El veredicto
         if: always()
         uses: actions/upload-artifact@v4
@@ -96,5 +98,6 @@ jobs:
           path: |
             verja.txt
             .verja/ultima.json
+          include-hidden-files: true
           if-no-files-found: ignore
           retention-days: 7

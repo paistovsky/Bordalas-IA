@@ -5,9 +5,15 @@ QUE SE PRUEBA (05/12/2026)
 
     1. LA LISTA `HUMO` de `scripts/run_validation_gate.py`: subconjunto de
        `TESTS`, sin repetidas, de 15 a 25 guardias, ninguna retirada,
-       ninguna del censo de las que leen `data/`, ninguna que llame al
-       reloj del sistema ni nombre el calendario en su fichero, y
-       `--humo` corre exactamente esas y da verde.
+       ninguna del censo de las que leen `data/`, ninguna PRUEBA que
+       llame al reloj del sistema ni nombre el calendario en su fichero
+       (el codigo que prueba si puede: por eso el humo se corre tambien
+       con el reloj movido, `scripts/reloj_falso`, al 09/10 15:30 de
+       Madrid, la hora del rojo de `test_la_orden_del_gestor_v1`), y
+       `--humo` corre exactamente esas y da verde. Las dos corridas
+       anidadas no van dentro de la vuelta horaria (`bordalas-live.yml`):
+       ahi la verja ya corre entera o es la de humo, y no se alarga la
+       vuelta; van en local y en `verja.yml`.
     2. `.github/workflows/verja.yml`: push a main con los paths de codigo y
        a mano, Python 3.11 y 3.13, las dependencias como la vuelta, la
        verja ENTERA (sin `--humo`), la zona horaria de produccion, sin
@@ -22,7 +28,10 @@ QUE SE PRUEBA (05/12/2026)
     4. `scripts/la_verja_manda.py` con una API de mentira: verde, roja, en
        curso que acaba, en curso que no acaba, sin corrida, el bot fuera,
        un push de varios commits, la API caida, y apagado sin una sola
-       peticion.
+       peticion. Encendido, en la duda seguro: `BORDALAS_MODO_SEGURO=1`
+       en `GITHUB_ENV` ANTES de preguntar (si el paso se corta, queda
+       ese), `=0` detras solo con el verde, y un tope de reloj para todo
+       el script (`SIN_TIEMPO`).
 
     Sin red, sin reloj (el de la espera es de mentira) y sin `data/`.
 """
@@ -112,6 +121,11 @@ def _llamadas_al_reloj(texto: str) -> list:
 
 
 def test_ninguna_del_humo_mira_el_reloj_ni_el_calendario() -> None:
+    """
+    Mira el fichero de la PRUEBA, no el modulo que prueba: que la prueba no
+    llame al reloj no quiere decir que no lo llame el codigo probado (el
+    rojo del 09/10). Eso lo mira `test_la_verja_de_humo_con_el_reloj_movido`.
+    """
     g = _gate()
     malas = {}
     for m in g.HUMO:
@@ -135,22 +149,146 @@ def test_el_detector_de_reloj_caza_lo_que_debe() -> None:
     assert not _llamadas_al_reloj("x = 'datetime.now()'")
 
 
-def test_la_verja_de_humo_corre_esas_y_da_verde() -> None:
-    g = _gate()
-    entorno = dict(os.environ)
+# El workflow de la vuelta horaria. Dentro de el, las dos corridas anidadas
+# del humo no aportan nada (la vuelta ya corre la entera, o la de humo con
+# `BORDALAS_LA_VERJA_EN_CI`) y le suman segundos a cada hora.
+LA_VUELTA_HORARIA = "/.github/workflows/bordalas-live.yml@"
+
+
+def _en_la_vuelta_horaria(entorno=None) -> bool:
+    """Si esta verja corre dentro de `bordalas-live.yml` en GitHub. Nunca lanza."""
+
+    try:
+        e = os.environ if entorno is None else entorno
+        return (
+            str(e.get("GITHUB_ACTIONS", "")).strip().lower() == "true"
+            and LA_VUELTA_HORARIA in str(e.get("GITHUB_WORKFLOW_REF", ""))
+        )
+    except Exception:                               # noqa: BLE001
+        return False
+
+
+def test_las_anidadas_solo_fuera_de_la_vuelta_horaria() -> None:
+    ref = "dueno/pepe/.github/workflows/{}@refs/heads/main"
+    assert _en_la_vuelta_horaria({
+        "GITHUB_ACTIONS": "true",
+        "GITHUB_WORKFLOW_REF": ref.format("bordalas-live.yml"),
+    })
+    # En la verja de CI, en local y en cualquier otro workflow, si corren.
+    assert not _en_la_vuelta_horaria({
+        "GITHUB_ACTIONS": "true",
+        "GITHUB_WORKFLOW_REF": ref.format("verja.yml"),
+    })
+    assert not _en_la_vuelta_horaria({})
+    assert not _en_la_vuelta_horaria({
+        "GITHUB_WORKFLOW_REF": ref.format("bordalas-live.yml"),
+    })
+    # Y el nombre del fichero del workflow de la vuelta es ese.
+    assert VUELTA_YML.name + "@" in LA_VUELTA_HORARIA
+    # Lo que se comprueba en su lugar dentro de la vuelta, tambien aqui.
+    _la_vuelta_ya_corre_su_verja(decir=False)
+
+
+def _la_de_humo(entorno: dict):
+    """`--humo` en un proceso aparte, sin apuntar el veredicto."""
+
+    entorno = dict(entorno)
     entorno["VERJA_ANIDADA"] = "1"
-    proceso = subprocess.run(
+    return subprocess.run(
         [sys.executable, str(VERJA), "--humo"],
         capture_output=True, text=True, encoding="utf-8", errors="replace",
         cwd=str(RAIZ), env=entorno, timeout=600,
     )
-    salida = proceso.stdout or ""
-    assert proceso.returncode == 0, salida[-1500:] + (proceso.stderr or "")[-500:]
-    assert f"Puerta de validacion: {len(g.HUMO)} tests" in salida, salida[:500]
-    for m in g.HUMO:
-        assert m.rsplit(".", 1)[-1] in salida, m
-    # Y es un veredicto parcial: no presume de la verja entera.
-    assert "LA VERJA DE HUMO" in salida
+
+
+def _la_vuelta_ya_corre_su_verja(decir: bool = True) -> None:
+    """
+    Dentro de la vuelta horaria no se anida la de humo: el paso de la verja
+    de la vuelta ya corre la entera (sin `BORDALAS_LA_VERJA_EN_CI`) o la de
+    humo (con ella). Se comprueba eso, y se dice.
+    """
+
+    paso = _paso(VUELTA_YML.read_text(encoding="utf-8"),
+                 "Validate optimized production cycle")
+    assert "python scripts/run_validation_gate.py --humo" in paso, paso
+    assert "python scripts/run_validation_gate.py" in [
+        linea.strip() for linea in paso.splitlines()], paso
+    if decir:
+        print("     (en la vuelta horaria no se anida la de humo: va en local y en verja.yml)")
+
+
+def test_la_verja_de_humo_corre_esas_y_da_verde() -> None:
+    if _en_la_vuelta_horaria():
+        _la_vuelta_ya_corre_su_verja()
+    else:
+        g = _gate()
+        proceso = _la_de_humo(dict(os.environ))
+        salida = proceso.stdout or ""
+        assert proceso.returncode == 0, salida[-1500:] + (proceso.stderr or "")[-500:]
+        assert f"Puerta de validacion: {len(g.HUMO)} tests" in salida, salida[:500]
+        for m in g.HUMO:
+            assert m.rsplit(".", 1)[-1] in salida, m
+        # Y es un veredicto parcial: no presume de la verja entera.
+        assert "LA VERJA DE HUMO" in salida
+
+
+# El viernes 09/10/2026 a las 15:30 de Madrid: la orden del gestor habia
+# caducado a las 15:00 y `test_la_orden_del_gestor_v1` (de humo) se puso
+# roja por el reloj del CODIGO que probaba, no por el de la prueba.
+RELOJ_MOVIDO = "2026-10-09T13:30:00+00:00"
+
+RELOJ_FALSO = RAIZ / "scripts" / "reloj_falso"
+
+
+def _con_el_reloj_movido() -> dict:
+    entorno = dict(os.environ)
+    entorno["RELOJ_FALSO"] = RELOJ_MOVIDO
+    entorno["PYTHONPATH"] = os.pathsep.join(
+        p for p in (str(RELOJ_FALSO), entorno.get("PYTHONPATH") or "") if p
+    )
+    return entorno
+
+
+def test_la_verja_de_humo_con_el_reloj_movido() -> None:
+    """
+    El humo, con el reloj de TODOS sus procesos movido al 09/10 15:30
+    (`scripts/reloj_falso`, como `usercustomize`). Si el codigo que prueba
+    una guardia de humo mirara el reloj de verdad, esto lo veria. Donde
+    Python no carga `usercustomize` (un venv sin el sitio del usuario), el
+    reloj no se puede mover: se comprueba primero y se dice.
+    """
+
+    if _en_la_vuelta_horaria():
+        _la_vuelta_ya_corre_su_verja()
+    else:
+        _el_humo_con_el_reloj_movido()
+
+
+def _el_humo_con_el_reloj_movido() -> None:
+    from datetime import date
+
+    entorno = _con_el_reloj_movido()
+    sonda = subprocess.run(
+        [sys.executable, "-c", "import datetime; print(datetime.date.today().isoformat())"],
+        capture_output=True, text=True, cwd=str(RAIZ), env=entorno, timeout=60,
+    )
+    # La sonda tiene que contestar una fecha, movida o no.
+    assert sonda.returncode == 0, sonda.stderr[-500:]
+    hoy_para_la_sonda = date.fromisoformat(sonda.stdout.strip())
+
+    if hoy_para_la_sonda.isoformat() != RELOJ_MOVIDO[:10]:
+        # Python sin `usercustomize` (un venv sin el sitio del usuario):
+        # inaplicable a proposito, y se dice; en CI (setup-python) si se mueve.
+        print(f"     (aqui no se puede mover el reloj: la sonda da {hoy_para_la_sonda})")
+    else:
+        g = _gate()
+        proceso = _la_de_humo(entorno)
+        salida = proceso.stdout or ""
+        assert proceso.returncode == 0, (
+            f"el humo con el reloj en {RELOJ_MOVIDO} no da verde: "
+            + salida[-1500:] + (proceso.stderr or "")[-500:]
+        )
+        assert f"Puerta de validacion: {len(g.HUMO)} tests" in salida, salida[:500]
 
 
 def test_el_interruptor_de_la_verja_en_ci_esta_inventariado() -> None:
@@ -208,6 +346,17 @@ def test_verja_yml_corre_la_entera_en_las_dos_versiones() -> None:
     # Doctrina 52: el codigo de salida de la verja es el del paso.
     assert "| tail" not in texto
     assert "exit $codigo" in texto
+
+
+def test_verja_yml_sube_el_veredicto_aunque_sea_oculto() -> None:
+    """`.verja/ultima.json` empieza por punto: upload-artifact@v4 (desde la
+    4.4) lo deja fuera si no lleva `include-hidden-files: true`."""
+
+    texto = VERJA_YML.read_text(encoding="utf-8")
+    paso = _paso(texto, "El veredicto")
+    assert "actions/upload-artifact@v4" in paso, paso
+    assert ".verja/ultima.json" in paso, paso
+    assert "include-hidden-files: true" in paso, paso
 
 
 def test_verja_yml_no_lee_secretos_ni_enciende_nada() -> None:
@@ -504,7 +653,44 @@ def test_main_apagado_no_pide_nada_ni_escribe() -> None:
         assert env_file.read_text(encoding="utf-8") == ""
 
 
+def _lo_que_ve_la_vuelta(env_file: Path) -> dict:
+    """Lo que el runner pone en el entorno de los pasos siguientes: cada
+    `NOMBRE=valor` de `GITHUB_ENV`, en orden; la ultima linea manda."""
+
+    vistas = {}
+    for linea in env_file.read_text(encoding="utf-8").splitlines():
+        if "=" in linea:
+            nombre, valor = linea.split("=", 1)
+            vistas[nombre] = valor
+    return vistas
+
+
+def _modo_seguro_en_la_vuelta(env_file: Path) -> bool:
+    """El modo seguro, leido como lo lee el escritor, con ese entorno."""
+
+    from src.biwenger import write_client as escritura
+
+    valor = _lo_que_ve_la_vuelta(env_file).get("BORDALAS_MODO_SEGURO")
+    antes = os.environ.get(escritura.MODO_SEGURO_ENV)
+    try:
+        if valor is None:
+            os.environ.pop(escritura.MODO_SEGURO_ENV, None)
+        else:
+            os.environ[escritura.MODO_SEGURO_ENV] = valor
+        return escritura.modo_seguro()
+    finally:
+        if antes is None:
+            os.environ.pop(escritura.MODO_SEGURO_ENV, None)
+        else:
+            os.environ[escritura.MODO_SEGURO_ENV] = antes
+
+
 def test_main_encendido_apunta_el_modo_seguro_solo_si_no_es_verde() -> None:
+    """
+    Encendido, `=1` de entrada SIEMPRE (antes de preguntar) y `=0` detras
+    solo con el verde: la vuelta corre normal solo si la verja dijo verde.
+    """
+
     from scripts import la_verja_manda as M
 
     reloj = _Reloj()
@@ -516,17 +702,101 @@ def test_main_encendido_apunta_el_modo_seguro_solo_si_no_es_verde() -> None:
                    "GITHUB_API_URL": API, M.INTERRUPTOR: "1"}
         assert M.main(entorno=entorno, pedir=_Api([_corrida(C)]),
                       dormir=reloj.dormir, reloj=reloj) == 0
-        assert env_file.read_text(encoding="utf-8") == ""
+        assert env_file.read_text(encoding="utf-8") == (
+            "BORDALAS_MODO_SEGURO=1\nBORDALAS_MODO_SEGURO=0\n")
+        assert _modo_seguro_en_la_vuelta(env_file) is False
 
+        env_file.write_text("", encoding="utf-8")
         assert M.main(entorno=entorno, pedir=_Api([_corrida(C, conclusion="failure")]),
                       dormir=reloj.dormir, reloj=reloj) == 0
-        assert env_file.read_text(encoding="utf-8") == "BORDALAS_MODO_SEGURO=1\n"
+        assert _lo_que_ve_la_vuelta(env_file) == {"BORDALAS_MODO_SEGURO": "1"}
+        assert "BORDALAS_MODO_SEGURO=0" not in env_file.read_text(encoding="utf-8")
+        assert _modo_seguro_en_la_vuelta(env_file) is True
 
         # Con la API caida tambien, y main no lanza.
         env_file.write_text("", encoding="utf-8")
         assert M.main(entorno=entorno, pedir=_Api([], falla=True),
                       dormir=reloj.dormir, reloj=reloj) == 0
+        assert _lo_que_ve_la_vuelta(env_file) == {"BORDALAS_MODO_SEGURO": "1"}
+        assert _modo_seguro_en_la_vuelta(env_file) is True
+
+
+class _ElRunnerLoMata(BaseException):
+    """El tope del paso (`timeout-minutes: 7`): el runner mata el proceso.
+    No es una `Exception`: `main` no la puede recoger."""
+
+
+def test_si_el_paso_se_corta_queda_el_modo_seguro() -> None:
+    """
+    Revision del 05/12: antes solo se apuntaba al final, y un script
+    cortado por el tope del paso dejaba la vuelta en modo NORMAL sin
+    saber nada (con `continue-on-error`). Ahora el `=1` va antes de la
+    primera peticion.
+    """
+
+    from scripts import la_verja_manda as M
+
+    def api_que_no_vuelve(url):
+        raise _ElRunnerLoMata(url)
+
+    with tempfile.TemporaryDirectory() as tmp:
+        env_file = Path(tmp) / "github_env"
+        env_file.write_text("", encoding="utf-8")
+        entorno = {"GITHUB_ENV": str(env_file), "GITHUB_REPOSITORY": REPO,
+                   "GITHUB_API_URL": API, M.INTERRUPTOR: "1"}
+        cortado = False
+        try:
+            M.main(entorno=entorno, pedir=api_que_no_vuelve)
+        except _ElRunnerLoMata:
+            cortado = True
+        assert cortado, "la API de mentira tenia que cortar el script"
         assert env_file.read_text(encoding="utf-8") == "BORDALAS_MODO_SEGURO=1\n"
+        assert _modo_seguro_en_la_vuelta(env_file) is True
+
+
+class _RelojQueCorre(_Reloj):
+    """Cada peticion tarda `por_peticion` segundos (las de 20 s de tope)."""
+
+    def __init__(self, por_peticion):
+        super().__init__()
+        self.por_peticion = por_peticion
+
+
+def test_el_tope_de_reloj_de_todo_el_script() -> None:
+    """
+    20 corridas que comparar y cada peticion a 20 s (su tope): sin el tope
+    total, 23 peticiones y casi 8 min, por encima de los 7 del paso. Con
+    el, ni una peticion pasado `TOPE_TOTAL`, y modo seguro.
+    """
+
+    from scripts import la_verja_manda as M
+
+    reloj = _RelojQueCorre(20)
+    otras = [_corrida("e" * 39 + format(i, "x"), id_=100 + i,
+                      creada=f"2026-12-05T09:{i:02d}:00Z") for i in range(16)]
+    otras += [_corrida("f" * 36 + format(i, "04x"), id_=200 + i,
+                       creada=f"2026-12-05T08:{i:02d}:00Z") for i in range(4)]
+    api = _Api(otras)
+
+    def pedir(url):
+        reloj.t += reloj.por_peticion
+        return api(url)
+
+    v = M.decidir(pedir, API, REPO, "main", dormir=reloj.dormir, reloj=reloj)
+    assert v["seguro"] is True and v["motivo"].startswith("SIN_TIEMPO"), v
+    # Ninguna peticion empieza pasado el tope: la ultima, como mucho, en
+    # el segundo `TOPE_TOTAL` - 1 y acaba 20 s despues.
+    assert len(api.pedidas) <= M.TOPE_TOTAL // 20 + 1, len(api.pedidas)
+    assert reloj.t <= M.TOPE_TOTAL + 20, reloj.t
+    assert M.TOPE_TOTAL + 20 < 7 * 60, "el tope tiene que caber en el paso"
+
+    # Con tiempo de sobra, el mismo caso acaba en NO_HAY_VERJA (la API de
+    # mentira dice «diverged»): el tope no cambia el veredicto, lo acota.
+    reloj = _RelojQueCorre(1)
+    api = _Api(list(otras))
+    v = M.decidir(pedir, API, REPO, "main", dormir=reloj.dormir, reloj=reloj)
+    assert v["seguro"] is True and v["motivo"].startswith("NO_HAY_VERJA"), v
+    assert len(api.pedidas) == 3 + 1 + 20, len(api.pedidas)
 
 
 TESTS = [
@@ -534,10 +804,13 @@ TESTS = [
     test_ninguna_del_humo_lee_el_estado,
     test_ninguna_del_humo_mira_el_reloj_ni_el_calendario,
     test_el_detector_de_reloj_caza_lo_que_debe,
+    test_las_anidadas_solo_fuera_de_la_vuelta_horaria,
     test_la_verja_de_humo_corre_esas_y_da_verde,
+    test_la_verja_de_humo_con_el_reloj_movido,
     test_el_interruptor_de_la_verja_en_ci_esta_inventariado,
     test_verja_yml_se_lanza_al_empujar_codigo_y_a_mano,
     test_verja_yml_corre_la_entera_en_las_dos_versiones,
+    test_verja_yml_sube_el_veredicto_aunque_sea_oculto,
     test_verja_yml_no_lee_secretos_ni_enciende_nada,
     test_los_pasos_nuevos_no_se_encienden_solos,
     test_la_verja_manda_solo_con_su_variable_y_sin_tumbar,
@@ -558,6 +831,8 @@ TESTS = [
     test_sin_commits_de_codigo_modo_seguro,
     test_main_apagado_no_pide_nada_ni_escribe,
     test_main_encendido_apunta_el_modo_seguro_solo_si_no_es_verde,
+    test_si_el_paso_se_corta_queda_el_modo_seguro,
+    test_el_tope_de_reloj_de_todo_el_script,
 ]
 
 

@@ -63,7 +63,8 @@ USO
     python scripts/run_validation_gate.py --parar
 
     Solo la verja de humo (la lista `HUMO`, unas 20 guardias rapidas
-    sin reloj, sin red y sin estado; la entera va en CI, hito 3):
+    que no llaman al reloj en su fichero, sin red y sin estado; la
+    entera va en CI, hito 3):
 
     python scripts/run_validation_gate.py --humo
 """
@@ -752,6 +753,11 @@ TESTS = [
 #     maquina de desarrollo (el tope del plan es 60 s). Lo vigila
 #     `test_la_verja_de_humo_v1`.
 #
+#     OJO: que la PRUEBA no llame al reloj no quiere decir que no lo
+#     llame el codigo que prueba (el rojo del 09/10 fue eso, en
+#     `test_la_orden_del_gestor_v1`). Por eso `test_la_verja_de_humo_v1`
+#     corre ademas el humo con el reloj movido (`scripts/reloj_falso`).
+#
 #     Es un SUBCONJUNTO de `TESTS`: el humo no es otra verja, es la
 #     misma con menos guardias. Y el veredicto se apunta como
 #     `parcial`, que lo es.
@@ -1223,8 +1229,9 @@ def main() -> int:
         action="store_true",
         help=(
             "correr SOLO la verja de humo (la lista HUMO: unas 20 "
-            "guardias del escritor, el once y la caja, sin reloj, "
-            "sin red y sin leer el estado). La entera va en CI."
+            "guardias del escritor, el once y la caja, que no llaman "
+            "al reloj en su fichero, sin red y sin leer el estado). "
+            "La entera va en CI."
         ),
     )
 

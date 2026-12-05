@@ -604,7 +604,9 @@ def decidir(
         protegidos     `proteger` y `fichar` de la orden: ni se publican
                        ni se les retira la puja
         no_vender      los que vende la orden (`vender_si_ficha`) o la
-                       mejora: suyos, no se tocan
+                       mejora: suyos, no se tocan (en modo seguro,
+                       `correr` lo pasa vacio: esas ventas las frena el
+                       escritor y la caja la cuadra el cierre)
         se_van         los de `no_vender` cuyo relevo ya esta dentro, y
                        los que salen de una pareja ganada de la rotacion:
                        tampoco juegan
@@ -1440,6 +1442,23 @@ def correr(status=None, snapshot=None, v10=None, libros=None, calendario=None,
         no_retirar = (_ids(f.get("player_id") for f in _lista(orden.get("fichar")))
                       | _ids(_dict(libros.get("mejora")).keys()))
 
+        no_vender = de_la_orden["vende"] | de_la_mejora["vende"]
+        # EL MODO SEGURO (05/12/2026, hito 3, revision). Con
+        # `BORDALAS_MODO_SEGURO` el escritor frena las ventas de la orden
+        # (`vender_si_ficha`) y de la mejora (el que sale): no llevan la
+        # marca de reparacion de caja. Si el cierre siguiera sin tocarlas
+        # (`no_vender`), nadie venderia al que sale y la ronda podria
+        # empezar en rojo (0 puntos para todo el once): con la plantilla
+        # de 13, al cierre casi no le queda a quien vender. En modo
+        # seguro las vende el cierre, que solo vende lo que falta para la
+        # caja y con su marca (`cierre: True`). `se_van` no cambia: el
+        # que sale sigue fuera del once. Apagado, `no_vender` de siempre.
+        from src.biwenger.write_client import modo_seguro
+
+        if modo_seguro() and no_vender:
+            salida["modo_seguro_no_vender"] = sorted(no_vender)
+            no_vender = set()
+
         # Rondas de sobra: `decidir` se queda con las principales.
         ctx = contexto(status, calendario, ahora, RONDAS_A_MIRAR)
         d = decidir(
@@ -1451,7 +1470,7 @@ def correr(status=None, snapshot=None, v10=None, libros=None, calendario=None,
             en_venta=set(foto["en_venta"]) | vuelta["listados"],
             especulativas=de_la_ronda_y_los_chollos, intocables=de_la_orden["intocables"],
             protegidos=protegidos(orden_ruta, ahora),
-            no_vender=de_la_orden["vende"] | de_la_mejora["vende"],
+            no_vender=no_vender,
             se_van=(de_la_orden["se_van"] | de_la_mejora["se_van"]
                     | de_la_rotacion["se_van"]),
             once_escrito=once_escrito, no_retirar=no_retirar,
@@ -1483,6 +1502,10 @@ def correr(status=None, snapshot=None, v10=None, libros=None, calendario=None,
                 str(k): v for k, v in salida["credito_de_sus_ventas"].items()}
         if salida.get("el_relevo"):
             salida["plan"]["el_relevo"] = dict(salida["el_relevo"])
+        # EL MODO SEGURO: los de la orden y la mejora que el cierre podia
+        # vender en esta vuelta. Apagado, ni la clave.
+        if salida.get("modo_seguro_no_vender"):
+            salida["plan"]["modo_seguro_no_vender"] = list(salida["modo_seguro_no_vender"])
         publicar(salida["plan"], plan_ruta)
         salida["motivo"] = d["motivo"]
 

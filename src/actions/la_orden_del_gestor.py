@@ -893,6 +893,11 @@ def _de_caja(accion: dict, metodo) -> dict:
     antes de la ronda) son reparacion de caja y pasan en modo seguro;
     las de los demas motores (orden, mejora, ronda, chollos, parte,
     rotacion) no. Apagado, `{}`: la llamada de siempre. Nunca lanza.
+
+    Las del que sale por la mejora y las de `vender_si_ficha` no llevan
+    la marca: en modo seguro las vende el cierre, que deja de apartarlas
+    (`el_cierre_de_la_jornada.correr`, `no_vender` vacio) y solo vende
+    lo que falta para la caja.
     """
 
     try:

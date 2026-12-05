@@ -40,6 +40,17 @@ QUE COMMIT SE MIRA
     «no se sabe», y no saber no es verde: modo seguro, y se dice por
     que.
 
+EN LA DUDA, SEGURO, TAMBIEN SI EL PASO SE CORTA (revision del 05/12)
+
+    El paso tiene `timeout-minutes: 7` y `continue-on-error`: si el
+    script se pasara del tope, el runner lo mata y la vuelta sigue. Por
+    eso, encendido, lo PRIMERO que hace es apuntar
+    `BORDALAS_MODO_SEGURO=1` en `GITHUB_ENV`, y solo con el veredicto
+    VERDE añade despues `BORDALAS_MODO_SEGURO=0` (en `GITHUB_ENV` manda
+    la ultima linea; "0" no es encendido con el patron de la casa). Y
+    todo el script tiene ademas un tope de reloj (`TOPE_TOTAL`, 6 min):
+    pasado, ni una peticion mas y modo seguro.
+
 INERTE SIN SU INTERRUPTOR
 
     Solo hace algo con `BORDALAS_LA_VERJA_MANDA` puesto (el patron de
@@ -85,6 +96,11 @@ CADA = 20
 
 # Cuantas corridas de la verja se comparan, como mucho, contra el commit.
 CORRIDAS = 20
+
+# El tope de reloj de todo el script, por debajo de los 7 min del paso
+# (`timeout-minutes: 7`): pasado, no se hace ni una peticion mas y la
+# vuelta va en modo seguro. Cada peticion tiene ademas su tope de 20 s.
+TOPE_TOTAL = 360
 
 
 def encendido(entorno=None) -> bool:
@@ -204,6 +220,10 @@ def _la_corrida(pedir, api: str, repo: str, run_id) -> dict:
     return pedir(f"{api}/repos/{repo}/actions/runs/{run_id}") or {}
 
 
+class _SinTiempo(Exception):
+    """Se acabo el tope de reloj del script: ni una peticion mas."""
+
+
 def decidir(
     pedir,
     api: str,
@@ -213,6 +233,7 @@ def decidir(
     reloj=time.monotonic,
     espera_maxima: int = ESPERA_MAXIMA,
     cada: int = CADA,
+    tope_total: int = TOPE_TOTAL,
 ) -> dict:
     """
     El veredicto de la verja para el codigo de esta vuelta.
@@ -220,12 +241,23 @@ def decidir(
         {"seguro": bool, "motivo": str, "sha": ..., "corrida": ...}
 
     `seguro` True = la vuelta corre en modo seguro. Nunca lanza: si algo
-    falla, seguro.
+    falla, seguro. Pasados `tope_total` segundos desde que se llama, ni
+    una peticion mas: seguro (`SIN_TIEMPO`).
     """
 
     salida = {"seguro": True, "motivo": None, "sha": None, "corrida": None}
 
     try:
+        inicio = reloj()
+        pedir_sin_tope = pedir
+
+        def pedir(url):
+            if reloj() - inicio >= tope_total:
+                raise _SinTiempo(
+                    f"{tope_total} s sin veredicto; no se pide {url}"
+                )
+            return pedir_sin_tope(url)
+
         commit = el_ultimo_commit_de_codigo(pedir, api, repo, rama)
 
         if commit is None:
@@ -279,6 +311,11 @@ def decidir(
         )
         return salida
 
+    except _SinTiempo as error:
+        salida["seguro"] = True
+        salida["motivo"] = f"SIN_TIEMPO: {error}"
+        return salida
+
     except Exception as error:                      # noqa: BLE001
         salida["seguro"] = True
         salida["motivo"] = (
@@ -287,26 +324,51 @@ def decidir(
         return salida
 
 
-def apuntar(veredicto: dict, ruta_env: str | None) -> bool:
-    """
-    Con `seguro`, añade `BORDALAS_MODO_SEGURO=1` al `GITHUB_ENV` de la
-    vuelta. Sin `seguro`, no escribe nada. Nunca lanza.
-    """
-
-    if not (isinstance(veredicto, dict) and veredicto.get("seguro")):
-        return False
+def _anadir(ruta_env: str | None, valor: str) -> bool:
+    """Añade `BORDALAS_MODO_SEGURO=<valor>` al `GITHUB_ENV`. Nunca lanza."""
 
     try:
         if not ruta_env:
             return False
 
         with open(ruta_env, "a", encoding="utf-8") as fichero:
-            fichero.write(f"{MODO_SEGURO}=1\n")
+            fichero.write(f"{MODO_SEGURO}={valor}\n")
 
         return True
 
     except Exception:                               # noqa: BLE001
         return False
+
+
+def de_entrada(ruta_env: str | None) -> bool:
+    """
+    Lo primero, encendido y antes de preguntar nada:
+    `BORDALAS_MODO_SEGURO=1` al `GITHUB_ENV`. Si el paso se corta (el
+    tope del runner), la vuelta va en modo seguro. Nunca lanza.
+    """
+
+    return _anadir(ruta_env, "1")
+
+
+def apuntar(veredicto: dict, ruta_env: str | None) -> bool:
+    """
+    El veredicto al `GITHUB_ENV` de la vuelta, detras de la linea de
+    `de_entrada`. Solo con el VERDE (`seguro` False),
+    `BORDALAS_MODO_SEGURO=0`, que manda por ser la ultima. Con
+    cualquier otro veredicto (o uno que no se entiende),
+    `BORDALAS_MODO_SEGURO=1` otra vez, por si no se pudo apuntar de
+    entrada. Nunca lanza.
+    """
+
+    try:
+        verde = (
+            isinstance(veredicto, dict)
+            and veredicto.get("seguro") is False
+        )
+    except Exception:                               # noqa: BLE001
+        verde = False
+
+    return _anadir(ruta_env, "0" if verde else "1")
 
 
 def main(entorno=None, pedir=None, dormir=time.sleep, reloj=time.monotonic) -> int:
@@ -317,6 +379,10 @@ def main(entorno=None, pedir=None, dormir=time.sleep, reloj=time.monotonic) -> i
     if not encendido(e):
         print(f"LA VERJA MANDA: apagado ({INTERRUPTOR}); no se mira nada.")
         return 0
+
+    # En la duda, seguro: antes de la primera peticion. Si el paso se
+    # corta, esta es la linea que queda en `GITHUB_ENV`.
+    de_entrada(e.get("GITHUB_ENV"))
 
     try:
         api = str(e.get("GITHUB_API_URL") or "https://api.github.com").rstrip("/")
@@ -359,6 +425,12 @@ def main(entorno=None, pedir=None, dormir=time.sleep, reloj=time.monotonic) -> i
         )
     else:
         print(f"LA VERJA MANDA ({hora}): {veredicto.get('motivo')}")
+        print(
+            f"  {MODO_SEGURO}=0 "
+            + ("apuntado en GITHUB_ENV (manda sobre el 1 de entrada)."
+               if escrito else
+               "NO se pudo apuntar: la vuelta ira en modo seguro.")
+        )
 
     return 0
 

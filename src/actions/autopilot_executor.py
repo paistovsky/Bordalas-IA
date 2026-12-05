@@ -1272,6 +1272,15 @@ def execute_autopilot_decision(
             BiwengerWriteClient()
         )
 
+        # EL MODO SEGURO (05/12/2026, revision del hito 3): aceptar antes
+        # de que caduque el grupo ES reparacion de caja (solo se propone
+        # si perderlo rompe SOLVENCY_GUARANTEE, y se revalida con la foto
+        # fresca). Sin la marca, el escritor la frenaba sin enviar,
+        # `write_performed` False y sin backoff: con 1110 de prioridad
+        # se comia la escritura de cada vuelta (el once incluido) hasta
+        # 6 h. Apagado, `{}`: la llamada de siempre.
+        from src.biwenger.write_client import de_reparacion_de_caja
+
         result = (
             writer.accept_offer(
                 offer_id=
@@ -1281,6 +1290,10 @@ def execute_autopilot_decision(
 
                 execute=
                     True,
+
+                **de_reparacion_de_caja(
+                    writer.accept_offer
+                ),
             )
         )
 
