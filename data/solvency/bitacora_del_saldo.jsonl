@@ -1,4 +1,3 @@
-{"at": "2026-10-21T22:11:01.085774+00:00", "balance": 1717983, "maximum_bid": 14126975, "roster_value": 56480000, "hours_to_reset": 6.82, "committed": 1711008, "source": "TABLON"}
 {"at": "2026-10-21T23:09:37.984817+00:00", "balance": 1717983, "maximum_bid": 14126975, "roster_value": 56480000, "hours_to_reset": 5.84, "committed": 1711008, "source": "TABLON"}
 {"at": "2026-10-22T00:11:17.467845+00:00", "balance": 1717983, "maximum_bid": 14126975, "roster_value": 56480000, "hours_to_reset": 4.81, "committed": 1711008, "source": "TABLON"}
 {"at": "2026-10-22T01:09:46.632781+00:00", "balance": 1717983, "maximum_bid": 14126975, "roster_value": 56480000, "hours_to_reset": 3.84, "committed": 1711008, "source": "TABLON"}
@@ -998,3 +997,4 @@
 {"at": "2026-12-05T16:11:54.415022+00:00", "balance": 6158249, "maximum_bid": 21188349, "roster_value": 65520000, "hours_to_reset": 13.8, "committed": 1349900, "source": "TABLON"}
 {"at": "2026-12-05T17:12:39.936299+00:00", "balance": 6158249, "maximum_bid": 21188349, "roster_value": 65520000, "hours_to_reset": 12.79, "committed": 1349900, "source": "TABLON"}
 {"at": "2026-12-05T18:12:19.382521+00:00", "balance": 6158249, "maximum_bid": 21188349, "roster_value": 65520000, "hours_to_reset": 11.8, "committed": 1349900, "source": "TABLON"}
+{"at": "2026-12-05T19:11:58.885909+00:00", "balance": 6158249, "maximum_bid": 21188349, "roster_value": 65520000, "hours_to_reset": 10.8, "committed": 1349900, "source": "TABLON"}
