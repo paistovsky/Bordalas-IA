@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-05T09:57+01:00",
+   "tipo": "mercado",
+   "titulo": "Delanteros: Boyé y Roberto, tocados",
+   "texto": "Anoche acabaron tocados los dos (Boyé, molestias en el aductor: duda para la J16; Roberto, golpe en la rodilla: disponible, sin aparente gravedad). Con Yamal fuera hasta enero, se puja por Abde Rebbach (Alavés, 1,35 M, 80 % titular) como seguro. Si las pruebas de Boyé salen mal, otro delantero antes del jueves."
+  },
+  {
    "fecha": "2026-12-05T09:40+01:00",
    "tipo": "hecho",
    "titulo": "Versiones nuevas cada semana",
