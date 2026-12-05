@@ -25,7 +25,9 @@ QUE HACE
        entera tambien se guarda.
     3. Con la caja de ESTA vuelta abierta (`la_caja_de_la_vuelta`): una puja
        deja su RESERVA antes de salir y su RESULTADO despues; una
-       cancelacion o una oferta aceptada, su RESULTADO.
+       cancelacion o una oferta aceptada, su RESULTADO. La caja la abre
+       `autopilot.run_cycle` antes de su primera escritura, asi que la
+       puja del motor viejo y la respuesta competitiva ya la encuentran.
     4. LA SOMBRA de una puja: la caja_peor del proximo plazo despues de la
        puja, y si quedaria por debajo de 1 M (`bloquearia`). SOLO SE
        APUNTA: no frena nada. Un once de 11 y una cancelacion no se miran
@@ -83,6 +85,14 @@ def activa() -> bool:
         return str(os.environ.get(ENV, "")).strip().lower() in {"1", "true", "si", "yes"}
     except Exception:                               # noqa: BLE001
         return False
+
+
+def _ahora() -> datetime:
+    """La hora de la escritura. Una funcion del modulo, y no
+    `datetime.now()` suelto dentro de `_antes`, para que una prueba la fije
+    (doctrina 50: ninguna guardia depende del reloj del sistema; la sombra
+    de una puja depende del proximo plazo, y el proximo plazo de la hora)."""
+    return datetime.now(timezone.utc)
 
 
 def _modulo(marco) -> str | None:
@@ -189,7 +199,7 @@ def _antes(escritor, metodo, argumentos, origen) -> dict | None:
 
         from src.analysis import la_caja_de_la_vuelta as libro
 
-        ahora = datetime.now(timezone.utc)
+        ahora = _ahora()
         vuelta = libro.vuelta_de_ahora()
         fila = {"at": ahora.isoformat(), "vuelta": vuelta, "metodo": metodo,
                 "jugador": None, "offer_id": None, "importe": None,
@@ -268,7 +278,7 @@ def _despues(turno, salida, error) -> None:
                            "exito": exito, "enviada": bool((salida or {}).get("sent"))
                            if isinstance(salida, dict) else False,
                            "origen": fila.get("origen")},
-                          ruta=CAJA, vuelta=fila.get("vuelta"))
+                          ruta=CAJA, vuelta=fila.get("vuelta"), ahora=_ahora())
         with libro._cerrojo(CAJA):
             libro._apendar(ESCRITURAS, fila)
     except Exception:                               # noqa: BLE001

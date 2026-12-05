@@ -6,21 +6,32 @@ sombra). Guardias de `src/analysis/la_caja_de_la_vuelta.py`,
 
 QUE SE COMPRUEBA
 
-    1. Nacen apagados, con frase en el tablon. Apagados: V10 no abre nada y
-       las cinco escrituras son las de siempre (misma salida, mismas
-       peticiones, ningun fichero), con o sin `origen=`; las firmas, igual.
+    1. Nacen apagados, con frase en el tablon. Apagados: V10 y `run_cycle`
+       no abren nada y las cinco escrituras son las de siempre (misma
+       salida, mismas peticiones, ningun fichero), con o sin `origen=`.
+       La firma PUBLICADA sale de `__wrapped__` (la real acepta `origen` y
+       `**kwargs`), asi que se prueba el comportamiento: una llamada mal
+       hecha da el mismo TypeError. Que metodos llevan decorador, fijado.
     2. Los plazos: el primer partido de cada ronda (los de la ventana, el
        adelantado que abre su jornada, la parte de varios partidos); el
        partido suelto de una jornada empezada NO es plazo (E56) y se marca.
        Las rondas son las mismas que las de los otros dos relojes.
     3. La cuenta: caja_peor = saldo - pujas (todas ganadas, por jugador) -
-       reservas + cobros seguros antes del plazo. Cuadra al euro con la
-       bitacora del saldo (J15: 3.698.706; 02/12: -8.021.651).
+       reservas + cobros seguros antes del plazo (hoy sin fuente: 0). Con
+       dos filas reales de la bitacora del saldo (J15: 3.698.706; 02/12 a
+       las 19:12: -8.021.651) y fotos hechas con sus cifras: la formula y
+       el emparejamiento, no un cuadre con datos reales.
     4. Dos procesos reservando a la vez (multiprocessing): no se pierde
        ningun apunte, ni en la caja ni en el libro de las escrituras.
     5. La puja que rompe el plazo: se apunta que bloquearia y SALE IGUAL.
+       Con el reloj del embudo fijo (doctrina 50).
     6. V10 que cae a mitad de vuelta (reserva sin resultado: cuenta, y se
        archiva marcada) y antes de abrir (caja de otra vuelta: no se usa).
+       `run_cycle` la abre antes de escribir (el motor viejo ya la
+       encuentra) y V10 la reabre sin contar dos veces lo cobrado (con
+       apuntes, la foto primera; sin ellos, la de despues, que trae lo que
+       se escribio con el embudo apagado); una re-ejecucion del workflow
+       es otra vuelta.
     7. El origen: el que se pasa, o el de la pila sin pasarelas.
     8. Nunca se bloquea un once de 11 ni una cancelacion; la cancelacion y
        el cobro mueven la caja; en ensayo no sale nada y se apunta.
@@ -94,12 +105,35 @@ class _Entorno:
 
 def _apagado(**mas):
     return _Entorno(**{ENV_CAJA: None, ENV_TURNO: None, "BORDALAS_ENSAYO": None,
-                       "GITHUB_RUN_ID": None, **mas})
+                       "GITHUB_RUN_ID": None, "GITHUB_RUN_ATTEMPT": None, **mas})
 
 
 def _encendido(vuelta="V1", **mas):
+    # Sin `GITHUB_RUN_ATTEMPT`: la verja corre en Actions, y en una
+    # re-ejecucion lo trae a 2 (la vuelta seria "V1.2").
     return _Entorno(**{ENV_CAJA: "1", ENV_TURNO: "1", "BORDALAS_ENSAYO": None,
-                       "GITHUB_RUN_ID": vuelta, **mas})
+                       "GITHUB_RUN_ID": vuelta, "GITHUB_RUN_ATTEMPT": None, **mas})
+
+
+class _Reloj:
+    """La hora del embudo y la de la caja, fijas (doctrina 50): la sombra
+    de una puja se mide al proximo plazo, y el proximo plazo depende de la
+    hora. Con el reloj del sistema, la prueba se pondria roja sola el dia
+    que pasara el ultimo plazo del calendario de la prueba. La caja solo
+    mira el reloj cuando no se le pasa `ahora` (el gancho de `run_cycle`)."""
+
+    def __init__(self, instante):
+        self.instante = L._hora(instante)
+
+    def __enter__(self):
+        self.antes = (embudo._ahora, L._ahora)
+        hora, fija = L._hora, self.instante
+        embudo._ahora = lambda: fija
+        L._ahora = lambda ahora=None: hora(ahora) or fija
+        return self
+
+    def __exit__(self, *a):
+        embudo._ahora, L._ahora = self.antes
 
 
 class _Rutas:
@@ -343,20 +377,89 @@ def test_apagado_el_escritor_es_el_de_siempre():
         assert list(Path(d).iterdir()) == []
 
 
+_LAS_CINCO = ("place_bid", "accept_offer", "list_player_for_sale", "save_lineup", "cancel_bid")
+
+
+def _el_type_error(llamada) -> str:
+    try:
+        llamada()
+    except TypeError as error:
+        return str(error)
+    raise AssertionError("tenia que dar TypeError")
+
+
 def test_las_firmas_no_cambian():
+    """
+    OJO CON LA FIRMA PUBLICADA: `inspect.signature` sigue `__wrapped__`
+    (lo pone `functools.wraps`), asi que da la de siempre haga lo que haga
+    el envoltorio. La REAL es `(self, *args, origen=None, **kwargs)`.
+    Comparar firmas publicadas no prueba nada, asi que se prueba el
+    comportamiento: apagado y encendido, una llamada mal hecha (un nombre
+    que no existe, un posicional de mas, uno que falta) da el MISMO
+    TypeError que el metodo sin embudo, y no apunta nada; `origen` solo
+    entra por nombre, y apagado se descarta.
+    """
     clase = escritura.BiwengerWriteClient
-    for nombre in ("place_bid", "accept_offer", "list_player_for_sale", "save_lineup",
-                   "cancel_bid"):
+    for nombre in _LAS_CINCO:
         metodo = getattr(clase, nombre)
-        assert inspect.signature(metodo) == inspect.signature(metodo.__wrapped__), nombre
-        assert "origen" not in inspect.signature(metodo).parameters
-    # Por posicion, como siempre (en seco).
+        real = inspect.signature(metodo, follow_wrapped=False)
+        assert list(real.parameters) == ["self", "args", "origen", "kwargs"], (nombre, real)
+        assert real.parameters["origen"].kind is inspect.Parameter.KEYWORD_ONLY, nombre
+        assert "origen" not in inspect.signature(metodo.__wrapped__).parameters, nombre
+    for entorno in (_apagado, _encendido):
+        with tempfile.TemporaryDirectory() as d, entorno(), _Rutas(d):
+            for nombre in _LAS_CINCO:
+                crudo = getattr(clase, nombre).__wrapped__
+                parametros = [p for p in inspect.signature(crudo).parameters.values()
+                              if p.kind is inspect.Parameter.POSITIONAL_OR_KEYWORD][1:]
+                obligatorios = {p.name: 1 for p in parametros
+                                if p.default is inspect.Parameter.empty}
+                for args, kwargs in (([1] * (len(parametros) + 1), {}),
+                                     ([], {**obligatorios, "no_existe": 1}),
+                                     ([], {}),
+                                     ([1] * len(obligatorios), {"execute": True, "otro": 2})):
+                    suyo = _el_type_error(lambda: getattr(_escritor(), nombre)(*args, **kwargs))
+                    assert suyo == _el_type_error(lambda: crudo(_escritor(), *args, **kwargs)), (
+                        entorno.__name__, nombre, args, kwargs, suyo)
+            assert list(Path(d).iterdir()) == [], (entorno.__name__, list(Path(d).iterdir()))
     with _apagado():
+        # Por posicion, como siempre (en seco); y `origen` apagado se descarta.
         r = _escritor().place_bid(10, 1_000_000)
         assert r["sent"] is False and r["json"]["amount"] == 1_000_000
+        assert _escritor().place_bid(10, 1_000_000, origen="la_mejora") == r
+        assert _escritor().save_lineup(list(range(100, 111)), "4-4-2", origen="x") == \
+            _escritor().save_lineup(list(range(100, 111)), "4-4-2")
     # Las que no pasan por el embudo, sin tocar.
     for nombre in ("counter_offer", "reject_offer", "redeem_daily_streak"):
         assert not hasattr(getattr(clase, nombre), "__wrapped__"), nombre
+
+
+def test_los_decoradores_del_escritor():
+    """
+    Que metodos del escritor llevan decorador: los cinco del embudo, cada
+    uno con su nombre, y nada mas que el `staticmethod` de siempre.
+
+    La huella de las fuentes del escritor de `test_la_orden_en_el_escritor_v1`
+    (`_fuentes`) se hace con `ast.get_source_segment` del `FunctionDef`,
+    que deja FUERA los decoradores: los `@por_el_embudo` no la mueven, asi
+    que esa huella no dice que el escritor siga igual. Esta si: un
+    decorador nuevo, quitado o cambiado de metodo la pone en rojo.
+    """
+    import ast
+
+    texto = (RAIZ / "src" / "biwenger" / "write_client.py").read_text(encoding="utf-8")
+    decorados = {}
+    for nodo in ast.walk(ast.parse(texto)):
+        if isinstance(nodo, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) \
+                and nodo.decorator_list:
+            decorados[nodo.name] = [ast.unparse(x) for x in nodo.decorator_list]
+    esperados = {nombre: [f"por_el_embudo('{nombre}')"] for nombre in _LAS_CINCO}
+    esperados["_safe_response"] = ["staticmethod"]
+    assert decorados == esperados, decorados
+    # Y cada uno, envuelto por el embudo de SU metodo.
+    for nombre in _LAS_CINCO:
+        metodo = getattr(escritura.BiwengerWriteClient, nombre)
+        assert metodo.__wrapped__.__name__ == nombre and metodo.__module__ == escritura.__name__
 
 
 # ============================================================
@@ -509,12 +612,24 @@ def test_la_puja_sustituye_por_jugador():
 
 
 def test_cuadra_con_la_bitacora():
-    """Al euro con `bitacora_del_saldo.jsonl` (filas copiadas de la de
-    verdad): la J15 al saque y el 02/12 con la puja por Zabiri."""
+    """
+    La cuenta de la caja contra la de la bitacora del saldo, con DOS FILAS
+    COPIADAS TAL CUAL de `data/solvency/bitacora_del_saldo.jsonl` (lineas
+    953 y 998: el 02/12 a las 19:12, con la puja por Zabiri, y la J15 al
+    saque).
+
+    LO QUE NO PRUEBA: las fotos de la caja se construyen a mano con las
+    mismas cifras de esas filas (saldo y pujas), asi que `saldo - pujas ==
+    balance - committed` es una identidad de la formula, no un cuadre con
+    datos reales. Lo que si prueba es la formula (al euro, con las cifras de
+    verdad) y el emparejamiento con la fila mas cercana a la apertura (a 30
+    min o menos). El cuadre de verdad sale de `scripts/cuadrar_la_caja.py`
+    con la bitacora, los logs y los artefactos de las vueltas.
+    """
     filas = [
-        {"at": "2026-12-02T18:11:07+00:00", "balance": 5398249, "maximum_bid": 7430849,
-         "roster_value": 61450000, "hours_to_reset": 11.8, "committed": 13419900,
-         "source": "TABLON"},
+        {"at": "2026-12-02T19:12:13.970618+00:00", "balance": 5398249,
+         "maximum_bid": 8430849, "roster_value": 65810000, "hours_to_reset": 10.8,
+         "committed": 13419900, "source": "TABLON"},
         {"at": "2026-12-04T20:13:31.333221+00:00", "balance": 5908249,
          "maximum_bid": 20191206, "roster_value": 65970000, "hours_to_reset": 9.78,
          "committed": 2209543, "source": "TABLON"},
@@ -525,10 +640,16 @@ def test_cuadra_con_la_bitacora():
                         ahora="2026-12-04T20:10:00+00:00")
     cuadre = L.cuadrar_con_la_bitacora(caja, filas)
     assert cuadre["cuadra"] is True and cuadre["diferencia"] == 0, cuadre
+    assert cuadre["fila_at"] == "2026-12-04T20:13:31.333221+00:00"
     assert cuadre["caja"] == 3_698_706 == L.caja_peor(caja, "2026-12-04T21:00:00+01:00")
     zabiri = L.nueva_caja(L.la_foto(_snapshot(5_398_249, ((99, 5, 13_419_900),), ())), [],
-                          ahora="2026-12-02T18:05:00+00:00")
-    assert L.cuadrar_con_la_bitacora(zabiri, filas)["cuadra"] is True
+                          ahora="2026-12-02T19:05:00+00:00")
+    cuadre = L.cuadrar_con_la_bitacora(zabiri, filas)
+    assert cuadre["cuadra"] is True and cuadre["caja"] == -8_021_651, cuadre
+    # Con otra cifra en la foto, no cuadra y dice cuanto.
+    otra = L.nueva_caja(L.la_foto(_snapshot(5_398_249, ((99, 5, 13_000_000),), ())), [],
+                        ahora="2026-12-02T19:05:00+00:00")
+    assert L.cuadrar_con_la_bitacora(otra, filas)["diferencia"] == 419_900
     # Lejos de toda fila (a mas de 30 min): no se dice que cuadre.
     lejos = L.nueva_caja(caja["foto"], [], ahora="2026-12-03T12:00:00+00:00")
     assert L.cuadrar_con_la_bitacora(lejos, filas)["cuadra"] is None
@@ -576,8 +697,14 @@ def test_dos_procesos_por_el_embudo():
 # ============================================================
 
 def test_la_puja_que_rompe_el_plazo():
-    with tempfile.TemporaryDirectory() as d, _encendido("V1"), _Rutas(d) as r:
-        _caja_en(d, vuelta="V1", ahora=None)
+    """Con el reloj del embudo FIJO el martes 08/12 (doctrina 50): la caja
+    se abre ese martes y la sombra se mide al viernes de la J16, saltando
+    el suelto de la J8 del miercoles. Antes leia el reloj del sistema, y el
+    07/02/2027 (el ultimo plazo del calendario de la prueba) se habria
+    puesto roja sola, parando el ciclo."""
+    assert "datetime.now" not in inspect.getsource(embudo._antes)
+    with tempfile.TemporaryDirectory() as d, _encendido("V1"), _Rutas(d) as r, _Reloj(MARTES):
+        _caja_en(d, vuelta="V1", ahora=MARTES)
         cliente = _escritor()
         # 3.698.706 - 2.800.000 = 898.706 < 1 M: bloquearia, y sale igual.
         rompe = cliente.place_bid(player_id=777, amount=2_800_000, execute=True)
@@ -589,11 +716,24 @@ def test_la_puja_que_rompe_el_plazo():
         sombra = primera["sombra"]
         assert sombra["caja_peor"] == 3_698_706 and sombra["despues"] == 898_706
         assert sombra["bloquearia"] is True and sombra["kappa"] == 1_000_000
-        assert sombra["jornada"] is not None and sombra["plazo"]
+        assert (sombra["jornada"], sombra["plazo"]) == (16, "2026-12-11T21:00:00+01:00"), sombra
+        assert [(s["jornada"], s["inicio"]) for s in sombra["sueltos"]] == [
+            (8, "2026-12-09T20:00:00+01:00")]
+        assert primera["at"] == L._hora(MARTES).isoformat()
         # La segunda ya cuenta la primera (898.706 - 100.000).
         assert segunda["sombra"]["despues"] == 798_706 and segunda["sombra"]["bloquearia"]
         assert primera["metodo"] == "place_bid" and primera["jugador"] == 777
         assert primera["importe"] == 2_800_000 and primera["resultado"] == "OK"
+        assert all(a["at"] == L._hora(MARTES).isoformat() for a in L.leer(r.caja)["apuntes"])
+    # Pasado el ultimo plazo del calendario: no hay plazo, se dice, y la
+    # cuenta es la misma (no hay cobros seguros que dependan de el).
+    despues = "2027-03-01T12:00:00+00:00"
+    with tempfile.TemporaryDirectory() as d, _encendido("V1"), _Rutas(d) as r, _Reloj(despues):
+        _caja_en(d, vuelta="V1", ahora=despues)
+        _escritor().place_bid(player_id=777, amount=2_800_000, execute=True)
+        sombra = r.filas()[-1]["sombra"]
+        assert sombra["motivo"] == "SIN_PLAZO_CONOCIDO" and sombra["jornada"] is None
+        assert sombra["despues"] == 898_706 and sombra["bloquearia"] is True
     # Puro: subir la puja por el mismo jugador solo resta la diferencia.
     caja = L.nueva_caja(L.la_foto(_snapshot()), L.las_rondas(CAL), ahora=MARTES)
     sube = L.lo_que_bloquearia(caja, TARREGA, 2_500_000, MARTES)
@@ -648,7 +788,8 @@ def test_v10_cae_a_mitad_de_vuelta():
 
 
 def test_v10_cae_antes_de_abrir():
-    """La caja del disco es de la vuelta anterior: no se usa ni se toca."""
+    """La caja del disco es de la vuelta anterior (V10 cayo antes de que
+    `run_cycle` abriera la suya, o alli no se pudo): no se usa ni se toca."""
     with tempfile.TemporaryDirectory() as d, _Rutas(d) as r:
         with _apagado():
             _caja_en(d, vuelta="V0", ahora=None)
@@ -695,20 +836,292 @@ def test_v10_abre_la_caja():
         assert salida["resumen"]["jornada"] == 16
         assert "caja_peor 3790457" in L.la_frase(salida)
         # El gancho de V10, en la carpeta de su estado, y SIN IMPRIMIR NADA
-        # (la pantalla de la vuelta tiene huella en la verja).
-        antes = ciclo.STATUS_PATH
+        # (la pantalla de la vuelta tiene huella en la verja). El calendario
+        # de la cache, cambiado por el de la prueba: la verja no lee la
+        # carpeta de estado (regla 23).
+        import src.analysis.matchday_calendar_engine as motor_del_calendario
+
+        antes = (ciclo.STATUS_PATH, motor_del_calendario.load_calendar_cache)
         ciclo.STATUS_PATH = Path(d) / "otra" / "v10_full_autonomous_status.json"
+        motor_del_calendario.load_calendar_cache = lambda: CAL
         try:
             dicho = io.StringIO()
             with contextlib.redirect_stdout(dicho):
                 r = ciclo._abrir_la_caja_de_la_vuelta({"snapshot": _snapshot()})
         finally:
-            ciclo.STATUS_PATH = antes
+            ciclo.STATUS_PATH, motor_del_calendario.load_calendar_cache = antes
         assert r["activa"] and (Path(d) / "otra" / "la_caja_de_la_vuelta.json").exists(), r
         assert dicho.getvalue() == "", dicho.getvalue()
         # Sin foto o con basura: no abre y lo dice.
         for mala in (None, {}, {"snapshot": "x"}, "x"):
             assert L.abrir_desde_el_ciclo(mala, carpeta=d, calendario=CAL)["motivo"] == "SIN_FOTO"
+            assert L.abrir_antes_de_escribir(mala, carpeta=d, calendario=CAL)["motivo"] == \
+                "SIN_FOTO"
+
+
+def test_run_cycle_abre_la_caja_antes_de_escribir():
+    """
+    La caja se abre en `run_cycle` ANTES de la escritura del motor viejo y
+    de la parte competitiva, con la foto de antes de escribir. Asi la puja
+    del motor viejo pasa por el embudo con la caja de ESTA vuelta y su
+    sombra queda medida (abierta despues, en V10, salia DE_OTRA_VUELTA y
+    sin sombra). V10, despues, la vuelve a abrir: es la misma vuelta y
+    tiene apuntes, asi que se quedan la foto primera y sus apuntes.
+    """
+    import src.autopilot as motor
+
+    fuente = inspect.getsource(motor.run_cycle)
+    gancho = "if live:\n        _abrir_la_caja_antes_de_escribir(snapshot)"
+    assert fuente.count("_abrir_la_caja_antes_de_escribir(") == fuente.count(gancho) == 1
+    assert fuente.index("= refresh_snapshot()") < fuente.index(gancho) < fuente.index(
+        "execute_autopilot_decision(") < fuente.index("execute_competitive_live_action(")
+    # Apagado: ni lee, ni escribe, ni imprime.
+    with tempfile.TemporaryDirectory() as d, _apagado():
+        dicho = io.StringIO()
+        with contextlib.redirect_stdout(dicho):
+            r = motor._abrir_la_caja_antes_de_escribir(_snapshot(), carpeta=d)
+        assert r == {"activa": False, "motivo": "APAGADA", "resumen": None}, r
+        assert dicho.getvalue() == "" and list(Path(d).iterdir()) == []
+    # Encendido: la caja de la vuelta R5 con la foto de antes de escribir.
+    with tempfile.TemporaryDirectory() as d, _encendido("R5"), _Rutas(d) as rutas, \
+            _Reloj(MARTES):
+        dicho = io.StringIO()
+        with contextlib.redirect_stdout(dicho):
+            r = motor._abrir_la_caja_antes_de_escribir(_snapshot(), carpeta=d, calendario=CAL,
+                                                       ahora=MARTES)
+        assert r["motivo"] == "ABIERTA" and dicho.getvalue() == "", (r, dicho.getvalue())
+        caja = L.leer(rutas.caja)
+        assert caja["vuelta"] == "R5" and caja["de_donde"] == "antes_de_escribir"
+        assert caja["antes_de_abrir"] == [] and caja["foto"]["saldo"] == 5_908_249
+        # Los cobros seguros no tienen fuente: la foto los lleva vacios.
+        assert caja["foto"]["cobros_seguros"] == []
+        # El motor viejo puja (por el escritor de verdad, sin red): la caja
+        # ya es de esta vuelta, con reserva, resultado y sombra.
+        escritor = _escritor()
+        escritor.place_bid(player_id=777, amount=2_800_000, execute=True,
+                           origen="src.autopilot_executor")
+        fila = rutas.filas()[-1]
+        assert fila["caja"] == "DE_ESTA_VUELTA" and fila["sombra"]["bloquearia"] is True
+        assert fila["sombra"]["jornada"] == 16
+        # V10, tras `run_cycle`, con la foto de despues (ya con la puja):
+        # la misma vuelta, la misma foto, los mismos apuntes y la misma caja.
+        despues = _snapshot(pujas=((TARREGA, 2252009567, 2_209_543), (777, 4040, 2_800_000)))
+        antes = L.caja_peor(L.leer(rutas.caja))
+        salida = L.abrir_desde_el_ciclo({"snapshot": _snapshot(),
+                                         "post_action": {"snapshot": despues}},
+                                        carpeta=d, calendario=CAL, ahora=MARTES)
+        assert salida["motivo"] == "ABIERTA", salida
+        reabierta = L.leer(rutas.caja)
+        assert reabierta["de_donde"] == "antes_de_escribir" and reabierta["foto"] == caja["foto"]
+        assert len(reabierta["apuntes"]) == 2 and L.caja_peor(reabierta) == antes == 898_706
+        assert reabierta["reaperturas"] == [{"at": L._hora(MARTES).isoformat(),
+                                             "de_donde": "post_action", "saldo": 5_908_249,
+                                             "pujas": 2_209_543 + 2_800_000,
+                                             "se_queda": "LA_PRIMERA"}]
+        assert not rutas.libro.exists()
+
+
+class _Alto(Exception):
+    """Para `run_cycle` justo despues de la escritura del motor viejo."""
+
+
+def _run_cycle_hasta_la_puja(motor, snapshot, live, puja):
+    """
+    Corre el `run_cycle` DE VERDAD con lo de antes de escribir cambiado por
+    nada (sin red, sin `data/`, sin imprimir fuera) y un motor viejo que
+    puja `puja` (jugador, importe) por el escritor de verdad y para la
+    vuelta. Devuelve lo que imprimio.
+    """
+    vacio = lambda *a, **k: {}                                  # noqa: E731
+    nada = lambda *a, **k: None                                 # noqa: E731
+
+    def el_motor_viejo(decision=None, execute=False):
+        if execute:
+            _escritor().place_bid(player_id=puja[0], amount=puja[1], execute=True)
+        raise _Alto()
+
+    cambios = {
+        "refresh_snapshot": lambda: ("foto.json", snapshot),
+        "build_market_clock": vacio, "print_market_clock": nada,
+        "reset_rival_intelligence_cache": nada, "build_cycle_acquisition_board": vacio,
+        "print_acquisition_board": nada, "players_with_live_bid": lambda *a, **k: set(),
+        "build_bid_exposure": vacio, "build_global_decision": lambda *a, **k: {"state": {}},
+        "print_position_guardrail": nada, "build_competitive_observer": vacio,
+        "print_cycle_result": nada, "print_competitive_observer": nada,
+        "append_competitive_log": nada, "ensure_lineup_baseline": lambda *a, **k: False,
+        "select_live_decision": vacio, "execute_autopilot_decision": el_motor_viejo,
+    }
+    import src.analysis.sale_intent as intencion
+
+    antes = {k: getattr(motor, k) for k in cambios}
+    intencion_antes = intencion.build_sale_intent
+    dicho = io.StringIO()
+    try:
+        for k, v in cambios.items():
+            setattr(motor, k, v)
+        intencion.build_sale_intent = vacio
+        with contextlib.redirect_stdout(dicho):
+            try:
+                motor.run_cycle(live=live, competitive_live=live)
+                raise AssertionError("tenia que parar en el motor viejo")
+            except _Alto:
+                pass
+    finally:
+        for k, v in antes.items():
+            setattr(motor, k, v)
+        intencion.build_sale_intent = intencion_antes
+    return dicho.getvalue()
+
+
+def test_run_cycle_de_verdad_abre_antes_del_motor_viejo():
+    """
+    El `run_cycle` de verdad (todo lo de antes de escribir, cambiado por
+    nada): encendido y en vivo, la caja de ESTA vuelta esta abierta cuando
+    el motor viejo puja, asi que su escritura queda DE_ESTA_VUELTA, con su
+    reserva, su resultado y su sombra. Es el escritor que puja sobre deuda
+    (speculation_engine): el que mas hay que medir en la semana en sombra.
+    Apagado, o en seco, ni se abre ni se escribe nada en la carpeta.
+    """
+    import src.autopilot as motor
+    import src.analysis.la_caja_de_la_vuelta as libro
+
+    with tempfile.TemporaryDirectory() as d, _encendido("R8"), _Rutas(d) as rutas, \
+            _Reloj(MARTES):
+        # La caja de la vuelta anterior en disco (la de R7).
+        _caja_en(d, vuelta="R7", ahora="2026-12-08T09:00:00+00:00")
+        # La carpeta y el calendario de la caja, los de la prueba (la verja
+        # no lee la carpeta de estado, regla 23).
+        import src.analysis.matchday_calendar_engine as motor_del_calendario
+
+        antes = (libro.DIRECTORIO, motor_del_calendario.load_calendar_cache)
+        libro.DIRECTORIO = Path(d)
+        motor_del_calendario.load_calendar_cache = lambda: CAL
+        try:
+            _run_cycle_hasta_la_puja(motor, _snapshot(), True, (777, 2_800_000))
+        finally:
+            libro.DIRECTORIO, motor_del_calendario.load_calendar_cache = antes
+        fila = rutas.filas()[-1]
+        assert fila["vuelta"] == "R8" and fila["caja"] == "DE_ESTA_VUELTA", fila
+        assert fila["sombra"]["bloquearia"] is True and fila["sombra"]["despues"] == 898_706
+        assert fila["sombra"]["jornada"] == 16
+        caja = L.leer(rutas.caja)
+        assert caja["vuelta"] == "R8" and caja["de_donde"] == "antes_de_escribir"
+        assert [a["tipo"] for a in caja["apuntes"]] == [L.RESERVA, L.RESULTADO]
+        assert L.caja_peor(caja) == 898_706
+        # La de R7, archivada.
+        archivo = [json.loads(x) for x in rutas.libro.read_text(encoding="utf-8").splitlines()]
+        assert [a["vuelta"] for a in archivo] == ["R7"]
+    # En seco (con el interruptor) y apagado (en vivo): nada en la carpeta.
+    for entorno, live in ((_encendido("R9"), False), (_apagado(), True)):
+        with tempfile.TemporaryDirectory() as d, entorno, _Rutas(d):
+            antes = libro.DIRECTORIO
+            libro.DIRECTORIO = Path(d)
+            try:
+                _run_cycle_hasta_la_puja(motor, _snapshot(), live, (777, 1))
+            finally:
+                libro.DIRECTORIO = antes
+            assert list(Path(d).iterdir()) == [], (live, list(Path(d).iterdir()))
+
+
+def test_reabrir_sin_apuntes_pone_la_foto_nueva():
+    """
+    Con la caja encendida y el EMBUDO APAGADO, la puja del motor viejo no
+    deja apunte. Si V10, al reabrir, se quedara la foto de antes de
+    escribir, la caja no veria esa puja y saldria MAYOR que la real (5 M
+    de mas aqui): lo contrario del peor caso. Sin apuntes no hay nada que
+    contar dos veces, asi que se pone la foto de despues, y la primera
+    queda resumida en la reapertura.
+    """
+    import src.autopilot as motor
+
+    despues = _snapshot(pujas=((TARREGA, 2252009567, 2_209_543), (777, 4040, 5_000_000)))
+    with tempfile.TemporaryDirectory() as d, _encendido("R6", **{ENV_TURNO: None}), \
+            _Rutas(d) as rutas, _Reloj(MARTES):
+        assert L.activa() and not embudo.activa()
+        motor._abrir_la_caja_antes_de_escribir(_snapshot(), carpeta=d, calendario=CAL,
+                                               ahora=MARTES)
+        # El motor viejo puja 5 M con el embudo apagado: nada se apunta.
+        assert _escritor().place_bid(player_id=777, amount=5_000_000, execute=True)["sent"]
+        assert L.leer(rutas.caja)["apuntes"] == [] and rutas.filas() == []
+        salida = L.abrir_desde_el_ciclo({"snapshot": _snapshot(),
+                                         "post_action": {"snapshot": despues}},
+                                        carpeta=d, calendario=CAL, ahora=MARTES)
+        assert salida["motivo"] == "ABIERTA", salida
+        caja = L.leer(rutas.caja)
+        assert caja["vuelta"] == "R6" and caja["de_donde"] == "post_action"
+        assert L.caja_peor(caja) == 5_908_249 - 2_209_543 - 5_000_000
+        assert caja["reaperturas"] == [{
+            "at": L._hora(MARTES).isoformat(), "de_donde": "post_action",
+            "saldo": 5_908_249, "pujas": 2_209_543 + 5_000_000, "se_queda": "LA_NUEVA",
+            "primera": {"abierta_en": L._hora(MARTES).isoformat(),
+                        "de_donde": "antes_de_escribir", "saldo": 5_908_249,
+                        "pujas": 2_209_543}}], caja["reaperturas"]
+        assert caja["plazos"] and not rutas.libro.exists()
+        # Y la reapertura se archiva con la caja al cerrar la vuelta.
+        _caja_en(d, vuelta="R7", ahora=MARTES)
+        archivo = [json.loads(x) for x in rutas.libro.read_text(encoding="utf-8").splitlines()]
+        assert archivo[0]["caja"]["reaperturas"] == caja["reaperturas"]
+        assert archivo[0]["caja_peor"] == L.caja_peor(caja)
+
+
+def test_reabrir_la_misma_vuelta_no_cuenta_dos_veces():
+    """
+    El caso de la revision: saldo 3 M y una oferta del Computer de 1 M.
+    Aceptada, la caja es 4 M. Si al reabrir la MISMA vuelta se pusiera la
+    foto nueva (saldo 4 M, que ya trae el cobro) con los apuntes viejos,
+    el cobro sumaria dos veces: 5 M. Se queda la foto primera: 4 M.
+
+    Una RE-EJECUCION del workflow trae el mismo `GITHUB_RUN_ID` y la cache
+    de ese run: con `GITHUB_RUN_ATTEMPT` 2 es otra vuelta ("R1.2"), la del
+    primer intento se archiva y se abre con la foto nueva, sin apuntes.
+    """
+    def foto(saldo, ofertas=()):
+        return {"league": {"user": {"id": YO}}, "my_team": [],
+                "market": {"status": {"balance": saldo, "maximumBid": 1}, "sales": [],
+                           "offers": [{"id": oid, "status": "waiting", "amount": imp,
+                                       "from": None, "requestedPlayers": [{"id": pid}]}
+                                      for pid, oid, imp in ofertas]}}
+
+    with tempfile.TemporaryDirectory() as d, _encendido("R1"), _Rutas(d) as r, _Reloj(MARTES):
+        assert L.vuelta_de_ahora() == "R1"
+        L.abrir_antes_de_escribir(foto(3_000_000, ((77, 500, 1_000_000),)), carpeta=d,
+                                  calendario=CAL, ahora=MARTES)
+        _escritor().accept_offer(offer_id=500, execute=True)
+        assert L.caja_peor(L.leer(r.caja)) == 4_000_000
+        L.abrir_desde_el_ciclo({"snapshot": foto(4_000_000)}, carpeta=d, calendario=CAL,
+                               ahora=MARTES)
+        caja = L.leer(r.caja)
+        assert L.caja_peor(caja) == 4_000_000, L.el_desglose(caja)
+        assert caja["foto"]["saldo"] == 3_000_000 and len(caja["reaperturas"]) == 1
+        # Y una tercera vez, igual (las reaperturas se acumulan).
+        L.abrir_desde_el_ciclo({"snapshot": foto(4_000_000)}, carpeta=d, calendario=CAL,
+                               ahora=MARTES)
+        assert L.caja_peor(L.leer(r.caja)) == 4_000_000
+        assert len(L.leer(r.caja)["reaperturas"]) == 2
+        assert not r.libro.exists()
+    # La re-ejecucion: otra vuelta.
+    with tempfile.TemporaryDirectory() as d, _Rutas(d) as r:
+        with _encendido("R1"):
+            L.abrir_antes_de_escribir(foto(3_000_000, ((77, 500, 1_000_000),)), carpeta=d,
+                                      calendario=CAL, ahora=MARTES)
+            _escritor().accept_offer(offer_id=500, execute=True)
+        for intento, vuelta in ((None, "R1"), ("", "R1"), ("1", "R1"), ("2", "R1.2"),
+                                (" 3 ", "R1.3")):
+            with _encendido("R1", GITHUB_RUN_ATTEMPT=intento):
+                assert L.vuelta_de_ahora() == vuelta, (intento, L.vuelta_de_ahora())
+        with _encendido("R1", GITHUB_RUN_ATTEMPT="2"):
+            L.abrir_desde_el_ciclo({"snapshot": foto(4_000_000)}, carpeta=d, calendario=CAL,
+                                   ahora=MARTES)
+            caja = L.leer(r.caja)
+            assert caja["vuelta"] == "R1.2" and caja["apuntes"] == []
+            assert L.caja_peor(caja) == 4_000_000 and caja["foto"]["saldo"] == 4_000_000
+            # Lo del primer intento esta en el libro de las escrituras y no
+            # cuenta (la foto nueva ya lo trae).
+            assert caja["antes_de_abrir"] == []
+        archivo = [json.loads(x) for x in r.libro.read_text(encoding="utf-8").splitlines()]
+        assert [a["vuelta"] for a in archivo] == ["R1"] and archivo[0]["caja_peor"] == 4_000_000
+    with _encendido(None, GITHUB_RUN_ATTEMPT="2"):
+        assert L.vuelta_de_ahora() is None
 
 
 # ============================================================
@@ -976,6 +1389,7 @@ TESTS = [
     test_apagado_v10_no_abre_nada,
     test_apagado_el_escritor_es_el_de_siempre,
     test_las_firmas_no_cambian,
+    test_los_decoradores_del_escritor,
     test_los_plazos_de_las_rondas,
     test_las_rondas_son_las_de_los_otros_relojes,
     test_el_proximo_plazo_salta_el_suelto,
@@ -990,6 +1404,10 @@ TESTS = [
     test_v10_cae_a_mitad_de_vuelta,
     test_v10_cae_antes_de_abrir,
     test_v10_abre_la_caja,
+    test_run_cycle_abre_la_caja_antes_de_escribir,
+    test_run_cycle_de_verdad_abre_antes_del_motor_viejo,
+    test_reabrir_la_misma_vuelta_no_cuenta_dos_veces,
+    test_reabrir_sin_apuntes_pone_la_foto_nueva,
     test_el_origen,
     test_nunca_se_bloquea_el_once_ni_la_cancelacion,
     test_aceptar_una_oferta_y_publicar,

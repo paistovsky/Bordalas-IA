@@ -574,8 +574,9 @@ NO_SON_LIBROS = (
     ("data/trading/v10_production_status.json", "estado de la vuelta"),
     (
         "data/trading/la_caja_de_la_vuelta.json",
-        "la caja de la vuelta en curso; la abre V10 y se pisa en cada "
-        "vuelta, y la de la vuelta anterior queda entera en "
+        "la caja de la vuelta en curso; la abre `run_cycle` antes de "
+        "escribir y se pisa en cada vuelta, y la de la vuelta anterior queda "
+        "entera en "
         "`libro_de_la_caja.jsonl`, que si es libro",
     ),
     ("data/trading/la_rotacion_vuelta.txt", "lo que dijo la rotacion en la vuelta, para el artefacto"),

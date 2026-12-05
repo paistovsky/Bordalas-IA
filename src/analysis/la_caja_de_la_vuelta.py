@@ -26,10 +26,20 @@ POR QUE EXISTE
 
 QUE ES
 
-    Un libro por vuelta en `data/trading/la_caja_de_la_vuelta.json`. Lo abre
-    V10 al empezar (con `BORDALAS_LA_CAJA_DE_LA_VUELTA`) con:
+    Un libro por vuelta en `data/trading/la_caja_de_la_vuelta.json`. Con
+    `BORDALAS_LA_CAJA_DE_LA_VUELTA` lo abre `autopilot.run_cycle` ANTES de
+    su primera escritura (la puja del motor viejo, la respuesta de la parte
+    competitiva), con la foto de antes de escribir; asi esas escrituras
+    pasan por el embudo con la caja de ESTA vuelta y su sombra se mide.
+    V10 lo vuelve a abrir tras `run_cycle`: si ya estaba abierto y tiene
+    apuntes, se queda la foto PRIMERA con ellos (la de despues ya trae lo
+    cobrado, y contarlo otra vez daria una caja mayor que la real); sin
+    apuntes, o si no se pudo abrir antes, se queda la foto de despues.
+    Una re-ejecucion del workflow es otra vuelta (`vuelta_de_ahora`).
+    Lleva:
 
-        la foto     saldo, pujas vivas, cobros seguros y probables
+        la foto     saldo, pujas vivas, cobros seguros (HOY SIN FUENTE:
+                    siempre []) y probables
         los plazos  el primer partido de cada ronda que viene
         los apuntes cada paso puede añadir su RESERVA (antes de escribir)
                     o su RESULTADO (despues); el embudo del escritor
@@ -78,6 +88,12 @@ LO QUE NO HACE
     antes del plazo (el peor caso, como el cierre). No pone probabilidad a
     los cobros probables (las ofertas vivas del Computer): se guardan con
     `prob: None` hasta que se midan.
+
+    Los COBROS SEGUROS no tienen fuente todavia: `la_foto` los acepta,
+    pero V10 y `run_cycle` abren la caja sin ellos, asi que en produccion
+    la foto lleva `cobros_seguros: []` y el termino "+ cobros seguros
+    antes de d" vale 0. Lo cobrado en la vuelta (una oferta aceptada por el
+    embudo) si cuenta, como RESULTADO.
 
 DISCO
 
@@ -147,10 +163,22 @@ def activa() -> bool:
 
 def vuelta_de_ahora() -> str | None:
     """El `GITHUB_RUN_ID` de esta vuelta (todos los pasos lo comparten).
-    None fuera de Actions. Nunca lanza."""
+    None fuera de Actions.
+
+    Una RE-EJECUCION del workflow (`GITHUB_RUN_ATTEMPT` 2 o mas) es otra
+    vuelta, `<run_id>.<intento>`: trae el mismo `GITHUB_RUN_ID` y la cache
+    de ese run (la clave es `bordalas-state-<run_id>`), con la caja del
+    primer intento dentro. Si contara como la misma, se quedaria la foto de
+    hace horas. El primer intento es el `GITHUB_RUN_ID` a secas. Nunca
+    lanza."""
     try:
         valor = str(os.environ.get("GITHUB_RUN_ID") or "").strip()
-        return valor or None
+        if not valor:
+            return None
+        intento = str(os.environ.get("GITHUB_RUN_ATTEMPT") or "").strip()
+        if intento and intento != "1":
+            return f"{valor}.{intento}"
+        return valor
     except Exception:                               # noqa: BLE001
         return None
 
@@ -619,6 +647,18 @@ def el_resumen(caja, ahora=None) -> dict:
         return {"error": f"{type(error).__name__}"}
 
 
+def _saldo_y_pujas(foto) -> dict:
+    """{saldo, pujas} de una foto: lo que se apunta de una reapertura.
+    Pura, nunca lanza."""
+    try:
+        foto = _dict(foto)
+        return {"saldo": _int(foto.get("saldo")),
+                "pujas": sum(_int(_dict(v).get("amount"), 0) or 0
+                             for v in _dict(foto.get("pujas_vivas")).values())}
+    except Exception:                               # noqa: BLE001
+        return {"saldo": None, "pujas": None}
+
+
 def lo_que_se_archiva(caja) -> dict:
     """
     La caja que va al libro al cerrarse, sin lo que se puede rehacer: sin
@@ -636,6 +676,7 @@ def lo_que_se_archiva(caja) -> dict:
         "foto": {k: foto.get(k) for k in ("saldo", "maximo_de_puja", "pujas_vivas",
                                           "cobros_seguros")},
         "apuntes": _lista(caja.get("apuntes")),
+        "reaperturas": _lista(caja.get("reaperturas")),
     }
 
 
@@ -804,12 +845,32 @@ def abrir(foto, plazos, *, vuelta=_SIN_PASAR, ahora=None, ruta=None, libro=None,
     Abre la caja de esta vuelta con la foto y los plazos, con el cerrojo.
 
     La que hubiera de OTRA vuelta se cierra: va entera, con su resumen, al
-    `libro` (una linea). Si es de ESTA misma vuelta (V10 abre dos veces), se
-    conservan sus apuntes. Las escrituras de esta vuelta que ya estan en el
-    libro de las escrituras (las del motor viejo, antes de abrir) quedan en
-    `antes_de_abrir`: no cuentan, porque la foto es de despues (si salieron
-    bien, Biwenger ya las refleja). Devuelve la caja; None si no se pudo.
-    Nunca lanza.
+    `libro` (una linea).
+
+    Si es de ESTA misma vuelta (`run_cycle` la abre antes de escribir y V10
+    otra vez despues):
+
+        con apuntes   se queda COMO ESTA: su foto, sus apuntes, su hora y
+                      su `antes_de_abrir`. La foto nueva no se usa para
+                      contar: ya refleja lo que la vuelta escribio, y los
+                      apuntes se cuentan sobre la primera (un cobro
+                      aceptado sumaria dos veces). `se_queda: LA_PRIMERA`.
+        sin apuntes   se abre con la foto NUEVA: no hay nada que contar dos
+                      veces, y la nueva trae lo que se escribio sin pasar
+                      por el embudo (con `BORDALAS_LA_VUELTA_CON_TURNO`
+                      apagado, la puja del motor viejo no deja apunte; con
+                      la primera foto, la caja saldria mayor que la real).
+                      `se_queda: LA_NUEVA`, y la primera, resumida.
+
+    En los dos casos se renuevan los plazos (si los hay) y se apunta la
+    reapertura en `reaperturas` (hora, de donde, saldo y pujas de la foto
+    nueva, y cual se queda) para poder cuadrarla. Si la de esta vuelta no
+    tenia foto, se abre con la nueva y sus apuntes.
+
+    Las escrituras de esta vuelta que ya estan en el libro de las
+    escrituras (las de antes de abrir) quedan en `antes_de_abrir`: no
+    cuentan, porque la foto es de despues (si salieron bien, Biwenger ya
+    las refleja). Devuelve la caja; None si no se pudo. Nunca lanza.
     """
     try:
         ruta = Path(ruta or RUTA)
@@ -824,7 +885,24 @@ def abrir(foto, plazos, *, vuelta=_SIN_PASAR, ahora=None, ruta=None, libro=None,
             caja["cerrojo"] = modo
             vieja = leer(ruta)
             if vieja and vuelta and str(vieja.get("vuelta")) == str(vuelta):
-                caja["apuntes"] = _lista(vieja.get("apuntes"))
+                primera = _dict(vieja.get("foto"))
+                apuntes = _lista(vieja.get("apuntes"))
+                reapertura = {"at": ahora.isoformat(), "de_donde": de_donde,
+                              **_saldo_y_pujas(foto)}
+                if _int(primera.get("saldo")) is not None and apuntes:
+                    caja = {**vieja, "cerrojo": modo,
+                            "plazos": caja["plazos"] or _lista(vieja.get("plazos")),
+                            "reaperturas": _lista(vieja.get("reaperturas")) + [{
+                                **reapertura, "se_queda": "LA_PRIMERA"}]}
+                elif _int(primera.get("saldo")) is not None:
+                    caja["plazos"] = caja["plazos"] or _lista(vieja.get("plazos"))
+                    caja["reaperturas"] = _lista(vieja.get("reaperturas")) + [{
+                        **reapertura, "se_queda": "LA_NUEVA",
+                        "primera": {"abierta_en": vieja.get("abierta_en"),
+                                    "de_donde": vieja.get("de_donde"),
+                                    **_saldo_y_pujas(primera)}}]
+                else:
+                    caja["apuntes"] = apuntes
             elif vieja:
                 _apendar(libro, {**el_resumen(vieja, ahora), "cerrada_en": ahora.isoformat(),
                                  "caja": lo_que_se_archiva(vieja)})
@@ -882,28 +960,13 @@ def soltar(reserva, *, exito=False, ruta=None, vuelta=_SIN_PASAR, ahora=None) ->
 
 
 # ============================================================
-# 5. LO QUE LLAMA V10
+# 5. LO QUE LLAMAN `run_cycle` Y V10
 # ============================================================
 
-def abrir_desde_el_ciclo(cycle, *, carpeta=None, calendario=None, ahora=None,
-                         vuelta=_SIN_PASAR) -> dict:
-    """
-    V10, al empezar la vuelta (tras `run_cycle`): abre la caja con la foto
-    de la vuelta (la de despues de la escritura del motor viejo si la hubo,
-    `post_action`) y los plazos del calendario (`matchday_calendar_engine`).
-    `carpeta` es la de los ficheros (por defecto `data/trading`).
-
-    Apagada: {"activa": False, "motivo": "APAGADA"} sin leer ni escribir
-    nada. Encendida: {"activa": True, "motivo", "resumen"}. Nunca lanza.
-    """
-    salida = {"activa": activa(), "motivo": None, "resumen": None}
+def _abrir_con(snapshot, de_donde, *, carpeta, calendario, ahora, vuelta) -> dict:
+    """Lo comun de las dos aperturas (ya encendida). Nunca lanza."""
+    salida = {"activa": True, "motivo": None, "resumen": None}
     try:
-        if not salida["activa"]:
-            salida["motivo"] = "APAGADA"
-            return salida
-        cycle = _dict(cycle)
-        posterior = _dict(_dict(cycle.get("post_action")).get("snapshot"))
-        snapshot = posterior or _dict(cycle.get("snapshot"))
         foto = la_foto(snapshot)
         if foto is None:
             salida["motivo"] = "SIN_FOTO"
@@ -916,8 +979,7 @@ def abrir_desde_el_ciclo(cycle, *, carpeta=None, calendario=None, ahora=None,
         carpeta = Path(carpeta) if carpeta is not None else DIRECTORIO
         caja = abrir(foto, las_rondas(calendario), vuelta=vuelta, ahora=ahora,
                      ruta=carpeta / RUTA.name, libro=carpeta / LIBRO.name,
-                     escrituras=carpeta / ESCRITURAS.name,
-                     de_donde="post_action" if posterior else "snapshot")
+                     escrituras=carpeta / ESCRITURAS.name, de_donde=de_donde)
         if caja is None:
             salida["motivo"] = "NO_SE_PUDO_GUARDAR"
             return salida
@@ -927,6 +989,53 @@ def abrir_desde_el_ciclo(cycle, *, carpeta=None, calendario=None, ahora=None,
     except Exception as error:                      # noqa: BLE001
         salida["motivo"] = f"ERROR: {type(error).__name__}: {error}"
         return salida
+
+
+def abrir_antes_de_escribir(snapshot, *, carpeta=None, calendario=None, ahora=None,
+                            vuelta=_SIN_PASAR) -> dict:
+    """
+    `autopilot.run_cycle`, justo antes de su primera escritura (la del
+    motor viejo y la de la parte competitiva): abre la caja con la foto de
+    ANTES de escribir (`snapshot`, la de `refresh_snapshot`). Asi esas
+    escrituras pasan por el embudo con la caja de ESTA vuelta: su reserva,
+    su resultado y su sombra quedan apuntados. `carpeta` es la de los
+    ficheros (por defecto `data/trading`).
+
+    Apagada: {"activa": False, "motivo": "APAGADA"} sin leer ni escribir
+    nada. Encendida: {"activa": True, "motivo", "resumen"}. Nunca lanza.
+    """
+    if not activa():
+        return {"activa": False, "motivo": "APAGADA", "resumen": None}
+    return _abrir_con(_dict(snapshot), "antes_de_escribir", carpeta=carpeta,
+                      calendario=calendario, ahora=ahora, vuelta=vuelta)
+
+
+def abrir_desde_el_ciclo(cycle, *, carpeta=None, calendario=None, ahora=None,
+                         vuelta=_SIN_PASAR) -> dict:
+    """
+    V10, tras `run_cycle`. Si `run_cycle` ya la abrio (lo normal), es la
+    misma vuelta: con apuntes se queda la foto de antes de escribir con
+    ellos; sin apuntes, la de ahora; y se apunta la reapertura (`abrir`).
+    Si no se pudo abrir alli, se abre
+    aqui con la foto de la vuelta (la de despues de la escritura del motor
+    viejo si la hubo, `post_action`) y los plazos del calendario
+    (`matchday_calendar_engine`). `carpeta` es la de los ficheros (por
+    defecto `data/trading`).
+
+    Apagada: {"activa": False, "motivo": "APAGADA"} sin leer ni escribir
+    nada. Encendida: {"activa": True, "motivo", "resumen"}. Nunca lanza.
+    """
+    if not activa():
+        return {"activa": False, "motivo": "APAGADA", "resumen": None}
+    try:
+        cycle = _dict(cycle)
+        posterior = _dict(_dict(cycle.get("post_action")).get("snapshot"))
+        snapshot = posterior or _dict(cycle.get("snapshot"))
+    except Exception as error:                      # noqa: BLE001
+        return {"activa": True, "motivo": f"ERROR: {type(error).__name__}: {error}",
+                "resumen": None}
+    return _abrir_con(snapshot, "post_action" if posterior else "snapshot",
+                      carpeta=carpeta, calendario=calendario, ahora=ahora, vuelta=vuelta)
 
 
 def la_frase(salida) -> str:
