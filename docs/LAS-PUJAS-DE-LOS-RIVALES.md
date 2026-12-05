@@ -1,6 +1,6 @@
 # LAS PUJAS DE LOS RIVALES
 
-Actualizado con el tablon hasta el 04/12/2026 07:05 (hora de Madrid, invierno). Lo escribe `scripts/las_pujas_de_los_rivales.py` (el laboratorio, dos veces al dia). Prima = puja sobre el precio del dia que el jugador salio al mercado del Computer. Solo subastas del Computer (Biwenger enseña todas las pujas); las ventas entre managers no se ven.
+Actualizado con el tablon hasta el 05/12/2026 07:06 (hora de Madrid, invierno). Lo escribe `scripts/las_pujas_de_los_rivales.py` (el laboratorio, dos veces al dia). Prima = puja sobre el precio del dia que el jugador salio al mercado del Computer. Solo subastas del Computer (Biwenger enseña todas las pujas); las ventas entre managers no se ven.
 
 ## Lo que hace falta para ganar (subastas con dos o mas pujadores)
 
@@ -15,12 +15,12 @@ Actualizado con el tablon hasta el 04/12/2026 07:05 (hora de Madrid, invierno). 
 
 | Manager | Pujas | Ganadas | % gana | Prima mediana | p90 | Por los que suben | Pujas >=8 M | Ultimos 14 dias (pujas / ganadas) |
 |---|---|---|---|---|---|---|---|---|
-| Luismi_Haz | 97 | 53 | 55 % | +1.9 % | +16.8 % | 91 % | 9 | 22 / 12 |
-| Pollo17 | 65 | 40 | 62 % | +5.4 % | +19.3 % | 94 % | 10 | 11 / 8 |
-| Pepe Bordalás | 33 | 17 | 52 % | +1.1 % | +12.8 % | 91 % | 1 | 10 / 5 |
+| Luismi_Haz | 97 | 53 | 55 % | +1.9 % | +16.8 % | 91 % | 9 | 20 / 10 |
+| Pollo17 | 65 | 40 | 62 % | +5.4 % | +19.3 % | 94 % | 9 | 13 / 10 |
+| Pepe Bordalás | 33 | 17 | 52 % | +1.1 % | +12.8 % | 91 % | 1 | 9 / 4 |
 | Manzagool | 30 | 16 | 53 % | +14.2 % | +29.5 % | 100 % | 5 | 4 / 3 |
 | DiosMande a Rodri al Palancas | 7 | 4 | 57 % | +0.0 % | +23.6 % | 71 % | 1 | 0 / 0 |
-| Prinzipote | 5 | 5 | 100 % | +0.0 % | +3.7 % | 40 % | 0 | 2 / 2 |
+| Prinzipote | 5 | 5 | 100 % | +0.0 % | +3.7 % | 40 % | 0 | 1 / 1 |
 | Mex | 2 | 2 | 100 % | +6.6 % | +12.0 % | 50 % | 0 | 0 / 0 |
 
 ## Luismi_Haz
@@ -52,14 +52,16 @@ Ultimas 10 pujas:
 | Tramo | Pujas | Ganadas | Prima mediana | p75 | p90 | Prima cuando gana (mediana) |
 |---|---|---|---|---|---|---|
 | <1 M | 6 | 4 | +19.3 % | +22.4 % | +200.0 % | +22.4 % |
-| 1-3 M | 21 | 15 | +6.3 % | +7.1 % | +11.4 % | +3.9 % |
-| 3-8 M | 28 | 13 | +3.8 % | +9.6 % | +11.9 % | +3.8 % |
-| >=8 M | 10 | 8 | +12.9 % | +23.5 % | +32.3 % | +22.5 % |
+| 1-3 M | 23 | 17 | +6.3 % | +7.1 % | +11.4 % | +3.9 % |
+| 3-8 M | 27 | 12 | +3.4 % | +9.6 % | +11.9 % | +3.8 % |
+| >=8 M | 9 | 7 | +12.9 % | +23.5 % | +32.3 % | +22.5 % |
 
 Ultimas 10 pujas:
 
 | Dia | Jugador | Precio | Puja | Prima | Sube | Resultado |
 |---|---|---|---|---|---|---|
+| 05/12 | Rubén Vargas | 1.500.000 | 1.607.000 | +7.1 % | si | GANA |
+| 05/12 | Tárrega | 2.200.000 | 2.277.000 | +3.5 % | si | GANA |
 | 03/12 | Zabiri | 11.180.000 | 14.787.000 | +32.3 % | si | GANA |
 | 02/12 | Pablo García | 3.150.000 | 3.507.000 | +11.3 % | si | pierde (gano +15.9 %) |
 | 30/11 | Marc Santos | 270.000 | 277.000 | +2.6 % | si | pierde (gano +14.8 %) |
@@ -68,8 +70,6 @@ Ultimas 10 pujas:
 | 27/11 | Baena | 13.510.000 | 14.717.000 | +8.9 % | si | GANA |
 | 27/11 | Cancelo | 4.180.000 | 4.217.000 | +0.9 % | si | GANA |
 | 25/11 | De Frutos | 4.150.000 | 4.307.000 | +3.8 % | si | GANA |
-| 24/11 | Leo Román | 2.540.000 | 2.547.000 | +0.3 % | si | GANA |
-| 24/11 | David Otorbi | 1.280.000 | 1.280.007 | +0.0 % | si | GANA |
 
 ## Manzagool
 
