@@ -1074,6 +1074,25 @@ def _el_que_se_queda_sin_dato() -> bool:
         return False
 
 
+def _los_arreglos_del_once() -> dict:
+    """
+    Lo que el once QUE SE ESCRIBE pide de mas a `build_lineup` por EL ONCE
+    CALIBRADO (`el_once_calibrado`: el 0 % de FF a 0,05 y sin factor de
+    linea). Vacio con los interruptores apagados. Nunca lanza: si no se
+    puede saber, vacio.
+    """
+
+    try:
+        from src.analysis.el_once_calibrado import argumentos_del_once
+
+        argumentos = argumentos_del_once()
+
+        return dict(argumentos) if isinstance(argumentos, dict) else {}
+
+    except Exception:                               # noqa: BLE001
+        return {}
+
+
 def _no_se_puede_escribir(lineup: dict) -> bool:
     """
     True solo si el once trae la marca del once que se puede escribir
@@ -1128,6 +1147,11 @@ def build_lineup_monitor_state(
     #     escalon le daba un 50 % de salir del banquillo. Con el
     #     interruptor, en el once que se escribe su vara es 0. Apagado, ni
     #     se pasa el argumento: la llamada de siempre.
+    #
+    # EL ONCE CALIBRADO, TAMBIEN SOLO AQUI (05/12/2026)
+    #
+    #     El 0 % de FF juega con 0,05 y la vara va sin factor de linea
+    #     (`el_once_calibrado`). Apagados, ni se pasan los argumentos.
     lineup = (
         build_lineup(
             snapshot,
@@ -1139,6 +1163,7 @@ def build_lineup_monitor_state(
                 if _el_que_se_queda_sin_dato()
                 else {}
             ),
+            **_los_arreglos_del_once(),
         )
     )
 

@@ -88,6 +88,10 @@ AJENOS_DEL_ONCE = {
     # 05/12: con el paso 0 (todos puestos) la vara plana cambia las
     # cifras exactas de la J15 (0,340 / 0,315) y la guardia caia.
     "BORDALAS_VARA_PLANA": None,
+    # El once calibrado (05/12/2026): con el 0 % de FF a 0,05 el monitor ya
+    # no pide a Cabrera aunque esto este apagado (`--con`).
+    "BORDALAS_EL_CERO_DE_FF": None,
+    "BORDALAS_EL_ONCE_SIN_FACTOR_DE_LINEA": None,
 }
 
 CABRERA, ROBERTO, KIKE, IGLESIAS, POL = 11800, 35678, 28115, 23840, 17148
