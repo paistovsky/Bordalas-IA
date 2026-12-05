@@ -351,6 +351,14 @@
       "best_offer_rejected": 2287700,
       "last_rerolled_offer_id": 2755810314,
       "last_rerolled_at": "2026-12-02T11:11:25.417777+00:00"
+    },
+    "42277": {
+      "reroll_count": 1,
+      "best_offer_seen": 0,
+      "offers": [],
+      "best_offer_rejected": 447100,
+      "last_rerolled_offer_id": 2879573066,
+      "last_rerolled_at": "2026-12-05T02:11:44.317031+00:00"
     }
   }
 }
