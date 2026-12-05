@@ -391,6 +391,12 @@ QUE_HACE = {
         "titular nuestro del once, sano, que en una vuelta se queda sin dato de FF "
         "conserva su ultimo dato de ese dia en vez de caerse del once (nunca con la "
         "confirmada de la jornada).",
+    "BORDALAS_EL_XP_CALIBRADO":
+        "Todavia nada: es el xP medido con puntos reales (puntos por partido "
+        "encogidos hacia su posicion, por la probabilidad medida de jugar segun el "
+        "% de FF, menos contra los cuatro grandes y con el nivel al 100 % de lo "
+        "real). Aun no lo usa ni la mejora ni el once; cuando se cablee, la mejora "
+        "valorara los cambios con el.",
     "BORDALAS_EL_LIBRO_DE_LA_RONDA":
         "La cartera apunta, una vez al dia y cada vez que puja, que freno dejo "
         "fuera a cada jugador del mercado (o cuanto se pujo). Solo anota: sirve "

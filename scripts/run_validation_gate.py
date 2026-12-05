@@ -704,6 +704,13 @@ TESTS = [
     # que se queda sin dato conserva el ultimo del dia. Apagado.
     "src.analysis.test_el_que_se_queda_sin_dato_v1",
 
+    # El xP calibrado (05/12/2026, hito 7, primera parte): tasa encogida
+    # hacia su posicion x la curva medida de «juega» por el % de FF x el
+    # rival solo contra el top-4, con el nivel al 100 % de los puntos
+    # reales; y su prueba hacia atras, sin fuga de futuro. No lo usa nadie
+    # todavia. Apagado.
+    "src.analysis.test_el_xp_calibrado_v1",
+
     # El panel del gestor (04/12/2026, «todo al panel web»): los agentes
     # apuntan en docs/EL-PANEL-DEL-GESTOR.json y el panel lo pinta arriba.
     "src.telemetry.test_el_panel_del_gestor_v1",
