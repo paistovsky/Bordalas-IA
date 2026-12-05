@@ -418,6 +418,12 @@ QUE_HACE = {
         "a Biwenger queda apuntada con el motor que la mando y su resultado. En una "
         "puja se apunta ademas si dejaria la caja del proximo plazo por debajo de 1 M "
         "(lo que bloquearia), pero no se frena nada: es la semana en sombra.",
+    "BORDALAS_EL_XP_CALIBRADO":
+        "Todavia nada: es el xP medido con puntos reales (puntos por partido "
+        "encogidos hacia su posicion, por la probabilidad medida de jugar segun el "
+        "% de FF, menos contra los cuatro grandes y con el nivel al 100 % de lo "
+        "real). Aun no lo usa ni la mejora ni el once; cuando se cablee, la mejora "
+        "valorara los cambios con el.",
     "BORDALAS_EL_LIBRO_DE_LA_RONDA":
         "La cartera apunta, una vez al dia y cada vez que puja, que freno dejo "
         "fuera a cada jugador del mercado (o cuanto se pujo). Solo anota: sirve "
