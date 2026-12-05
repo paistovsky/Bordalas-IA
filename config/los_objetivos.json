@@ -1,0 +1,107 @@
+{
+  "version": 1,
+  "escrita": "2026-12-05T12:00:00+01:00",
+  "por": "el gestor (hito 7, en sombra)",
+  "lo_lee": "src/gestor/mejora_sombra.py (BORDALAS_LA_MEJORA_NUEVA_EN_SOMBRA, apagado). Nadie mas.",
+  "necesidad": {
+    "1": {
+      "puesto": "POR",
+      "necesidad": "ALTA",
+      "ganancia_minima": 0.3,
+      "medido": "Remiro 1,00 pts/partido en los ultimos 4 (4,00 de temporada), 05/12"
+    },
+    "2": {
+      "puesto": "DEF",
+      "necesidad": "NINGUNA",
+      "ganancia_minima": 0.5,
+      "medido": null
+    },
+    "3": {
+      "puesto": "MED",
+      "necesidad": "ALTA",
+      "ganancia_minima": 0.3,
+      "medido": "Olasagasti 5,75; Ivan Martin 3,50; Dani Lorenzo 2,50; Ramon Enriquez 2,50 (ultimos 4, 05/12)"
+    },
+    "4": {
+      "puesto": "DEL",
+      "necesidad": "NINGUNA",
+      "ganancia_minima": 0.5,
+      "medido": null
+    }
+  },
+  "criterio_unico": {
+    "de_donde": "hito 2 de docs/EL-PLAN-DEL-GESTOR.md",
+    "partidos_de_la_forma": 4,
+    "ff_minimo": 80,
+    "sin_parte_medico": true,
+    "mejora_minima_pts_ronda": 1.5,
+    "portero": {
+      "ultimos_4_minimo": 5.3,
+      "o_temporada_minimo": 5.2,
+      "con_ultimos_4_minimo": 4.0,
+      "precio_maximo": 4500000
+    },
+    "medio": {
+      "ultimos_4_minimo": 4.0
+    }
+  },
+  "proteger": [
+    {
+      "player_id": 26271,
+      "nombre": "Yamal"
+    },
+    {
+      "player_id": 42277,
+      "nombre": "Marc Santos",
+      "hasta": "2026-12-15T23:59:00+01:00"
+    }
+  ],
+  "conservar": [
+    {
+      "player_id": 7003,
+      "nombre": "Remiro"
+    },
+    {
+      "player_id": 11800,
+      "nombre": "Cabrera"
+    },
+    {
+      "player_id": 29661,
+      "nombre": "Olasagasti"
+    },
+    {
+      "player_id": 35678,
+      "nombre": "Roberto Fernández"
+    },
+    {
+      "player_id": 12494,
+      "nombre": "Boyé"
+    },
+    {
+      "player_id": 28115,
+      "nombre": "Kike Salas"
+    },
+    {
+      "player_id": 12403,
+      "nombre": "Iván Martín"
+    },
+    {
+      "player_id": 41411,
+      "nombre": "Ramón Enríquez"
+    },
+    {
+      "player_id": 23840,
+      "nombre": "Juan Iglesias"
+    },
+    {
+      "player_id": 41418,
+      "nombre": "Dani Lorenzo"
+    }
+  ],
+  "copiados_de": {
+    "fichero": "config/la_orden_del_gestor.json",
+    "el": "2026-12-05",
+    "la_orden_caduca": "2026-12-21T23:59:00+01:00",
+    "regla": "proteger: nadie lo cambia ni lo vende. conservar: no se vende por liquidez, pero la mejora puede cambiarlo por uno que puntue mas. Mientras la orden viva, manda la union de las dos listas."
+  }
+}

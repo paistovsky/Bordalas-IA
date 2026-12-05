@@ -45,6 +45,10 @@ data/
 /data/calendar/*
 !/data/calendar/calendar_changes.jsonl
 
+!/data/gestor/
+/data/gestor/*
+!/data/gestor/plan_sombra.jsonl
+
 # LA FOTO DIARIA (19/09/2026)
 #
 #     `diagnostico/` esta ignorado y no habia ni una foto

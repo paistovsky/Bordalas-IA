@@ -424,6 +424,12 @@ QUE_HACE = {
         "% de FF, menos contra los cuatro grandes y con el nivel al 100 % de lo "
         "real). Aun no lo usa ni la mejora ni el once; cuando se cablee, la mejora "
         "valorara los cambios con el.",
+    "BORDALAS_LA_MEJORA_NUEVA_EN_SOMBRA":
+        "En cada vuelta, la mejora nueva mira el mercado del Computer y apunta que "
+        "cambios haria (comprar a quien cumpla el criterio del plan, sobre todo "
+        "porteros y medios, y vender al titular que sustituye), cuanto pujaria y con que "
+        "probabilidad de ganar, sin dejar la caja por debajo de 1 M al primer "
+        "partido. Solo apunta: no puja ni vende nada en Biwenger.",
     "BORDALAS_EL_LIBRO_DE_LA_RONDA":
         "La cartera apunta, una vez al dia y cada vez que puja, que freno dejo "
         "fuera a cada jugador del mercado (o cuanto se pujo). Solo anota: sirve "
