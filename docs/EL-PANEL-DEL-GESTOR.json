@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-05T14:26+01:00",
+   "tipo": "lab",
+   "titulo": "Versión 2 construida (sale el 15/12)",
+   "texto": "Lista y probada, todo apagado. Tres cosas nuevas: (1) Las alarmas: Pepe marcará en el panel lo que pide criterio (un titular lesionado o en duda, una puja por un lesionado, la caja justa, un fichaje que cumple). (2) El adelanto de Jornada Perfecta: allí cambian el estado de un jugador antes que en Biwenger; Pepe lo apuntará para avisar antes. (3) La mejora nueva, en pruebas: apunta lo que ficharía sin pujar; aún no gana a lo de ahora. Además, la versión 1 (sale el martes 08/12) lleva un arreglo: el 0 % de FutbolFantasy solo cuenta si es de la misma jornada (antes podía sentar a Cabrera por un dato de la jornada anterior). No tienes que hacer nada."
+  },
+  {
    "fecha": "2026-12-05T10:45+01:00",
    "tipo": "mercado",
    "titulo": "Pujado por Abde Rebbach",

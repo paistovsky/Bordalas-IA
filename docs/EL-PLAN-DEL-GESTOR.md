@@ -117,14 +117,37 @@ Ritmo:
 
 Versiones:
 - V1 (mar 08/12): sprint 1. El once no alinea al suplente de la confirmada
-  ni al 0 % de FF; modo seguro y verja en CI; menos escritores; libro de
-  caja único en sombra; xP calibrado sin cablear.
-- V2 (mar 15/12): la mejora nueva (H7) en sombra con puntos reales; el libro
-  de caja manda; encender los escritores que se retiran. Y LAS ALARMAS: Pepe
-  marca en status.json lo que pide criterio (un titular nuestro lesionado o
-  en duda, puja viva por un lesionado, caja justa a menos de 64 h, candidato
-  del criterio en el mercado) y los agentes trabajan sobre esas alarmas en
-  vez de mirarlo todo a ciegas.
+  ni al 0 % de FF (y desde el parche del 05/12, solo el 0 % de una página
+  de FF de LA MISMA jornada); modo seguro y verja en CI; menos escritores;
+  libro de caja único en sombra; xP calibrado sin cablear.
+  Rama local integracion-sprint1 = d48b28ab (lleva el parche). Copia en
+  origin claude/ecstatic-turing-j6tgw6 (e7b2a357; la V1 es su 2.º padre).
+  A main entra integracion-sprint1 (o d48b28ab), no la copia.
+- V2 (mar 15/12), construida el sáb 05/12 (rama local version-1512 =
+  d23960f6, sale de la V1 final; cuatro verjas en verde, 257/257). Entra
+  en main TODO APAGADO:
+  - LAS ALARMAS (BORDALAS_LAS_ALARMAS): Pepe marca en status.json y en el
+    panel lo que pide criterio (titular nuestro lesionado o en duda, puja
+    viva por un lesionado, caja justa, candidato del criterio en el
+    mercado). Los agentes trabajarán sobre esas alarmas.
+  - EL ADELANTO DE JP (BORDALAS_EL_ADELANTO_JP): lee el mercado de Jornada
+    Perfecta, que cambia el estado de un jugador antes que Biwenger, y
+    apunta la diferencia. Solo mira: no toca el once.
+  - LA MEJORA NUEVA EN SOMBRA (BORDALAS_LA_MEJORA_NUEVA_EN_SOMBRA): primer
+    trozo del cerebro único (src/gestor/: xP, puja por valor,
+    config/los_objetivos.json). Apunta lo que compraría; no puja.
+    Prueba hacia atrás hoy: 1 compra con puntos (0,73 pts por M) frente a
+    4,55 de lo viejo. NO cumple aún: se repite cada martes.
+  Antes de encender lo de la V2 (lo arregla la V3):
+  - Las alarmas no pueden pedir tocar el once con la ronda en juego.
+  - Las alarmas deben leer el adelanto de JP; el panel no puede callarse
+    si el parte falla; la fecha «desde» necesita un libro en data/.
+  - El adelanto de JP: una corrida a mano con una foto real.
+  - La mejora nueva: la comprobación de caja tiene que poder fallar y los
+    puntos por M se comparan en el mismo horizonte.
+- V3 (mié 09/12 construir, mar 15/12 o 22/12 publicar): esos arreglos;
+  guardar en la foto de la mañana la jornada de cada página de FF (para
+  medir EL_CERO_DE_FF en puntos); y H13 (J23 parte 2) antes del 01/02.
 
 Agentes de guardia (05/12, el dueño: «los agentes corren pocas veces»; a
 criterio del gestor): mercado 08:22; vigía de noticias 10:37, 14:37 y 23:37
@@ -132,25 +155,28 @@ criterio del gestor): mercado 08:22; vigía de noticias 10:37, 14:37 y 23:37
 médico 18:37; rivales 20:47; construir mié y sáb 11:17; publicar mar 12:43;
 encendido mié 10:47. El dueño da al gestor permiso total para cambiar la
 arquitectura si ve una mejor.
-- V3 y siguientes (parón): el cerebro único (H10), por áreas.
+- V4 y siguientes (parón): el cerebro único (H10), por áreas.
 
 Cola de encendidos (uno por ráfaga, en este orden; se tacha al hacerlo):
 1. mar 08/12 09:31 BORDALAS_EL_QUE_SE_QUEDA_SIN_DATO.
 2. mar 08/12 tarde: fusionar V1 (todo apagado).
 3. mié 09/12 BORDALAS_EL_CERO_DE_FF (la prueba hacia atrás no lo mide en
    puntos: solo mejora el orden de la liga; vigilar el once de la J16).
-   ANTES de encenderlo: que el 0,05 solo se aplique al 0 % de una página
-   de LA MISMA jornada (hoy también coge el 0 % de la confirmada de la
-   jornada anterior que FF sigue enseñando entre semana; revisor de la
-   integración, 05/12). Si no está arreglado el miércoles, no se enciende.
-V1 lista: rama local integracion-sprint1 (930ce417; copia en origin
-claude/ecstatic-turing-j6tgw6). A main entra integracion-sprint1, no la
-copia (la copia arrastra historial viejo sin código).
+   ARREGLADO el 05/12 (va en la V1 final, d48b28ab): el 0,05 solo se
+   aplica al 0 % de una página de LA MISMA jornada. Depende de
+   BORDALAS_LA_JORNADA_DE_CADA_PAGINA (encendido en producción). Antes de
+   encender: mirar cómo marca FF la jornada en una página de Copa (no se ha
+   comprobado; si pone un número de LaLiga, no se enciende).
 4. mar 15/12 BORDALAS_SIN_CARRIL y BORDALAS_LA_ROTACION fuera.
 5. mié 16/12 BORDALAS_LA_CAJA_DE_LA_VUELTA + BORDALAS_LA_VUELTA_CON_TURNO
    (sombra).
 6. Después: BORDALAS_SIN_COMPRA_V10, BORDALAS_EL_ONCE_SE_APUNTA_DESPUES,
-   BORDALAS_LA_VERJA_MANDA (con LA_VERJA_EN_CI), y lo de la V2.
+   BORDALAS_LA_VERJA_MANDA (con LA_VERJA_EN_CI).
+7. mar 22/12 (parón) BORDALAS_LAS_ALARMAS, si la V3 trae sus arreglos.
+8. mié 23/12 BORDALAS_EL_ADELANTO_JP (sombra), tras la corrida a mano.
+9. BORDALAS_LA_MEJORA_NUEVA_EN_SOMBRA cuando gane a lo viejo en puntos por
+   M hacia atrás (se mide cada martes) y el dueño decida lo del repositorio
+   público (su libro, plan_sombra, se sube a git).
 No se enciende: BORDALAS_EL_ONCE_SIN_FACTOR_DE_LINEA (empeora 5 pts en
 J10-J14).
 
