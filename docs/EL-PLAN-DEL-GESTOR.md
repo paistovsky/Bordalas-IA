@@ -128,6 +128,13 @@ Cola de encendidos (uno por ráfaga, en este orden; se tacha al hacerlo):
 2. mar 08/12 tarde: fusionar V1 (todo apagado).
 3. mié 09/12 BORDALAS_EL_CERO_DE_FF (la prueba hacia atrás no lo mide en
    puntos: solo mejora el orden de la liga; vigilar el once de la J16).
+   ANTES de encenderlo: que el 0,05 solo se aplique al 0 % de una página
+   de LA MISMA jornada (hoy también coge el 0 % de la confirmada de la
+   jornada anterior que FF sigue enseñando entre semana; revisor de la
+   integración, 05/12). Si no está arreglado el miércoles, no se enciende.
+V1 lista: rama local integracion-sprint1 (930ce417; copia en origin
+claude/ecstatic-turing-j6tgw6). A main entra integracion-sprint1, no la
+copia (la copia arrastra historial viejo sin código).
 4. mar 15/12 BORDALAS_SIN_CARRIL y BORDALAS_LA_ROTACION fuera.
 5. mié 16/12 BORDALAS_LA_CAJA_DE_LA_VUELTA + BORDALAS_LA_VUELTA_CON_TURNO
    (sombra).
