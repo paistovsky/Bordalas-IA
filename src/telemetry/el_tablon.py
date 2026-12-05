@@ -396,7 +396,10 @@ QUE_HACE = {
         "titular se le cuenta un 5 % de jugar (lo medido: 5,1 % de 272), no el "
         "50-70 % que la tabla de su escalon le daba por salir del banquillo. Asi "
         "un suplente confirmado no le quita el sitio a otro al 40 % (Cabrera, "
-        "04/12). Ventas, valoracion y cierre siguen como estaban.",
+        "04/12). Solo si la pagina de FF es de la jornada que se alinea: el 0 % "
+        "de otra jornada (la confirmada de la anterior, un aplazado, la Copa) o "
+        "sin jornada legible sigue como estaba. Ventas, valoracion y cierre "
+        "siguen como estaban.",
     "BORDALAS_EL_ONCE_SIN_FACTOR_DE_LINEA":
         "En el once que se escribe, la vara va sin el factor de linea (defensas "
         "x0,79, medios x1,15), que contaba la posicion dos veces: los puntos por "

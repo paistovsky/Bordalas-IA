@@ -117,12 +117,15 @@ def board_from_single_source() -> dict:
 
                 # EL QUE SE QUEDA SIN DATO (04/12/2026): las marcas del
                 # lookup, solo si las trae (interruptor puesto y le
-                # toca). Si no, la ficha de siempre.
+                # toca). Si no, la ficha de siempre. Y la del CERO DE FF
+                # de la jornada que se alinea (parche del 05/12/2026,
+                # `el_once_calibrado.CLAVE_DEL_CERO`), igual.
                 **{
                     clave: senal[clave]
                     for clave in (
                         "suplente_en_la_confirmada",
                         "ultimo_dato_bueno",
+                        "al_cero_en_esta_jornada",
                     )
                     if clave in senal
                 },
@@ -574,6 +577,23 @@ HIERARCHY_BENCH_APPEARANCE = {
 PARTICIPACION_AL_CERO_DE_FF = 0.05
 
 
+def _al_cero_en_esta_jornada(starter) -> bool:
+    """
+    Parche del 05/12/2026: el 0,05 solo va al 0 % de una pagina de FF de
+    la jornada que se alinea, que es lo que marca el lookup con el
+    interruptor del cero (`el_once_calibrado.la_marca_del_cero`). Sin
+    la marca, False: la tabla de banquillo de siempre. Nunca lanza.
+    """
+
+    try:
+        from src.analysis.el_once_calibrado import al_cero_en_esta_jornada
+
+        return al_cero_en_esta_jornada(starter)
+
+    except Exception:                               # noqa: BLE001
+        return False
+
+
 # Cuanto rinde cada escalon cuando juega.
 HIERARCHY_MATCH_QUALITY = {
     60: 1.00,   # Dios
@@ -971,8 +991,10 @@ def prepare_players(
     `el_once_calibrado`): SOLO el once que se escribe (`lineup_monitor`,
     con su interruptor). El primero le da a quien FF pone EXACTAMENTE
     al 0 % una participacion de `PARTICIPACION_AL_CERO_DE_FF` en vez de
-    la de su escalon; el segundo quita el factor de linea de la vara.
-    Por defecto NO: quien valora ve la vara de siempre.
+    la de su escalon, y desde el parche del 05/12/2026 SOLO si su pagina
+    de FF es de la jornada que se alinea (la marca del lookup,
+    `al_cero_en_esta_jornada`); el segundo quita el factor de linea de
+    la vara. Por defecto NO: quien valora ve la vara de siempre.
 
     `con_la_confirmada` (04/12/2026, EL QUE SE QUEDA SIN DATO): SOLO el
     once que se escribe (`lineup_monitor`, con el interruptor puesto).
@@ -1304,9 +1326,17 @@ def prepare_players(
 
                     # LOS ARREGLOS DEL ONCE (05/12/2026): solo si se
                     # piden. Sin ellos, la llamada de siempre.
+                    #
+                    # El 0,05 SOLO al 0 % de una pagina de FF de la
+                    # jornada que se alinea (parche del 05/12/2026): la
+                    # marca del lookup. Un 0 % de la confirmada de la
+                    # jornada anterior, de un aplazado o de la Copa, o de
+                    # una pagina sin jornada legible, sigue con la tabla
+                    # de banquillo de su escalon, como hoy.
                     **(
                         {"participacion_al_cero": PARTICIPACION_AL_CERO_DE_FF}
                         if el_cero_de_ff
+                        and _al_cero_en_esta_jornada(starter)
                         else {}
                     ),
                     **(
@@ -2414,8 +2444,10 @@ def build_lineup(
 
     `el_cero_de_ff=True` y `sin_factor_de_linea=True` (05/12/2026),
     igual: SOLO el once que se escribe, con su interruptor
-    (`el_once_calibrado`). Quien FF da al 0 % exacto juega con una
-    participacion de 0,05, y la vara del once va sin factor de linea.
+    (`el_once_calibrado`). Quien FF da al 0 % exacto en una pagina de la
+    jornada que se alinea juega con una participacion de 0,05 (un 0 % de
+    otra jornada o sin jornada legible, con la tabla de siempre), y la
+    vara del once va sin factor de linea.
     Sin ellos, `prepare_players` se llama como siempre.
     """
 

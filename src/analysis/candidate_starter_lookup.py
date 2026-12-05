@@ -207,6 +207,19 @@ def _files_key() -> tuple:
     # y la cache tiene que soltarla.
     firma.append(("matchday", _EXPECTED_MATCHDAY, None))
 
+    # EL CERO DE FF (parche del 05/12/2026): con su interruptor el lookup
+    # lleva una marca mas, asi que encenderlo o apagarlo en el mismo
+    # proceso tiene que soltar la cache. Apagado no se añade nada: la
+    # firma de siempre.
+    try:
+        from src.analysis.el_once_calibrado import el_cero_de_ff
+
+        if el_cero_de_ff():
+            firma.append(("el_cero_de_ff", True, None))
+
+    except Exception:                               # noqa: BLE001
+        pass
+
     return tuple(firma)
 
 
@@ -276,6 +289,25 @@ def build_starter_lookup(board: dict | None = None) -> dict:
 
     except Exception:                               # noqa: BLE001
         marcas_sin_dato = None
+
+    # EL CERO DE FF, SOLO EL DE LA JORNADA QUE SE ALINEA (parche del
+    # 05/12/2026). Con el interruptor del cero (`el_once_calibrado.
+    # el_cero_de_ff`), la ficha al 0 % exacto de una pagina de FF de la
+    # jornada del tablero lleva `al_cero_en_esta_jornada`
+    # (`el_once_calibrado.la_marca_del_cero`, la misma regla de jornada que
+    # `las_marcas`). El tablero que llega aqui ya es el de
+    # `expected_matchday` cuando se sabe (si no, se ha tirado arriba). A
+    # quien no le toca, ni una clave. Apagado, ni se mira.
+    marca_del_cero = None
+
+    try:
+        from src.analysis import el_once_calibrado as _calibrado
+
+        if _calibrado.el_cero_de_ff():
+            marca_del_cero = _calibrado.la_marca_del_cero
+
+    except Exception:                               # noqa: BLE001
+        marca_del_cero = None
 
     lookup: dict[int, dict] = {}
 
@@ -351,6 +383,11 @@ def build_starter_lookup(board: dict | None = None) -> dict:
         if marcas_sin_dato is not None:
             lookup[int(player_id)].update(
                 marcas_sin_dato(row, (board or {}).get("matchday"))
+            )
+
+        if marca_del_cero is not None:
+            lookup[int(player_id)].update(
+                marca_del_cero(row, (board or {}).get("matchday"))
             )
 
     # ========================================================

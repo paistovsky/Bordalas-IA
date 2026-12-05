@@ -30,6 +30,35 @@ Y SOLO EN EL ONCE QUE SE ESCRIBE
     No cambia la regla del Dios (decision del dueño, 18/08): un Dios al
     0 % sin motivo sigue jugando con su bono.
 
+    SOLO EL CERO DE LA JORNADA QUE SE ALINEA (parche del 05/12/2026)
+
+        Hasta el parche, el 0,05 iba a CUALQUIER 0,0 de FF, tambien al de
+        una pagina de OTRA jornada (`ff_de_otra_jornada` True): la
+        confirmada de la jornada anterior que FF sigue enseñando entre
+        semana, un aplazado o la Copa. El tablero de las 07:20 del 05/12
+        (jornada 16) lo dice: de 12 fichas al 0 %, 11 venian de paginas de
+        la J15 (Yamal entre ellas). Y los de las 23:10 del 04/12 y la 01:12
+        del 05/12 (jornada 16, las 20 paginas aun de la J15) traian a
+        Cabrera al 0 % de la confirmada de la J15: con el (a) de antes, el
+        once de la J16 lo sentaba (el 4-4-2 con Ramon) por un dato de otra
+        jornada. Ese 0 % no dice nada de la jornada que se alinea, y EL QUE
+        SE QUEDA SIN DATO ya lo ignora a proposito (`las_marcas` exige la
+        misma jornada).
+
+        Ahora, con el interruptor, el lookup marca
+        (`CLAVE_DEL_CERO`, `la_marca_del_cero`) solo la ficha al 0 % EXACTO
+        cuya pagina es de la jornada del tablero, que es la que se alinea
+        (el lookup tira el tablero si no es la de
+        `candidate_starter_lookup.expected_matchday`), y el motor solo pone
+        el 0,05 con esa marca (`al_cero_en_esta_jornada`). La misma regla
+        que `el_que_se_queda_sin_dato.las_marcas`: `ff_page_matchday`
+        legible e igual a la del tablero y `ff_de_otra_jornada` que no sea
+        True. Si la pagina es de otra jornada o no se sabe de cual, lo de
+        hoy: la tabla de banquillo de su escalon.
+
+        Apagado, el lookup no lleva la marca (ni una clave nueva) y el
+        motor ni la mira.
+
 2. SIN FACTOR DE LINEA (`BORDALAS_EL_ONCE_SIN_FACTOR_DE_LINEA`)
 
     La vara del once multiplica por el factor de linea
@@ -80,6 +109,22 @@ LA PRUEBA HACIA ATRAS (05/12/2026, `scripts/la_prueba_del_once.py`)
         Al proponer el encendido hay que decir las tres cosas, y repetir
         la prueba con la J15 (y las siguientes) cuando cierren.
 
+    LA PRUEBA REPETIDA CON EL PARCHE (05/12/2026)
+
+        Las fotos guardadas no dicen de que jornada era cada pagina de FF
+        (`--paginas` del guion). J10-J14 con artefactos:
+
+            paginas de la ronda   (a) 290 pts, 2 huecos, 0 onces
+                                  cambiados, Spearman liga 0,540
+            estimadas por el      lo mismo: solo Athletic y Levante en la
+            calendario            J10 (el aplazado de la J6, el 21/10), y
+                                  sus 0 % no entran en la liga
+            sin saber             (a) = hoy: 290, 2, 0,512
+
+        Ningun once de J10-J14 cambia en ninguna lectura. Lo que cambia es
+        el caso de arriba (la J16 con las paginas de la J15), que ninguna
+        de las rondas de la prueba tenia.
+
 Apagados, el monitor llama a `build_lineup` como siempre (ni se pasan los
 argumentos). Nunca lanza: si no se puede saber, apagado.
 """
@@ -93,6 +138,10 @@ ENV_EL_CERO_DE_FF = "BORDALAS_EL_CERO_DE_FF"                     # APAGADO
 ENV_SIN_FACTOR_DE_LINEA = "BORDALAS_EL_ONCE_SIN_FACTOR_DE_LINEA"  # APAGADO
 
 ENCENDIDO = frozenset({"1", "true", "si", "yes"})
+
+# La marca del lookup que lee el motor (parche del 05/12/2026): la ficha
+# al 0 % exacto de una pagina de FF de la jornada que se alinea.
+CLAVE_DEL_CERO = "al_cero_en_esta_jornada"
 
 
 def _puesto(nombre) -> bool:
@@ -132,3 +181,72 @@ def argumentos_del_once() -> dict:
 
     except Exception:                               # noqa: BLE001
         return {}
+
+
+# ------------------------------------------------------------------
+# SOLO EL CERO DE LA JORNADA QUE SE ALINEA (parche del 05/12/2026)
+# ------------------------------------------------------------------
+
+def _jornada(valor):
+    """Una jornada legible, o None. Un bool no es una jornada."""
+    try:
+        if valor is None or isinstance(valor, bool):
+            return None
+        return int(valor)
+    except (TypeError, ValueError, OverflowError):
+        return None
+
+
+def misma_jornada(una, otra) -> bool:
+    """Como `el_que_se_queda_sin_dato`: un None no es ninguna jornada."""
+    a, b = _jornada(una), _jornada(otra)
+    return a is not None and b is not None and a == b
+
+
+def la_marca_del_cero(ficha, jornada_del_tablero) -> dict:
+    """
+    Lo que el lookup añade a una ficha del tablero con el interruptor
+    puesto: `{CLAVE_DEL_CERO: True}` si FF la da al 0 % EXACTO en una
+    pagina de la jornada del tablero; `{}` en todo lo demas.
+
+        - `starter_probability` 0 exacto (un None no es un 0; un 1 % no
+          es un 0);
+        - `ff_de_otra_jornada` que no sea True;
+        - `ff_page_matchday` legible e igual a `jornada_del_tablero`.
+
+    No lee el interruptor (lo lee quien llama). Nunca lanza.
+    """
+
+    try:
+        if not isinstance(ficha, dict):
+            return {}
+
+        probabilidad = ficha.get("starter_probability")
+
+        if (
+            probabilidad is not None
+            and not isinstance(probabilidad, bool)
+            and float(probabilidad) == 0.0
+            and ficha.get("ff_de_otra_jornada") is not True
+            and misma_jornada(ficha.get("ff_page_matchday"), jornada_del_tablero)
+        ):
+            return {CLAVE_DEL_CERO: True}
+
+        return {}
+
+    except Exception:                               # noqa: BLE001
+        return {}
+
+
+def al_cero_en_esta_jornada(senal) -> bool:
+    """Para el motor: la ficha del once trae la marca del lookup. Sin ella
+    (otra jornada, jornada ilegible o interruptor apagado), False y la
+    tabla de siempre. Nunca lanza."""
+
+    try:
+        return bool(
+            isinstance(senal, dict)
+            and senal.get(CLAVE_DEL_CERO) is True
+        )
+    except Exception:                               # noqa: BLE001
+        return False
