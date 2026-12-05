@@ -707,6 +707,12 @@ TESTS = [
     # El panel del gestor (04/12/2026, «todo al panel web»): los agentes
     # apuntan en docs/EL-PANEL-DEL-GESTOR.json y el panel lo pinta arriba.
     "src.telemetry.test_el_panel_del_gestor_v1",
+
+    # La caja de la vuelta y el embudo de las escrituras (05/12/2026, hito 6,
+    # en sombra): un libro de caja entre procesos con los plazos (el partido
+    # suelto de una jornada empezada no es plazo, E56) y cada escritura
+    # apuntada con su origen y si habria roto la caja. Solo apuntan. Apagados.
+    "src.analysis.test_la_caja_de_la_vuelta_v1",
 ]
 
 

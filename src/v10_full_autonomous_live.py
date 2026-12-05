@@ -1504,6 +1504,25 @@ def _renovar_en_la_ventana(cycle: dict | None) -> dict:
         }
 
 
+def _abrir_la_caja_de_la_vuelta(cycle) -> dict:
+    """
+    La caja de la vuelta (`src/analysis/la_caja_de_la_vuelta.py`), abierta
+    con la foto de `run_cycle` junto al estado de V10 (`STATUS_PATH`). Solo
+    con `BORDALAS_LA_CAJA_DE_LA_VUELTA`.
+
+    NO IMPRIME NADA, ni encendida: la pantalla de la vuelta tiene huella en
+    la verja (`test_la_subasta_en_el_colchon_v1`) y una linea mas la pondria
+    en rojo al encender esto. Lo que dice la caja esta en su fichero y en
+    `libro_de_la_caja.jsonl`. Nunca lanza.
+    """
+    try:
+        from src.analysis.la_caja_de_la_vuelta import abrir_desde_el_ciclo
+
+        return abrir_desde_el_ciclo(cycle, carpeta=Path(STATUS_PATH).parent)
+    except Exception as error:                      # noqa: BLE001
+        return {"activa": None, "motivo": f"ERROR: {type(error).__name__}"}
+
+
 def run_full_autonomous_cycle() -> dict:
     print("\n" + "=" * 100)
     print("BORDALAS IA - V10.13.1 FULL AUTONOMOUS LIVE")
@@ -1514,6 +1533,13 @@ def run_full_autonomous_cycle() -> dict:
         live=True,
         competitive_live=True,
     )
+
+    # LA CAJA DE LA VUELTA (05/12/2026, hito 6, EN SOMBRA): con
+    # `BORDALAS_LA_CAJA_DE_LA_VUELTA`, se abre el libro de caja de esta
+    # vuelta con la foto (saldo, pujas vivas, cobros) y los plazos, en la
+    # carpeta del estado de la vuelta. Solo apunta: no decide nada. Apagada
+    # no lee ni escribe nada. Nunca lanza.
+    _abrir_la_caja_de_la_vuelta(cycle)
 
     # LA HUCHA (02/11/2026): apagada, None y nada cambia.
     hucha = _la_hucha_de_la_vuelta(cycle)
