@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-05T01:37+01:00",
+   "tipo": "mercado",
+   "titulo": "Puja por Tárrega retirada",
+   "texto": "La vuelta de las 01:07 la canceló (CANCELAR_PUJA hecho) y el carril ya no vuelve a pujar por él. Quedan ~5,9 M para un portero esta semana."
+  },
+  {
    "fecha": "2026-12-05T00:08+01:00",
    "tipo": "mercado",
    "titulo": "Retirada la puja por Tárrega",
