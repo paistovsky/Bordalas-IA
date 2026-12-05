@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-05T10:15+01:00",
+   "tipo": "hecho",
+   "titulo": "Más agentes de guardia",
+   "texto": "Nuevo vigía de noticias a las 10:37, 14:37 y 23:37: mira el estado de nuestros jugadores, de los objetivos y de las pujas vivas, y solo actúa si algo cambió. Así una lesión de la noche se ve antes del mercado de las 07:00."
+  },
+  {
    "fecha": "2026-12-05T09:57+01:00",
    "tipo": "mercado",
    "titulo": "Delanteros: Boyé y Roberto, tocados",

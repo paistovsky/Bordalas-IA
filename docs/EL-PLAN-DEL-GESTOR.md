@@ -120,7 +120,18 @@ Versiones:
   ni al 0 % de FF; modo seguro y verja en CI; menos escritores; libro de
   caja único en sombra; xP calibrado sin cablear.
 - V2 (mar 15/12): la mejora nueva (H7) en sombra con puntos reales; el libro
-  de caja manda; encender los escritores que se retiran.
+  de caja manda; encender los escritores que se retiran. Y LAS ALARMAS: Pepe
+  marca en status.json lo que pide criterio (un titular nuestro lesionado o
+  en duda, puja viva por un lesionado, caja justa a menos de 64 h, candidato
+  del criterio en el mercado) y los agentes trabajan sobre esas alarmas en
+  vez de mirarlo todo a ciegas.
+
+Agentes de guardia (05/12, el dueño: «los agentes corren pocas veces»; a
+criterio del gestor): mercado 08:22; vigía de noticias 10:37, 14:37 y 23:37
+(nace por Boyé y Roberto, tocados el vie 23:00); el once 13:14 y 20:14; parte
+médico 18:37; rivales 20:47; construir mié y sáb 11:17; publicar mar 12:43;
+encendido mié 10:47. El dueño da al gestor permiso total para cambiar la
+arquitectura si ve una mejor.
 - V3 y siguientes (parón): el cerebro único (H10), por áreas.
 
 Cola de encendidos (uno por ráfaga, en este orden; se tacha al hacerlo):
