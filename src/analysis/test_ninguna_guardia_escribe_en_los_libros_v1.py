@@ -120,7 +120,7 @@ def poblacion_pura() -> list:
 
     puras = []
 
-    for fichero in sorted(RAIZ.rglob("src/**/test_*.py")):
+    for fichero in sorted((RAIZ / "src").rglob("test_*.py")):
 
         if "__pycache__" in fichero.parts:
             continue

@@ -182,7 +182,7 @@ ESTA_GUARDIA = Path(__file__).stem
 
 guardias = [
     f
-    for f in sorted(RAIZ.rglob("src/**/test_*.py"))
+    for f in sorted((RAIZ / "src").rglob("test_*.py"))
     if "__pycache__" not in f.parts
     and f.stem not in LAS_QUE_VIGILAN
 ]

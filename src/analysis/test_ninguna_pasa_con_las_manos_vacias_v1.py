@@ -145,7 +145,7 @@ def _barrido() -> dict:
 
     encontradas = {}
 
-    for ruta in sorted(RAIZ.rglob("src/**/test_*.py")):
+    for ruta in sorted((RAIZ / "src").rglob("test_*.py")):
 
         if "__pycache__" in ruta.parts:
             continue
@@ -182,7 +182,7 @@ def _todas_las_pruebas() -> int:
 
     total = 0
 
-    for ruta in sorted(RAIZ.rglob("src/**/test_*.py")):
+    for ruta in sorted((RAIZ / "src").rglob("test_*.py")):
 
         if "__pycache__" in ruta.parts:
             continue
