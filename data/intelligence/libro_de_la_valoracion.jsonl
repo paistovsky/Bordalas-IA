@@ -4477,3 +4477,6 @@
 {"dia":"2026-12-05","id":41097,"name":"Ochoa","value":0,"price":150000,"bid":0,"live_bid":0,"decision":"NO_DISPONIBLE","intent":null,"seller":"COMPUTER"}
 {"dia":"2026-12-05","id":41259,"name":"Sergio Martínez","value":0,"price":620000,"bid":0,"live_bid":0,"decision":"SIN_VALOR","intent":null,"seller":"COMPUTER"}
 {"dia":"2026-12-05","id":11196,"name":"Lemar","value":0,"price":3440000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":null,"seller":"MANAGER"}
+{"dia":"2026-12-05","id":42610,"name":"Zabiri","value":11936731,"price":11690000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":"SPECULATION","seller":"MANAGER"}
+{"dia":"2026-12-05","id":26592,"name":"Tárrega","value":2275824,"price":2230000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":"SPECULATION","seller":"MANAGER"}
+{"dia":"2026-12-05","id":35615,"name":"Rubén Vargas","value":1615758,"price":1590000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":"SPECULATION","seller":"MANAGER"}
