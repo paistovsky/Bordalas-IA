@@ -273903,5 +273903,33 @@
         "reason": "dailyStreak"
       }
     ]
+  },
+  {
+    "event_id": "8200b55250c6e80614c9a668",
+    "date": 1796450797,
+    "type": "market",
+    "fixed": false,
+    "title": "",
+    "author": null,
+    "content": [
+      {
+        "player": 35615,
+        "to": {
+          "id": 14145555,
+          "name": "Pollo17",
+          "icon": "icons/13.png"
+        },
+        "amount": 1607000
+      },
+      {
+        "player": 26592,
+        "to": {
+          "id": 14145555,
+          "name": "Pollo17",
+          "icon": "icons/13.png"
+        },
+        "amount": 2277000
+      }
+    ]
   }
 ]

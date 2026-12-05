@@ -2448,11 +2448,11 @@
    "trend_days": null,
    "seller_user_id": null,
    "placed_at": "2026-12-04T06:20:53.402110+00:00",
-   "outcome": "PENDING",
-   "resolved_at": null,
-   "winning_amount": null,
-   "margin": null,
-   "event_id": null
+   "outcome": "LOST",
+   "resolved_at": "2026-12-05T06:21:07.646091+00:00",
+   "winning_amount": 2277000,
+   "margin": 67457,
+   "event_id": "8200b55250c6e80614c9a668"
   },
   "26592:2026-12-04T23:12:51.364565+00:00": {
    "player_id": 26592,
@@ -2469,11 +2469,11 @@
    "trend_days": null,
    "seller_user_id": null,
    "placed_at": "2026-12-04T23:12:51.364565+00:00",
-   "outcome": "PENDING",
-   "resolved_at": null,
-   "winning_amount": null,
-   "margin": null,
-   "event_id": null
+   "outcome": "LOST",
+   "resolved_at": "2026-12-05T06:21:07.646091+00:00",
+   "winning_amount": 2277000,
+   "margin": 66717,
+   "event_id": "8200b55250c6e80614c9a668"
   }
  }
 }
