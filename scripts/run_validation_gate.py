@@ -61,6 +61,11 @@ USO
     Parar en el primer fallo:
 
     python scripts/run_validation_gate.py --parar
+
+    Solo la verja de humo (la lista `HUMO`, unas 20 guardias rapidas
+    sin reloj, sin red y sin estado; la entera va en CI, hito 3):
+
+    python scripts/run_validation_gate.py --humo
 """
 
 from __future__ import annotations
@@ -707,7 +712,86 @@ TESTS = [
     # El panel del gestor (04/12/2026, «todo al panel web»): los agentes
     # apuntan en docs/EL-PANEL-DEL-GESTOR.json y el panel lo pinta arriba.
     "src.telemetry.test_el_panel_del_gestor_v1",
+
+    # El modo seguro (05/12/2026, hito 3): con BORDALAS_MODO_SEGURO el
+    # escritor deja el once de 11, las cancelaciones, la racha y las
+    # ventas de reparacion de caja, y frena pujas y ventas especulativas
+    # con `success` False (nadie lo apunta como hecho). Apagado.
+    "src.analysis.test_el_modo_seguro_v1",
+
+    # La verja de humo y el CI (05/12/2026, hito 3): la lista `HUMO` de
+    # aqui abajo, `verja.yml` y los pasos inertes del workflow de la
+    # vuelta (la verja manda y la verja en CI), apagados.
+    "src.analysis.test_la_verja_de_humo_v1",
 ]
+
+
+# ============================================================
+# LA VERJA DE HUMO (05/12/2026, hito 3)
+# ============================================================
+#
+#     python scripts/run_validation_gate.py --humo
+#
+#     La verja entera tarda 3-5 minutos y va DENTRO de cada vuelta:
+#     8 de las 12 vueltas rojas desde el 01/10 las tumbo ella, no Pepe.
+#     El plan del hito 3 la pasa a CI (`.github/workflows/verja.yml`,
+#     en cada push a main) y deja en la vuelta solo esta lista, con su
+#     interruptor de workflow (`BORDALAS_LA_VERJA_EN_CI`, apagado: sin
+#     el, la vuelta sigue corriendo la entera como hoy).
+#
+#     QUE ENTRA. Lo que no se puede romper en una vuelta: que el
+#     escritor no escriba de mas (ensayo, modo seguro, cuerpo, 200 no
+#     es exito, guardias del camino de escritura), el once de 11 y sin
+#     lesionados, los protegidos, la caja y la solvencia, una puja por
+#     jugador y su tope, y la propia verja (una sola lista, sin red).
+#
+#     QUE NO ENTRA. Ninguna que lea `data/` al correrse (el censo de
+#     `test_verja_determinista_v1`), que intente salir a la red, que
+#     llame al reloj del sistema en su fichero, ni ninguna de mas de
+#     un par de segundos. Medido el 05/12/2026: las 22, ~3 s en la
+#     maquina de desarrollo (el tope del plan es 60 s). Lo vigila
+#     `test_la_verja_de_humo_v1`.
+#
+#     Es un SUBCONJUNTO de `TESTS`: el humo no es otra verja, es la
+#     misma con menos guardias. Y el veredicto se apunta como
+#     `parcial`, que lo es.
+HUMO = [
+    # El escritor: ninguna escritura de mas.
+    "src.analysis.test_el_modo_seguro_v1",
+    "src.analysis.test_el_ensayo_no_escribe_v1",
+    "src.analysis.test_write_path_guards_v1",
+    "src.analysis.test_write_verification_v1",
+    "src.analysis.test_escrituras_con_cuerpo_v1",
+    "src.analysis.test_escritura_contada_v1",
+    "src.analysis.test_ciclo_una_sola_vez_v1",
+    # El once: de 11, de verdad y sin lesionados.
+    "src.analysis.test_once_v1",
+    "src.analysis.test_once_real_v1",
+    "src.analysis.test_once_de_verdad_v1",
+    "src.analysis.test_el_once_no_alinea_lesionados_v1",
+    "src.analysis.test_cambiar_titular_v1",
+    # Los protegidos y la orden del gestor.
+    "src.analysis.test_protection_gate_v1",
+    "src.analysis.test_la_orden_del_gestor_v1",
+    # La caja y la solvencia.
+    "src.analysis.test_solvency_deadlock_v1",
+    "src.analysis.test_el_dinero_cuadra_v1",
+    "src.analysis.test_la_caja_cuadra_o_dice_por_que_v1",
+    "src.analysis.test_venta_ejecutable_v1",
+    # Una puja por jugador y su tope.
+    "src.analysis.test_bid_deduplication_v1",
+    "src.analysis.test_tope_por_operacion_v1",
+    # La propia verja.
+    "src.analysis.test_puerta_una_sola_lista_v1",
+    "src.analysis.test_la_verja_no_sale_a_la_red_v1",
+]
+
+
+# El interruptor del workflow de la vuelta que cambia la verja entera por
+# la de humo. Lo lee el paso de la verja del YAML (bash), no Python: se
+# nombra aqui para que el inventario de interruptores lo vea y el paso 0
+# pueda darlo por probado el dia que se encienda.
+VERJA_EN_CI = "BORDALAS_LA_VERJA_EN_CI"
 
 
 # ============================================================
@@ -1133,6 +1217,17 @@ def main() -> int:
         ),
     )
 
+    # LA VERJA DE HUMO (05/12/2026, hito 3): solo la lista `HUMO`.
+    parser.add_argument(
+        "--humo",
+        action="store_true",
+        help=(
+            "correr SOLO la verja de humo (la lista HUMO: unas 20 "
+            "guardias del escritor, el once y la caja, sin reloj, "
+            "sin red y sin leer el estado). La entera va en CI."
+        ),
+    )
+
     # LA VERJA CON UNO MAS (26/09/2026)
     #
     #     Antes de pegar un interruptor en el YAML hay que ver la
@@ -1227,7 +1322,19 @@ def main() -> int:
         print()
         return _correr_el_paso_0(parar=args.parar)
 
-    modulos = list(args.solo) if args.solo else list(TESTS)
+    if args.solo:
+        modulos = list(args.solo)
+
+    elif args.humo:
+        modulos = list(HUMO)
+
+        print(
+            "LA VERJA DE HUMO: solo las guardias de `HUMO`. La entera "
+            "corre en CI con cada push."
+        )
+
+    else:
+        modulos = list(TESTS)
 
     for extra in (args.extra or []):
         if extra not in modulos:
@@ -1665,7 +1772,7 @@ def main() -> int:
     # Y lo que NO se ha corrido aqui, dicho en voz alta cada
     # vuelta: si el paso 0 se vuelve invisible, vuelve a
     # depender de que alguien se acuerde.
-    if not (args.solo or args.extra):
+    if not (args.solo or args.extra or args.humo):
         print(
             f"EL PASO 0 NO SE CORRE AQUI: {len(EL_PASO_0)} "
             f"comprobacion(es) que van ANTES de tocar el `env` "
@@ -1681,7 +1788,7 @@ def main() -> int:
         verdes=len(modulos) - len(fallos),
         total=len(modulos),
         fallos=fallos,
-        parcial=bool(args.solo or args.extra),
+        parcial=bool(args.solo or args.extra or args.humo),
     )
 
     if fallos:

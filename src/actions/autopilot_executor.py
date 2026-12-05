@@ -761,6 +761,10 @@ def execute_autopilot_decision(
             BiwengerWriteClient()
         )
 
+        # EL MODO SEGURO (05/12/2026): publicar por liquidez ES reparacion
+        # de caja y pasa. Apagado, `{}`: la llamada de siempre.
+        from src.biwenger.write_client import de_reparacion_de_caja
+
         result = (
             writer.list_player_for_sale(
                 player_id=
@@ -771,6 +775,10 @@ def execute_autopilot_decision(
 
                 execute=
                     True,
+
+                **de_reparacion_de_caja(
+                    writer.list_player_for_sale
+                ),
             )
         )
 
@@ -922,6 +930,10 @@ def execute_autopilot_decision(
             BiwengerWriteClient()
         )
 
+        # EL MODO SEGURO (05/12/2026): aceptar para la solvencia ES
+        # reparacion de caja y pasa. Apagado, `{}`: la llamada de siempre.
+        from src.biwenger.write_client import de_reparacion_de_caja
+
         result = (
             writer.accept_offer(
                 offer_id=
@@ -931,6 +943,10 @@ def execute_autopilot_decision(
 
                 execute=
                     True,
+
+                **de_reparacion_de_caja(
+                    writer.accept_offer
+                ),
             )
         )
 

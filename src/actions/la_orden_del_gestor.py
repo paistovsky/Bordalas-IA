@@ -886,6 +886,27 @@ def leer_los_estados(snapshot: dict | None) -> dict:
         return {}
 
 
+def _de_caja(accion: dict, metodo) -> dict:
+    """
+    EL MODO SEGURO (05/12/2026, hito 3). Las ventas del cierre de la
+    jornada (`cierre: True`: las que vuelven a poner la caja en >= 0
+    antes de la ronda) son reparacion de caja y pasan en modo seguro;
+    las de los demas motores (orden, mejora, ronda, chollos, parte,
+    rotacion) no. Apagado, `{}`: la llamada de siempre. Nunca lanza.
+    """
+
+    try:
+        if not (isinstance(accion, dict) and accion.get("cierre") is True):
+            return {}
+
+        from src.biwenger.write_client import de_reparacion_de_caja
+
+        return de_reparacion_de_caja(metodo)
+
+    except Exception:                               # noqa: BLE001
+        return {}
+
+
 def ejecutar(acciones: list, escritor) -> list:
     """Manda las escrituras. Una por accion. Nunca lanza."""
 
@@ -922,11 +943,15 @@ def ejecutar(acciones: list, escritor) -> list:
             elif a["accion"] == "CANCELAR_PUJA":
                 r = escritor.cancel_bid(offer_id=a["offer_id"], execute=True)
             elif a["accion"] == "ACEPTAR_OFERTA_DEL_COMPUTER":
-                r = escritor.accept_offer(offer_id=a["offer_id"], execute=True)
+                r = escritor.accept_offer(
+                    offer_id=a["offer_id"], execute=True,
+                    **_de_caja(a, escritor.accept_offer),
+                )
             elif a["accion"] == "PONER_A_LA_VENTA":
                 r = escritor.list_player_for_sale(
                     player_id=a["player_id"], price=a["precio"],
                     execute=True,
+                    **_de_caja(a, escritor.list_player_for_sale),
                 )
             else:
                 hechas.append({**a, "enviada": False})

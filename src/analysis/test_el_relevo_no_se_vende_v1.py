@@ -105,6 +105,10 @@ for _nombre in (
     "BORDALAS_LA_PUJA_EN_9900", "GITHUB_RUN_ID",
     # LA PRIMA QUE GANA (03/11/2026): la puja de la mejora, la de siempre.
     "BORDALAS_LA_PRIMA_QUE_GANA",
+    # EL MODO SEGURO (05/12/2026): puesto, las ventas del cierre llevan la
+    # marca de reparacion de caja y las demas no salen. Lo mide
+    # `test_el_modo_seguro_v1`; aqui, los vendedores de siempre.
+    "BORDALAS_MODO_SEGURO",
 ):
     os.environ.pop(_nombre, None)
 
