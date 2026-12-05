@@ -2496,6 +2496,28 @@
    "margin": null,
    "event_id": null,
    "recorded_by": "TABLON"
+  },
+  "30510:2026-12-05T09:11:29+00:00": {
+   "player_id": 30510,
+   "player_name": "Abde Rebbach",
+   "amount": 1349900,
+   "our_value": null,
+   "win_probability": null,
+   "market_price": 1290000,
+   "recommended_bid": null,
+   "intent": null,
+   "target_source": "DESCONOCIDO",
+   "market_rate_percent_per_day": null,
+   "market_gate": null,
+   "trend_days": null,
+   "seller_user_id": null,
+   "placed_at": "2026-12-05T09:11:29+00:00",
+   "outcome": "PENDING",
+   "resolved_at": null,
+   "winning_amount": null,
+   "margin": null,
+   "event_id": null,
+   "recorded_by": "TABLON"
   }
  }
 }
