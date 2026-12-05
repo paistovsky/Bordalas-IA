@@ -753,6 +753,12 @@ TESTS = [
     # suelto de una jornada empezada no es plazo, E56) y cada escritura
     # apuntada con su origen y si habria roto la caja. Solo apuntan. Apagados.
     "src.analysis.test_la_caja_de_la_vuelta_v1",
+
+    # El modo seguro en el embudo (05/12/2026, integracion del sprint 1):
+    # con BORDALAS_MODO_SEGURO y BORDALAS_LA_VUELTA_CON_TURNO puestos, la
+    # puja que frena el modo seguro queda en el embudo como NO hecha y no
+    # reserva caja; con todo apagado, el escritor es el de main.
+    "src.analysis.test_el_modo_seguro_en_el_embudo_v1",
 ]
 
 

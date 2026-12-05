@@ -46,6 +46,19 @@ LO QUE NO HACE
 
     Apagado: la llamada de siempre, sin leer ni escribir nada (el `origen`
     que se pase se descarta).
+
+CON EL MODO SEGURO (integracion del sprint 1, 05/12/2026)
+
+    `BORDALAS_MODO_SEGURO` (hito 3) frena DENTRO del escritor, despues de
+    que el embudo haya hecho lo de antes. Una puja frenada no sale, asi que
+    no puede dejar RESERVA en la caja: ni un rato, ni colgada si el proceso
+    cae entre el antes y el despues (una reserva sin resultado cuenta). El
+    embudo pregunta antes lo mismo que luego pregunta el escritor (la misma
+    `_bloqueo_del_modo_seguro`, con la operacion del metodo): si la va a
+    frenar, la puja no reserva ni mide sombra (`motivo: MODO_SEGURO`) y la
+    fila queda `BLOQUEADA: MODO_SEGURO`, `exito: False` (NO hecha). Si aun
+    asi saliera (no debe: el modo frena toda puja), se reserva despues y
+    cuenta. Con el modo quitado, nada de esto cambia.
 """
 
 from __future__ import annotations
@@ -168,6 +181,45 @@ def _int(x):
         return None
 
 
+# La operacion de la peticion de cada escritura del embudo: la que mira el
+# modo seguro del escritor.
+_OPERACIONES = {
+    "place_bid": "BID",
+    "cancel_bid": "CANCEL_BID",
+    "accept_offer": "ACCEPT_OFFER",
+    "list_player_for_sale": "LIST_FOR_SALE",
+    "save_lineup": "LINEUP",
+}
+
+
+def _lo_frena_el_modo_seguro(metodo, argumentos) -> bool:
+    """
+    Si `BORDALAS_MODO_SEGURO` va a frenar esta escritura (`metodo` del
+    embudo y sus argumentos ya ligados). La decision es la del escritor
+    (`write_client._bloqueo_del_modo_seguro`) con una peticion de la misma
+    operacion: la regla no se copia. Con el modo quitado, False. Nunca
+    lanza; si no se sabe, False (lo del hito 6: se reserva y el resultado
+    no hecho la suelta).
+    """
+    try:
+        from src.biwenger import write_client as escritor
+
+        if not escritor.modo_seguro():
+            return False
+        operacion = _OPERACIONES.get(metodo)
+        if operacion is None:
+            return False
+        argumentos = argumentos if isinstance(argumentos, dict) else {}
+        peticion = {"operation": operacion}
+        if operacion == "LINEUP":
+            peticion["json"] = {"lineup": {"playersID": list(argumentos.get("player_ids") or [])}}
+        return escritor._bloqueo_del_modo_seguro(
+            peticion, argumentos.get("execute"),
+            argumentos.get("reparacion_de_caja", False)) is not None
+    except Exception:                               # noqa: BLE001
+        return False
+
+
 def _el_resultado(salida, error) -> tuple:
     """(resultado, exito) de lo que devolvio el escritor."""
     if error is not None:
@@ -240,7 +292,12 @@ def _antes(escritor, metodo, argumentos, origen) -> dict | None:
         turno = {"fila": fila, "reserva": None, "de_esta": de_esta}
 
         if metodo == "place_bid":
-            if de_esta:
+            if de_esta and _lo_frena_el_modo_seguro(metodo, argumentos):
+                # EL MODO SEGURO la va a frenar dentro del escritor: no sale,
+                # asi que ni reserva ni sombra.
+                fila["sombra"] = {"bloquearia": None, "motivo": "MODO_SEGURO"}
+                turno["sin_reserva_por_el_modo_seguro"] = True
+            elif de_esta:
                 fila["sombra"] = libro.lo_que_bloquearia(caja, fila["jugador"],
                                                          fila["importe"], ahora)
                 import uuid
@@ -271,6 +328,18 @@ def _despues(turno, salida, error) -> None:
         fila["exito"] = exito
         if isinstance(salida, dict) and salida.get("http_status") is not None:
             fila["http_status"] = salida.get("http_status")
+        if (turno.get("sin_reserva_por_el_modo_seguro") and exito
+                and turno.get("de_esta") and fila["metodo"] == "place_bid"):
+            # No debe pasar (el modo seguro frena toda puja), pero si salio,
+            # cuenta: su reserva, ya con su resultado.
+            import uuid
+
+            ident = uuid.uuid4().hex
+            if libro.apuntar({"tipo": libro.RESERVA, "id": ident, "metodo": fila["metodo"],
+                              "jugador": fila.get("jugador"), "importe": fila.get("importe"),
+                              "origen": fila.get("origen")},
+                             ruta=CAJA, vuelta=fila.get("vuelta"), ahora=_ahora()):
+                turno["reserva"] = ident
         if turno.get("de_esta") and fila["metodo"] in ("place_bid", "cancel_bid", "accept_offer"):
             libro.apuntar({"tipo": libro.RESULTADO, "reserva": turno.get("reserva"),
                            "metodo": fila["metodo"], "jugador": fila.get("jugador"),
