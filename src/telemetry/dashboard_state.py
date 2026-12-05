@@ -3712,6 +3712,82 @@ def _el_parte_del_gestor() -> dict:
                 "error": f"{type(error).__name__}: {error}"}
 
 
+def _publicar_las_alarmas(
+    dashboard: dict,
+    snapshot,
+    generado_en,
+    *,
+    previa: Path = DASHBOARD_STATUS,
+    calendario_ruta: Path | None = None,
+) -> dict:
+    """
+    LAS ALARMAS (05/12/2026, V2): Pepe marca lo que pide criterio.
+
+    Con `BORDALAS_LAS_ALARMAS` puesto, `dashboard["alarmas"]` lleva el
+    parte de `src/telemetry/las_alarmas.py` sobre el payload ya montado:
+    el once guardado, la plantilla, las pujas vivas, el reloj de la caja
+    y el mercado del Computer, con `fitness` del catalogo de la foto, los
+    plazos del calendario de LaLiga (`calendario_ruta`; por defecto el de
+    `matchday_calendar_engine`) y el `desde` de la foto anterior
+    (`previa`). Apagado no toca nada -ni lee el calendario ni la foto
+    anterior-, asi que el status.json es identico. Nunca lanza.
+    """
+
+    try:
+        from src.telemetry import las_alarmas as _alarmas
+
+        if not _alarmas.activa():
+            return dashboard
+    except Exception:                               # noqa: BLE001
+        return dashboard
+
+    try:
+        catalogo = (
+            ((snapshot or {}).get("catalog") or {}).get("data") or {}
+        ).get("players")
+
+        calendario = None
+        try:
+            if calendario_ruta is None:
+                from src.analysis.matchday_calendar_engine import (
+                    CACHE_FILE as _CALENDARIO_DE_LAS_ALARMAS,
+                )
+
+                calendario_ruta = _CALENDARIO_DE_LAS_ALARMAS
+
+            if Path(calendario_ruta).exists():
+                calendario = json.loads(
+                    Path(calendario_ruta).read_text(encoding="utf-8")
+                )
+        except Exception:                           # noqa: BLE001
+            calendario = None
+
+        previas = None
+        try:
+            if previa is not None and Path(previa).exists():
+                previas = (
+                    json.loads(Path(previa).read_text(encoding="utf-8")).get("alarmas")
+                    or {}
+                ).get("alarmas")
+        except Exception:                           # noqa: BLE001
+            previas = None
+
+        dashboard["alarmas"] = _alarmas.el_parte(
+            dashboard,
+            catalogo=catalogo if isinstance(catalogo, dict) else None,
+            calendario=calendario,
+            ahora=generado_en,
+            previas=previas,
+        )
+    except Exception as error:                      # noqa: BLE001
+        dashboard["alarmas"] = {
+            "ok": False, "n": 0, "urgentes": 0, "avisos": 0, "alarmas": [],
+            "sin_mirar": [f"{type(error).__name__}: {error}"],
+        }
+
+    return dashboard
+
+
 def _las_reglas_encendidas() -> dict:
     try:
         from src.telemetry.el_tablon import las_reglas_encendidas
@@ -7084,6 +7160,10 @@ def build_dashboard_state() -> dict:
         snapshot,
         current_user_id=board.get("current_user_id"),
     )
+
+    # LAS ALARMAS (05/12/2026, V2): sobre el payload ya montado y
+    # auditado. Con `BORDALAS_LAS_ALARMAS` apagado no añade nada.
+    dashboard = _publicar_las_alarmas(dashboard, snapshot, generado_en)
 
     return dashboard
 

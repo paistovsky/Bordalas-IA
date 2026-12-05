@@ -285,6 +285,10 @@ export function normalizeStatus(raw = {}) {
     reglas: raw.reglas ?? null,
     // El panel del gestor (04/12/2026, «todo al panel web»).
     gestor: raw.gestor ?? null,
+    // LAS ALARMAS (05/12/2026, V2): lo que pide criterio. Solo viaja
+    // con BORDALAS_LAS_ALARMAS puesto; sin la clave se queda en `null`
+    // y AlarmasPanel no pinta nada.
+    alarmas: raw.alarmas ?? null,
 
     // LA ORDEN DEL GESTOR (30/09/2026). A por quién va Pepe, a
     // quién vende para pagarlo y a quién no toca. La leen la
