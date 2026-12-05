@@ -68,6 +68,16 @@ import src.biwenger.write_client as escritura               # noqa: E402
 from src.analysis import la_caja_de_la_vuelta as L          # noqa: E402
 
 
+# EL ENTORNO NO DECIDE ESTA GUARDIA (doctrina 104; integracion del sprint 1,
+# 05/12/2026). Con `BORDALAS_MODO_SEGURO` puesto (el `--con` de la
+# integracion), el escritor frena las pujas y las ventas sin marca antes de
+# que salgan: aqui caian 14 de 32, que miden la caja y el embudo con las
+# escrituras saliendo. Es lo que debe hacer el modo seguro, y los dos juntos
+# los mide `test_el_modo_seguro_en_el_embudo_v1`. Esta mide la caja y el
+# embudo solos.
+os.environ.pop(escritura.MODO_SEGURO_ENV, None)
+
+
 ENV_CAJA = "BORDALAS_LA_CAJA_DE_LA_VUELTA"
 ENV_TURNO = "BORDALAS_LA_VUELTA_CON_TURNO"
 

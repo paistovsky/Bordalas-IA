@@ -281,13 +281,18 @@ def test_sin_factor_la_vara_del_once_es_la_cruda():
     _, _, con = _once(tablero, sin_factor_de_linea=True)
     _, _, sin = _once(tablero)
     vistos = 0
-    for p in caso.SQUAD:
-        a, b = caso._vara(con, p), caso._vara(sin, p)
-        if a is None or b is None:
-            continue
-        posicion = caso.SQUAD[p][3]
-        assert abs(b - a * factor_for(posicion)) < 1e-9, (p, a, b)
-        vistos += 1
+    # El factor con el que se compara, con los ajenos quitados como en
+    # `_once` (doctrina 104; integracion del sprint 1, 05/12/2026): con el
+    # paso 0 (todos puestos) `BORDALAS_VARA_PLANA` dejaba `factor_for` en 1,0
+    # fuera de `_once` y la cuenta no cuadraba (Kike: 0,897 frente a 0,706).
+    with _Entorno(**AJENOS):
+        for p in caso.SQUAD:
+            a, b = caso._vara(con, p), caso._vara(sin, p)
+            if a is None or b is None:
+                continue
+            posicion = caso.SQUAD[p][3]
+            assert abs(b - a * factor_for(posicion)) < 1e-9, (p, a, b)
+            vistos += 1
     assert vistos >= 10, vistos
 
 
@@ -416,25 +421,30 @@ def test_el_selector_de_la_prueba_es_el_de_build_lineup_en_el_caso_cabrera():
     de_la_foto = {j["id"]: j for j in foto["my_team"]}
     del_tablero = {e["player_id"]: e for e in tablero["players"]}
 
-    for variante in P.VARIANTES:
-        ids, dibujo, once = _once(tablero, **argumentos[variante])
-        fichas = []
-        for pid, (_, _, _, posicion, _, jerarquia) in caso.SQUAD.items():
-            entrada = del_tablero.get(pid)
-            ff = None if entrada is None else (entrada["starter_probability"], entrada["hierarchy"]["value"], 0)
-            calidad = calidad_para_la_vara({**de_la_foto[pid], "hierarchy_value": jerarquia})
-            fichas.append(P.ficha_del_jugador(pid, posicion, ff, de_la_foto[pid]["status"], calidad, variante))
-        dibujo_prueba, once_prueba = P.elegir_el_once(fichas)
-        assert (dibujo_prueba, sorted(once_prueba)) == (dibujo, ids) == (esperado[variante], ids), \
-            (variante, dibujo_prueba, dibujo)
-        # La misma vara, jugador a jugador (Yamal, lesionado, no tiene).
-        vistos = 0
-        for ficha in fichas:
-            if ficha["vara"] is None:
-                continue
-            assert abs(ficha["vara"] - caso._vara(once, ficha["id"])) < 1e-12, (variante, ficha["id"])
-            vistos += 1
-        assert vistos == len(caso.SQUAD) - 1, (variante, vistos)
+    # La ficha de la prueba se hace con los ajenos quitados, como `_once`
+    # (doctrina 104; integracion del sprint 1, 05/12/2026): con el paso 0
+    # (todos puestos) `BORDALAS_VARA_PLANA` quitaba el factor de linea a la
+    # ficha y no al once, y la vara no cuadraba (Kike en «hoy»).
+    with _Entorno(**AJENOS):
+        for variante in P.VARIANTES:
+            ids, dibujo, once = _once(tablero, **argumentos[variante])
+            fichas = []
+            for pid, (_, _, _, posicion, _, jerarquia) in caso.SQUAD.items():
+                entrada = del_tablero.get(pid)
+                ff = None if entrada is None else (entrada["starter_probability"], entrada["hierarchy"]["value"], 0)
+                calidad = calidad_para_la_vara({**de_la_foto[pid], "hierarchy_value": jerarquia})
+                fichas.append(P.ficha_del_jugador(pid, posicion, ff, de_la_foto[pid]["status"], calidad, variante))
+            dibujo_prueba, once_prueba = P.elegir_el_once(fichas)
+            assert (dibujo_prueba, sorted(once_prueba)) == (dibujo, ids) == (esperado[variante], ids), \
+                (variante, dibujo_prueba, dibujo)
+            # La misma vara, jugador a jugador (Yamal, lesionado, no tiene).
+            vistos = 0
+            for ficha in fichas:
+                if ficha["vara"] is None:
+                    continue
+                assert abs(ficha["vara"] - caso._vara(once, ficha["id"])) < 1e-12, (variante, ficha["id"])
+                vistos += 1
+            assert vistos == len(caso.SQUAD) - 1, (variante, vistos)
     # Con (a), el 4-4-2 es el de Ramon y sin Cabrera; sin el, al reves.
     con, sin = _once(tablero, el_cero_de_ff=True)[0], _once(tablero)[0]
     assert RAMON in con and CABRERA not in con and CABRERA in sin and RAMON not in sin
