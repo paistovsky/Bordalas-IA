@@ -65,6 +65,22 @@ LA HORA DE BIWENGER
     de la cache (`guardado_en`), no la de la foto. Asi el minimo no se
     infla: Biwenger pudo cambiar a media mañana sin que lo vieramos.
 
+    Si no, es la hora de la foto, y su sello (`timestamp`) lo escribe
+    `league_collector` con `datetime.now().isoformat()`, SIN ZONA: es la
+    hora LOCAL del proceso, la del `TZ: Europe/Madrid` del job. Se lee con
+    `el_once_que_jugo.la_hora_de_la_foto` (revision del 05/12: leida como
+    UTC, el dato de Biwenger salia 1 h mas tarde en invierno y 2 h en
+    verano, y el minimo y el maximo de «alcanza» salian inflados en eso,
+    justo en las fases cercanas al cierre, que es cuando el catalogo no
+    viene de la cache). Y nunca es posterior a la vuelta: si lo pareciera
+    (un proceso sin el TZ del colector), se toma la hora de la vuelta y se
+    dice en `sin_mirar`; asi las horas salen mas cortas, nunca mas largas.
+
+    Cada linea del libro lleva `biwenger_de_la_cache` (de donde salio su
+    `biwenger_de`), y «alcanza» tambien
+    `biwenger_sin_cambiar_hasta_de_la_cache`: si alguna hora resultara mal
+    leida, las lineas se pueden corregir despues.
+
 QUE PUBLICA
 
     `status["adelanto_jp"]` (lo monta `dashboard_state`): las divergencias
@@ -387,18 +403,25 @@ def los_ambitos(snapshot, objetivos_ids=None) -> dict:
     return salida
 
 
-def biwenger_de_la_foto(snapshot, cache_biwenger=None) -> tuple:
+def biwenger_de_la_foto(snapshot, cache_biwenger=None, zona=None) -> tuple:
     """
     `(hora del dato de Biwenger, viene_de_la_cache)`.
 
     Si el catalogo de la foto es el de la cache del reset, su hora es la
     de la cache; si no, la de la foto (que es cuando se pidio). Sin nada,
     `(None, False)`. Nunca lanza.
+
+    La hora de la foto la da `el_once_que_jugo.la_hora_de_la_foto`: un
+    sello sin zona es la hora LOCAL del proceso (el `TZ` del job, Madrid),
+    no UTC. `zona` la fija a mano (las pruebas, que no pueden depender del
+    TZ de la maquina).
     """
 
     foto = None
     try:
-        foto = _fecha((snapshot or {}).get("timestamp"))
+        from src.analysis.el_once_que_jugo import la_hora_de_la_foto
+
+        foto = la_hora_de_la_foto(snapshot if isinstance(snapshot, dict) else None, zona=zona)
     except Exception:                               # noqa: BLE001
         foto = None
 
@@ -428,7 +451,8 @@ def biwenger_de_la_foto(snapshot, cache_biwenger=None) -> tuple:
 # LA COMPARACION (pura: no lee ni escribe nada)
 # ============================================================
 
-def _linea(evento, registro, *, ahora, jp_leido_en, biwenger_de, **mas) -> dict:
+def _linea(evento, registro, *, ahora, jp_leido_en, biwenger_de, biwenger_de_la_cache=None,
+           **mas) -> dict:
     return {
         "v": VERSION,
         "evento": evento,
@@ -445,6 +469,7 @@ def _linea(evento, registro, *, ahora, jp_leido_en, biwenger_de, **mas) -> dict:
         "info_biwenger": registro.get("info_biwenger"),
         "jp_leido_en": _iso(jp_leido_en),
         "biwenger_de": _iso(biwenger_de),
+        "biwenger_de_la_cache": biwenger_de_la_cache,
         **mas,
     }
 
@@ -459,6 +484,7 @@ def comparar(
     jp_leido_en,
     jp_valido: bool,
     biwenger_de,
+    biwenger_de_la_cache=None,
 ) -> dict:
     """
     Un paso de la medida. Pura: no lee ni escribe nada y nunca lanza.
@@ -468,6 +494,8 @@ def comparar(
         ambitos     {id: [ambitos]}
         abiertas    {"id|sentido": registro} de la vuelta anterior
         jp_valido   la lectura de JP es de hace menos de HORAS_JP_VALIDA
+        biwenger_de_la_cache  si `biwenger_de` es la hora de la cache del
+                    reset (True) o la de la foto (False); va a cada linea
 
     Devuelve `{"eventos": [...], "abiertas": {...}}`.
     """
@@ -475,13 +503,13 @@ def comparar(
     try:
         return _comparar(jp, catalogo, ambitos, abiertas, ahora=ahora,
                          jp_leido_en=jp_leido_en, jp_valido=jp_valido,
-                         biwenger_de=biwenger_de)
+                         biwenger_de=biwenger_de, biwenger_de_la_cache=biwenger_de_la_cache)
     except Exception:                               # noqa: BLE001
         return {"eventos": [], "abiertas": abiertas if isinstance(abiertas, dict) else {}}
 
 
 def _comparar(jp, catalogo, ambitos, abiertas, *, ahora, jp_leido_en, jp_valido,
-              biwenger_de) -> dict:
+              biwenger_de, biwenger_de_la_cache=None) -> dict:
     try:
         ahora = _fecha(ahora) or datetime.now(timezone.utc)
     except Exception:                               # noqa: BLE001
@@ -498,7 +526,11 @@ def _comparar(jp, catalogo, ambitos, abiertas, *, ahora, jp_leido_en, jp_valido,
     siguen = {}
     cerradas = set()
 
-    comun = {"ahora": ahora, "jp_leido_en": jp_leido_en, "biwenger_de": biwenger_de}
+    if biwenger_de_la_cache is not None:
+        biwenger_de_la_cache = bool(biwenger_de_la_cache)
+
+    comun = {"ahora": ahora, "jp_leido_en": jp_leido_en, "biwenger_de": biwenger_de,
+             "biwenger_de_la_cache": biwenger_de_la_cache}
 
     # 1. LAS QUE YA ESTABAN ABIERTAS
     for clave, viejo in sorted(abiertas.items(), key=lambda par: str(par[0])):
@@ -537,6 +569,8 @@ def _comparar(jp, catalogo, ambitos, abiertas, *, ahora, jp_leido_en, jp_valido,
                     desde=registro.get("desde"),
                     jp_desde=_iso(jp_desde),
                     biwenger_sin_cambiar_hasta=_iso(igual_hasta),
+                    biwenger_sin_cambiar_hasta_de_la_cache=registro.get(
+                        "biwenger_sin_cambiar_hasta_de_la_cache"),
                     horas_por_delante_minimo=(max(0.0, minimo) if minimo is not None else None),
                     horas_por_delante_maximo=_horas(jp_desde, biwenger_de),
                     horas_abierta=_horas(registro.get("desde"), ahora),
@@ -587,6 +621,7 @@ def _comparar(jp, catalogo, ambitos, abiertas, *, ahora, jp_leido_en, jp_valido,
                 antes = _fecha(registro.get("biwenger_sin_cambiar_hasta"))
                 if antes is None or biwenger_de > antes:
                     registro["biwenger_sin_cambiar_hasta"] = _iso(biwenger_de)
+                    registro["biwenger_sin_cambiar_hasta_de_la_cache"] = biwenger_de_la_cache
                 registro["estado_biwenger"] = biw
                 registro["info_biwenger"] = _texto((biwenger or {}).get("statusInfo"))
 
@@ -623,7 +658,9 @@ def _comparar(jp, catalogo, ambitos, abiertas, *, ahora, jp_leido_en, jp_valido,
                     "desde": _iso(ahora),
                     "jp_desde": _iso(jp_leido_en) or _iso(ahora),
                     "biwenger_de": _iso(biwenger_de),
+                    "biwenger_de_la_cache": biwenger_de_la_cache,
                     "biwenger_sin_cambiar_hasta": _iso(biwenger_de),
+                    "biwenger_sin_cambiar_hasta_de_la_cache": biwenger_de_la_cache,
                 }
                 eventos.append(_linea(ABRE, registro, **comun))
                 siguen[clave] = registro
@@ -789,15 +826,25 @@ def rehacer_las_abiertas(lineas) -> dict:
                 "desde": linea.get("cuando"),
                 "jp_desde": linea.get("jp_leido_en") or linea.get("cuando"),
                 "biwenger_de": linea.get("biwenger_de"),
+                "biwenger_de_la_cache": linea.get("biwenger_de_la_cache"),
                 "biwenger_sin_cambiar_hasta": linea.get("biwenger_de"),
+                "biwenger_sin_cambiar_hasta_de_la_cache": linea.get("biwenger_de_la_cache"),
             }
         elif evento == CAMBIA and clave in abiertas:
             abiertas[clave].update({
                 "estado_jp": linea.get("estado_jp"),
                 "desc_jp": linea.get("desc_jp"),
-                "biwenger_sin_cambiar_hasta": linea.get("biwenger_de")
-                or abiertas[clave].get("biwenger_sin_cambiar_hasta"),
             })
+            # Como en la vuelta: la ultima hora en que Biwenger seguia sin
+            # cambiar no se va hacia atras (un catalogo de la cache del
+            # reset puede ser mas viejo que el de la linea anterior).
+            nueva = _fecha(linea.get("biwenger_de"))
+            antes = _fecha(abiertas[clave].get("biwenger_sin_cambiar_hasta"))
+            if nueva is not None and (antes is None or nueva > antes):
+                abiertas[clave].update({
+                    "biwenger_sin_cambiar_hasta": _iso(nueva),
+                    "biwenger_sin_cambiar_hasta_de_la_cache": linea.get("biwenger_de_la_cache"),
+                })
         elif evento in CIERRAN:
             abiertas.pop(clave, None)
     return abiertas
@@ -863,18 +910,22 @@ def la_vuelta(
     objetivos=None,
     pedir=None,
     refrescar: bool = True,
+    zona=None,
 ) -> dict:
     """
     Lee JP (como mucho una peticion), compara con la foto, apunta en el
     libro y devuelve el bloque `status["adelanto_jp"]`. No mira el
     interruptor (eso lo hace quien la llama). Nunca lanza.
+
+    `zona`: la del sello sin zona de la foto; sin ella, la local del
+    proceso (en el job, Madrid). Ver `biwenger_de_la_foto`.
     """
 
     try:
         return _la_vuelta_del_adelanto(
             snapshot, ahora=ahora, libro=libro, estado=estado, cache_jp=cache_jp,
             cache_biwenger=cache_biwenger, orden=orden, objetivos=objetivos,
-            pedir=pedir, refrescar=refrescar,
+            pedir=pedir, refrescar=refrescar, zona=zona,
         )
     except Exception as error:                      # noqa: BLE001
         return {
@@ -885,7 +936,7 @@ def la_vuelta(
 
 
 def _la_vuelta_del_adelanto(snapshot, *, ahora, libro, estado, cache_jp, cache_biwenger,
-                            orden, objetivos, pedir, refrescar) -> dict:
+                            orden, objetivos, pedir, refrescar, zona=None) -> dict:
     sin_mirar = []
     ahora = _fecha(ahora) or datetime.now(timezone.utc)
 
@@ -919,10 +970,20 @@ def _la_vuelta_del_adelanto(snapshot, *, ahora, libro, estado, cache_jp, cache_b
         objetivos_ids = []
     ambitos = los_ambitos(snapshot, objetivos_ids)
 
-    biwenger_de, de_la_cache = biwenger_de_la_foto(snapshot, cache_biwenger)
+    biwenger_de, de_la_cache = biwenger_de_la_foto(snapshot, cache_biwenger, zona=zona)
     if biwenger_de is None:
         biwenger_de = ahora
         sin_mirar.append("La foto no dice su hora: el dato de Biwenger se toma como de ahora.")
+    elif biwenger_de > ahora:
+        # Un dato de Biwenger no puede ser posterior a la vuelta que lo
+        # mira: la hora de la foto esta mal leida (un proceso sin el TZ del
+        # colector). Se toma la de la vuelta, que acorta las horas por
+        # delante y nunca las alarga.
+        sin_mirar.append(
+            f"La hora del dato de Biwenger ({_iso(biwenger_de)}) es posterior a la "
+            f"vuelta ({_iso(ahora)}): se toma la de la vuelta."
+        )
+        biwenger_de = ahora
 
     lineas, error_libro = leer_el_libro(libro)
     if error_libro:
@@ -942,6 +1003,7 @@ def _la_vuelta_del_adelanto(snapshot, *, ahora, libro, estado, cache_jp, cache_b
         jp_leido_en=jp.get("leido_en"),
         jp_valido=jp_valido,
         biwenger_de=biwenger_de,
+        biwenger_de_la_cache=bool(de_la_cache),
     )
 
     error = _apuntar_el_adelanto(resultado["eventos"], libro)

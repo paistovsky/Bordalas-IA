@@ -35,7 +35,11 @@ LAS REGLAS DE LA LECTURA
     - Como mucho UNA peticion por vuelta: entre dos peticiones pasan al
       menos `MINUTOS_ENTRE_PETICIONES`, haya salido bien o mal (la hora del
       intento se apunta en la cache). La vuelta es cada hora.
-    - Tiempo corto: 4 s para conectar, 10 s sin bytes y 20 s en total.
+    - Tiempo corto: 4 s para conectar, 10 s sin bytes y 20 s en total. Los
+      20 s son un tope DE RELOJ para la vuelta (revision del 05/12): la
+      descarga va en un hilo aparte y la vuelta deja de esperarla a los
+      20 s, este donde este (resolviendo el nombre, conectando o con una
+      pagina que gotea). Ver `_pedir`.
     - La cache (`data/intelligence/jp_mercado.json`) guarda la lectura
       buena con su hora (`leido_en`) y el ultimo intento (`pedido_en`,
       `error`). Si la red falla, se sigue con la ultima buena y se dice.
@@ -64,6 +68,7 @@ from __future__ import annotations
 
 import json
 import re
+import threading
 import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -242,20 +247,87 @@ def extraer(html) -> dict:
 # LA PETICION
 # ============================================================
 
-def _pedir(url: str) -> str:
+def _pedir(url: str, segundos: float = SEGUNDOS_EN_TOTAL) -> str:
     """
     Una peticion GET, corta y con tope de tamaño. Lanza si algo va mal
     (lo recoge `leer_el_mercado`, que no lanza).
+
+    EL TOPE DE RELOJ ES DE VERDAD (revision del 05/12)
+
+        Antes se leia con `iter_content(65536)`, que no devuelve nada
+        hasta llenar los 64 KB, y el reloj solo se miraba entre trozo y
+        trozo: una pagina que gotea sin pasar nunca 10 s callada (el
+        tiempo de espera de `requests` es ENTRE bytes) alargaba la
+        descarga sin tope (medido con un servidor local: a 2.000 B/s,
+        33 s; a 600 B/s, 109 s). Y el paso del job que monta el panel no
+        tiene `timeout-minutes`: detras van el cierre de la jornada, el
+        parte y la rotacion.
+
+        Ahora:
+          - la descarga (`_descargar`) va en un hilo aparte, y la vuelta
+            la espera como mucho `segundos` (20). Pasado eso lanza
+            `TimeoutError` y sigue, este el hilo donde este: resolviendo
+            el nombre (que no tiene tiempo de espera), conectando o
+            leyendo. Es un hilo «daemon»: no retiene el proceso al salir.
+          - dentro del hilo, el patron de `_bajar` (el informe de la
+            mañana): `raw.read1`, que devuelve lo que haya llegado sin esperar a
+            llenar el trozo, y el reloj mirado tras cada trozo; asi el hilo
+            tambien se rinde por su cuenta poco despues del tope (como
+            mucho una espera del socket, que nunca pasa de
+            `SEGUNDOS_SIN_BYTES`; la resolucion del nombre, que no tiene
+            espera, queda fuera) y no se queda bajando.
+
+        Medido con el mismo servidor local que gotea: la vuelta se rinde a
+        los 20,0 s a 2.000 B/s y a 600 B/s; el hilo solo, a los 20,1 s.
+    """
+
+    limite = time.monotonic() + max(0.0, float(segundos))
+    resultado: dict = {}
+
+    def _la_descarga_del_mercado_de_jp():
+        try:
+            resultado["html"] = _descargar(url, limite)
+        except Exception as fallo:                  # noqa: BLE001
+            resultado["fallo"] = fallo
+        except BaseException as fallo:              # noqa: BLE001
+            # Que la vuelta lo recoja como un fallo mas (nunca lanza).
+            resultado["fallo"] = RuntimeError(f"{type(fallo).__name__}: {fallo}")
+
+    hilo = threading.Thread(
+        target=_la_descarga_del_mercado_de_jp, name="jp-mercado", daemon=True
+    )
+    hilo.start()
+    hilo.join(max(0.0, limite - time.monotonic()))
+
+    if hilo.is_alive():
+        raise TimeoutError(f"la descarga pasa de {segundos} s (tope de reloj)")
+    if "fallo" in resultado:
+        raise resultado["fallo"]
+    return resultado["html"]
+
+
+def _descargar(url: str, limite: float, reloj=time.monotonic) -> str:
+    """
+    La descarga misma, con tope de tamaño y de RELOJ: `limite` en
+    `reloj()` (por defecto `time.monotonic`). Pasado el limite lanza
+    `TimeoutError`. Lanza si algo va mal. `reloj` se pasa en las pruebas.
     """
 
     import requests
 
-    arranque = time.monotonic()
+    def _queda() -> float:
+        queda = limite - reloj()
+        if queda <= 0:
+            raise TimeoutError(f"la descarga pasa de {SEGUNDOS_EN_TOTAL} s")
+        return queda
+
+    # Ninguna espera del socket pasa de lo que queda de reloj.
+    espera = max(0.5, min(SEGUNDOS_SIN_BYTES, _queda()))
 
     with requests.get(
         url,
         headers=CABECERAS,
-        timeout=(SEGUNDOS_CONECTAR, SEGUNDOS_SIN_BYTES),
+        timeout=(min(SEGUNDOS_CONECTAR, espera), espera),
         stream=True,
     ) as respuesta:
         if respuesta.status_code != 200:
@@ -265,17 +337,28 @@ def _pedir(url: str) -> str:
         if not (host == "jornadaperfecta.com" or host.endswith(".jornadaperfecta.com")):
             raise RuntimeError(f"redirigido fuera de JP ({host or '?'})")
 
+        crudo = getattr(respuesta, "raw", None)
+        if hasattr(crudo, "read1"):
+            def _trozos():
+                while True:
+                    trozo = crudo.read1(65536, decode_content=True)
+                    if not trozo:
+                        return
+                    yield trozo
+            fuente = _trozos()
+        else:                                       # urllib3 sin read1
+            fuente = respuesta.iter_content(chunk_size=8192)
+
         trozos = []
         total = 0
-        for trozo in respuesta.iter_content(chunk_size=65536):
+        for trozo in fuente:
             if not trozo:
                 continue
             total += len(trozo)
             if total > TOPE_BYTES:
                 raise RuntimeError(f"la pagina pasa de {TOPE_BYTES} bytes")
-            if time.monotonic() - arranque > SEGUNDOS_EN_TOTAL:
-                raise RuntimeError(f"la descarga pasa de {SEGUNDOS_EN_TOTAL} s")
             trozos.append(trozo)
+            _queda()
 
     return b"".join(trozos).decode("utf-8", errors="replace")
 

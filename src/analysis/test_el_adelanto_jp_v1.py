@@ -6,21 +6,26 @@ QUE SE COMPRUEBA
     1. El lector (`src/intelligence/jornada_perfecta_mercado.py`) con un
        trozo del HTML de verdad de https://www.jornadaperfecta.com/mercado/,
        descargado una vez el sab 05/12/2026 a las 11:02 (UTC) y recortado a
-       ocho filas de `marketCaching`, copiadas tal cual (con sus \\u00e9):
-       Galilea, Boye, Hinojo, Guevara, Camello, Roberto Fernandez, Moscardo y
-       Zabiri. Sin datos de ninguna persona que no sea un futbolista.
+       ocho filas de `marketCaching`, copiadas y decodificadas: leidas como
+       JSON son iguales a las de la pagina, pero cinco no son los mismos
+       bytes (alli las tildes van escritas «\\u00e9»; aqui, «é»): Galilea, Boye,
+       Hinojo, Guevara, Camello, Roberto Fernandez, Moscardo y Zabiri. Sin
+       datos de ninguna persona que no sea un futbolista.
     2. Como mucho una peticion por vuelta, salga bien o mal; la cache con su
        hora; y la peticion misma (codigo, redireccion fuera de JP, tope de
-       tamaño) con un `requests.get` falso: NINGUNA prueba sale a la red.
-    3. La comparacion con la foto del 05/12 (Biwenger a las 08:12 UTC): Boye
-       «doubt» en JP y «ok» en Biwenger (URGENTE, es nuestro), Roberto con
-       «Golpe en la rodilla» (AVISO), y nada en los que coinciden (Zabiri
-       apercibido en los dos, Juan Iglesias...). Y los casos fabricados:
-       la sancion que Biwenger aun no pone, el alta de JP, el ambito.
+       tamaño, tope de RELOJ con una pagina que gotea y con una peticion que
+       no vuelve) con un `requests.get` falso: NINGUNA prueba sale a la red.
+    3. La comparacion con la foto del 05/12 (su sello, sin zona, es hora de
+       Madrid: Biwenger a las 08:12 de Madrid, 07:12 UTC): Boye «doubt» en
+       JP y «ok» en Biwenger (URGENTE, es nuestro), Roberto con «Golpe en la
+       rodilla» (AVISO), y nada en los que coinciden (Zabiri apercibido en
+       los dos, Juan Iglesias...). Y los casos fabricados: la sancion que
+       Biwenger aun no pone, el alta de JP, el ambito.
     4. El libro: abre, cambia, alcanza (con las horas por delante, minimo y
-       maximo, y la hora de Biwenger sacada de la cache del reset), JP lo
+       maximo, y la hora de Biwenger sacada de la cache del reset o de la
+       foto leida como hora de Madrid, y de cual de las dos salio), JP lo
        retira, caduca; las abiertas se rehacen del libro si se pierde su
-       fichero; una lectura de JP vieja no abre nada.
+       fichero; una lectura de JP vieja no abre ni cierra nada.
     5. Nunca lanza, con cualquier basura.
     6. El interruptor: apagado, `dashboard_state` no añade nada ni llama a
        nadie; encendido, publica `adelanto_jp`. Su frase de QUE_HACE, el
@@ -28,7 +33,9 @@ QUE SE COMPRUEBA
        clasificadas, el registro en la verja y que ningun motor (once,
        compras, ventas) lo lee.
 
-    No lee `data/`, no sale a la red y no mira el reloj: la hora se pasa.
+    No lee `data/`, no sale a la red y no mira el reloj: la hora se pasa (y
+    la zona del sello de la foto, Madrid, tambien; una prueba cambia la del
+    proceso con `TZ` y la deja como estaba).
 """
 
 from __future__ import annotations
@@ -38,6 +45,8 @@ import json
 import os
 import sys
 import tempfile
+import threading
+import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -83,9 +92,20 @@ def _pagina(filas: str = FILAS_0512, sincronizacion: str = "11:59") -> str:
 
 PAGINA_0512 = _pagina()
 
-# La hora de la descarga y la de la foto de Biwenger de ese dia.
+# La hora de la descarga y la de la foto de Biwenger de ese dia. El sello
+# de la foto lo escribe `league_collector` con `datetime.now().isoformat()`,
+# SIN ZONA, en un job con `TZ: Europe/Madrid`: son las 08:12 de MADRID, las
+# 07:12 UTC (el status.json de esa vuelta: `snapshot_20261205_081215` con
+# `cycle.timestamp` 2026-12-05T07:12:35+00:00).
 DESCARGA = datetime(2026, 12, 5, 11, 2, tzinfo=timezone.utc)
 FOTO_0512 = "2026-12-05T08:12:43"
+FOTO_0512_UTC = "2026-12-05T07:12:43+00:00"
+
+# La zona del sello de la foto, fija en las pruebas (la verja no puede
+# depender del TZ de la maquina que la corre).
+MADRID = A.MADRID
+
+PUEDE_CAMBIAR_LA_ZONA = hasattr(time, "tzset")
 
 BOYE, ROBERTO, YAMAL, IGLESIAS = 12494, 35678, 26271, 23840
 GALILEA, HINOJO, GUEVARA, CAMELLO, MOSCARDO, ZABIRI = 4070, 14466, 17369, 17756, 42412, 42610
@@ -100,7 +120,8 @@ def _jugador(pid, nombre, status="ok", info=None):
 
 def _foto(estados: dict | None = None, *, my_team=(BOYE, ROBERTO, YAMAL, IGLESIAS),
           mercado=(GUEVARA, MOSCARDO, CAMELLO), timestamp=FOTO_0512) -> dict:
-    """La foto del 05/12 08:12 UTC: el estado de Biwenger de nuestros cuatro
+    """La foto del 05/12 08:12 de Madrid (07:12 UTC; el `timestamp`, sin
+    zona, como lo escribe el colector): el estado de Biwenger de nuestros cuatro
     (Boye y Roberto ok, Yamal lesionado, Juan Iglesias apercibido, como en
     el status.json de esa vuelta). Los del mercado y los demas estados son
     FABRICADOS para los casos."""
@@ -155,6 +176,28 @@ class _Entorno:
         return False
 
 
+class _ZonaDelProceso:
+    """Pone `TZ` y llama a `time.tzset()`; al salir, deja la de antes (como
+    en test_el_once_se_apunta_despues_v1)."""
+
+    def __init__(self, zona):
+        self.zona = zona
+
+    def __enter__(self):
+        self.antes = os.environ.get("TZ")
+        os.environ["TZ"] = self.zona
+        time.tzset()
+        return self
+
+    def __exit__(self, *exc):
+        if self.antes is None:
+            os.environ.pop("TZ", None)
+        else:
+            os.environ["TZ"] = self.antes
+        time.tzset()
+        return False
+
+
 class _Red:
     """Un `pedir` falso: cuenta las peticiones y devuelve lo que se le diga
     (o lanza)."""
@@ -192,6 +235,9 @@ class _Carpeta:
         self.objetivos = self.d / "los_objetivos.json"
 
     def una_vuelta_del_adelanto(self, foto, ahora, red, **mas):
+        # El sello de la foto, como hora de Madrid (la del job), salvo que
+        # la prueba pida otra cosa (`zona=None`: la local del proceso).
+        mas.setdefault("zona", MADRID)
         return A.la_vuelta(
             foto, ahora=ahora, libro=self.libro, estado=self.estado, cache_jp=self.cache_jp,
             cache_biwenger=self.cache_biwenger, orden=self.orden, objetivos=self.objetivos,
@@ -363,8 +409,48 @@ class _Respuesta:
         return False
 
     def iter_content(self, chunk_size=1):
+        self.chunk_size = chunk_size
         for i in range(0, len(self.cuerpo), self.trozo):
             yield self.cuerpo[i:i + self.trozo]
+
+
+class _Reloj:
+    """Un `time.monotonic` falso: solo avanza cuando se le dice."""
+
+    def __init__(self, t=1000.0):
+        self.t = t
+
+    def __call__(self):
+        return self.t
+
+
+class _Goteo:
+    """El `raw` de una respuesta que gotea: cada `read1` trae pocos bytes y
+    se lleva `segundos` del reloj falso (nunca 10 s callada, asi que el
+    tiempo de espera de `requests`, que es ENTRE bytes, no salta nunca).
+    No se acaba: solo la para el tope de reloj."""
+
+    def __init__(self, reloj, segundos=3.0, bytes_por_trozo=600):
+        self.reloj = reloj
+        self.segundos = segundos
+        self.bytes_por_trozo = bytes_por_trozo
+        self.lecturas = 0
+        self.decode_content = None
+
+    def read1(self, amt=None, decode_content=None):
+        self.lecturas += 1
+        self.decode_content = decode_content
+        self.reloj.t += self.segundos
+        return b"x" * min(self.bytes_por_trozo, amt or self.bytes_por_trozo)
+
+
+class _RespuestaQueGotea(_Respuesta):
+    def __init__(self, raw):
+        super().__init__()
+        self.raw = raw
+
+    def iter_content(self, chunk_size=1):
+        raise AssertionError("con `raw.read1` no se usa iter_content (espera a llenar el trozo)")
 
 
 def test_la_peticion_sin_red():
@@ -383,13 +469,16 @@ def test_la_peticion_sin_red():
         return get
 
     try:
-        requests.get = falso(_Respuesta(cuerpo=PAGINA_0512.encode("utf-8")))
+        respuesta = _Respuesta(cuerpo=PAGINA_0512.encode("utf-8"))
+        requests.get = falso(respuesta)
         assert M._pedir(M.URL) == PAGINA_0512
         url, kwargs = vistas[-1]
         assert url == M.URL and kwargs["stream"] is True
         assert kwargs["timeout"] == (M.SEGUNDOS_CONECTAR, M.SEGUNDOS_SIN_BYTES)
         assert kwargs["timeout"][0] <= 5 and kwargs["timeout"][1] <= 10
         assert kwargs["headers"]["User-Agent"] == "Mozilla/5.0"
+        # Sin `raw.read1`, trozos pequeños (no 64 KB, que esperan a llenarse).
+        assert respuesta.chunk_size == 8192
 
         for respuesta, trozo in (
             (_Respuesta(codigo=403), "HTTP 403"),
@@ -413,6 +502,128 @@ def test_la_peticion_sin_red():
         requests.get = original
 
 
+def test_una_pagina_que_gotea_se_corta_a_los_20_s():
+    """Revision del 05/12: con `iter_content(65536)` el reloj solo se miraba
+    al llenar 64 KB, y una pagina que gotea (nunca 10 s callada) alargaba la
+    descarga sin tope (medido: 33 s a 2.000 B/s, 109 s a 600 B/s). Ahora se
+    lee con `raw.read1` (lo que haya llegado) y el reloj se mira tras cada
+    trozo."""
+
+    import requests
+
+    original = requests.get
+    vistas = []
+    reloj = _Reloj()
+    goteo = _Goteo(reloj, segundos=3.0)
+
+    def get(url, **kwargs):
+        vistas.append(kwargs)
+        return _RespuestaQueGotea(goteo)
+
+    try:
+        requests.get = get
+        limite = reloj() + M.SEGUNDOS_EN_TOTAL
+        try:
+            M._descargar(M.URL, limite, reloj=reloj)
+        except TimeoutError as error:
+            assert f"{M.SEGUNDOS_EN_TOTAL} s" in str(error), error
+        else:
+            raise AssertionError("una pagina que gotea tenia que cortarse")
+        # 3 s por trozo: el 7.º pasa de los 20 s y ahi se corta, no al
+        # llenar 64 KB (que a 600 B por trozo serian 110 trozos, 330 s).
+        assert goteo.lecturas == 7, goteo.lecturas
+        assert reloj() - (limite - M.SEGUNDOS_EN_TOTAL) == 21.0
+        assert goteo.decode_content is True
+        # Ninguna espera del socket pasa de lo que queda de reloj.
+        assert vistas[-1]["timeout"] == (M.SEGUNDOS_CONECTAR, M.SEGUNDOS_SIN_BYTES)
+
+        # Con poco reloj por delante, las esperas del socket se acortan.
+        reloj.t = 5000.0
+        goteo.lecturas = 0
+        try:
+            M._descargar(M.URL, reloj() + 6.0, reloj=reloj)
+        except TimeoutError:
+            pass
+        assert vistas[-1]["timeout"] == (M.SEGUNDOS_CONECTAR, 6.0), vistas[-1]
+        assert goteo.lecturas == 2
+
+        # Y sin reloj, ni se pide.
+        antes = len(vistas)
+        try:
+            M._descargar(M.URL, reloj() - 1, reloj=reloj)
+        except TimeoutError:
+            pass
+        else:
+            raise AssertionError("sin reloj tenia que cortarse")
+        assert len(vistas) == antes
+    finally:
+        requests.get = original
+
+
+def test_la_vuelta_no_espera_a_jp_mas_del_tope():
+    """El tope es de RELOJ para la vuelta: si la peticion no vuelve
+    (resolviendo el nombre, conectando o leyendo), `_pedir` deja de
+    esperarla a los `segundos` y lanza `TimeoutError`, que `leer_el_mercado`
+    recoge como un fallo mas. Aqui el `requests.get` falso se queda colgado
+    hasta que la prueba lo suelta."""
+
+    import requests
+
+    original = requests.get
+    suelta = threading.Event()
+    entro = threading.Event()
+
+    def colgado(url, **kwargs):
+        entro.set()
+        suelta.wait(30)
+        raise RuntimeError("soltado por la prueba")
+
+    def colgados():
+        return [h for h in threading.enumerate() if h.name == "jp-mercado" and h.is_alive()]
+
+    try:
+        requests.get = colgado
+        try:
+            M._pedir(M.URL, segundos=0.3)
+        except TimeoutError as error:
+            assert "tope de reloj" in str(error), error
+        else:
+            raise AssertionError("tenia que cortarse por reloj")
+        # `_pedir` volvio con la peticion aun colgada (la prueba no la ha
+        # soltado): no espero a que acabase. Sin el tope, habria esperado
+        # los 30 s del `wait` y fallado con «soltado por la prueba».
+        assert entro.is_set() and not suelta.is_set()
+        assert colgados() and all(h.daemon for h in colgados())
+
+        # Por `leer_el_mercado`: no lanza, y queda como el intento de la
+        # vuelta (no se reintenta hasta dentro de 30 min).
+        with tempfile.TemporaryDirectory() as d:
+            ruta = Path(d) / "jp.json"
+            original_pedir = M._pedir
+            try:
+                M._pedir = lambda url: original_pedir(url, segundos=0.3)
+                salida = M.leer_el_mercado(ahora=DESCARGA, ruta=ruta)
+            finally:
+                M._pedir = original_pedir
+            assert not salida["ok"] and salida["pidio"]
+            assert "TimeoutError" in salida["error"], salida["error"]
+            assert json.loads(ruta.read_text(encoding="utf-8"))["pedido_en"] == \
+                "2026-12-05T11:02:00+00:00"
+
+        # Un fallo dentro del hilo llega tal cual a quien llama.
+        suelta.set()
+        requests.get = lambda url, **kwargs: _Respuesta(codigo=404)
+        try:
+            M._pedir(M.URL, segundos=5)
+        except RuntimeError as error:
+            assert "HTTP 404" in str(error)
+        else:
+            raise AssertionError("tenia que fallar con el 404")
+    finally:
+        suelta.set()
+        requests.get = original
+
+
 # ============================================================
 # 3. LA COMPARACION CON LA FOTO DEL 05/12
 # ============================================================
@@ -424,8 +635,9 @@ def test_el_0512_boye_urgente_y_roberto_aviso():
 
         assert parte["ok"] and parte["jp"]["valido"] and parte["jp"]["fuente"] == "red"
         assert parte["jp"]["n"] == 8 and parte["jp"]["proxima_sincronizacion"] == "11:59"
-        # La foto se pidio fresca (no hay cache del reset): su hora.
-        assert parte["biwenger"] == {"de": "2026-12-05T08:12:43+00:00", "de_la_cache": False}
+        # La foto se pidio fresca (no hay cache del reset): su hora, que es
+        # la de Madrid de su sello (08:12), o sea las 07:12 UTC.
+        assert parte["biwenger"] == {"de": FOTO_0512_UTC, "de_la_cache": False}
         assert parte["vigilados"] == {"nuestro": 4, "objetivo": 1, "mercado": 3}
 
         por_id = {x["jugador_id"]: x for x in parte["divergencias"]}
@@ -455,7 +667,9 @@ def test_el_0512_boye_urgente_y_roberto_aviso():
         assert [(l["evento"], l["jugador_id"]) for l in lineas] == [
             ("abre", BOYE), ("abre", ROBERTO), ("abre", MOSCARDO)]
         assert lineas[0]["jp_leido_en"] == "2026-12-05T11:02:00+00:00"
-        assert lineas[0]["biwenger_de"] == "2026-12-05T08:12:43+00:00"
+        assert lineas[0]["biwenger_de"] == FOTO_0512_UTC
+        # Cada linea dice de donde salio la hora de Biwenger: de la foto.
+        assert all(l["biwenger_de_la_cache"] is False for l in lineas)
         assert lineas[0]["hora_madrid"] == "05/12 12:02"
         assert {"jugador_id", "nombre", "estado_jp", "estado_biwenger", "desc_jp", "cuando"} <= set(
             lineas[0])
@@ -505,9 +719,9 @@ def test_biwenger_alcanza_y_jp_rectifica():
         c = _la_carpeta(d)
         c.una_vuelta_del_adelanto(_foto(), DESCARGA, _Red())
 
-        # 13:02 UTC: Biwenger ya pone a Boye en duda (foto de las 13:00);
-        # JP retira el golpe de Roberto; Moscardo pasa de «Lesion de rodilla»
-        # a otra nota.
+        # 13:02 UTC: Biwenger ya pone a Boye en duda (foto de las 14:00 de
+        # Madrid, 13:00 UTC); JP retira el golpe de Roberto; Moscardo pasa
+        # de «Lesion de rodilla» a otra nota.
         filas = json.loads(FILAS_0512)
         for f in filas:
             if f["remote_player"] == str(ROBERTO):
@@ -515,7 +729,7 @@ def test_biwenger_alcanza_y_jp_rectifica():
             if f["remote_player"] == str(MOSCARDO):
                 f["desc"] = "rotura del ligamento"
         ahora = DESCARGA + timedelta(hours=2)
-        foto = _foto({BOYE: "doubt"}, timestamp="2026-12-05T13:00:00")
+        foto = _foto({BOYE: "doubt"}, timestamp="2026-12-05T14:00:00")
         parte = c.una_vuelta_del_adelanto(foto, ahora, _Red(pagina=_pagina(json.dumps(filas))))
 
         nuevas = c.lineas()[3:]
@@ -524,9 +738,12 @@ def test_biwenger_alcanza_y_jp_rectifica():
         alcanza = nuevas[0]
         assert alcanza["estado_biwenger"] == "doubt" and alcanza["desde"] == "2026-12-05T11:02:00+00:00"
         assert alcanza["jp_desde"] == "2026-12-05T11:02:00+00:00"
-        # Biwenger seguia en ok a las 08:12 (antes de que viesemos a JP): el
-        # minimo es 0; a las 13:00 ya lo decia: como mucho 1,97 h.
-        assert alcanza["biwenger_sin_cambiar_hasta"] == "2026-12-05T08:12:43+00:00"
+        # Biwenger seguia en ok a las 07:12 UTC (antes de que viesemos a
+        # JP): el minimo es 0; a las 13:00 UTC ya lo decia: como mucho 1,97 h.
+        assert alcanza["biwenger_sin_cambiar_hasta"] == FOTO_0512_UTC
+        assert alcanza["biwenger_de"] == "2026-12-05T13:00:00+00:00"
+        assert alcanza["biwenger_de_la_cache"] is False
+        assert alcanza["biwenger_sin_cambiar_hasta_de_la_cache"] is False
         assert alcanza["horas_por_delante_minimo"] == 0.0
         assert alcanza["horas_por_delante_maximo"] == 1.97
         assert nuevas[1]["estado_jp"] == "check" and nuevas[1]["horas_abierta"] == 2.0
@@ -552,33 +769,109 @@ def test_la_hora_de_biwenger_sale_de_la_cache_del_reset():
             "guardado_en": int(reset.timestamp()), "valor": foto["catalog"]}}), encoding="utf-8")
         parte = c.una_vuelta_del_adelanto(foto, DESCARGA, _Red())
         assert parte["biwenger"] == {"de": "2026-12-05T06:05:00+00:00", "de_la_cache": True}
+        # Y el libro apunta que esa hora es la de la cache.
+        assert {l["biwenger_de_la_cache"] for l in c.lineas()} == {True}
 
         # Un catalogo pedido fresco pero IGUAL al de la cache no se distingue
         # de la cache: se le da la hora de la cache, que es lo prudente (el
         # minimo sale mas corto, nunca mas largo).
-        foto_igual = _foto(timestamp="2026-12-05T14:00:00")
-        assert A.biwenger_de_la_foto(foto_igual, c.cache_biwenger) == (reset, True)
+        foto_igual = _foto(timestamp="2026-12-05T15:00:00")
+        assert A.biwenger_de_la_foto(foto_igual, c.cache_biwenger, zona=MADRID) == (reset, True)
 
         # Vueltas con Biwenger fresco (otro catalogo: cambio un precio) y aun
-        # en ok hasta las 16:00; a las 18:00 ya en duda.
-        foto_16 = _foto(timestamp="2026-12-05T16:00:00")
+        # en ok hasta las 16:00 UTC (17:00 de Madrid en el sello); a las
+        # 18:00 UTC ya en duda.
+        foto_16 = _foto(timestamp="2026-12-05T17:00:00")
         foto_16["catalog"]["data"]["players"][str(GALILEA)]["price"] = 390000
         c.una_vuelta_del_adelanto(foto_16, datetime(2026, 12, 5, 16, 2, tzinfo=timezone.utc), _Red())
-        # A las 17:00 vuelve el catalogo de la cache (06:05): la ultima hora
-        # en ok no se va hacia atras.
-        foto_17 = _foto(timestamp="2026-12-05T17:00:00")
+        # A las 17:00 UTC vuelve el catalogo de la cache (06:05): la ultima
+        # hora en ok no se va hacia atras.
+        foto_17 = _foto(timestamp="2026-12-05T18:00:00")
         c.una_vuelta_del_adelanto(foto_17, datetime(2026, 12, 5, 17, 2, tzinfo=timezone.utc), _Red())
-        foto_18 = _foto({BOYE: "doubt"}, timestamp="2026-12-05T18:00:00")
+        foto_18 = _foto({BOYE: "doubt"}, timestamp="2026-12-05T19:00:00")
         c.una_vuelta_del_adelanto(foto_18, datetime(2026, 12, 5, 18, 2, tzinfo=timezone.utc), _Red())
         alcanza = [l for l in c.lineas() if l["evento"] == "alcanza"]
         assert len(alcanza) == 1 and alcanza[0]["jugador_id"] == BOYE
         assert alcanza[0]["biwenger_sin_cambiar_hasta"] == "2026-12-05T16:00:00+00:00"
         assert alcanza[0]["horas_por_delante_minimo"] == 4.97
         assert alcanza[0]["horas_por_delante_maximo"] == 6.97
+        # La hora de «alcanza» y la de «sin cambiar» son de fotos frescas.
+        assert alcanza[0]["biwenger_de"] == "2026-12-05T18:00:00+00:00"
+        assert alcanza[0]["biwenger_de_la_cache"] is False
+        assert alcanza[0]["biwenger_sin_cambiar_hasta_de_la_cache"] is False
 
-        # Un catalogo distinto del de la cache es de la hora de la foto.
-        assert A.biwenger_de_la_foto(_foto({BOYE: "doubt"}), c.cache_biwenger) == (
-            datetime(2026, 12, 5, 8, 12, 43, tzinfo=timezone.utc), False)
+        # Un catalogo distinto del de la cache es de la hora de la foto, que
+        # es la de Madrid de su sello.
+        assert A.biwenger_de_la_foto(_foto({BOYE: "doubt"}), c.cache_biwenger, zona=MADRID) == (
+            datetime(2026, 12, 5, 7, 12, 43, tzinfo=timezone.utc), False)
+
+
+def test_la_hora_de_la_foto_es_la_de_madrid():
+    """
+    Revision del 05/12. `league_collector` sella la foto con
+    `datetime.now().isoformat()`, SIN ZONA, y el job corre con
+    `TZ: Europe/Madrid`. Leido como UTC, el dato de Biwenger salia 1 h mas
+    tarde en invierno (2 en verano), y las horas por delante de «alcanza»,
+    lo que el libro existe para medir, salian infladas en eso.
+
+    El caso: JP dice «duda» de Boye a las 11:07 UTC. La foto de las 12:03 de
+    Madrid (11:03 UTC) lo tiene en ok; la de las 13:03 de Madrid (12:03 UTC),
+    en duda. Lo verdadero: minimo 0 (Biwenger seguia igual 4 min ANTES de
+    ver a JP) y maximo 0,93 h. Leido como UTC salian 0,93 y 1,93, y el «abre»
+    llevaba un dato de Biwenger (12:03) posterior a la vuelta (11:07).
+    """
+
+    jp_lo_dice = datetime(2026, 12, 5, 11, 7, tzinfo=timezone.utc)
+    foto_ok = "2026-12-05T12:03:00"
+    foto_duda = "2026-12-05T13:03:00"
+
+    def dos_vueltas(**mas):
+        with tempfile.TemporaryDirectory() as d:
+            c = _la_carpeta(d)
+            primera = c.una_vuelta_del_adelanto(_foto(timestamp=foto_ok), jp_lo_dice, _Red(), **mas)
+            c.una_vuelta_del_adelanto(_foto({BOYE: "doubt"}, timestamp=foto_duda),
+                                      jp_lo_dice + timedelta(hours=1), _Red(), **mas)
+            de_boye = [l for l in c.lineas() if l["jugador_id"] == BOYE]
+            return primera, de_boye
+
+    def lo_verdadero(primera, de_boye):
+        assert primera["biwenger"] == {"de": "2026-12-05T11:03:00+00:00", "de_la_cache": False}
+        assert not any("posterior a la vuelta" in s for s in primera["sin_mirar"])
+        abre, alcanza = de_boye
+        assert abre["evento"] == "abre" and alcanza["evento"] == "alcanza"
+        assert abre["biwenger_de"] == "2026-12-05T11:03:00+00:00" <= abre["cuando"]
+        assert alcanza["biwenger_sin_cambiar_hasta"] == "2026-12-05T11:03:00+00:00"
+        assert alcanza["biwenger_de"] == "2026-12-05T12:03:00+00:00"
+        assert alcanza["horas_por_delante_minimo"] == 0.0, alcanza
+        assert alcanza["horas_por_delante_maximo"] == 0.93, alcanza
+
+    # Con la zona fija (Madrid), como el resto de las pruebas.
+    lo_verdadero(*dos_vueltas())
+
+    # En verano son dos horas: la J9 (16/10, 18:09 de Madrid = 16:09 UTC).
+    assert A.biwenger_de_la_foto({"timestamp": "2026-10-16T18:09:23"}, Path("/nonexistent/x.json"),
+                                 zona=MADRID) == (datetime(2026, 10, 16, 16, 9, 23, tzinfo=timezone.utc),
+                                                  False)
+    # Un sello con zona se respeta tal cual.
+    assert A.biwenger_de_la_foto({"timestamp": "2026-12-05T11:03:00+00:00"}, Path("/nonexistent/x.json"),
+                                 zona=MADRID)[0] == datetime(2026, 12, 5, 11, 3, tzinfo=timezone.utc)
+
+    if PUEDE_CAMBIAR_LA_ZONA:
+        # Sin `zona`, la local del proceso: en el job, `TZ: Europe/Madrid`.
+        with _ZonaDelProceso("Europe/Madrid"):
+            lo_verdadero(*dos_vueltas(zona=None))
+
+        # Un proceso sin el TZ del colector (en UTC) leeria el sello 1 h
+        # tarde: un dato de Biwenger POSTERIOR a la vuelta no puede ser, asi
+        # que se toma la hora de la vuelta y se dice. Las horas salen mas
+        # cortas (1,0 h de maximo), nunca mas largas (1,93 h).
+        with _ZonaDelProceso("UTC"):
+            primera, de_boye = dos_vueltas(zona=None)
+        assert primera["biwenger"]["de"] == "2026-12-05T11:07:00+00:00"
+        assert any("posterior a la vuelta" in s for s in primera["sin_mirar"]), primera["sin_mirar"]
+        alcanza = de_boye[-1]
+        assert alcanza["horas_por_delante_minimo"] == 0.0
+        assert alcanza["horas_por_delante_maximo"] == 1.0
 
 
 def test_las_abiertas_se_rehacen_del_libro():
@@ -611,24 +904,55 @@ def test_las_abiertas_se_rehacen_del_libro():
     assert rehechas["1|jp_avisa"]["estado_jp"] == "injured"
     assert rehechas["1|jp_avisa"]["biwenger_sin_cambiar_hasta"] == "2026-12-01T12:00:00+00:00"
 
+    # Como en la vuelta, la ultima hora en que Biwenger seguia sin cambiar
+    # no va hacia atras (un «cambia» con el catalogo de la cache del reset,
+    # mas viejo), y se rehace de donde salio cada hora.
+    rehechas = A.rehacer_las_abiertas([
+        {"evento": "abre", "jugador_id": 1, "sentido": "jp_avisa", "cuando": "2026-12-01T10:00:00+00:00",
+         "biwenger_de": "2026-12-01T09:00:00+00:00", "biwenger_de_la_cache": False},
+        {"evento": "cambia", "jugador_id": 1, "sentido": "jp_avisa", "estado_jp": "doubt",
+         "biwenger_de": "2026-12-01T06:05:00+00:00", "biwenger_de_la_cache": True},
+    ])
+    assert rehechas["1|jp_avisa"]["estado_jp"] == "doubt"
+    assert rehechas["1|jp_avisa"]["biwenger_sin_cambiar_hasta"] == "2026-12-01T09:00:00+00:00"
+    assert rehechas["1|jp_avisa"]["biwenger_sin_cambiar_hasta_de_la_cache"] is False
+    assert rehechas["1|jp_avisa"]["biwenger_de_la_cache"] is False
+
 
 def test_jp_viejo_no_abre_y_biwenger_cierra_igual():
     with tempfile.TemporaryDirectory() as d:
         c = _la_carpeta(d)
         c.una_vuelta_del_adelanto(_foto(), DESCARGA, _Red())
 
-        # Siete horas sin poder leer JP: no se abre nada nuevo (Hinojo pasa a
-        # ser nuestro y JP lo tiene en duda), pero Biwenger si cierra a Boye.
+        # Una hora despues queda en la cache una lectura buena de JP en la
+        # que Roberto YA sale «check/Disponible» (la vuelta que la bajo no
+        # llego a comparar: se cayo despues de leer). Con ella, valida,
+        # Roberto se daria por rectificado.
+        filas = json.loads(FILAS_0512)
+        for f in filas:
+            if f["remote_player"] == str(ROBERTO):
+                f.update({"status": "check", "desc": "Disponible"})
+        buena = M.leer_el_mercado(ahora=DESCARGA + timedelta(hours=1), ruta=c.cache_jp,
+                                  pedir=_Red(pagina=_pagina(json.dumps(filas))))
+        assert buena["ok"] and buena["jugadores"][ROBERTO]["estado"] == "check"
+
+        # Siete horas despues de esa lectura, la red falla: JP es viejo. No
+        # se abre nada nuevo (Hinojo pasa a ser nuestro y JP lo tiene en
+        # duda), pero Biwenger si cierra a Boye.
         rota = _Red(falla=RuntimeError("HTTP 403"))
-        ahora = DESCARGA + timedelta(hours=7)
+        ahora = DESCARGA + timedelta(hours=8)
         foto = _foto({BOYE: "doubt", HINOJO: "ok"}, my_team=(BOYE, ROBERTO, HINOJO),
-                     timestamp="2026-12-05T18:00:00")
+                     timestamp="2026-12-05T20:00:00")
         parte = c.una_vuelta_del_adelanto(foto, ahora, rota)
         assert not parte["jp"]["valido"] and parte["jp"]["edad_horas"] == 7.0
+        assert rota.veces == 1
         assert any("no abre ni cierra" in s for s in parte["sin_mirar"])
         assert any("HTTP 403" in s for s in parte["sin_mirar"])
         assert [(l["evento"], l["jugador_id"]) for l in c.lineas()[3:]] == [("alcanza", BOYE)]
-        # Y Roberto no se da por rectificado con un JP viejo.
+        # Y Roberto no se da por rectificado con un JP viejo, aunque ese JP
+        # viejo ya lo de por disponible: ninguna linea jp_rectifica, y sigue
+        # abierto.
+        assert not [l for l in c.lineas() if l["evento"] == "jp_rectifica"]
         assert ROBERTO in {x["jugador_id"] for x in parte["divergencias"]}
 
 
