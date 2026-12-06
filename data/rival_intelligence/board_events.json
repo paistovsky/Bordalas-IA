@@ -278377,5 +278377,24 @@
         "amount": 1349900
       }
     ]
+  },
+  {
+    "event_id": "63229cbe9de953dfc139ee49",
+    "date": 1796595148,
+    "type": "playerMovements",
+    "fixed": false,
+    "title": "",
+    "author": null,
+    "content": [
+      {
+        "type": "leave",
+        "player": 41388,
+        "from": {
+          "id": 75,
+          "name": "Elche",
+          "slug": "elche"
+        }
+      }
+    ]
   }
 ]
