@@ -276270,5 +276270,42 @@
         "reason": "dailyStreak"
       }
     ]
+  },
+  {
+    "event_id": "618ef9215eab3b79c94c0c72",
+    "date": 1796537160,
+    "type": "market",
+    "fixed": false,
+    "title": "",
+    "author": null,
+    "content": [
+      {
+        "player": 29184,
+        "to": {
+          "id": 14156489,
+          "name": "Luismi_Haz",
+          "icon": "icons/11.png"
+        },
+        "amount": 9561000,
+        "bids": [
+          {
+            "user": {
+              "id": 14176382,
+              "name": "Manzagool"
+            },
+            "amount": 9235000
+          }
+        ]
+      },
+      {
+        "player": 30510,
+        "to": {
+          "id": 14175949,
+          "name": "Pepe Bordalás",
+          "icon": "i/u/14175949.png"
+        },
+        "amount": 1349900
+      }
+    ]
   }
 ]
