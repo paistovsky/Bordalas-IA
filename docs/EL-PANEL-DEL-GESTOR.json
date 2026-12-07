@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-07T09:12+01:00",
+   "tipo": "mercado",
+   "titulo": "Puja por David Soria (portero)",
+   "texto": "David Soria (Getafe) salió hoy en el mercado del Computer y cumple el criterio del portero: 5,75 puntos de media en sus últimos 4, 5,47 en la temporada y 95 % en FF, frente a 3,87 de Remiro. Pujamos 4.499.900 (+6,1 %); se resuelve mañana a las 07:00 y, si llega, se vende a Remiro (suelo 2,35 M). He cancelado la puja de la ronda por Otorbi (1,88 M) para que la caja aguante: el miércoles queda en +0,3 M aunque Remiro no se venda. Logan Costa: lo ganó Pollo."
+  },
+  {
    "fecha": "2026-12-06T23:44+01:00",
    "tipo": "once",
    "titulo": "Sevilla-Málaga del lunes",
