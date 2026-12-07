@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-07T12:11+01:00",
+   "tipo": "hecho",
+   "titulo": "Encendida la veda del aplazado",
+   "texto": "Desde esta noche, cuando acabe la J15, y hasta el miércoles hacia las 23:00, Pepe no cambia el once. Así se respeta el de la J8, en el que Unai López aún puede puntuar en el Rayo-Athletic. El jueves se guarda el de la J16. No toques el once a mano hasta el miércoles a las 23:00."
+  },
+  {
    "fecha": "2026-12-07T10:40+01:00",
    "tipo": "once",
    "titulo": "Dani y Ramón, convocados",
