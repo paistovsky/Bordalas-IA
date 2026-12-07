@@ -87,6 +87,19 @@ Rehacer el núcleo POR ETAPAS, sin parar la vuelta horaria:
   las 07:00 con la ronda en juego si deja la caja por debajo de 1 M; el
   mié 09/12 19:59 (fase de la J8) saldo - pujas ≥ 0.
 - Si no sale un fichaje que cumpla el criterio, no se ficha.
+- H2, 07/12: David Soria (POR Getafe, 5,75 en los ultimos 4, 5,47 en la
+  temporada, FF 95 %) salio en el Computer: puja 4.499.900 (+6,1 %), se
+  resuelve el mar 08/12 07:00; si llega, se vende a Remiro (suelo
+  2.350.000; oferta del Computer el mar o el mie a las 07:00). Se cancelo
+  la puja de la ronda por Otorbi (1.879.000) para que la caja aguante:
+  saldo - pujas = +308.449 el mie 19:59 aunque Remiro no se venda; el vie
+  >= 1 M depende de venderlo.
+- GUARDIA mie 20:00 - jue 05:00: la ronda vuelve a poder comprar (40 h a
+  la J16) y no lo frena la caja propia (BORDALAS_CUALQUIER_SUBIDA
+  apagado). El vigia de las 23:37 del mie y la manana del jue: toda puja
+  viva que deje saldo - pujas < 1 M para el vie 21:00 va a no_pujar.
+- Con Remiro vendido queda UN SOLO PORTERO: un suplente barato (<= 150 k,
+  caja propia) cuando la caja lo pague.
 - Todo lo nuevo nace apagado, con interruptor, prueba en la verja y fecha
   de juicio en esta pizarra.
 - Criterio de encendido: PUNTOS REALES hacia atrás, nunca el xP propio.
