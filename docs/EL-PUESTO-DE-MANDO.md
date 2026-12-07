@@ -352,6 +352,25 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
 
 ## Bitacora de despertares
 
+- **07/12 12:00 ENCENDIDO BORDALAS_LA_VEDA_DEL_APLAZADO** (plan del gestor,
+  cola del lun 07/12; regla R3). Del final de la J15 (lun ~23:00) al final
+  del Rayo-Athletic de la J8 (mie 09/12 ~23:00) no se guarda el once: en el
+  de la J8 sigue Unai Lopez (Rayo, vendido) y en las partes aplazadas de la
+  J1 y la J6 los vendidos puntuaron. Si con rollingLockout Biwenger lo saca
+  igual, guardar un once no ganaria nada (no tenemos a nadie del Rayo ni del
+  Athletic). La rotacion no tiene parejas abiertas y la mejora esta apagada.
+  Comprobar: ninguna SAVE_LINEUP del mar 00:07 al mie ~23:00 (motivo
+  LA_VEDA_DEL_APLAZADO) y el once de la J16 guardado desde el mie ~23:07
+  (si el jue por la tarde no esta, a mano). Revision adversarial (2):
+  ENCENDER sin bloqueantes. Vigilar: (1) que el calendario siga trayendo el
+  Rayo-Athletic el mie 20:00 (sin el, la veda no actua y el once se
+  guardaria el mar); (2) la rotacion (CAMBIAR_EL_ONCE) no pasa por la veda,
+  pero no tiene parejas abiertas; (3) nadie usa a mano live_lineup.py
+  --live ni bordalas.py mar-mie; (4) Remiro solo se vende desde el jue
+  10/12 07:00 (`desde` en vender_si_ficha) para no dejar un hueco en el
+  once durante la fase de la J8; (5) al pagarse la J8, apuntar si Unai
+  sumo (la J8 uso su propio once), -4 o 0: decide el H13.
+
 - **05/12 00:15 CORRECCION DEL CASO CABRERA (investigacion + esceptico).**
   **Cabrera NO fue titular en la J15**: la pagina CONFIRMADA de FF del
   Espanyol lo da `isSuplente` al 0 % (centrales: Riedel y Drkusic); Pol

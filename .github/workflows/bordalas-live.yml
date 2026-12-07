@@ -631,6 +631,16 @@ jobs:
       # 3.11 y 3.13; paso 0 en el arbol final. Marcha atras: quitar esta linea.
       BORDALAS_EL_ONCE_NO_SE_TOCA_EN_JUEGO: "1"
 
+      # ENCENDIDO 07/12 — BORDALAS_LA_VEDA_DEL_APLAZADO (regla R3 del estudio
+      # de puntos; plan del gestor, lun 07/12). Del final de la J15 (lun ~23:00)
+      # al final del Rayo-Athletic de la J8 (mie 09/12 ~23:00) el monitor no
+      # guarda el once: no se toca nuestro once de la J8 (Unai Lopez, vendido,
+      # sigue en el y en las partes aplazadas de la J1 y la J6 los vendidos
+      # puntuaron). Despues se guarda el once de la J16 como siempre. Sin
+      # calendario, no veda. Revision adversarial (workflow de 2); ensayo con
+      # el interruptor; paso 0 en el arbol final. Marcha atras: quitar esta linea.
+      BORDALAS_LA_VEDA_DEL_APLAZADO: "1"
+
       # ENCENDIDO 01/12 11:10 — BORDALAS_LAS_PRIMAS_MEDIDAS.
       # La cartera puja +6 % por debajo de 1 M y +1 % de 1 M para arriba (antes
       # +12 / +4 / +1 %). Replay con 126 subastas del Computer que subian: <1 M
