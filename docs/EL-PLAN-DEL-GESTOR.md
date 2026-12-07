@@ -90,7 +90,9 @@ Rehacer el núcleo POR ETAPAS, sin parar la vuelta horaria:
 - H2, 07/12: David Soria (POR Getafe, 5,75 en los ultimos 4, 5,47 en la
   temporada, FF 95 %) salio en el Computer: puja 4.499.900 (+6,1 %), se
   resuelve el mar 08/12 07:00; si llega, se vende a Remiro (suelo
-  2.350.000; oferta del Computer el mar o el mie a las 07:00). Se cancelo
+  2.350.000) con la oferta del Computer del jue o del vie a las 07:00 (no
+  antes: la veda del aplazado no deja tapar su hueco hasta el mie 23:00).
+  Se cancelo
   la puja de la ronda por Otorbi (1.879.000) para que la caja aguante:
   saldo - pujas = +308.449 el mie 19:59 aunque Remiro no se venda; el vie
   >= 1 M depende de venderlo.
@@ -171,6 +173,7 @@ arquitectura si ve una mejor.
 - V4 y siguientes (parón): el cerebro único (H10), por áreas.
 
 Cola de encendidos (uno por ráfaga, en este orden; se tacha al hacerlo):
+0. HECHO lun 07/12: BORDALAS_LA_VEDA_DEL_APLAZADO (revision de 2: encender).
 1. mar 08/12 09:31 BORDALAS_EL_QUE_SE_QUEDA_SIN_DATO.
 2. mar 08/12 tarde: fusionar V1 (todo apagado).
 3. mié 09/12 BORDALAS_EL_CERO_DE_FF (la prueba hacia atrás no lo mide en
