@@ -45,6 +45,25 @@ Ventanas de la J12 (vie 06/11 21:00): la mejora y la orden con venta
 emparejada pujan hasta la vuelta del jue 05/11 04:50 (40 h). Despues, solo
 lo que pague la caja entera.
 
+## 07/12/2026, 18:37 de Madrid (J15 acaba HOY 21:00, Sevilla-Málaga; J8 aplazada mié 09/12 20:00; J16 vie 11/12 21:00)
+
+Datos de Pepe (vuelta de las 18:07), Biwenger (18:40), FF (18:40) y el
+vigía de las 14:37. Saldo 4.808.349; puja viva por David Soria (POR Getafe,
+4.499.900, mar 07:00): saldo - pujas **+308.449**. Veda del aplazado
+encendida: el once no se guarda del final de la J15 al mié ~23:00.
+- POR: Remiro TITULAR 90 (J16 con el Getafe; se vende desde el jue si llega
+  Soria).
+- DEF: Kike 95 e Iglesias 95 (apercibido) TITULARES HOY (en la lista de 25);
+  Cabrera TITULAR 80; Javi Rodríguez TITULAR 70; Marc Santos TITULAR 90.
+- MED: Olasagasti TITULAR 90 e Iván TITULAR 80; Dani DUDA 50 y Ramón
+  SUPLENTE 40 HOY (los dos en la lista de 24 del Málaga).
+- DEL: Roberto TITULAR 90 (golpe con el taco; rumor del Man United, sin
+  fuente seria); Abde TITULAR 80 (J16 en Valencia); **Boyé LESIONADO / DUDA
+  50** (Biwenger «lesión en el aductor»; pruebas lun-mar; JP: muy en duda y
+  suplente; sin parte oficial); Yamal LESIONADO (enero).
+**Hecho: nada** (ronda en juego; nadie perdió el puesto). Delantera de la J16
+cubierta con Roberto y Abde; la venta de Boyé se decide con las pruebas.
+
 ## 06/12/2026, 18:37 de Madrid (J15 acaba el lun 07/12 21:00; J16 vie 11/12 21:00)
 
 Datos de Pepe (vuelta de las 18:07), Biwenger (18:40) y FF (18:40).
@@ -357,28 +376,3 @@ que paga la caja (~3,4 M): un medio titular que suba (<= 2,5 M) y, si sale
 barato, un portero titular de recambio. En el Computer de hoy no hay
 ninguno; el mie 25 a las 08:22 se mira el mercado nuevo, y la mejora busca
 sola (solo si sube). **Hecho: nada.**
-
-## 23/11/2026, 18:45 de Madrid (J13 acaba hoy 21:00; J14: vie 27/11 21:00)
-
-Datos de Pepe (vuelta de las 18:07) y FF (paginas de equipo de hoy). 15 en
-plantilla (entra Cabrera). El once que Pepe recomienda para la J14 es un
-4-3-3 con Gulacsi, Cabrera y sin Ramon.
-- POR **Remiro 80** (FF; Marrero 20; «Remiro toca fondo con los guantes»
-  tras el 3-2 en Santander; J14 en Sevilla). **Gulacsi 90** (Villarreal-Celta):
-  hoy Pepe lo prefiere para la J14, pero la orden lo vende tras la J13 (suelo
-  1,75 M). Se mantiene la venta: la diferencia entre los dos es de decimas
-  (Remiro 5 pts/partido al 80 %, Gulacsi 4,4 al 90 %) y la caja la necesita.
-- DEF Cabrera 90 (nuevo; Espanyol-Getafe lun 30/11 21:00); Iglesias 95,
-  **APERCIBIDO** (Sevilla-Real); Kike 95 y +110 k/dia; Chust 90 (HOY 21:00,
-  en Levante; luego se vende); Zubeldia 50; Logan Costa 80 (Villarreal).
-- MED Ivan 80 (Racing-Levante); Olasagasti 80 (HOY 21:00; J14 en Elche...
-  segun el calendario de Pepe, ELC); **Dani Lorenzo 50, DUDA** (suplente el
-  dom en Osasuna; J14 Malaga-Athletic); **Ramon 50, SUPLENTE** (fuera del once
-  recomendado).
-- DEL Boye 90 (Alaves-Real Madrid); Roberto 90 (Espanyol-Getafe); **Yamal 90,
-  TOCADO** (molestias en el tobillo; baja en Champions el mie; FF: disponible
-  para la J14, Barca-Deportivo).
-Caja: -3,28 M; Chust (~3,48 M) y Gulacsi (~1,82 M) la ponen en ~+2,0 M.
-**Riesgo J14:** el tercer medio (Dani 50 %). En casa no hay otro medio; el
-mar 24 se mira el mercado tras el reset (un medio titular que suba, <= 2,5 M).
-**Hecho: nada.**
