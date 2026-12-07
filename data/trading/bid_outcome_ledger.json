@@ -2540,6 +2540,28 @@
    "margin": 17100,
    "event_id": "7208a7915023e3752bb831ea",
    "recorded_by": "TABLON"
+  },
+  "34599:2026-12-07T06:21:49+00:00": {
+   "player_id": 34599,
+   "player_name": "David Otorbi",
+   "amount": 1879000,
+   "our_value": null,
+   "win_probability": null,
+   "market_price": 1860000,
+   "recommended_bid": null,
+   "intent": null,
+   "target_source": "DESCONOCIDO",
+   "market_rate_percent_per_day": null,
+   "market_gate": null,
+   "trend_days": null,
+   "seller_user_id": null,
+   "placed_at": "2026-12-07T06:21:49+00:00",
+   "outcome": "PENDING",
+   "resolved_at": null,
+   "winning_amount": null,
+   "margin": null,
+   "event_id": null,
+   "recorded_by": "TABLON"
   }
  }
 }
