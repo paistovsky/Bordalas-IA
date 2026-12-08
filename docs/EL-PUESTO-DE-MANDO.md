@@ -352,6 +352,18 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
 
 ## Bitacora de despertares
 
+- **08/12 02:20 AVERIA DE 2 VUELTAS (00:07 y 01:07) Y ARREGLO.** Al empezar
+  a actuar la veda del aplazado (mar 00:00), la verja tumbo el ciclo:
+  `test_el_once_que_se_puede_escribir_v1` no quitaba
+  BORDALAS_LA_VEDA_DEL_APLAZADO (doctrina 104) y, con el calendario real, la
+  veda le bloqueaba el SAVE_LINEUP que prueba. Arreglado en 35c8b0f9 (verja
+  entera verde con la veda activa y el calendario real); la vuelta de las
+  02:07 sale verde, no guarda el once y el Rayo-Athletic sigue en el
+  calendario. Sin escrituras perdidas (la puja por Soria ya estaba viva).
+  LECCION: un interruptor que actua por ventana de tiempo se prueba con la
+  verja DENTRO de la ventana (reloj congelado o esperar a la primera vuelta
+  dentro), no solo el dia que se enciende.
+
 - **07/12 12:00 ENCENDIDO BORDALAS_LA_VEDA_DEL_APLAZADO** (plan del gestor,
   cola del lun 07/12; regla R3). Del final de la J15 (lun ~23:00) al final
   del Rayo-Athletic de la J8 (mie 09/12 ~23:00) no se guarda el once: en el
