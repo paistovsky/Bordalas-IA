@@ -87,6 +87,10 @@ Rehacer el núcleo POR ETAPAS, sin parar la vuelta horaria:
   las 07:00 con la ronda en juego si deja la caja por debajo de 1 M; el
   mié 09/12 19:59 (fase de la J8) saldo - pujas ≥ 0.
 - Si no sale un fichaje que cumpla el criterio, no se ficha.
+- CAJA CON rollingLockout (medido el 08/12, E143): quedarse en rojo A MITAD
+  de una ronda no quita sus puntos (Luismi y Pollo cobraron la J15 en rojo
+  desde el sab/dom). Lo que cuenta es la caja al EMPEZAR cada ronda (y,
+  hasta medirlo con su pago, al empezar la fase de la J8 del mie 20:00).
 - H2, 07/12: David Soria (POR Getafe, 5,75 en los ultimos 4, 5,47 en la
   temporada, FF 95 %) salio en el Computer: puja 4.499.900 (+6,1 %), se
   resuelve el mar 08/12 07:00; si llega, se vende a Remiro (suelo
