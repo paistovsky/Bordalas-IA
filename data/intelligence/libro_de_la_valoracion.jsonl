@@ -4556,3 +4556,5 @@
 {"dia":"2026-12-07","id":42610,"name":"Zabiri","value":12110929,"price":11910000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":"SPECULATION","seller":"MANAGER"}
 {"dia":"2026-12-07","id":19614,"name":"Natan","value":2817180,"price":6030000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":"SPECULATION","seller":"MANAGER"}
 {"dia":"2026-12-07","id":34717,"name":"Logan Costa","value":1019759,"price":940000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":"SPECULATION","seller":"MANAGER"}
+{"dia":"2026-12-07","id":1995,"name":"Iñaki Williams","value":5348368,"price":5260000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":"SPECULATION","seller":"MANAGER"}
+{"dia":"2026-12-07","id":129,"name":"Brahim","value":0,"price":680000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":null,"seller":"MANAGER"}

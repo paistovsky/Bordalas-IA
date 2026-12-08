@@ -279372,5 +279372,24 @@
         "responses": []
       }
     }
+  },
+  {
+    "event_id": "47bdaf8533513fa66b089031",
+    "date": 1796700348,
+    "type": "transfer",
+    "fixed": false,
+    "title": "",
+    "author": null,
+    "content": [
+      {
+        "player": 33694,
+        "from": {
+          "id": 14156489,
+          "name": "Luismi_Haz",
+          "icon": "icons/11.png"
+        },
+        "amount": 1588700
+      }
+    ]
   }
 ]
