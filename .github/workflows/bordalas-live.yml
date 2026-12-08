@@ -641,6 +641,17 @@ jobs:
       # el interruptor; paso 0 en el arbol final. Marcha atras: quitar esta linea.
       BORDALAS_LA_VEDA_DEL_APLAZADO: "1"
 
+      # ENCENDIDO 08/12 — BORDALAS_EL_QUE_SE_QUEDA_SIN_DATO (plan del gestor,
+      # cola del mar 08/12; caso Cabrera de la J15). Quien no sale en la
+      # CONFIRMADA de FF de la jornada queda al 0 % (no sin dato) y el
+      # suplente confirmado no sale del banquillo en el once que se escribe; un
+      # titular nuestro del once guardado sin dato conserva el ultimo dato del
+      # dia (nunca con una confirmada ni con la jornada ilegible; ok o warned).
+      # Revision adversarial (2): verja entera verde con el reloj real y con el
+      # del vie 11/12 20:07 y un tablero con confirmadas; ensayo verde; paso 0
+      # en el arbol final. Marcha atras: quitar esta linea.
+      BORDALAS_EL_QUE_SE_QUEDA_SIN_DATO: "1"
+
       # ENCENDIDO 01/12 11:10 — BORDALAS_LAS_PRIMAS_MEDIDAS.
       # La cartera puja +6 % por debajo de 1 M y +1 % de 1 M para arriba (antes
       # +12 / +4 / +1 %). Replay con 126 subastas del Computer que subian: <1 M

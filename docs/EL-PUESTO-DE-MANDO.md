@@ -352,6 +352,16 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
 
 ## Bitacora de despertares
 
+- **08/12 ENCENDIDO BORDALAS_EL_QUE_SE_QUEDA_SIN_DATO** (cola del plan,
+  mar 08/12; caso Cabrera J15). Revision adversarial de 2: ENCENDER sin
+  bloqueantes; verja entera verde con el reloj real (veda activa) y con el
+  del vie 11/12 20:07 y un tablero con la CONFIRMADA del Sevilla (la unica
+  roja con reloj falso, test_el_marcador_de_la_carrera_v1, cae con cualquier
+  RELOJ_FALSO). Hoy no cambia el once (no hay confirmadas). En la J16 solo
+  actua el vie ~20:00-21:00 sobre Kike e Iglesias. Blindaje doctrina 104 en
+  4 guardias. Vigilar el vie 19:07 y 20:07: metadata.sin_dato del tablero y
+  que un suplente confirmado nuestro no entre en el once escrito.
+
 - **08/12 02:20 AVERIA DE 2 VUELTAS (00:07 y 01:07) Y ARREGLO.** Al empezar
   a actuar la veda del aplazado (mar 00:00), la verja tumbo el ciclo:
   `test_el_once_que_se_puede_escribir_v1` no quitaba
