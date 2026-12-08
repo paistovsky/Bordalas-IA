@@ -352,6 +352,18 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
 
 ## Bitacora de despertares
 
+- **08/12 18:20 EL MARCADOR (J15 pagada a las 16:10).** J15: Manzagool 69,
+  Pollo 68, Mex 64, ... nosotros 48 (+100 k de premio de posicion), Luismi 32.
+  Total Biwenger (con la J23 parte 1): Pollo 791, Luismi 770, Pepe 745 (el
+  01/12: Luismi 681, Pepe 680, Pollo 677). Semana: -49 frente a Pollo, -24
+  frente a Luismi; casi todo en la J23 adelantada (17 frente a 57 y 46). El
+  once fue el mejor posible en la J15 (47/47) y en la J23 (16/16): 0 puntos
+  perdidos por el once; lo que falta es plantilla (portero, medio). J8
+  pendiente del mie (Pollo 74, Pepe 44, Luismi 30 o 0). Patrimonio: Pollo
+  142,2 M, Luismi 127,1 M, Pepe 72,6 M (+6,2 / +2,0 / +0,7 en la semana).
+  Hecho: mejora apagada (Barrios), Abde, Soria (portero, desde la J16), veda,
+  sin dato, V1. Lo proximo: Soria, un medio del hito 2, EL_CERO_DE_FF.
+
 - **08/12 ENCENDIDO BORDALAS_EL_QUE_SE_QUEDA_SIN_DATO** (cola del plan,
   mar 08/12; caso Cabrera J15). Revision adversarial de 2: ENCENDER sin
   bloqueantes; verja entera verde con el reloj real (veda activa) y con el
