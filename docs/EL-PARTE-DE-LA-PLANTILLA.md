@@ -45,6 +45,23 @@ Ventanas de la J12 (vie 06/11 21:00): la mejora y la orden con venta
 emparejada pujan hasta la vuelta del jue 05/11 04:50 (40 h). Despues, solo
 lo que pague la caja entera.
 
+## 08/12/2026, 18:37 de Madrid (J15 pagada: 48; J8 aplazada mie 09/12 20:00; J16 vie 11/12 21:00)
+
+Datos de Pepe (vuelta de las 18:07) y FF (18:40). Saldo 1.848.449 (con el
+premio de la J15), sin pujas vivas. Veda del aplazado hasta el mie ~23:00;
+despues Pepe guarda el once de la J16 (5-3-2 con Soria).
+- POR: David Soria TITULAR 95 (J16 en Anoeta); Remiro TITULAR 90 en la Real
+  (se vende desde el jue 07:00).
+- DEF: Kike 95 e Iglesias 95 (apercibido) TITULARES (J16 en Elche, vie 21:00);
+  Cabrera TITULAR 80; Javi Rodriguez TITULAR 70; Marc Santos TITULAR 90.
+- MED: Olasagasti TITULAR 90 e Ivan TITULAR 80; **Dani DUDA 40** y Ramon
+  SUPLENTE 40 (J16 con el Barca; el Malaga lleva cinco derrotas seguidas).
+- DEL: Roberto TITULAR 90; Abde TITULAR 80 (apercibido); **Boye LESIONADO**
+  (miofascial del gracil, sin rotura; FF baja J16; vuelta J17 o J18); Yamal
+  LESIONADO (enero).
+**Hecho: nada.** El punto flojo de la J16 es el tercer medio (Dani al 40 %):
+es el hueco del hito 2 (medio con >= 4 en los ultimos 4 y FF >= 80 %).
+
 ## 07/12/2026, 18:37 de Madrid (J15 acaba HOY 21:00, Sevilla-Málaga; J8 aplazada mié 09/12 20:00; J16 vie 11/12 21:00)
 
 Datos de Pepe (vuelta de las 18:07), Biwenger (18:40), FF (18:40) y el
@@ -354,25 +371,3 @@ Sin cambios respecto a ayer:
 **Riesgo J14:** los dos medios del Malaga al 50 % y un solo portero. En el
 Computer de hoy ningun medio mejora (Turrientes 40, Kochorashvili 30).
 **Hecho: nada** (mie-vie: sin encendidos).
-
-## 24/11/2026, 18:45 de Madrid (J14: vie 27/11 21:00; caja: vie 15:00)
-
-Datos de Pepe (vuelta de las 18:07) y FF (paginas de equipo de hoy). 12 en
-plantilla (vendidos Chust, Gulacsi y Logan Costa; entro Cabrera); puja viva
-de la cartera por Espi (1.669.900; FF: disponible, titular 15 %, revulsivo;
-es para revender). Saldo 5.071.000 (con el premio de la J13); con Espi,
-3,40 M. Once vivo 3-4-3 = el recomendado.
-- POR **Remiro 80** (Marrero 20; J14 en Sevilla). **Unico portero**: sin
-  recambio en casa.
-- DEF Cabrera 90 (Espanyol-Getafe lun 30/11); Iglesias 95, **APERCIBIDO**
-  (Sevilla-Real); Kike 95 (+140 k/dia); Zubeldia 50 (banquillo).
-- MED Olasagasti 90 (Levante-Racing, vie 21:00: abre la jornada); Ivan 80
-  (Racing); **Dani Lorenzo 50 y Ramon 50, los dos en el once** (Malaga-
-  Athletic; suplentes el dom; FF sin cambios hoy).
-- DEL Roberto 90 (Getafe); Boye 90 (Real Madrid); **Yamal 90, TOCADO**
-  (fuera en Champions; FF 24/11: «no peligra su presencia en Riazor»).
-**Riesgo J14:** el medio (dos al 50 %) y la porteria sin recambio. Lo
-que paga la caja (~3,4 M): un medio titular que suba (<= 2,5 M) y, si sale
-barato, un portero titular de recambio. En el Computer de hoy no hay
-ninguno; el mie 25 a las 08:22 se mira el mercado nuevo, y la mejora busca
-sola (solo si sube). **Hecho: nada.**
