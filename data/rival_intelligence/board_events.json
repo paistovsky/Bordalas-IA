@@ -279391,5 +279391,42 @@
         "amount": 1588700
       }
     ]
+  },
+  {
+    "event_id": "615ac619f1bee658d7fbb9da",
+    "date": 1796709906,
+    "type": "market",
+    "fixed": false,
+    "title": "",
+    "author": null,
+    "content": [
+      {
+        "player": 34599,
+        "to": {
+          "id": 14156489,
+          "name": "Luismi_Haz",
+          "icon": "icons/11.png"
+        },
+        "amount": 1876000
+      },
+      {
+        "player": 11,
+        "to": {
+          "id": 14175949,
+          "name": "Pepe Bordalás",
+          "icon": "i/u/14175949.png"
+        },
+        "amount": 4499900
+      },
+      {
+        "player": 1927,
+        "to": {
+          "id": 14156489,
+          "name": "Luismi_Haz",
+          "icon": "icons/11.png"
+        },
+        "amount": 2855000
+      }
+    ]
   }
 ]
