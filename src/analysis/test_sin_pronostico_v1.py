@@ -89,6 +89,7 @@ os.environ.pop("BORDALAS_CALIDAD_ETIQUETA", None)
 # Medido con la verja y los dos ficheros de CI: era la UNICA guardia
 # nueva que el vigilante apuntaba con el interruptor puesto.
 os.environ.pop("BORDALAS_EL_CALENDARIO_EN_EL_ONCE", None)
+os.environ.pop("BORDALAS_EL_QUE_SE_QUEDA_SIN_DATO", None)
 
 from src.analysis.lineup_engine import (  # noqa: E402
     suelo_sin_pronostico,

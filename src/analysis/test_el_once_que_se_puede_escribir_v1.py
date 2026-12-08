@@ -80,6 +80,7 @@ for _nombre in (
     # La veda del aplazado (07/12): con el calendario real y la proxima
     # ronda un aplazado (mar 08 - mie 09/12) bloquea el SAVE_LINEUP igual.
     "BORDALAS_LA_VEDA_DEL_APLAZADO",
+    "BORDALAS_EL_QUE_SE_QUEDA_SIN_DATO",
 ):
     os.environ.pop(_nombre, None)
 

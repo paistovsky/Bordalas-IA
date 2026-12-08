@@ -80,6 +80,8 @@ for _nombre in (
     # del monitor trae su marca y la huella de main no cuadra
     # (`--con BORDALAS_EL_ONCE_QUE_SE_PUEDE_ESCRIBIR`).
     "BORDALAS_EL_ONCE_QUE_SE_PUEDE_ESCRIBIR",
+    # Doctrina 104 (08/12): el que se queda sin dato toca el tablero del once.
+    "BORDALAS_EL_QUE_SE_QUEDA_SIN_DATO",
 ):
     os.environ.pop(_nombre, None)
 
