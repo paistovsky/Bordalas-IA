@@ -68,6 +68,10 @@ AJENOS = {
     "BORDALAS_EL_ONCE_SIN_LOS_QUE_SE_VAN": None,
     "BORDALAS_EL_ONCE_QUE_SE_PUEDE_ESCRIBIR": None,
     "BORDALAS_EL_QUE_SE_QUEDA_SIN_DATO": None,
+    # La veda y el once en juego (08/12): bloquean el SAVE_LINEUP con el
+    # calendario real; blindaje por si algun dia los mira el monitor.
+    "BORDALAS_LA_VEDA_DEL_APLAZADO": None,
+    "BORDALAS_EL_ONCE_NO_SE_TOCA_EN_JUEGO": None,
     "BORDALAS_CALIDAD_ETIQUETA": None,
     "BORDALAS_VARA_PLANA": None,
     ENV_CERO: None,
