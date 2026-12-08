@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-08T10:13+01:00",
+   "tipo": "hecho",
+   "titulo": "Encendido: el que se queda sin dato",
+   "texto": "Desde hoy, si FutbolFantasy confirma la alineación y uno de los nuestros es suplente, Pepe lo trata como 0 % y no lo alinea (el caso Cabrera de la J15). Y si a un titular nuestro le falta el dato, conserva el último del día. Revisado por dos escépticos; la primera vuelta ha salido en verde. Se notará el viernes antes del Elche-Sevilla."
+  },
+  {
    "fecha": "2026-12-08T08:23+01:00",
    "tipo": "mercado",
    "titulo": "David Soria fichado",
