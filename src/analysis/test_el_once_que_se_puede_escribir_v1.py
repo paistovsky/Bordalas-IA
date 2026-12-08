@@ -77,6 +77,9 @@ for _nombre in (
     # El once no se toca en juego (21/11): con el calendario real y una
     # ronda en juego bloquea el SAVE_LINEUP que aqui se prueba.
     "BORDALAS_EL_ONCE_NO_SE_TOCA_EN_JUEGO",
+    # La veda del aplazado (07/12): con el calendario real y la proxima
+    # ronda un aplazado (mar 08 - mie 09/12) bloquea el SAVE_LINEUP igual.
+    "BORDALAS_LA_VEDA_DEL_APLAZADO",
 ):
     os.environ.pop(_nombre, None)
 
