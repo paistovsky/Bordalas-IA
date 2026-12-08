@@ -1679,6 +1679,72 @@ def _momento_de_la_foto(snapshot) -> datetime | None:
         return None
 
 
+def _apuntar_el_once_de_la_jornada(
+    snapshot,
+    *,
+    round_id,
+    once,
+    primer_partido,
+    desde,
+    matchday,
+) -> dict:
+    """
+    El libro de onces, desde el panel: la llamada de siempre o, con el
+    interruptor de `el_once_que_jugo.se_apunta_despues`, la nueva (su
+    unico lector es ese modulo). Devuelve lo que
+    devuelva la que se llame, tal cual (la pantalla enseña `anotado` y
+    `reason`; con la nueva puede venir `reanotado`).
+
+    EL ONCE SE APUNTA DESPUES (05/12/2026). Con el interruptor, la hora de
+    la foto es la local del proceso (el sello no lleva zona y el job corre
+    con `TZ: Europe/Madrid`: leido como UTC, el libro iba una hora
+    adelantado y apuntaba el once de la vuelta anterior) y una vuelta
+    posterior aun antes del saque reescribe el once de esa jornada de
+    LaLiga si Biwenger tiene otro (`el_once_que_jugo`). Apagado, la
+    llamada de siempre con el reloj de siempre.
+
+    Esta fuera de `build_dashboard_state` para poder probar las dos ramas
+    con espias. Las excepciones suben: las recoge el `try` de siempre.
+    """
+
+    from src.analysis.el_once_que_jugo import se_apunta_despues
+
+    if se_apunta_despues():
+
+        from src.analysis.el_once_que_jugo import (
+            anotar_el_once_despues,
+            la_hora_de_la_foto,
+        )
+
+        return anotar_el_once_despues(
+            round_id=round_id,
+            once=once,
+            primer_partido=primer_partido,
+            desde=desde,
+            ahora=la_hora_de_la_foto(snapshot),
+            matchday=matchday,
+        )
+
+    from src.analysis.el_once_que_jugo import anotar_el_once
+
+    return anotar_el_once(
+        round_id=round_id,
+        once=once,
+        primer_partido=primer_partido,
+        desde=desde,
+
+        # LA HORA ES LA DE LA FOTO (doctrina 50). La misma
+        # que usa el resto de la pantalla, y no el reloj del
+        # proceso que la genera.
+        ahora=_momento_de_la_foto(snapshot),
+
+        # Y LA JORNADA DE LALIGA, la misma de la que salen
+        # `primer_partido` y la ventana. El `round_id` de
+        # Biwenger puede ir retrasado; esta no.
+        matchday=matchday,
+    )
+
+
 def _revision_del_cupo(generado_en) -> dict:
     """
     Si toca volver a medir los cupos por familia.
@@ -3912,7 +3978,6 @@ def build_dashboard_state() -> dict:
     try:
         import json as _json
 
-        from src.analysis.el_once_que_jugo import anotar_el_once
         from src.analysis.marcador import jornada_en_curso
         from src.analysis.matchday_calendar_engine import (
             CACHE_FILE as _CALENDARIO,
@@ -3952,20 +4017,15 @@ def build_dashboard_state() -> dict:
 
         _el_once = once_del_dueno(snapshot)
 
-        _once_congelado = anotar_el_once(
+        # EL ONCE SE APUNTA DESPUES (05/12/2026). Apagado, la llamada de
+        # siempre con el reloj de siempre; con el interruptor, la nueva.
+        # Ver `_apuntar_el_once_de_la_jornada`.
+        _once_congelado = _apuntar_el_once_de_la_jornada(
+            snapshot,
             round_id=jornada_en_curso(snapshot),
             once=_el_once,
             primer_partido=_primer_partido,
             desde=_ventana_del_once,
-
-            # LA HORA ES LA DE LA FOTO (doctrina 50). La misma
-            # que usa el resto de la pantalla, y no el reloj del
-            # proceso que la genera.
-            ahora=_momento_de_la_foto(snapshot),
-
-            # Y LA JORNADA DE LALIGA, la misma de la que salen
-            # `primer_partido` y la ventana. El `round_id` de
-            # Biwenger puede ir retrasado; esta no.
             matchday=_jornada_laliga,
         )
 
@@ -5909,6 +5969,7 @@ def build_dashboard_state() -> dict:
             viajes_completados,
             un_viaje_cerrado_entero,
             en_vivo,
+            sin_carril,
             ritmo_de_los_candidatos,
             se_apaga_sola,
         )
@@ -6135,7 +6196,11 @@ def build_dashboard_state() -> dict:
             #     panel decia EN VIVO sobre codigo que nadie
             #     llamaba. Lo que enciende el indicador es
             #     `ultima_vuelta`: cuando corrio de verdad.
-            "en_vivo": en_vivo(),
+            #
+            #     Con `BORDALAS_SIN_CARRIL` puesto (05/12/2026) el carril
+            #     no corre: el panel dice APAGADA y no EN VIVO. Quitado,
+            #     lo de siempre.
+            "en_vivo": en_vivo() and not sin_carril(),
             "ultima_vuelta": (
                 (load_full_autonomous_status() or {}).get("carril") or {}
             ).get("ran_at"),

@@ -1417,6 +1417,41 @@ def en_vivo() -> bool:
 
 
 # ============================================================
+# SIN CARRIL (05/12/2026, hito 4 «menos escritores»)
+# ============================================================
+#
+#     `RENDIJA_APAGADA` NO PARA EL CARRIL. Medido el 05/12: con
+#     `en_vivo()` en False, `permiso` sigue diciendo `puede: True` y
+#     solo añade «(APAGADO por RENDIJA_APAGADA.)» al motivo;
+#     `carril_executor.correr` no mira `en_vivo` y puja igual. Es un
+#     interruptor que cambia el texto, no la escritura.
+#
+#     `BORDALAS_SIN_CARRIL` es el de verdad, y se mira ANTES de llamar
+#     al carril (`v10._correr_el_carril`): puesto, el carril no corre,
+#     no puja (RENDIJA) y no apunta nada en sus libros. Las pujas ya
+#     puestas y los viajes abiertos no se tocan. El panel lo enseña
+#     como APAGADA (`dashboard_state`, `en_vivo`).
+#
+#     Quitado o vacio: todo como siempre. Nunca lanza.
+SIN_CARRIL_ENV = "BORDALAS_SIN_CARRIL"
+
+
+def sin_carril() -> bool:
+    """¿Esta puesto `BORDALAS_SIN_CARRIL`? Nunca lanza."""
+
+    try:
+        import os
+
+        return str(
+            os.environ.get(SIN_CARRIL_ENV, "")
+        ).strip().lower() in {"1", "true", "si", "yes"}
+
+    except Exception:                               # noqa: BLE001
+        # Si no se sabe, lo de siempre: el carril corre.
+        return False
+
+
+# ============================================================
 # EL PERMISO DEL CARRIL
 # ============================================================
 

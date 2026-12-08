@@ -81,6 +81,9 @@ for _nombre in (
     # ronda un aplazado (mar 08 - mie 09/12) bloquea el SAVE_LINEUP igual.
     "BORDALAS_LA_VEDA_DEL_APLAZADO",
     "BORDALAS_EL_QUE_SE_QUEDA_SIN_DATO",
+    # El once calibrado (05/12/2026): sin factor de linea el once de la
+    # huella cambia (`--con BORDALAS_EL_ONCE_SIN_FACTOR_DE_LINEA`).
+    "BORDALAS_EL_CERO_DE_FF", "BORDALAS_EL_ONCE_SIN_FACTOR_DE_LINEA",
 ):
     os.environ.pop(_nombre, None)
 

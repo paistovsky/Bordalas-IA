@@ -379,6 +379,135 @@ def test_el_ciclo_deja_dicho_que_el_carril_corrio() -> None:
     )
 
 
+# ============================================================
+# 3. APAGAR EL CARRIL NO ES DESENCHUFARLO (05/12/2026, hito 4)
+# ============================================================
+#
+#     `BORDALAS_SIN_CARRIL` se mira DENTRO de `_correr_el_carril`: el
+#     ciclo lo sigue llamando (las guardias de arriba siguen en verde con
+#     el interruptor puesto) y lo que cambia es que no llama a `correr`.
+#     Y el hecho queda escrito igual: `ran_at`, motivo y `apagado`.
+#
+#     `RENDIJA_APAGADA` no vale para esto: solo cambia el texto del
+#     permiso y el carril puja igual (medido el 05/12).
+
+SIN_CARRIL = "BORDALAS_SIN_CARRIL"
+
+
+def _el_carril_con(env: dict | None) -> tuple:
+    """
+    `_correr_el_carril` con el entorno dado y `correr` interceptado.
+    Devuelve (lo que devolvio, cuantas veces se llamo a `correr`).
+    """
+
+    import os
+
+    from unittest.mock import patch
+
+    import src.v10_full_autonomous_live as ciclo
+
+    entorno = {k: v for k, v in os.environ.items() if k != SIN_CARRIL}
+    entorno.update(env or {})
+
+    llamadas = []
+
+    def _correr(**kwargs):
+        llamadas.append(kwargs)
+        return {"ran_at": "PRUEBA", "bids": [], "reason": "corrio"}
+
+    with (
+        patch.dict(os.environ, entorno, clear=True),
+        patch("src.actions.carril_executor.correr", _correr),
+        patch.object(ciclo, "_estado_publicado", return_value={}),
+        patch.object(ciclo, "_cierres_de_viajes", return_value=[]),
+        patch(
+            "src.analysis.market_rate_gate.build_market_rates",
+            return_value={},
+        ),
+    ):
+        salida = ciclo._correr_el_carril({}, None)
+
+    return salida, len(llamadas)
+
+
+def test_quitado_el_carril_corre_como_siempre() -> None:
+    """Sin el interruptor (o vacio, o "0"), `correr` se llama una vez."""
+
+    for env in (None, {SIN_CARRIL: ""}, {SIN_CARRIL: "0"}, {SIN_CARRIL: "no"}):
+        salida, veces = _el_carril_con(env)
+
+        assert veces == 1, (
+            f"con {env} el carril no corrio: apagado tiene que ser la "
+            f"vuelta de siempre"
+        )
+        assert salida.get("reason") == "corrio", salida
+        assert "apagado" not in salida, salida
+
+
+def test_sin_carril_no_corre_y_deja_el_hecho() -> None:
+    """Puesto: ni `correr` ni pujas, y el estado dice por que y cuando."""
+
+    for valor in ("1", "true", "si", "yes", " Yes "):
+        salida, veces = _el_carril_con({SIN_CARRIL: valor})
+
+        assert veces == 0, f"con {SIN_CARRIL}={valor!r} el carril corrio"
+        assert salida.get("apagado") is True, salida
+        assert salida.get("bids") == [] and salida.get("executed") is False
+        assert salida.get("blocked_by") == "SIN_CARRIL", salida
+        assert salida.get("ran_at"), (
+            "sin `ran_at` el panel diria «NUNCA HA CORRIDO», que es "
+            "mentira: la vuelta paso y el carril estaba apagado"
+        )
+        assert SIN_CARRIL in str(salida.get("reason")), salida
+
+
+def test_sin_carril_sigue_enchufado_y_el_panel_dice_apagada() -> None:
+    """
+    El ciclo sigue llamando a `_correr_el_carril` (la comprobacion vive
+    dentro), y el indicador del panel no dice EN VIVO con el interruptor.
+    """
+
+    import os
+
+    from unittest.mock import patch
+
+    from src.analysis.la_rendija import SIN_CARRIL_ENV, sin_carril
+
+    assert SIN_CARRIL_ENV == SIN_CARRIL
+
+    assert "_correr_el_carril" in _funciones_que_llama_el_ciclo()
+
+    # Que el interruptor se mire dentro de `_correr_el_carril`.
+    dentro = set()
+
+    for nodo in ast.walk(ast.parse(_lee(CICLO))):
+        if (
+            isinstance(nodo, ast.FunctionDef)
+            and nodo.name == "_correr_el_carril"
+        ):
+            for hijo in ast.walk(nodo):
+                if isinstance(hijo, ast.Call) and isinstance(
+                    hijo.func, ast.Name
+                ):
+                    dentro.add(hijo.func.id)
+
+    assert {"sin_carril", "correr"} <= dentro, dentro
+
+    tablero = _lee(RAIZ / "src" / "telemetry" / "dashboard_state.py")
+
+    assert '"en_vivo": en_vivo() and not sin_carril()' in tablero, (
+        "el panel encenderia EN VIVO con el carril apagado"
+    )
+
+    entorno = {k: v for k, v in os.environ.items() if k != SIN_CARRIL}
+
+    with patch.dict(os.environ, entorno, clear=True):
+        assert sin_carril() is False
+
+    with patch.dict(os.environ, {**entorno, SIN_CARRIL: "1"}, clear=True):
+        assert sin_carril() is True
+
+
 TESTS = [
     test_el_buscador_de_caminos_no_miente,
     test_el_carril_esta_enchufado,
@@ -387,6 +516,9 @@ TESTS = [
     test_ninguna_pieza_armada_esta_desenchufada,
     test_el_ciclo_deja_dicho_que_el_carril_corrio,
     test_el_indicador_no_se_enciende_con_la_bandera,
+    test_quitado_el_carril_corre_como_siempre,
+    test_sin_carril_no_corre_y_deja_el_hecho,
+    test_sin_carril_sigue_enchufado_y_el_panel_dice_apagada,
 ]
 
 

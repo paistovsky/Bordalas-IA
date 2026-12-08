@@ -82,6 +82,10 @@ for _nombre in (
     "BORDALAS_EL_ONCE_QUE_SE_PUEDE_ESCRIBIR",
     # Doctrina 104 (08/12): el que se queda sin dato toca el tablero del once.
     "BORDALAS_EL_QUE_SE_QUEDA_SIN_DATO",
+    # EL ONCE CALIBRADO TAMPOCO (05/12/2026). Sin factor de linea el monitor
+    # pide un argumento mas y el once del 26/10 cambia
+    # (`--con BORDALAS_EL_ONCE_SIN_FACTOR_DE_LINEA`).
+    "BORDALAS_EL_CERO_DE_FF", "BORDALAS_EL_ONCE_SIN_FACTOR_DE_LINEA",
 ):
     os.environ.pop(_nombre, None)
 

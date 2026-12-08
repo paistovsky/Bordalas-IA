@@ -748,6 +748,24 @@ def correr(
                     execute=True,
                 )
 
+                # EL MODO SEGURO (05/12/2026, hito 3): la puja no ha
+                # salido. Ni libro de pujas ni libro del carril: lo
+                # que no se envio no se apunta como puesto. Apagado,
+                # el escritor nunca devuelve este bloqueo.
+                if (
+                    isinstance(resultado, dict)
+                    and resultado.get("blocked") == "MODO_SEGURO"
+                ):
+                    fallidas.append(
+                        {
+                            "name": fila.get("name"),
+                            "error": str(
+                                resultado.get("reason") or "MODO_SEGURO"
+                            ),
+                        }
+                    )
+                    continue
+
                 # ====================================
                 # EL MISMO LIBRO QUE LA RUEDA
                 # ====================================

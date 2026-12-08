@@ -64,8 +64,16 @@ REGLA 23
 from __future__ import annotations
 
 import ast
+import os
 
 from pathlib import Path
+
+
+# EL ENTORNO NO DECIDE ESTA GUARDIA (doctrina 104, 05/12/2026). Con
+# `BORDALAS_SIN_CARRIL` puesto, `_correr_el_carril` no llama a `correr`,
+# y esta guardia mide que, cuando corre, coma del plato lleno. Lo que
+# hace el interruptor lo mide `test_esta_enchufado_v1`.
+os.environ.pop("BORDALAS_SIN_CARRIL", None)
 
 
 RAIZ = Path(__file__).parents[2]

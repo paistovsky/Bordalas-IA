@@ -25,6 +25,11 @@ RAIZ = Path(__file__).parents[2]
 if str(RAIZ) not in sys.path:
     sys.path.insert(0, str(RAIZ))
 
+# EL ENTORNO NO DECIDE ESTA GUARDIA (doctrina 104, 05/12/2026). Con
+# `BORDALAS_MODO_SEGURO` puesto las ventas del cierre llevan la marca de
+# reparacion de caja: lo mide `test_el_modo_seguro_v1`. Aqui, lo de siempre.
+os.environ.pop("BORDALAS_MODO_SEGURO", None)
+
 from src.actions.el_cierre_de_la_jornada import (     # noqa: E402
     ENV, VUELTA_MEJORA, a_quien_vender, adoptar, correr, decidir, el_mejor_once, el_parte,
     la_caja, la_mejora, la_orden, la_ventana, la_vuelta_de_la_mejora, las_fichas,

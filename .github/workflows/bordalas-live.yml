@@ -34,6 +34,9 @@ name: Bordalas IA Live
 on:
  workflow_dispatch:
 
+# `actions: read` basta tambien para «La verja manda» (05/12/2026): lee las
+# corridas de `verja.yml` (actions/workflows/.../runs) y no los check-runs,
+# asi que no hace falta `checks: read`.
 permissions:
   contents: write
   actions: read
@@ -729,9 +732,31 @@ jobs:
         run: |
           test -n "$BIWENGER_USERNAME" || (echo "Falta BIWENGER_USERNAME" && exit 1)
           test -n "$BIWENGER_PASSWORD" || (echo "Falta BIWENGER_PASSWORD" && exit 1)
-          test -n "$API_FOOTBALL_KEY" || (echo "Falta API_FOOTBALL_KEY" && exit 1)
+          # API_FOOTBALL_KEY, AVISO Y NO ERROR (05/12/2026, hito 3). La
+          # fuente no sirve datos de 2026 (api_football.py usa la 2024 solo
+          # para casar ids) y la foto del panel ya cae a {} sin clave: una
+          # clave caducada no puede dejar la vuelta entera sin correr.
+          test -n "$API_FOOTBALL_KEY" || echo "::warning::Falta API_FOOTBALL_KEY: la vuelta sigue sin API-Football"
           test -n "$CLOUDFLARE_API_TOKEN" || (echo "Falta CLOUDFLARE_API_TOKEN" && exit 1)
           test -n "$CLOUDFLARE_ACCOUNT_ID" || (echo "Falta CLOUDFLARE_ACCOUNT_ID" && exit 1)
+
+      # LA VERJA MANDA (05/12/2026, hito 3). INERTE: solo corre si el env
+      #   trae BORDALAS_LA_VERJA_MANDA (no esta puesto). Mira la verja de CI
+      #   (`verja.yml`) del ultimo commit de codigo de main (src/, config/,
+      #   .github/; sin los de «bordalas-ciclo»); si esta en curso espera
+      #   como mucho 5 min; si sale roja, sigue en curso o no hay, pone
+      #   BORDALAS_MODO_SEGURO=1 en GITHUB_ENV para el resto de la vuelta:
+      #   once de 11, cancelaciones y ventas de reparacion de caja si;
+      #   pujas y ventas especulativas no. Nunca tumba la vuelta.
+      - name: La verja manda
+        if: ${{ env.BORDALAS_LA_VERJA_MANDA }}
+        shell: bash
+        timeout-minutes: 7
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python scripts/la_verja_manda.py
 
       - name: Validate optimized production cycle
         shell: bash
@@ -748,7 +773,19 @@ jobs:
           # y aqui solo se le llama. El script devuelve != 0 si
           # falla cualquiera, asi que este paso sigue parando el
           # ciclo exactamente igual que antes.
-          python scripts/run_validation_gate.py
+          #
+          # LA VERJA EN CI (05/12/2026, hito 3). INERTE: solo con
+          # BORDALAS_LA_VERJA_EN_CI (no esta puesto) se corre aqui la de
+          # humo (`--humo`, ~20 guardias, segundos) y la entera queda en
+          # `verja.yml`. Sin el, la entera, como siempre.
+          case "$(printf '%s' "${BORDALAS_LA_VERJA_EN_CI:-}" | tr -d '[:space:]' | tr '[:upper:]' '[:lower:]')" in
+            1|true|si|yes)
+              python scripts/run_validation_gate.py --humo
+              ;;
+            *)
+              python scripts/run_validation_gate.py
+              ;;
+          esac
 
       - name: Run Bordalas V10 PRODUCTION
         shell: bash
@@ -826,7 +863,13 @@ jobs:
         continue-on-error: true
         run: |
           python -m src.intelligence.el_informe_de_la_manana || true
+      # CLOUDFLARE NO TUMBA LA VUELTA (05/12/2026, hito 3). Si el panel no
+      #   sube, la vuelta ya ha pujado o vendido: con el job en rojo la
+      #   cache del estado no se guardaba y la siguiente vuelta restauraba
+      #   la de antes (libros de la mejora, la ronda, los chollos...). El
+      #   fallo se ve en el paso; el job sigue y guarda.
       - name: Update Cloudflare dashboard
+        continue-on-error: true
         shell: bash
         run: |
           npx --yes wrangler@4.120.1 kv key put \

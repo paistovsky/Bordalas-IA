@@ -391,6 +391,42 @@ QUE_HACE = {
         "titular nuestro del once, sano, que en una vuelta se queda sin dato de FF "
         "conserva su ultimo dato de ese dia en vez de caerse del once (nunca con la "
         "confirmada de la jornada).",
+    "BORDALAS_EL_CERO_DE_FF":
+        "En el once que se escribe, a quien FutbolFantasy da un 0 % exacto de ser "
+        "titular se le cuenta un 5 % de jugar (lo medido: 5,1 % de 272), no el "
+        "50-70 % que la tabla de su escalon le daba por salir del banquillo. Asi "
+        "un suplente confirmado no le quita el sitio a otro al 40 % (Cabrera, "
+        "04/12). Solo si la pagina de FF es de la jornada que se alinea: el 0 % "
+        "de otra jornada (la confirmada de la anterior, un aplazado, la Copa) o "
+        "sin jornada legible sigue como estaba. Ventas, valoracion y cierre "
+        "siguen como estaban.",
+    "BORDALAS_EL_ONCE_SIN_FACTOR_DE_LINEA":
+        "En el once que se escribe, la vara va sin el factor de linea (defensas "
+        "x0,79, medios x1,15), que contaba la posicion dos veces: los puntos por "
+        "partido ya la llevan. Solo en el once; lo demas sigue igual.",
+    "BORDALAS_EL_ONCE_SE_APUNTA_DESPUES":
+        "El libro de onces apunta el once de la ultima vuelta antes del primer "
+        "partido, con la hora de Madrid: hasta ahora leia la hora de la foto como "
+        "UTC, iba una hora adelantado y apuntaba el de la vuelta anterior (J15: el "
+        "5-3-2 con Cabrera en vez del 4-4-2 con Ramon). Si una vuelta posterior, "
+        "aun antes del saque, ve otro once en Biwenger, lo reescribe.",
+    "BORDALAS_LA_CAJA_DE_LA_VUELTA":
+        "Al empezar cada vuelta, Pepe abre un solo libro de caja con el saldo, las "
+        "pujas vivas, los cobros y los plazos (el primer partido de cada ronda; un "
+        "partido suelto de una jornada ya empezada, como la J8 del miercoles, no es "
+        "plazo, pero se marca para medirlo). Todos los pasos de la vuelta apuntan en "
+        "el sus reservas y resultados. Solo apunta: no decide nada.",
+    "BORDALAS_LA_VUELTA_CON_TURNO":
+        "Cada puja, venta publicada, oferta aceptada, cancelacion u once que se envia "
+        "a Biwenger queda apuntada con el motor que la mando y su resultado. En una "
+        "puja se apunta ademas si dejaria la caja del proximo plazo por debajo de 1 M "
+        "(lo que bloquearia), pero no se frena nada: es la semana en sombra.",
+    "BORDALAS_EL_XP_CALIBRADO":
+        "Todavia nada: es el xP medido con puntos reales (puntos por partido "
+        "encogidos hacia su posicion, por la probabilidad medida de jugar segun el "
+        "% de FF, menos contra los cuatro grandes y con el nivel al 100 % de lo "
+        "real). Aun no lo usa ni la mejora ni el once; cuando se cablee, la mejora "
+        "valorara los cambios con el.",
     "BORDALAS_EL_LIBRO_DE_LA_RONDA":
         "La cartera apunta, una vez al dia y cada vez que puja, que freno dejo "
         "fuera a cada jugador del mercado (o cuanto se pujo). Solo anota: sirve "
@@ -459,6 +495,17 @@ QUE_HACE = {
         "Antes de las 07:00 retira las pujas por jugadores que se han lesionado.",
     "BORDALAS_SOLVENCIA_POR_SU_PLAZO":
         "Vigila que el saldo esté en positivo antes de que empiece la jornada.",
+    "BORDALAS_SIN_CARRIL":
+        "Apaga el carril de la rendija: ya no puja para revender (RENDIJA) ni "
+        "apunta nada en sus libros. Las pujas ya puestas y los viajes abiertos "
+        "no se tocan, y el panel lo enseña como APAGADA. La ronda, la mejora, la "
+        "orden y los chollos siguen pujando con lo suyo.",
+    "BORDALAS_SIN_COMPRA_V10":
+        "V10 deja de comprar y de publicar por su cuenta: el BUY de V10 se "
+        "calcula sin pujar (solo se ve en el panel) y la salida de V10.6 ya no "
+        "pone a nadie a la venta. Sigue retirando nuestras contraofertas vivas "
+        "sobre los jugadores que no se venden (CANCEL_COUNTER), y la subida de "
+        "una contraoferta (RAISE_COUNTER) no cambia.",
 }
 
 

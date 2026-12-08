@@ -967,6 +967,47 @@ def _escaparate_en_vivo() -> bool:
         return False
 
 
+# SIN COMPRA V10 (05/12/2026, hito 4 «menos escritores»)
+#
+#     Puesto, V10 deja de escribir por su cuenta en dos sitios:
+#
+#         BUY_V10       el BUY se calcula en SOMBRA
+#                       (`execute_live=False`): el libro de posiciones
+#                       se sigue reconciliando y el panel ve el BUY,
+#                       pero no se envia ninguna puja.
+#         EXIT_LISTING  la salida de V10.6 no publica a nadie.
+#
+#     LO QUE SIGUE IGUAL, A PROPOSITO
+#
+#         CANCEL_COUNTER  es una GUARDIA, no una compra: retira una
+#                         contraoferta nuestra viva sobre un NEVER_SELL
+#                         (si el rival la acepta, se va el jugador). Va
+#                         primera y no mira este interruptor.
+#         RAISE_COUNTER   subir una contraoferta (V10.7) tampoco lo mira:
+#                         no es compra ni publicacion; si se quiere fuera,
+#                         con su propio interruptor.
+#         V10.6 y V10.7   se siguen calculando (`sync_position_manager`,
+#                         `sync_counter_repricing`): de ahi sale el
+#                         candidato de CANCEL_COUNTER.
+#
+#     Quitado o vacio: todo como siempre, la misma llamada y el mismo
+#     estado (el bloque `sin_compra_v10` solo esta puesto).
+SIN_COMPRA_V10_ENV = "BORDALAS_SIN_COMPRA_V10"
+
+
+def _sin_compra_v10() -> bool:
+    """¿Esta puesto `BORDALAS_SIN_COMPRA_V10`? Nunca lanza."""
+
+    try:
+        return str(
+            os.environ.get(SIN_COMPRA_V10_ENV, "")
+        ).strip().lower() in {"1", "true", "si", "yes"}
+
+    except Exception:                               # noqa: BLE001
+        # Si no se sabe, lo de siempre.
+        return False
+
+
 def _correr_el_carril(cycle: dict, accion_principal, hucha=None):
     """
     El carril de la rendija. Nunca lanza: si algo falla, el ciclo
@@ -1021,7 +1062,37 @@ def _correr_el_carril(cycle: dict, accion_principal, hucha=None):
     LA HUCHA (02/11/2026): con la hucha de la vuelta activa (`hucha`,
     con lo pujado antes encima), el carril solo gasta lo libre
     (`hucha_libre`). Sin ella, lo de siempre.
+
+    SIN CARRIL (05/12/2026, hito 4): con `BORDALAS_SIN_CARRIL` puesto
+    no se llama a `correr`: ni pujas RENDIJA ni libros del carril. Se
+    devuelve la misma forma, con `ran_at` (la vuelta paso por aqui),
+    `apagado: True` y el motivo. `RENDIJA_APAGADA` no sirve para esto:
+    solo cambia el texto del permiso (ver `la_rendija.sin_carril`).
+    Quitado, como siempre.
     """
+
+    try:
+        from src.analysis.la_rendija import SIN_CARRIL_ENV, sin_carril
+
+        if sin_carril():
+            return {
+                "ran_at": datetime.now(timezone.utc).isoformat(),
+                "available": True,
+                "executed": False,
+                "apagado": True,
+                "bids": [],
+                "failed": [],
+                "blocked_by": "SIN_CARRIL",
+                "reason": (
+                    f"Carril apagado con {SIN_CARRIL_ENV}: no corre ni "
+                    f"puja (RENDIJA). Las pujas ya puestas y los viajes "
+                    f"abiertos no se tocan."
+                ),
+            }
+
+    except Exception:                               # noqa: BLE001
+        # Si no se sabe, lo de siempre: el carril corre.
+        pass
 
     try:
         from src.actions.carril_executor import correr
@@ -1504,6 +1575,29 @@ def _renovar_en_la_ventana(cycle: dict | None) -> dict:
         }
 
 
+def _abrir_la_caja_de_la_vuelta(cycle) -> dict:
+    """
+    La caja de la vuelta (`src/analysis/la_caja_de_la_vuelta.py`), junto
+    al estado de V10 (`STATUS_PATH`). Solo con
+    `BORDALAS_LA_CAJA_DE_LA_VUELTA`. Lo normal es que `run_cycle` ya la
+    haya abierto antes de escribir: entonces es la misma vuelta y, si tiene
+    apuntes, se queda su foto con ellos; sin apuntes se pone la de
+    `run_cycle` (se apunta la reapertura). Si alli no se pudo, se abre aqui
+    con la foto de `run_cycle` (la de despues si el motor viejo escribio).
+
+    NO IMPRIME NADA, ni encendida: la pantalla de la vuelta tiene huella en
+    la verja (`test_la_subasta_en_el_colchon_v1`) y una linea mas la pondria
+    en rojo al encender esto. Lo que dice la caja esta en su fichero y en
+    `libro_de_la_caja.jsonl`. Nunca lanza.
+    """
+    try:
+        from src.analysis.la_caja_de_la_vuelta import abrir_desde_el_ciclo
+
+        return abrir_desde_el_ciclo(cycle, carpeta=Path(STATUS_PATH).parent)
+    except Exception as error:                      # noqa: BLE001
+        return {"activa": None, "motivo": f"ERROR: {type(error).__name__}"}
+
+
 def run_full_autonomous_cycle() -> dict:
     print("\n" + "=" * 100)
     print("BORDALAS IA - V10.13.1 FULL AUTONOMOUS LIVE")
@@ -1514,6 +1608,14 @@ def run_full_autonomous_cycle() -> dict:
         live=True,
         competitive_live=True,
     )
+
+    # LA CAJA DE LA VUELTA (05/12/2026, hito 6, EN SOMBRA): con
+    # `BORDALAS_LA_CAJA_DE_LA_VUELTA`, `run_cycle` ya abrio el libro de caja
+    # de esta vuelta antes de escribir; aqui se vuelve a abrir (con apuntes
+    # se queda la foto primera; sin ellos, la de despues) o, si alli no se
+    # pudo, se abre con la foto de despues. Solo apunta: no decide nada.
+    # Apagada no lee ni escribe nada. Nunca lanza.
+    _abrir_la_caja_de_la_vuelta(cycle)
 
     # LA HUCHA (02/11/2026): apagada, None y nada cambia.
     hucha = _la_hucha_de_la_vuelta(cycle)
@@ -1583,9 +1685,48 @@ def run_full_autonomous_cycle() -> dict:
     racha = _cobrar_la_racha(cycle)
     print(f"Racha diaria: {racha.get('racha')} -> {racha.get('motivo')}")
 
+    # SIN COMPRA V10 (05/12/2026): puesto, el BUY va en sombra y la
+    # salida de V10.6 no publica; CANCEL_COUNTER sigue. Quitado, nada.
+    sin_compra_v10 = _sin_compra_v10()
+    lo_que_no_hizo_v10 = {}
+
+    if sin_compra_v10 and not write_used:
+        # EN SOMBRA: la misma tuberia sin escribir (`execute_live=False`
+        # y sin la palabra de paso). Reconcilia el libro de posiciones
+        # como siempre; `writes_biwenger` sale False. Nunca lanza, salvo
+        # el limite de peticiones, que `main` trata aparte (se retira).
+        try:
+            buy = build_controlled_run(
+                refresh=False,
+                execute_live=False,
+                **_lo_de_la_cesta_para_el_buy(subasta),
+            )
+            print_controlled_buy(buy)
+
+        except LimiteDePeticiones:
+            raise
+
+        except Exception as error:                  # noqa: BLE001
+            buy = {
+                "writes_biwenger": False,
+                "ready": False,
+                "status": "SOMBRA_SIN_CALCULAR",
+                "reason": f"{type(error).__name__}: {error}",
+            }
+
+        print(
+            f"V10: BUY en sombra por {SIN_COMPRA_V10_ENV} "
+            f"({buy.get('status')}). No se envia ninguna puja."
+        )
+        lo_que_no_hizo_v10["buy"] = {
+            "status": buy.get("status"),
+            "ready": bool(buy.get("ready")),
+            "writes_biwenger": bool(buy.get("writes_biwenger")),
+        }
+
     # ==========================================================
     # 2) If no prior write, allow BUY V10.
-    if not write_used:
+    if not write_used and not sin_compra_v10:
         buy = build_controlled_run(
             # run_cycle ya creo el snapshot autoritativo de este ciclo.
             # El executor BUY conserva su lectura directa read-before-write.
@@ -1677,6 +1818,21 @@ def run_full_autonomous_cycle() -> dict:
                 v10_verification = _verify_v10_write(
                     action_taken
                 )
+
+        elif exit_candidate and sin_compra_v10:
+            # SIN COMPRA V10: la salida de V10.6 no publica. Se apunta
+            # a quien habria publicado, y nada mas.
+            lo_que_no_hizo_v10["exit_listing"] = {
+                "player_id": exit_candidate.get("player_id"),
+                "name": exit_candidate.get("name"),
+                "action": exit_candidate.get("action"),
+                "price": exit_candidate.get("current_value"),
+            }
+            print(
+                f"V10: EXIT_LISTING de {exit_candidate.get('name')} "
+                f"({exit_candidate.get('action')}) no se publica: "
+                f"{SIN_COMPRA_V10_ENV}."
+            )
 
         elif exit_candidate:
             player_id = int(exit_candidate["player_id"])
@@ -1853,6 +2009,18 @@ def run_full_autonomous_cycle() -> dict:
         **_el_bloque_de_la_subasta(subasta),
         "carril": carril,
         "escaparate": escaparate,
+        # SIN COMPRA V10 (05/12/2026): solo puesto; quitado no esta.
+        **(
+            {
+                "sin_compra_v10": {
+                    "activo": True,
+                    "interruptor": SIN_COMPRA_V10_ENV,
+                    **lo_que_no_hizo_v10,
+                }
+            }
+            if sin_compra_v10
+            else {}
+        ),
         "racha": racha,
         "orden_del_gestor": orden_del_gestor,
         "revision_de_pujas": revision_de_pujas,

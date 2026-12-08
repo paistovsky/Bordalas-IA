@@ -140,6 +140,11 @@ DE_LA_CESTA = (
     # LA PRIMA QUE GANA (03/11/2026): con ella, la puja de la mejora por
     # el que sube cambia. Esta guardia mide el colchon.
     "BORDALAS_LA_PRIMA_QUE_GANA",
+    # MENOS ESCRITORES (05/12/2026): con ellos, la vuelta de v10 no llama
+    # al carril y el BUY va en sombra, y el estado de la vuelta cambia.
+    # Esta guardia mide el colchon contra el estado de main.
+    "BORDALAS_SIN_CARRIL",
+    "BORDALAS_SIN_COMPRA_V10",
 )
 for _nombre in DE_LA_CESTA:
     os.environ.pop(_nombre, None)

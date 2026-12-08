@@ -161,7 +161,13 @@ YO = "src.analysis.test_ninguna_guardia_depende_del_entorno_v1"
 #     ensayo—: el paso 0 no dejaba encender NINGUN interruptor por
 #     culpa de algo que no es un interruptor. Medido: en main, con
 #     todos puestos, rojo; con todos menos este, verde.
-NO_SON_INTERRUPTORES = frozenset({"BORDALAS_ENSAYO"})
+#
+# `BORDALAS_MODO_SEGURO` (05/12/2026, hito 3) es el mismo caso: el MODO
+#     de la vuelta con la verja de CI en rojo (bloquea pujas y ventas que
+#     no reparan la caja). Puesto con todos, las guardias de los motores
+#     que pujan cambian de veredicto como deben: no se prueba en el paso
+#     0, se prueba en `test_el_modo_seguro_v1`.
+NO_SON_INTERRUPTORES = frozenset({"BORDALAS_ENSAYO", "BORDALAS_MODO_SEGURO"})
 
 
 def _interruptores() -> list:

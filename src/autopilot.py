@@ -3881,6 +3881,33 @@ def sync_source_accuracy(
         }
 
 
+def _abrir_la_caja_antes_de_escribir(snapshot, carpeta=None, calendario=None,
+                                     ahora=None) -> dict:
+    """
+    LA CAJA DE LA VUELTA (05/12/2026, hito 6, EN SOMBRA).
+
+    Con `BORDALAS_LA_CAJA_DE_LA_VUELTA`, abre la caja de esta vuelta
+    (`src/analysis/la_caja_de_la_vuelta.py`) con la foto de ANTES de
+    escribir. Va justo antes de la escritura del motor viejo y de la
+    parte competitiva: asi pasan por el embudo con la caja de ESTA vuelta
+    y su sombra se mide (abierta despues, en V10, quedaban como
+    DE_OTRA_VUELTA y sin sombra: justo el escritor que puja sobre deuda).
+
+    Apagada no lee ni escribe nada. NO IMPRIME NADA, ni encendida: la
+    pantalla de la vuelta tiene huella en la verja. Solo apunta: no decide
+    nada. Nunca lanza. `carpeta`, `calendario` y `ahora` son para las
+    pruebas (por defecto `data/trading`, el calendario de la cache y la
+    hora del sistema).
+    """
+    try:
+        from src.analysis.la_caja_de_la_vuelta import abrir_antes_de_escribir
+
+        return abrir_antes_de_escribir(snapshot, carpeta=carpeta, calendario=calendario,
+                                       ahora=ahora)
+    except Exception as error:                      # noqa: BLE001
+        return {"activa": None, "motivo": f"ERROR: {type(error).__name__}"}
+
+
 def run_cycle(
     live: bool = False,
     competitive_live: bool = False,
@@ -4129,6 +4156,15 @@ def run_cycle(
             result
         )
     )
+
+    # LA CAJA DE LA VUELTA (05/12/2026, hito 6, EN SOMBRA): con su
+    # interruptor, se abre AQUI, con la foto de antes de escribir, para
+    # que las dos escrituras de abajo pasen por el embudo con la caja de
+    # esta vuelta. Solo en vivo: en seco nada escribe, y abrirla cerraria
+    # la caja de la vuelta de verdad. Apagada no hace nada; no imprime;
+    # nunca lanza.
+    if live:
+        _abrir_la_caja_antes_de_escribir(snapshot)
 
     execution = (
         execute_autopilot_decision(
