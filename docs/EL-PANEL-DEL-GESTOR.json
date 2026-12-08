@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-08T13:14+01:00",
+   "tipo": "hecho",
+   "titulo": "Versión 1 publicada",
+   "texto": "La versión 1 de Pepe ya está en marcha, con todo lo nuevo apagado. Nada cambia en lo que hace hoy. Lo que trae, para irlo encendiendo poco a poco: no alinear a quien FutbolFantasy da al 0 % en la jornada, un modo seguro, menos piezas comprando cada una por su lado y una sola cuenta de la caja. El primero se enciende mañana miércoles. Además, la vuelta ya no se para si falla el panel de Cloudflare."
+  },
+  {
    "fecha": "2026-12-08T10:13+01:00",
    "tipo": "hecho",
    "titulo": "Encendido: el que se queda sin dato",

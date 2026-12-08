@@ -131,7 +131,8 @@ Ritmo:
 - Cada versión deja en el panel, en llano, qué cambia para el dueño.
 
 Versiones:
-- V1 (mar 08/12): sprint 1. El once no alinea al suplente de la confirmada
+- V1 PUBLICADA el mar 08/12 13:13 (e8f252a7; cuatro verjas en verde con la veda
+  activa y el sin dato encendido; revision de 2: subir). Sprint 1. El once no alinea al suplente de la confirmada
   ni al 0 % de FF (y desde el parche del 05/12, solo el 0 % de una página
   de FF de LA MISMA jornada); modo seguro y verja en CI; menos escritores;
   libro de caja único en sombra; xP calibrado sin cablear.
@@ -174,8 +175,8 @@ arquitectura si ve una mejor.
 
 Cola de encendidos (uno por ráfaga, en este orden; se tacha al hacerlo):
 0. HECHO lun 07/12: BORDALAS_LA_VEDA_DEL_APLAZADO (revision de 2: encender).
-1. mar 08/12 09:31 BORDALAS_EL_QUE_SE_QUEDA_SIN_DATO.
-2. mar 08/12 tarde: fusionar V1 (todo apagado).
+1. HECHO mar 08/12 10:00 BORDALAS_EL_QUE_SE_QUEDA_SIN_DATO (revision de 2).
+2. HECHO mar 08/12 13:13: V1 en main (todo apagado).
 3. mié 09/12 BORDALAS_EL_CERO_DE_FF (la prueba hacia atrás no lo mide en
    puntos: solo mejora el orden de la liga; vigilar el once de la J16).
    ARREGLADO el 05/12 (va en la V1 final, d48b28ab): el 0,05 solo se
