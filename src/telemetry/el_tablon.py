@@ -432,8 +432,10 @@ QUE_HACE = {
         "dice como informacion («el once no se toca»). Avisa tambien cuando Jornada "
         "Perfecta da en duda, lesionado o sancionado a uno nuestro, a uno de «fichar» o "
         "a uno con puja viva y Biwenger aun no; si algo no se puede mirar, lo dice; y "
-        "guarda desde cuando esta cada alarma. Solo avisa: no puja, no vende y no toca "
-        "el once.",
+        "guarda desde cuando esta cada alarma. Lo de Jornada Perfecta solo funciona con "
+        "EL ADELANTO DE JP encendido a la vez, que es quien lee su pagina: sin el, sale "
+        "en cada vuelta un aviso de que no se pudo mirar. Solo avisa: no puja, no vende "
+        "y no toca el once.",
     "BORDALAS_EL_XP_CALIBRADO":
         "Todavia nada: es el xP medido con puntos reales (puntos por partido "
         "encogidos hacia su posicion, por la probabilidad medida de jugar segun el "

@@ -1147,6 +1147,34 @@ def test_ningun_motor_lo_lee():
     assert quien["jornada_perfecta_mercado"] == {"src/intelligence/el_adelanto_jp.py",
                                                  "src/telemetry/las_alarmas.py"}, quien
 
+    # Y en las alarmas, SOLO por esa puerta (revision del 09/12): el lector
+    # se importa dentro de `la_lectura_de_jp` y en ningun otro sitio (nada
+    # al importarse el modulo), y cada llamada a `leer_el_mercado` lleva
+    # `refrescar=False`. Un import del lector en la cabecera de
+    # `las_alarmas.py` ya no pasaria por aqui sin que se note.
+    arbol = ast.parse((RAIZ / "src" / "telemetry" / "las_alarmas.py").read_text(encoding="utf-8"))
+    dentro = {}
+    for funcion in ast.walk(arbol):
+        if isinstance(funcion, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            for nodo in ast.walk(funcion):
+                dentro.setdefault(id(nodo), funcion.name)
+    imports, llamadas = [], []
+    for nodo in ast.walk(arbol):
+        nombres = []
+        if isinstance(nodo, ast.ImportFrom):
+            nombres = [nodo.module or ""] + [a.name for a in nodo.names]
+        elif isinstance(nodo, ast.Import):
+            nombres = [a.name for a in nodo.names]
+        if any(n.split(".")[-1] == "jornada_perfecta_mercado" for n in nombres):
+            imports.append(dentro.get(id(nodo)))
+        if (isinstance(nodo, ast.Call) and isinstance(nodo.func, ast.Attribute)
+                and nodo.func.attr == "leer_el_mercado"):
+            refrescar = [k.value for k in nodo.keywords if k.arg == "refrescar"]
+            llamadas.append((dentro.get(id(nodo)),
+                             [isinstance(v, ast.Constant) and v.value is False for v in refrescar]))
+    assert imports == ["la_lectura_de_jp"], imports
+    assert llamadas == [("la_lectura_de_jp", [True])], llamadas
+
 
 def test_esta_en_la_verja():
     from scripts.run_validation_gate import TESTS

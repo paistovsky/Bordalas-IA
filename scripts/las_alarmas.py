@@ -42,10 +42,20 @@ LOS ARREGLOS DE LA V3 (09/12/2026)
     letra por letra. Lee ademas:
 
     --orden RUTA        la orden del gestor (por defecto
-                        config/la_orden_del_gestor.json), por sus `fichar`.
+                        config/la_orden_del_gestor.json), por sus `fichar`
+                        (solo si el bot la cumple a la hora de la foto: no
+                        caducada). Uno de `fichar` que no esta en la foto
+                        necesita `--catalogo` para saber su estado en
+                        Biwenger; sin el, sale en «No se pudo mirar en
+                        Biwenger a quien JP da tocado».
     --jp RUTA           la cache de Jornada Perfecta (por defecto
                         data/intelligence/jp_mercado.json). Solo la cache:
-                        no sale a la red.
+                        no sale a la red. Su edad se mide contra la hora
+                        de la foto: con un status.json mas viejo que la
+                        cache (mas de 30 min) sale «la lectura de JP es
+                        posterior a la hora de la foto» y ninguna alarma
+                        de JP; para mirarla igual, `--ahora` con la hora
+                        de la cache.
     --libro-desde RUTA  el libro del `desde` (por defecto
                         data/telemetry/las_alarmas_desde.json). Lo lee y no
                         lo escribe NUNCA: eso es del panel.

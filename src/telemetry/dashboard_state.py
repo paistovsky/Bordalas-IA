@@ -3801,9 +3801,16 @@ def _publicar_las_alarmas(
     try:
         motivos = {}
 
-        catalogo = (
-            ((snapshot or {}).get("catalog") or {}).get("data") or {}
-        ).get("players")
+        # Una foto que no es un dict (o un catalogo con otra forma) solo
+        # deja sin catalogo: no tumba el parte entero (revision del 09/12).
+        catalogo = None
+        try:
+            if isinstance(snapshot, dict):
+                catalogo = (
+                    ((snapshot.get("catalog") or {}).get("data") or {})
+                ).get("players")
+        except Exception:                           # noqa: BLE001
+            catalogo = None
 
         calendario = None
         try:
@@ -3830,6 +3837,9 @@ def _publicar_las_alarmas(
         momento = _alarmas.la_hora_de_la_foto(dashboard, generado_en)
 
         # (b) JP, de su cache y nada mas: `refrescar=False` no pide nunca.
+        # La que deja EL ADELANTO DE JP en esta misma vuelta es posterior a
+        # `generado_en` (la lee despues, con su reloj): las alarmas la dan
+        # por buena hasta `MINUTOS_JP_POR_DELANTE` (revision del 09/12).
         jp, error_jp = _alarmas.la_lectura_de_jp(momento, jp_ruta)
         if error_jp:
             motivos["jp"] = error_jp

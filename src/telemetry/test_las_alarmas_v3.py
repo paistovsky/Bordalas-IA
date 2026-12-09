@@ -16,6 +16,12 @@ QUE SE COMPRUEBA, ENCENDIDO Y APAGADO
         que JP da en duda, lesionados o sancionados con Biwenger en ok, con
         la lectura del lector de verdad (de su cache, sin red); una lectura
         vieja, futura o que falta, y una orden que no se lee, se dicen.
+        Revision del 09/12: la lectura de la misma vuelta (escrita por el
+        lector unos segundos despues de `generado_en`, como el adelanto)
+        vale y da la alarma por el panel, vuelta a vuelta; una orden que el
+        bot ya no cumple (caducada) no pide nada; quien no tiene ficha o
+        estado de Biwenger se dice; y sin la hora de la foto no se mira JP
+        (nunca el reloj del sistema).
     (c) El panel no se calla: la foto que falta, una comprobacion que
         falla, todo que falla, el calendario, la orden y el libro rotos
         salen como «No se pudo mirar ...», nunca como una lista vacia.
@@ -249,7 +255,10 @@ def _la_foto_del_adelanto():
     return _foto(operaciones=[{"player_ids": [50], "amount": 2_500_000}], mercado=mercado)
 
 
-ORDEN = {"fichar": [{"player_id": 60, "nombre": "El De Fichar", "puja": 4_519_900}]}
+# Con `caduca`, como la de verdad: sin ella el bot no la cumple
+# (`la_orden_del_gestor.validar`) y sus `fichar` no se miran.
+ORDEN = {"caduca": "2026-12-21T23:59:00+01:00",
+         "fichar": [{"player_id": 60, "nombre": "El De Fichar", "puja": 4_519_900}]}
 CATALOGO = {"60": {"id": 60, "name": "El De Fichar", "position": 2, "status": "ok"},
             "3": {"id": 3, "name": "Def Dos", "position": 2, "status": "doubt"}}
 FILAS = {12: ("doubt", "molestias musculares"), 14: ("injured", "Rotura"),
@@ -344,10 +353,15 @@ def test_b_lo_que_no_vale_se_dice():
         jp = _leer_jp(_la_cache_de_jp(carpeta, LIBRE, horas_antes=7), LIBRE)
         (a,) = jp_de(_parte(foto, jp=jp, orden=ORDEN, catalogo=CATALOGO))
         assert "de hace 7,0 h (tope 6 h)" in a["texto"], a["texto"]
-        # Posterior a la foto.
+        # Posterior a la foto, de mas de media hora (otra vuelta): no vale.
         jp = _leer_jp(_la_cache_de_jp(carpeta, LIBRE, horas_antes=-1), LIBRE)
         (a,) = jp_de(_parte(foto, jp=jp, orden=ORDEN, catalogo=CATALOGO))
-        assert "posterior a la hora de la foto" in a["texto"]
+        assert "posterior a la hora de la foto (en 60 min; se admiten 30" in a["texto"], a["texto"]
+        assert not _de(_parte(foto, jp=jp, orden=ORDEN, catalogo=CATALOGO), A.ADELANTO)
+        # Posterior de menos de media hora (la de la misma vuelta): vale.
+        jp = _leer_jp(_la_cache_de_jp(carpeta, LIBRE, horas_antes=-0.25), LIBRE)
+        p = _parte(foto, jp=jp, orden=ORDEN, catalogo=CATALOGO)
+        assert not jp_de(p) and sorted(a["jugador_id"] for a in _de(p, A.ADELANTO)) == [12, 14, 50, 60]
         # Un intento fallido sin lectura buena: el error va en el motivo.
         (a,) = jp_de(_parte(foto, jp={"ok": False, "error": "TimeoutError: 20 s"}, orden=ORDEN))
         assert "TimeoutError: 20 s" in a["texto"]
@@ -398,6 +412,148 @@ def test_b_las_mismas_reglas_que_el_adelanto():
     assert A.los_de_fichar(ORDEN) == {60: {"nombre": "El De Fichar", "puja": 4_519_900}}
     for basura in (None, "x", {"fichar": "x"}, {"fichar": [None, {"player_id": "no"}]}):
         assert A.los_de_fichar(basura) == {}
+    # La orden vale para las alarmas cuando vale para el bot.
+    for t in (LIBRE, EN_JUEGO, "2026-12-22T10:00:00+01:00"):
+        assert A.la_orden_no_vale(ORDEN, t) == O.validar(ORDEN, _hora(t)), t
+
+
+def _la_pagina_de_jp(filas):
+    """La pagina de mercado de JP, con la forma de la de verdad (lo que
+    lee `jornada_perfecta_mercado.extraer`)."""
+    crudo = [{"remote_player": str(pid), "name": nombre, "status": estado, "desc": desc,
+              "team": "Equipo", "position": "portero"}
+             for pid, (nombre, estado, desc) in filas.items()]
+    return "<!DOCTYPE HTML><script>const marketCaching=" + json.dumps(crudo) + ";</script>"
+
+
+def test_b_la_lectura_de_la_misma_vuelta_vale():
+    """EL BLOQUEANTE DE LA REVISION (09/12). En produccion el panel fija
+    `generado_en` al empezar, y EL ADELANTO DE JP lee JP mas tarde en la
+    misma vuelta, con su reloj: su `leido_en` cae unos segundos DESPUES de
+    la hora de la foto. Antes, cualquier lectura posterior (+1 s) era «de
+    otra vuelta»: con el adelanto encendido no salia ninguna alarma de JP,
+    sino siempre el aviso «posterior a la hora de la foto». Aqui la cache la
+    escribe el lector de verdad (como el adelanto: con `pedir`, sin red) y
+    el panel la lee con el interruptor puesto."""
+    from src.intelligence import jornada_perfecta_mercado as L
+    from src.telemetry import dashboard_state as D
+
+    pagina = _la_pagina_de_jp({1: ("Portero Uno", "injured", "Rotura de fibras")})
+
+    with _Entorno(**{**AJENOS, ENV: "1"}), tempfile.TemporaryDirectory() as carpeta:
+        c = Path(carpeta)
+        (c / "orden.json").write_text(json.dumps({**ORDEN, "fichar": []}), encoding="utf-8")
+        (c / "cal.json").write_text(json.dumps(CALENDARIO_0512), encoding="utf-8")
+
+        def vuelta(generado_en, segundos_despues, libro):
+            """Una vuelta del panel: `generado_en` como lo pone
+            `build_dashboard_state` (sin zona, en Madrid), JP leido
+            `segundos_despues` y las alarmas."""
+            jp = c / f"jp_{segundos_despues}.json"
+            leida = L.leer_el_mercado(
+                ahora=_hora(generado_en) + timedelta(seconds=segundos_despues), ruta=jp,
+                pedir=lambda url: pagina, refrescar=True)
+            assert leida["ok"] and leida["pidio"] and leida["error"] is None, leida
+            tablero = _foto()
+            tablero["meta"]["generated_at"] = generado_en
+            parte = D._publicar_las_alarmas(
+                tablero, {}, generado_en, previa=c / "no_hay.json", calendario_ruta=c / "cal.json",
+                libro_desde=libro, jp_ruta=jp, orden_ruta=c / "orden.json")["alarmas"]
+            return parte, {a["clave"]: a for a in parte["alarmas"]}
+
+        # Jue 10/12 (sin ronda en juego): el portero del once lesionado en JP
+        # y ok en Biwenger. Con la lectura de la misma vuelta (0 s a 29 min
+        # despues de la foto) sale la alarma URGENTE.
+        for segundos in (0, 1, 3, 30, 90, 29 * 60):
+            parte, por_clave = vuelta("2026-12-10T10:00:00", segundos, c / f"libro_{segundos}.json")
+            assert "no_se_pudo_mirar:jp" not in por_clave, (segundos, por_clave)
+            a = por_clave["jp_lo_da_tocado:1"]
+            assert a["gravedad"] == A.URGENTE and "lesionado («Rotura de fibras»)" in a["texto"], a
+            assert parte["urgentes"] >= 1
+        # De mas de media hora despues es de otra vuelta: no vale, y se dice.
+        for segundos in (31 * 60, 3600):
+            _, por_clave = vuelta("2026-12-10T10:00:00", segundos, c / f"libro_{segundos}.json")
+            assert "jp_lo_da_tocado:1" not in por_clave
+            assert "posterior a la hora de la foto" in por_clave["no_se_pudo_mirar:jp"]["texto"]
+
+        # Vuelta a vuelta (09:00 y 10:00, JP leido 90 s despues en cada una):
+        # la alarma sigue en el panel con su `desde`, no se va a la segunda.
+        libro = c / "telemetry" / "las_alarmas_desde.json"
+        _, t9 = vuelta("2026-12-10T09:00:00", 90, libro)
+        _, t10 = vuelta("2026-12-10T10:00:00", 90, libro)
+        assert t9["jp_lo_da_tocado:1"]["desde"] == t10["jp_lo_da_tocado:1"]["desde"] \
+            == "2026-12-10T09:00+01:00"
+        assert "jp_lo_da_tocado:1" in json.loads(libro.read_text(encoding="utf-8"))["alarmas"]
+
+
+def test_b_la_orden_que_el_bot_ya_no_cumple():
+    """Una orden caducada (o que el bot rechaza) no pide nada: sus
+    `fichar` no se miran en JP, y queda una nota (no una alarma). Lo
+    demas, igual."""
+    from src.actions import la_orden_del_gestor as O
+
+    with _Entorno(**AJENOS), tempfile.TemporaryDirectory() as carpeta:
+        foto = _la_foto_del_adelanto()
+        despues = "2026-12-22T10:00:00+01:00"
+        assert O.validar(ORDEN, _hora(despues)) == "CADUCADA"
+        jp = _leer_jp(_la_cache_de_jp(carpeta, despues), despues)
+        p = _parte(foto, ahora=despues, jp=jp, orden=ORDEN, catalogo=CATALOGO)
+        assert sorted(a["jugador_id"] for a in _de(p, A.ADELANTO)) == [12, 14, 50]
+        assert any("orden: el bot no la cumple (CADUCADA)" in n for n in p["sin_mirar"]), p["sin_mirar"]
+        assert not [a for a in p["alarmas"] if a["clave"] == "no_se_pudo_mirar:orden"]
+
+        # Sin `caduca` o mal escrita: el bot no la cumple, y aqui tampoco.
+        jp = _leer_jp(_la_cache_de_jp(carpeta, LIBRE), LIBRE)
+        for orden, motivo in (({"fichar": ORDEN["fichar"]}, "SIN_CADUCIDAD"),
+                              ({**ORDEN, "fichar": [{"player_id": 60}]}, "FICHAJE_MAL_ESCRITO")):
+            assert O.validar(orden, _hora(LIBRE)) == motivo
+            p = _parte(foto, jp=jp, orden=orden, catalogo=CATALOGO)
+            assert 60 not in [a["jugador_id"] for a in _de(p, A.ADELANTO)]
+            assert any(f"({motivo})" in n for n in p["sin_mirar"]), p["sin_mirar"]
+        # Antes de caducar, si (la del 21/12 a las 23:59).
+        p = _parte(foto, jp=jp, orden=ORDEN, catalogo=CATALOGO)
+        assert 60 in [a["jugador_id"] for a in _de(p, A.ADELANTO)]
+        assert not [n for n in p["sin_mirar"] if n.startswith("orden:")]
+
+
+def test_b_sin_ficha_o_sin_estado_de_biwenger_se_dice():
+    """Uno que JP da tocado del que Biwenger no dice nada (ni ficha, ni
+    estado) no se da por «ok» ni se calla: sale «No se pudo mirar en
+    Biwenger a quien JP da tocado»."""
+    with _Entorno(**AJENOS), tempfile.TemporaryDirectory() as carpeta:
+        jp = _leer_jp(_la_cache_de_jp(carpeta, LIBRE), LIBRE)
+        # El de `fichar` (60) sin catalogo; el 14, nuestro, sin estado.
+        foto = _la_foto_del_adelanto()
+        foto["roster"]["players"] = _con(foto["roster"]["players"], 14, status=None)
+        p = _parte(foto, jp=jp, orden=ORDEN, catalogo=None)
+        assert sorted(a["jugador_id"] for a in _de(p, A.ADELANTO)) == [3, 12, 50]
+        (a,) = [x for x in p["alarmas"] if x["clave"] == "no_se_pudo_mirar:jp_biwenger"]
+        assert a["gravedad"] == A.AVISO and a["texto"].startswith(
+            "No se pudo mirar en Biwenger a quien JP da tocado: #14 (nuestro, sin estado); "
+            "#60 («fichar», sin ficha)."), a["texto"]
+        assert "aún lo tiene ok" not in " ".join(x["texto"] for x in _de(p, A.ADELANTO, 14))
+        # Lo de JP de antes no se olvida en el libro (no se pudo mirar).
+        antes = A.el_libro_del_desde(None, {"alarmas": [
+            _alarma(A.ADELANTO, 60, "2026-12-09T10:00+01:00")]})
+        assert "jp_lo_da_tocado:60" in A.el_libro_del_desde(antes, p)["alarmas"]
+        # Con su ficha (el catalogo de la foto), como siempre.
+        p = _parte(_la_foto_del_adelanto(), jp=jp, orden=ORDEN, catalogo=CATALOGO)
+        assert not [x for x in p["alarmas"] if x["clave"] == "no_se_pudo_mirar:jp_biwenger"]
+
+
+def test_b_sin_la_hora_de_la_foto_no_se_mira_jp():
+    """La edad de la lectura se mide contra la hora de la foto, nunca
+    contra el reloj del sistema: sin ella, no se mira JP (y se dice)."""
+    with _Entorno(**AJENOS):
+        foto = _la_foto_del_adelanto()
+        del foto["meta"]
+        jp = {**_jp({12: ("doubt", "x")}), "edad_horas": 0.1}
+        alarmas, motivo, _ = A.el_adelanto_de_jp(foto, jp=jp, orden=ORDEN, ahora=None)
+        assert alarmas == [] and motivo.startswith("sin la hora de la foto"), motivo
+        p = A.el_parte(foto, arreglos=True, jp=jp, orden=ORDEN, calendario=CALENDARIO_0512)
+        claves = {a["clave"]: a for a in p["alarmas"]}
+        assert "no_se_pudo_mirar:hora" in claves and not _de(p, A.ADELANTO)
+        assert "sin la hora de la foto" in claves["no_se_pudo_mirar:jp"]["texto"]
 
 
 # ============================================================
@@ -758,6 +914,9 @@ def test_el_interruptor_la_frase_la_verja_y_el_yaml():
         assert A.activa() is False
     frase = QUE_HACE[ENV]
     assert len(frase) > 40 and "el once no se toca" in frase and "Jornada" in frase
+    # Al encender: lo de JP necesita el adelanto encendido a la vez.
+    assert "EL ADELANTO DE JP encendido a la vez" in frase
+    assert "AL ENCENDER" in A.__doc__ and "BORDALAS_EL_ADELANTO_JP" in A.__doc__
     assert "src.telemetry.test_las_alarmas_v3" in TESTS
     yml = (RAIZ / ".github" / "workflows" / "bordalas-live.yml").read_text(encoding="utf-8")
     assert ENV not in yml, "BORDALAS_LAS_ALARMAS no se enciende en esta pieza"

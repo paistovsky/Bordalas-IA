@@ -81,7 +81,8 @@ EL INTERRUPTOR
     puesto publica `status["alarmas"]` y el panel (AlarmasPanel, arriba del
     todo en INICIO) las enseña. Apagado, el status.json es identico.
     `scripts/las_alarmas.py` no lo mira: es una herramienta de solo lectura
-    para los agentes. (Desde la V3 si: ver abajo.)
+    para los agentes. (Desde la V3 si: ver abajo.) Desde la V3 se enciende
+    junto con `BORDALAS_EL_ADELANTO_JP`: ver (b), «AL ENCENDER».
 
 LOS ARREGLOS DE LA V3 (09/12/2026)
 
@@ -114,6 +115,20 @@ LOS ARREGLOS DE LA V3 (09/12/2026)
         (salvo ronda en juego: INFO), en `fichar` o con puja viva; AVISO si
         es nuestro y no esta en el once. Una lectura de JP de mas de
         `HORAS_JP_VALIDA` no vale: «no se pudo mirar el adelanto de JP».
+        Revision del 09/12: la edad se mide contra la hora de la foto y
+        una lectura hasta `MINUTOS_JP_POR_DELANTE` posterior a ella vale
+        como de ahora (EL ADELANTO DE JP lee JP despues de fijarse la hora
+        del panel, en la misma vuelta; sin el margen no salia ninguna); los
+        de `fichar` solo cuentan si el bot cumple la orden a esa hora (no
+        caducada: `la_orden_del_gestor.validar`); y quien JP da tocado sin
+        ficha o sin estado de Biwenger no se da por «ok»: se dice.
+
+        AL ENCENDER: esto solo tiene datos con `BORDALAS_EL_ADELANTO_JP`
+        tambien puesto (es lo unico que llena la cache de JP). Encendidas
+        las alarmas solas, sale en cada vuelta el AVISO «No se pudo mirar
+        el adelanto de Jornada Perfecta: no hay lectura de JP en la cache
+        (la llena EL ADELANTO DE JP)», y su entrada en el libro del
+        `desde`. Se encienden las dos a la vez.
 
     (c) EL PANEL NO SE CALLA. Lo que no se pudo mirar (la foto, su hora, el
         calendario, la plantilla, el once, una comprobacion que fallo, la
@@ -170,6 +185,16 @@ LIBRO_DEL_DESDE = Path("data") / "telemetry" / "las_alarmas_desde.json"
 ORDEN_DEL_GESTOR = Path("config") / "la_orden_del_gestor.json"
 HORAS_JP_VALIDA = 6.0
 
+# (b) Una lectura de JP hasta esto POSTERIOR a la hora de la foto vale como
+# de ahora (revision del 09/12). El panel fija la hora de la foto
+# (`generado_en`) al empezar a montarse, y EL ADELANTO DE JP lee JP mas
+# tarde EN LA MISMA VUELTA, con su propio reloj: su `leido_en` cae siempre
+# unos segundos (o minutos) despues. Sin este margen, con el adelanto
+# encendido, cada lectura buena salia «posterior a la foto» y no salia
+# nunca ninguna alarma de JP. Mas alla del margen, la lectura es de una
+# vuelta posterior (una foto vieja con una cache nueva) y no vale.
+MINUTOS_JP_POR_DELANTE = 30
+
 try:
     from zoneinfo import ZoneInfo
 
@@ -225,6 +250,8 @@ LO_QUE_SE_MIRA = {
            "No salen los nuestros, los de «fichar» ni las pujas vivas que JP da tocados "
            "antes que Biwenger."),
     "orden": ("la orden del gestor", "Los de «fichar» no se miran en JP."),
+    "jp_biwenger": ("en Biwenger a quien JP da tocado",
+                    "De ellos no se sabe si Biwenger aún los da ok: hay que mirarlo a mano."),
     "libro_del_desde": ("el libro del «desde»",
                         "El «desde» de cada alarma puede salir con la hora de esta vuelta."),
     "todo": ("las alarmas", "No sale ninguna otra alarma: hay que mirarlo a mano."),
@@ -237,7 +264,11 @@ SECCION_DE = {HUECO: "jugadores", TOCADO: "jugadores", PUJA: "pujas", CAJA: "caj
 
 # Lo que se lleva por delante una entrada que no se pudo mirar.
 ARRASTRA = {"plantilla": ("jugadores", "plantilla"), "once": ("jugadores",),
-            "hora": ("caja",), "orden": ("jp",)}
+            "hora": ("caja",), "orden": ("jp",), "jp_biwenger": ("jp",)}
+
+# (b) La seccion de los que JP da tocados sin ficha (o sin estado) de
+# Biwenger.
+JP_SIN_BIWENGER = "jp_biwenger"
 
 # Los estados de Biwenger que no son «sano». `warned` (apercibido) juega.
 MALOS = ("doubt", "injured", "sanctioned")
@@ -1075,9 +1106,31 @@ def la_ronda_en_juego(calendario, ahora) -> tuple:
         return None, f"{type(error).__name__}"
 
 
+def la_orden_no_vale(orden, ahora) -> str | None:
+    """(b) Por que el bot no cumple la orden del gestor a la hora de la
+    foto, o None si la cumple. Es lo mismo que mira el bot antes de hacer
+    nada con ella (`la_orden_del_gestor.validar`): sin `caduca`,
+    CADUCADA, un `fichar` mal escrito o que nombra a un intocable. Una
+    orden que el bot ya no cumple no pide nada, asi que sus `fichar` no se
+    miran en JP (revision del 09/12: la de hoy caduca el 21/12, y despues
+    seguia saliendo «¿se quita?»). No lee el interruptor de la orden.
+    Sin la hora de la foto no se sabe si caduco. Nunca lanza."""
+    try:
+        if not isinstance(orden, dict):
+            return "no se pudo leer la orden"
+        momento = _hora(ahora)
+        if momento is None:
+            return "sin la hora de la foto no se sabe si caducó"
+        from src.actions.la_orden_del_gestor import validar
+
+        return validar(orden, momento)
+    except Exception as error:                      # noqa: BLE001
+        return f"{type(error).__name__}"
+
+
 def los_de_fichar(orden) -> dict:
-    """(b) {id: {"nombre", "puja"}} de `fichar` de la orden del gestor.
-    Nunca lanza."""
+    """(b) {id: {"nombre", "puja"}} de `fichar` de la orden del gestor,
+    sin mirar si la orden vale (eso es `la_orden_no_vale`). Nunca lanza."""
     salida = {}
     try:
         for f in _lista(_dict(orden).get("fichar")):
@@ -1095,7 +1148,9 @@ def la_lectura_de_jp(ahora=None, ruta=None) -> tuple:
     dejo EL ADELANTO DE JP en la cache de `jornada_perfecta_mercado`
     (`ruta`; por defecto la suya). Con `refrescar=False`: NUNCA sale a la
     red ni escribe la cache. Es la unica puerta de las alarmas a JP (la
-    usan el panel y el script). Nunca lanza."""
+    usan el panel y el script). Sin `ahora`, el lector mide su
+    `edad_horas` con el reloj del sistema; las alarmas no la usan sin la
+    hora de la foto (ver `_la_edad_de_jp`). Nunca lanza."""
     try:
         from src.intelligence import jornada_perfecta_mercado as _jp
 
@@ -1105,10 +1160,14 @@ def la_lectura_de_jp(ahora=None, ruta=None) -> tuple:
 
 
 def _la_edad_de_jp(jp, ahora) -> float | None:
-    """Horas desde la lectura buena de JP: con `leido_en` y la hora de la
-    foto si se saben; si no, la `edad_horas` del lector."""
+    """Horas desde la lectura buena de JP hasta la hora de la foto
+    (negativa si la lectura es posterior), o None. Con `leido_en`; sin el,
+    la `edad_horas` del lector (que la midio con la misma `ahora`). Sin la
+    hora de la foto, None: nunca contra el reloj del sistema."""
+    if ahora is None:
+        return None
     leido = _hora(_dict(jp).get("leido_en"))
-    if leido is not None and ahora is not None:
+    if leido is not None:
         return (ahora - leido).total_seconds() / 3600.0
     return _num(_dict(jp).get("edad_horas"))
 
@@ -1122,25 +1181,45 @@ def el_adelanto_de_jp(status, *, jp=None, orden=None, catalogo=None, ahora=None,
 
     `jp`: lo que devuelve `jornada_perfecta_mercado.leer_el_mercado`
     (`ok`, `leido_en`, `edad_horas`, `error`, `jugadores` {id: fila}).
-    `orden`: la orden del gestor ya leida (None si no se pudo).
+    `orden`: la orden del gestor ya leida (None si no se pudo). Sus
+    `fichar` solo cuentan si el bot la cumple a esta hora
+    (`la_orden_no_vale`).
+
+    LA EDAD DE LA LECTURA. Se mide contra la hora de la foto (`ahora`),
+    nunca contra el reloj del sistema: sin ella no se mira JP. Vale de 0 a
+    `HORAS_JP_VALIDA`; una lectura hasta `MINUTOS_JP_POR_DELANTE`
+    posterior a la foto cuenta como de ahora (EL ADELANTO DE JP lee JP
+    despues de fijarse la hora del panel, en la misma vuelta); mas
+    posterior, no vale.
+
+    Uno que JP da tocado y del que no hay ficha de Biwenger (ni nuestro, ni
+    del mercado, ni del catalogo) o cuya ficha no trae estado no se da por
+    «ok»: sale en una alarma «No se pudo mirar en Biwenger a quien JP da
+    tocado».
 
     Devuelve `(alarmas, motivo_jp o None, motivo_orden o None)`: un motivo
     es lo que no se pudo mirar. Pura; nunca lanza por su cuenta (el parte
     la envuelve).
     """
     motivo_orden = None if isinstance(orden, dict) else "no se pudo leer la orden"
-    fichar = los_de_fichar(orden)
+    ahora = _hora(ahora)
+    fichar = {} if la_orden_no_vale(orden, ahora) else los_de_fichar(orden)
 
     jp = _dict(jp)
     if not jp.get("ok"):
         error = str(jp.get("error") or "").strip()
         return [], ("no hay lectura de JP en la cache (la llena EL ADELANTO DE JP)"
                     + (f"; el ultimo intento: {error}" if error else "")), motivo_orden
+    if ahora is None:
+        return [], "sin la hora de la foto no se mide la edad de la lectura de JP", motivo_orden
     edad = _la_edad_de_jp(jp, ahora)
     if edad is None:
         return [], "la lectura de JP no dice su hora", motivo_orden
-    if edad < 0:
-        return [], "la lectura de JP es posterior a la hora de la foto", motivo_orden
+    if edad < -MINUTOS_JP_POR_DELANTE / 60.0:
+        return [], (f"la lectura de JP es posterior a la hora de la foto (en "
+                    f"{_coma(-edad * 60.0, 0)} min; se admiten {MINUTOS_JP_POR_DELANTE}, "
+                    f"lo que tarda en montarse el panel)"), motivo_orden
+    edad = max(edad, 0.0)
     if edad > HORAS_JP_VALIDA:
         return [], (f"la ultima lectura de JP es de hace {_coma(edad, 1)} h (tope "
                     f"{_coma(HORAS_JP_VALIDA, 0)} h)"), motivo_orden
@@ -1158,19 +1237,29 @@ def el_adelanto_de_jp(status, *, jp=None, orden=None, catalogo=None, ahora=None,
             del_mercado.setdefault(pid, _dict(f))
 
     salida = []
+    sin_biwenger = []
     for pid in sorted(set(nuestros) | set(pujas) | set(fichar)):
         fila = _dict(filas.get(pid) or filas.get(str(pid)))
         estado_jp = str(fila.get("estado") or "").strip().lower()
         if estado_jp not in JP_TOCADO:
             continue
         ficha = nuestros.get(pid) or del_mercado.get(pid) or _ficha_del_catalogo(catalogo, pid)
+        quien = fila.get("nombre") or _dict(fichar.get(pid)).get("nombre") or f"#{pid}"
+        por_que = ("puja viva" if pid in pujas else "«fichar»" if pid in fichar else "nuestro")
         if not ficha:
             # Sin ninguna ficha de Biwenger no se puede decir «Biwenger aun
-            # lo da ok».
+            # lo da ok»: se dice que no se pudo mirar (revision del 09/12;
+            # antes se callaba).
+            sin_biwenger.append(f"{quien} ({por_que}, sin ficha)")
             continue
         ficha = {"id": pid, "name": fila.get("nombre") or _dict(fichar.get(pid)).get("nombre"),
                  **_dict(ficha)}
-        estado_biw = el_estado(ficha, catalogo) or "ok"
+        estado_biw = el_estado(ficha, catalogo)
+        if estado_biw is None:
+            # Una ficha sin estado no es «ok» (antes se daba por ok y el
+            # texto decia «Biwenger aun lo tiene ok» sin saberlo).
+            sin_biwenger.append(f"{quien} ({por_que}, sin estado)")
+            continue
         if estado_biw not in SANOS:
             continue
 
@@ -1215,6 +1304,8 @@ def el_adelanto_de_jp(status, *, jp=None, orden=None, catalogo=None, ahora=None,
                    "ambitos": ambitos, "en_el_once": esta, "jp_leido_en": jp.get("leido_en"),
                    "puja_viva": pujas.get(pid), "fichar_puja": _dict(fichar.get(pid)).get("puja"),
                    **({"ronda_en_juego": ronda_en_juego} if quieto else {})}))
+    if sin_biwenger:
+        salida.append(no_mirado(JP_SIN_BIWENGER, "; ".join(sin_biwenger)))
     return salida, None, motivo_orden
 
 
@@ -1347,6 +1438,14 @@ def _el_parte_con_arreglos(status, *, catalogo, calendario, ahora, previas, jp, 
                 status, jp=jp, orden=orden, catalogo=catalogo, ahora=momento,
                 ronda_en_juego=ronda)
             alarmas += de_jp
+            # Una orden que el bot ya no cumple (caducada...): sus `fichar`
+            # no se miran. No es un fallo: va en las notas, no en alarmas,
+            # y solo si tiene alguno.
+            no_vale = (la_orden_no_vale(orden, momento)
+                       if isinstance(orden, dict) and los_de_fichar(orden) else None)
+            if no_vale and momento is not None:
+                sin_mirar.append(f"orden: el bot no la cumple ({no_vale}): sus «fichar» "
+                                 "no se miran en JP")
             if motivo_jp or motivos.get("jp"):
                 alarmas.append(no_mirado("jp", motivos.get("jp") or motivo_jp))
             if motivo_orden or motivos.get("orden"):
