@@ -144,8 +144,11 @@ def test_nacen_apagados_un_lector_y_su_frase():
         assert lectores == ["el_once_calibrado.py"], (env, lectores)
         from src.telemetry.el_tablon import QUE_HACE
         assert env in QUE_HACE and len(QUE_HACE[env]) > 40
+        # EL_CERO_DE_FF se encendio el 09/12/2026 (plan del gestor); SIN
+        # FACTOR DE LINEA no se enciende (empeora 5 pts en J10-J14).
         yml = (RAIZ / ".github" / "workflows" / "bordalas-live.yml").read_text(encoding="utf-8")
-        assert env not in yml, env
+        if env == ENV_SIN_FACTOR:
+            assert env not in yml, env
     from scripts.run_validation_gate import TESTS
     assert "src.analysis.test_el_once_calibrado_v1" in TESTS
 

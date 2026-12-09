@@ -204,7 +204,8 @@ Cola de encendidos (uno por ráfaga, en este orden; se tacha al hacerlo):
 0. HECHO lun 07/12: BORDALAS_LA_VEDA_DEL_APLAZADO (revision de 2: encender).
 1. HECHO mar 08/12 10:00 BORDALAS_EL_QUE_SE_QUEDA_SIN_DATO (revision de 2).
 2. HECHO mar 08/12 13:13: V1 en main (todo apagado).
-3. mié 09/12 BORDALAS_EL_CERO_DE_FF (la prueba hacia atrás no lo mide en
+3. HECHO mié 09/12 12:40 BORDALAS_EL_CERO_DE_FF (copa y Europa comprobadas:
+   van con su propia numeración en FF). (la prueba hacia atrás no lo mide en
    puntos: solo mejora el orden de la liga; vigilar el once de la J16).
    ARREGLADO el 05/12 (va en la V1 final, d48b28ab): el 0,05 solo se
    aplica al 0 % de una página de LA MISMA jornada. Depende de

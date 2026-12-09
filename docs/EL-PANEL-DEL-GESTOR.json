@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-09T11:18+01:00",
+   "tipo": "hecho",
+   "titulo": "Encendido: el cero de FutbolFantasy",
+   "texto": "Si FutbolFantasy da a un jugador nuestro un 0 % para la jornada que se alinea, el once ya no cuenta con que salga del banquillo. Hoy no cambia el once de la J16; actúa desde esta noche hasta el viernes a las 21:00."
+  },
+  {
    "fecha": "2026-12-09T10:42+01:00",
    "tipo": "once",
    "titulo": "Previas de la J16",
@@ -233,12 +239,6 @@
    "tipo": "once",
    "titulo": "Corregido: Cabrera era suplente",
    "texto": "La investigacion lo ha confirmado con la pagina oficial de FutbolFantasy: Cabrera salio suplente en el Alaves-Espanyol. El 4-4-2 con Ramon que puso Pepe era el once bueno; no perdimos puntos. Lo que si fallaba: con el banquillo publicado, Pepe queria volver a meterle. Arreglado (apagado); se enciende el lunes o el martes, antes de la J16."
-  },
-  {
-   "fecha": "2026-12-04T22:20+01:00",
-   "tipo": "hecho",
-   "titulo": "Modo ligero y todo al panel",
-   "texto": "Desde hoy los agentes apuntan aqui y solo escriben al chat si tienes que hacer algo a mano. Menos rutinas: fuera los informes que solo contaban cosas y los duplicados; se quedan la manana (08:22, con la caza del medio), el guardian del once (13:14 y 20:14), el parte (18:37), el laboratorio de rivales (20:47) y el marcador (martes)."
   }
  ]
 }

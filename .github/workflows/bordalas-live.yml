@@ -655,6 +655,17 @@ jobs:
       # en el arbol final. Marcha atras: quitar esta linea.
       BORDALAS_EL_QUE_SE_QUEDA_SIN_DATO: "1"
 
+      # ENCENDIDO 09/12 — BORDALAS_EL_CERO_DE_FF (plan del gestor, cola del mie
+      # 09/12; hito 5). En el once que se escribe, quien FF da al 0 % EXACTO en
+      # una pagina de LA MISMA jornada del tablero juega con 0,05 y no con la
+      # tabla de banquillo de su escalon (medido J10-J14: de 272 al 0 % jugo el
+      # 5,1 %). Copa y Europa van con su propia numeracion en FF (comprobado el
+      # 09/12), asi que su 0 % no cuenta. Solo lo lee el once que se escribe (el
+      # cierre y el parte vende siguen ese once, como con los demas del once).
+      # Revision adversarial (2); ensayo; verja dentro de la ventana; paso 0 en
+      # el arbol final. Marcha atras: quitar esta linea.
+      BORDALAS_EL_CERO_DE_FF: "1"
+
       # ENCENDIDO 01/12 11:10 — BORDALAS_LAS_PRIMAS_MEDIDAS.
       # La cartera puja +6 % por debajo de 1 M y +1 % de 1 M para arriba (antes
       # +12 / +4 / +1 %). Replay con 126 subastas del Computer que subian: <1 M

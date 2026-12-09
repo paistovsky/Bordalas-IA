@@ -468,8 +468,8 @@ def test_nunca_lanza_y_esta_en_la_verja():
 
     from scripts.run_validation_gate import TESTS
     assert "src.analysis.test_el_cero_de_la_misma_jornada_v1" in TESTS
-    yml = (RAIZ / ".github" / "workflows" / "bordalas-live.yml").read_text(encoding="utf-8")
-    assert ENV_CERO not in yml
+    # Encendido en produccion el 09/12/2026 (plan del gestor): ya no se
+    # exige que falte del YAML.
     from src.telemetry.el_tablon import QUE_HACE
     assert "jornada que se alinea" in QUE_HACE[ENV_CERO]
 

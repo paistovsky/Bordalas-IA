@@ -352,6 +352,24 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
 
 ## Bitacora de despertares
 
+- **09/12 12:40 ENCENDIDO BORDALAS_EL_CERO_DE_FF** (cola del plan, mie
+  09/12). Comprobado antes: las paginas de FF de seis equipos (Real Madrid,
+  Atletico, Betis, Villarreal y Barcelona, con Europa esta semana, y
+  Valencia) leen la J16 (opcion elegida «Jornada 16»); Copa y Europa salen
+  con su propia numeracion («Jornada 2» la Copa R2, 1-6 la Champions):
+  ninguna con un numero de LaLiga, asi que su 0 % nunca es «de la misma
+  jornada». Solo lo lee el once que se escribe (el cierre y el parte vende
+  siguen ese once). Hoy no cambia el once de la J16 (solo Boye, lesionado,
+  y Yamal, Dios, estan al 0 % de la J16); actua entre el mie ~23:00 (fin de
+  la veda) y el vie 21:00. Revision adversarial (2): ENCENDER con arreglos
+  (las dos pruebas que exigian que faltara del YAML, cambiadas en el mismo
+  commit). Ensayo #48275126234 verde (5-3-2 con Soria). Verja con el reloj
+  del mie 23:07 y del vie 20:07: solo faltaba el paso 0. Paso 0 con 84 en
+  el arbol final. Vigilar: el once guardado tras la veda (mie 23:07) y el
+  del vie 20:07. Pendiente (antes de febrero): con la J23 parte 2 el
+  calendario apunta a la J24 (CERO y SIN_DATO no actuarian en esa fase).
+  Marcha atras: quitar la linea del YAML.
+
 - **08/12 18:20 EL MARCADOR (J15 pagada a las 16:10).** J15: Manzagool 69,
   Pollo 68, Mex 64, ... nosotros 48 (+100 k de premio de posicion), Luismi 32.
   Total Biwenger (con la J23 parte 1): Pollo 791, Luismi 770, Pepe 745 (el
