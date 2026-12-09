@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-09T23:38+01:00",
+   "tipo": "once",
+   "titulo": "Corrección: Málaga sin entrenador nuevo",
+   "texto": "Javi Gracia aún NO es oficial en el Málaga (FutbolFantasy 22:04: se negocia; Bravo sigue de interino); lo que apunté a las 10:42 era una noticia vieja. No cambia nada para Dani y Ramón. Celta pierde un mes a Aspas y a Álvaro Núñez: más minutos posibles para Javi Rodríguez."
+  },
+  {
    "fecha": "2026-12-09T23:15+01:00",
    "tipo": "hecho",
    "titulo": "J8 aplazada jugada",
@@ -233,12 +239,6 @@
    "tipo": "hecho",
    "titulo": "Versiones nuevas cada semana",
    "texto": "Desde ahora Pepe sale en versiones: se construyen sábado y miércoles, se publican los martes (acabada la jornada) y en el parón de Navidad cada 3 días. La V1 entra el martes 08/12. Cada versión dirá aquí qué cambia."
-  },
-  {
-   "fecha": "2026-12-05T08:45+01:00",
-   "tipo": "mercado",
-   "titulo": "Cancelada una puja mala: Barrios (8,76 M)",
-   "texto": "La mejora del once pujó 8,76 M por Barrios para ganar solo +0,64 pts por jornada, y si la ganaba el domingo dejaba la caja en -2,6 M con la J15 en juego. Se retira en la vuelta de las 09:07 y la mejora queda apagada hasta que la sustituya la nueva. Portero/medio hoy: no salió ninguno que cumpla."
   }
  ]
 }
