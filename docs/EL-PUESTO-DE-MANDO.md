@@ -352,6 +352,13 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
 
 ## Bitacora de despertares
 
+- **09/12 12:45 EL APLAZADO DE LA J8 (Rayo-Athletic, hoy 20:00).** La fecha
+  sigue igual en el calendario LALIGA_OFFICIAL. Caja: saldo 1.848.449 y 0 en
+  pujas vivas (>= 0 a las 19:59). La puja por Pepelu no entra hasta las 20:07
+  (EL_RELOJ). No tenemos a nadie del Rayo ni del Athletic. La veda sigue: no
+  se ha guardado once desde el 04/12. Vueltas verdes. Los puntos de la J8 se
+  apuntan tras la vuelta de las 23:07.
+
 - **09/12 12:40 ENCENDIDO BORDALAS_EL_CERO_DE_FF** (cola del plan, mie
   09/12). Comprobado antes: las paginas de FF de seis equipos (Real Madrid,
   Atletico, Betis, Villarreal y Barcelona, con Europa esta semana, y

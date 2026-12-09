@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-09T12:46+01:00",
+   "tipo": "hecho",
+   "titulo": "Aplazado de la J8, listo",
+   "texto": "Hoy a las 20:00 se juega el Rayo-Athletic de la J8. No tenemos a nadie de esos dos equipos, la caja está en positivo (1,85 M, sin pujas vivas) y el once no se toca hasta que acabe el partido."
+  },
+  {
    "fecha": "2026-12-09T11:18+01:00",
    "tipo": "hecho",
    "titulo": "Encendido: el cero de FutbolFantasy",
@@ -233,12 +239,6 @@
    "tipo": "hecho",
    "titulo": "Plan nuevo: rehacer el núcleo por etapas",
    "texto": "Revisión completa de Pepe (19 agentes). Alinea bien (92-97 % de lo posible); falla la plantilla (portero y medio) y 17 piezas que deciden cada una por su lado. Esta semana: portero del Computer y once sin huecos a 0. Tras la J15: vuelta más segura y menos escritores. En el parón: un cerebro único que solo manda si gana en puntos reales. Pizarra: docs/EL-PLAN-DEL-GESTOR.md"
-  },
-  {
-   "fecha": "2026-12-04T22:49+01:00",
-   "tipo": "once",
-   "titulo": "Corregido: Cabrera era suplente",
-   "texto": "La investigacion lo ha confirmado con la pagina oficial de FutbolFantasy: Cabrera salio suplente en el Alaves-Espanyol. El 4-4-2 con Ramon que puso Pepe era el once bueno; no perdimos puntos. Lo que si fallaba: con el banquillo publicado, Pepe queria volver a meterle. Arreglado (apagado); se enciende el lunes o el martes, antes de la J16."
   }
  ]
 }
