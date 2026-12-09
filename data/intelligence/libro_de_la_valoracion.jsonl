@@ -4640,3 +4640,4 @@
 {"dia":"2026-12-09","id":30802,"name":"Arnau Ortiz","value":0,"price":250000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":null,"seller":"MANAGER"}
 {"dia":"2026-12-09","id":34599,"name":"David Otorbi","value":0,"price":1720000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":null,"seller":"MANAGER"}
 {"dia":"2026-12-09","id":41087,"name":"Konaté","value":0,"price":5440000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":null,"seller":"MANAGER"}
+{"dia":"2026-12-09","id":19547,"name":"Baena","value":14442819,"price":14200000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":"SPECULATION","seller":"MANAGER"}
