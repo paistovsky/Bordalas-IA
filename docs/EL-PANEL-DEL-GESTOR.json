@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-09T18:38+01:00",
+   "tipo": "once",
+   "titulo": "Parte de la J16",
+   "texto": "Riesgo para la J16: Boyé (baja confirmada en FF) y los dos del Málaga al 40 % (Dani en duda, Ramón suplente). El resto, titulares. No se toca nada: si Pepelu llega el jueves, ocupa el sitio de Dani."
+  },
+  {
    "fecha": "2026-12-09T15:35+01:00",
    "tipo": "lab",
    "titulo": "Versión 3 construida (apagada)",
@@ -233,18 +239,6 @@
    "tipo": "mercado",
    "titulo": "Puja por Tárrega retirada",
    "texto": "La vuelta de las 01:07 la canceló (CANCELAR_PUJA hecho) y el carril ya no vuelve a pujar por él. Quedan ~5,9 M para un portero esta semana."
-  },
-  {
-   "fecha": "2026-12-05T00:08+01:00",
-   "tipo": "mercado",
-   "titulo": "Retirada la puja por Tárrega",
-   "texto": "Era una puja del carril (2,2 M) por un sexto defensa que no entra en el once. Se retira antes del reparto de las 07:00 para tener caja para un portero esta semana."
-  },
-  {
-   "fecha": "2026-12-05T00:08+01:00",
-   "tipo": "hecho",
-   "titulo": "Plan nuevo: rehacer el núcleo por etapas",
-   "texto": "Revisión completa de Pepe (19 agentes). Alinea bien (92-97 % de lo posible); falla la plantilla (portero y medio) y 17 piezas que deciden cada una por su lado. Esta semana: portero del Computer y once sin huecos a 0. Tras la J15: vuelta más segura y menos escritores. En el parón: un cerebro único que solo manda si gana en puntos reales. Pizarra: docs/EL-PLAN-DEL-GESTOR.md"
   }
  ]
 }
