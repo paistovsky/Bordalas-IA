@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-09T20:48+01:00",
+   "tipo": "lab",
+   "titulo": "Rivales 09/12",
+   "texto": "Luismi vende a Soler (4,60 M) y ficha a Lejeune (4,09 M, +2,4 %; Pollo pujó +0,4 %). Manzagool se lleva a Copete a +25,3 % (Luismi +20,3 %); Pollo no ficha. Valor: Pollo 144,7 M, Luismi 131,6 M, Pepe 70,5 M. Sin encuestas ni cambios de reglas. Ojo: Manzagool ya pujó +25 %; la nuestra por Fofana va a +21,6 %."
+  },
+  {
    "fecha": "2026-12-09T19:42+01:00",
    "tipo": "mercado",
    "titulo": "Vamos a por Fofana",
@@ -233,12 +239,6 @@
    "tipo": "mercado",
    "titulo": "Portero y medio: lo que de verdad sale",
    "texto": "En 46 días, un portero que mejore claramente a Remiro (que hace 1 pt/partido en los últimos 4) salió menos de una vez por semana; el único libre hoy es David Soria (4,2 M). Hoy no hay ninguno. Se ficha el primero que cumpla, portero o medio. Ojo: el mié 09/12 a las 20:00 la caja tiene que estar en verde."
-  },
-  {
-   "fecha": "2026-12-05T02:10+01:00",
-   "tipo": "marcador",
-   "titulo": "La carrera, 05/12 (corregida)",
-   "texto": "Pagado hoy: Luismi 738, Pollo 723, nosotros 697. Falta cerrar la J8 (mié 09/12): si a Luismi le cuenta, quedamos ~33 por detrás de él; si le cuenta 0 (empezó en rojo), 3-7 por delante. Pollo queda 1.º en los dos casos, ~52 por delante: es el rival a batir. Probabilidad de ganar con +3,5 pts/jornada desde la J18: 28-48 %; sin mejorar, 5-13 %."
   }
  ]
 }
