@@ -103,7 +103,30 @@ Rehacer el núcleo POR ETAPAS, sin parar la vuelta horaria:
 - GUARDIA mie 20:00 - jue 05:00: la ronda vuelve a poder comprar (40 h a
   la J16) y no lo frena la caja propia (BORDALAS_CUALQUIER_SUBIDA
   apagado). El vigia de las 23:37 del mie y la manana del jue: toda puja
-  viva que deje saldo - pujas < 1 M para el vie 21:00 va a no_pujar.
+  viva DE LA RONDA que deje saldo - pujas < 1 M para el vie 21:00 va a
+  no_pujar. La de la orden por Pepelu NO se toca (ver abajo).
+- H2, 09/12 08:45: MEDIO. Pepelu (Valencia, 12221) en el Computer a
+  4,03 M: 5,25 en los ultimos 4, 4,4 en la temporada, 15/15 de titular,
+  FF 90 %, apercibido (4 amarillas). Sustituye a Dani Lorenzo (suplente
+  en J13-J15, FF 40). Plan y 3 escepticos. Orden: fichar 4.519.900
+  (+12,2 %; Pollo lo compro 2 veces, Luismi 1; supera todas las de Pollo
+  desde el 25/10). La puja entra sola en la vuelta del mie 20:07 (EL_RELOJ
+  la frena antes: a las 19:59 saldo - pujas = +1,85 M). Se resuelve el
+  jue 07:00. vender_si_ficha: Remiro desde el jue 00:00 (oferta de 2,64 M
+  que caduca el jue 07:00; la veda acaba el mie 23:00) y Dani Lorenzo si
+  llega Pepelu (oferta 1.438.900 hasta el vie 07:00). Caja del vie si se
+  gana: 1,85 - 4,52 + 2,64 + 1,44 = +1,41 M (sin el pago de la J8).
+  Isaac Romero (32363, candidato de la ronda) a no_pujar hasta el reset:
+  en la vuelta de las 20:07 la ronda no ve la puja de la orden.
+  Boye, Ramon y Javi a PROTEGER: el cierre ve saldo - pujas < 0 desde el
+  mie 23:07 y venderia a Boye (oferta 4,55 M) o a Ramon (simulado con su
+  decidir(): con los tres protegidos da FALTA y no escribe).
+  JUE 08:30 (la manana): si Pepelu llego y Remiro y Dani estan cobrados,
+  quitar de proteger a Boye, Ramon y Javi, quitar a Isaac Romero de
+  no_pujar, sacar a Pepelu de fichar y meterlo en conservar, y vaciar
+  vender_si_ficha. Si se perdio: lo mismo menos Pepelu (Dani se queda).
+  Ramon se queda como medio de recambio hasta la J17 (Pepelu: 27 % de
+  ver la 5.a amarilla en el Metropolitano).
 - Con Remiro vendido queda UN SOLO PORTERO: un suplente barato (<= 150 k,
   caja propia) cuando la caja lo pague.
 - Todo lo nuevo nace apagado, con interruptor, prueba en la verja y fecha

@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-09T08:47+01:00",
+   "tipo": "mercado",
+   "titulo": "Pujamos por Pepelu",
+   "texto": "Medio del Valencia (4,03 M; 5,25 de media en los últimos 4; titular fijo). Puja de 4.519.900 € a partir del mié 20:07; se resuelve el jue 07:00. Si llega, salen Dani Lorenzo y Remiro; la caja del vie queda en +1,4 M."
+  },
+  {
    "fecha": "2026-12-08T23:42+01:00",
    "tipo": "once",
    "titulo": "Málaga cambia de entrenador",
@@ -233,12 +239,6 @@
    "tipo": "hecho",
    "titulo": "Agentes de guardia",
    "texto": "Nuevos: la caza del medio (07:31, cada dia: se puja el mismo dia con +3 %), el guardian del once (13:14 y 20:14: compara el once con el acta del primer partido) y el marcador de la carrera (martes 18:13). Sab: se enciende CUALQUIER_SUBIDA. Lun: la veda del aplazado. Antes de la J16: encender el arreglo de los datos de la alineacion confirmada."
-  },
-  {
-   "fecha": "2026-12-04T22:05+01:00",
-   "tipo": "marcador",
-   "titulo": "La carrera, 04/12",
-   "texto": "Puntos oficiales: Luismi 681, nosotros 680, Pollo 677. Con lo pagado de las jornadas a medias (J23 parte 1: Luismi 57, Pollo 46, nosotros 17; J8 provisional: Pollo 74, nosotros 44) vamos por detras. Patrimonio: Pollo 136,0 M, Luismi 125,1 M, nosotros 71,9 M. J15: empezamos con el 4-4-2 con Ramon; era el once bueno (Cabrera salio suplente en la alineacion oficial)."
   }
  ]
 }
