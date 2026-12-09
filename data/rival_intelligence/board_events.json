@@ -279551,6 +279551,61 @@
     ]
   },
   {
+    "event_id": "a715f5d3598935f06330eab0",
+    "date": 1796666445,
+    "type": "bettingPool",
+    "fixed": false,
+    "title": "",
+    "author": null,
+    "content": {
+      "pool": {
+        "id": 647688,
+        "until": 1796842800,
+        "expired": false,
+        "mode": "bet",
+        "games": [
+          {
+            "id": 50786,
+            "date": 1796842800,
+            "status": "cancelled",
+            "home": {
+              "id": 70,
+              "name": "Rayo Vallecano",
+              "slug": "rayo-vallecano",
+              "score": 0
+            },
+            "away": {
+              "id": 1,
+              "name": "Athletic",
+              "slug": "athletic",
+              "score": 0
+            }
+          }
+        ],
+        "prizes": [],
+        "competition": "la-liga",
+        "round": {
+          "id": 5202,
+          "name": "Jornada 8 (aplazada)",
+          "short": "J8",
+          "part": 2,
+          "season": {
+            "id": "2027",
+            "name": "Temporada 2026/2027",
+            "slug": "2026-2027"
+          }
+        },
+        "global": true,
+        "credits": {
+          "required": 1,
+          "prizes": true
+        },
+        "description": "<p style='text-align: center'><strong>Envíanos tu pronóstico para el Rayo Vallecano - Athletic</strong> y podrás <strong>ganar créditos</strong>.<br/>¡Mucha suerte!</p>",
+        "responses": []
+      }
+    }
+  },
+  {
     "event_id": "c5199c3b0bc1eca8226123fb",
     "date": 1796666445,
     "type": "bettingPool",
