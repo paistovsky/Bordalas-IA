@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-09T15:35+01:00",
+   "tipo": "lab",
+   "titulo": "Versión 3 construida (apagada)",
+   "texto": "Cuatro mejoras, todas apagadas: las alarmas ya no piden tocar el once con la jornada empezada; el cierre no venderá a un titular para pagar un fichaje que ya pagan las ventas previstas; la foto de FutbolFantasy guarda la jornada de cada página para medir en puntos el «cero de FF»; y la mejora nueva sigue en pruebas (aún compra peor que la vieja). Entra en main el mar 15/12 o el 22/12. Medida de la J15: el once sacó lo máximo posible con nuestra plantilla (48); nos falta plantilla, no alineación."
+  },
+  {
    "fecha": "2026-12-09T12:46+01:00",
    "tipo": "hecho",
    "titulo": "Aplazado de la J8, listo",

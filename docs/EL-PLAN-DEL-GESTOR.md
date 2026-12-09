@@ -188,9 +188,36 @@ Versiones:
   - El adelanto de JP: una corrida a mano con una foto real.
   - La mejora nueva: la comprobación de caja tiene que poder fallar y los
     puntos por M se comparan en el mismo horizonte.
-- V3 (mié 09/12 construir, mar 15/12 o 22/12 publicar): esos arreglos;
-  guardar en la foto de la mañana la jornada de cada página de FF (para
-  medir EL_CERO_DE_FF en puntos); y H13 (J23 parte 2) antes del 01/02.
+- V3 CONSTRUIDA mié 09/12 (rama local version-2212 = 668ad7cc, sale de la
+  V2 + main; subida a origin claude/ecstatic-turing-j6tgw6; cuatro verjas
+  en verde, 261/261, también con los 88 interruptores encendidos; 2
+  revisores por pieza y arreglos). Todo APAGADO:
+  - LAS ALARMAS V3: con la ronda en juego o en la veda no piden tocar el
+    once (lo dan como información); leen el adelanto de JP (vale la lectura
+    de la misma vuelta); si algo no se puede mirar, lo dicen; libro «desde»
+    en data/telemetry/las_alarmas_desde.json. Hacia atrás J9-J15: la V2 habría
+    pedido 5 veces tocar el once con la ronda en juego (13 pts en riesgo);
+    la V3, 0.
+  - LA MEJORA NUEVA EN SOMBRA V3: la caja ya puede fallar; puntos por M en
+    el mismo horizonte (3 rondas). Hoy NO CUMPLE: 4,38 frente a 6,81 de lo
+    viejo, 1 compra frente a 7.
+  - LA FOTO CON LA JORNADA (BORDALAS_LA_FOTO_CON_LA_JORNADA, nuevo): la
+    foto de FF de la mañana guarda la jornada de cada página. No decide
+    nada; sirve para medir EL_CERO_DE_FF en puntos tras J17-J19 (se queda
+    si TOTAL >= 0).
+  - LA CAJA VE LA ORDEN (BORDALAS_LA_CAJA_VE_LA_ORDEN, nuevo): el cierre
+    cuenta lo que pagan las ventas de vender_si_ficha antes de la ronda (no
+    vende a Boyé para pagar a Pepelu) y la ronda ve la puja de la orden de
+    la misma vuelta. Sustituye el apaño de «proteger» del 09/12.
+  Publicar: mar 15/12 junto con la V2 si la revisión de los arreglos
+  (lanzada el mié 09/12 15:40; no se revisaron tras arreglar) sale limpia y
+  el ensayo está en verde; si no, mar 22/12.
+  Queda para el sáb 12/12: H13 (J23 parte 2) y el libro de pujas, que
+  apunta las canceladas como perdidas (el panel infla las derrotas).
+- Medida del 09/12 (V1, puntos reales): J15 Pepe 48 (el mejor once posible
+  daba 47: la alineación no perdió puntos). Lo que falta es plantilla (70,5
+  M frente a 144,7 de Pollo y 131,6 de Luismi). Pujas en disputa: 0 de 3
+  (Zabiri, Boyomo, Logan Costa; los rivales pujan +9 % a +32 %).
 
 Agentes de guardia (05/12, el dueño: «los agentes corren pocas veces»; a
 criterio del gestor): mercado 08:22; vigía de noticias 10:37, 14:37 y 23:37
@@ -213,13 +240,22 @@ Cola de encendidos (uno por ráfaga, en este orden; se tacha al hacerlo):
    encender: mirar cómo marca FF la jornada en una página de Copa (no se ha
    comprobado; si pone un número de LaLiga, no se enciende).
 4. mar 15/12 BORDALAS_SIN_CARRIL y BORDALAS_LA_ROTACION fuera.
-5. mié 16/12 BORDALAS_LA_CAJA_DE_LA_VUELTA + BORDALAS_LA_VUELTA_CON_TURNO
-   (sombra).
-6. Después: BORDALAS_SIN_COMPRA_V10, BORDALAS_EL_ONCE_SE_APUNTA_DESPUES,
+5. mié 16/12 BORDALAS_LA_FOTO_CON_LA_JORNADA (V3; si la V3 entra el 15/12):
+   así la foto del sáb 19/12 (J17) ya trae las páginas. A la mañana
+   siguiente: páginas de los 20 equipos y de toda la plantilla, y ff igual.
+6. mar 22/12 (parón) BORDALAS_LA_CAJA_DE_LA_VUELTA +
+   BORDALAS_LA_VUELTA_CON_TURNO (sombra).
+7. mié 23/12 BORDALAS_EL_ADELANTO_JP (sombra), tras la corrida a mano.
+8. sáb 26/12 BORDALAS_LAS_ALARMAS (después del adelanto: sin él avisan en
+   cada vuelta de que no pudieron mirar JP), si la repetición hacia atrás
+   con J16-J17 da 0 peticiones de tocar el once con la ronda en juego.
+9. Después: BORDALAS_SIN_COMPRA_V10, BORDALAS_EL_ONCE_SE_APUNTA_DESPUES,
    BORDALAS_LA_VERJA_MANDA (con LA_VERJA_EN_CI).
-7. mar 22/12 (parón) BORDALAS_LAS_ALARMAS, si la V3 trae sus arreglos.
-8. mié 23/12 BORDALAS_EL_ADELANTO_JP (sombra), tras la corrida a mano.
-9. BORDALAS_LA_MEJORA_NUEVA_EN_SOMBRA cuando gane a lo viejo en puntos por
+10. BORDALAS_LA_CAJA_VE_LA_ORDEN cuando la repetición de cada vuelta con un
+   «fichar» vivo (22/10-15/12, con Pepelu) cumpla: 0 rondas en rojo de
+   más, al menos 1 venta evitada de un conservar o suplente, y ninguna
+   puja de la ronda que deje el colchón en negativo.
+11. BORDALAS_LA_MEJORA_NUEVA_EN_SOMBRA cuando gane a lo viejo en puntos por
    M hacia atrás (se mide cada martes) y el dueño decida lo del repositorio
    público (su libro, plan_sombra, se sube a git).
 No se enciende: BORDALAS_EL_ONCE_SIN_FACTOR_DE_LINEA (empeora 5 pts en
