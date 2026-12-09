@@ -352,6 +352,77 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
 
 ## Bitacora de despertares
 
+- **09/12 12:40 ENCENDIDO BORDALAS_EL_CERO_DE_FF** (cola del plan, mie
+  09/12). Comprobado antes: las paginas de FF de seis equipos (Real Madrid,
+  Atletico, Betis, Villarreal y Barcelona, con Europa esta semana, y
+  Valencia) leen la J16 (opcion elegida «Jornada 16»); Copa y Europa salen
+  con su propia numeracion («Jornada 2» la Copa R2, 1-6 la Champions):
+  ninguna con un numero de LaLiga, asi que su 0 % nunca es «de la misma
+  jornada». Solo lo lee el once que se escribe (el cierre y el parte vende
+  siguen ese once). Hoy no cambia el once de la J16 (solo Boye, lesionado,
+  y Yamal, Dios, estan al 0 % de la J16); actua entre el mie ~23:00 (fin de
+  la veda) y el vie 21:00. Revision adversarial (2): ENCENDER con arreglos
+  (las dos pruebas que exigian que faltara del YAML, cambiadas en el mismo
+  commit). Ensayo #48275126234 verde (5-3-2 con Soria). Verja con el reloj
+  del mie 23:07 y del vie 20:07: solo faltaba el paso 0. Paso 0 con 84 en
+  el arbol final. Vigilar: el once guardado tras la veda (mie 23:07) y el
+  del vie 20:07. Pendiente (antes de febrero): con la J23 parte 2 el
+  calendario apunta a la J24 (CERO y SIN_DATO no actuarian en esa fase).
+  Marcha atras: quitar la linea del YAML.
+
+- **08/12 18:20 EL MARCADOR (J15 pagada a las 16:10).** J15: Manzagool 69,
+  Pollo 68, Mex 64, ... nosotros 48 (+100 k de premio de posicion), Luismi 32.
+  Total Biwenger (con la J23 parte 1): Pollo 791, Luismi 770, Pepe 745 (el
+  01/12: Luismi 681, Pepe 680, Pollo 677). Semana: -49 frente a Pollo, -24
+  frente a Luismi; casi todo en la J23 adelantada (17 frente a 57 y 46). El
+  once fue el mejor posible en la J15 (47/47) y en la J23 (16/16): 0 puntos
+  perdidos por el once; lo que falta es plantilla (portero, medio). J8
+  pendiente del mie (Pollo 74, Pepe 44, Luismi 30 o 0). Patrimonio: Pollo
+  142,2 M, Luismi 127,1 M, Pepe 72,6 M (+6,2 / +2,0 / +0,7 en la semana).
+  Hecho: mejora apagada (Barrios), Abde, Soria (portero, desde la J16), veda,
+  sin dato, V1. Lo proximo: Soria, un medio del hito 2, EL_CERO_DE_FF.
+
+- **08/12 ENCENDIDO BORDALAS_EL_QUE_SE_QUEDA_SIN_DATO** (cola del plan,
+  mar 08/12; caso Cabrera J15). Revision adversarial de 2: ENCENDER sin
+  bloqueantes; verja entera verde con el reloj real (veda activa) y con el
+  del vie 11/12 20:07 y un tablero con la CONFIRMADA del Sevilla (la unica
+  roja con reloj falso, test_el_marcador_de_la_carrera_v1, cae con cualquier
+  RELOJ_FALSO). Hoy no cambia el once (no hay confirmadas). En la J16 solo
+  actua el vie ~20:00-21:00 sobre Kike e Iglesias. Blindaje doctrina 104 en
+  4 guardias. Vigilar el vie 19:07 y 20:07: metadata.sin_dato del tablero y
+  que un suplente confirmado nuestro no entre en el once escrito.
+
+- **08/12 02:20 AVERIA DE 2 VUELTAS (00:07 y 01:07) Y ARREGLO.** Al empezar
+  a actuar la veda del aplazado (mar 00:00), la verja tumbo el ciclo:
+  `test_el_once_que_se_puede_escribir_v1` no quitaba
+  BORDALAS_LA_VEDA_DEL_APLAZADO (doctrina 104) y, con el calendario real, la
+  veda le bloqueaba el SAVE_LINEUP que prueba. Arreglado en 35c8b0f9 (verja
+  entera verde con la veda activa y el calendario real); la vuelta de las
+  02:07 sale verde, no guarda el once y el Rayo-Athletic sigue en el
+  calendario. Sin escrituras perdidas (la puja por Soria ya estaba viva).
+  LECCION: un interruptor que actua por ventana de tiempo se prueba con la
+  verja DENTRO de la ventana (reloj congelado o esperar a la primera vuelta
+  dentro), no solo el dia que se enciende.
+
+- **07/12 12:00 ENCENDIDO BORDALAS_LA_VEDA_DEL_APLAZADO** (plan del gestor,
+  cola del lun 07/12; regla R3). Del final de la J15 (lun ~23:00) al final
+  del Rayo-Athletic de la J8 (mie 09/12 ~23:00) no se guarda el once: en el
+  de la J8 sigue Unai Lopez (Rayo, vendido) y en las partes aplazadas de la
+  J1 y la J6 los vendidos puntuaron. Si con rollingLockout Biwenger lo saca
+  igual, guardar un once no ganaria nada (no tenemos a nadie del Rayo ni del
+  Athletic). La rotacion no tiene parejas abiertas y la mejora esta apagada.
+  Comprobar: ninguna SAVE_LINEUP del mar 00:07 al mie ~23:00 (motivo
+  LA_VEDA_DEL_APLAZADO) y el once de la J16 guardado desde el mie ~23:07
+  (si el jue por la tarde no esta, a mano). Revision adversarial (2):
+  ENCENDER sin bloqueantes. Vigilar: (1) que el calendario siga trayendo el
+  Rayo-Athletic el mie 20:00 (sin el, la veda no actua y el once se
+  guardaria el mar); (2) la rotacion (CAMBIAR_EL_ONCE) no pasa por la veda,
+  pero no tiene parejas abiertas; (3) nadie usa a mano live_lineup.py
+  --live ni bordalas.py mar-mie; (4) Remiro solo se vende desde el jue
+  10/12 07:00 (`desde` en vender_si_ficha) para no dejar un hueco en el
+  once durante la fase de la J8; (5) al pagarse la J8, apuntar si Unai
+  sumo (la J8 uso su propio once), -4 o 0: decide el H13.
+
 - **05/12 00:15 CORRECCION DEL CASO CABRERA (investigacion + esceptico).**
   **Cabrera NO fue titular en la J15**: la pagina CONFIRMADA de FF del
   Espanyol lo da `isSuplente` al 0 % (centrales: Riedel y Drkusic); Pol

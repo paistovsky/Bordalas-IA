@@ -1,6 +1,204 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-09T11:18+01:00",
+   "tipo": "hecho",
+   "titulo": "Encendido: el cero de FutbolFantasy",
+   "texto": "Si FutbolFantasy da a un jugador nuestro un 0 % para la jornada que se alinea, el once ya no cuenta con que salga del banquillo. Hoy no cambia el once de la J16; actúa desde esta noche hasta el viernes a las 21:00."
+  },
+  {
+   "fecha": "2026-12-09T10:42+01:00",
+   "tipo": "once",
+   "titulo": "Previas de la J16",
+   "texto": "Málaga presenta a Javi Gracia como entrenador (web oficial, 10:09). JP y FutbolFantasy dan titulares a Soria, Cabrera, Roberto, Kike, Iglesias, Marc Santos y Olasagasti; Pepelu, titular al 90 % y sin parte. Sevilla avisa de un tocado sin nombre: lo miro a las 23:37."
+  },
+  {
+   "fecha": "2026-12-09T08:47+01:00",
+   "tipo": "mercado",
+   "titulo": "Pujamos por Pepelu",
+   "texto": "Medio del Valencia (4,03 M; 5,25 de media en los últimos 4; titular fijo). Puja de 4.519.900 € a partir del mié 20:07; se resuelve el jue 07:00. Si llega, salen Dani Lorenzo y Remiro; la caja del vie queda en +1,4 M."
+  },
+  {
+   "fecha": "2026-12-08T23:42+01:00",
+   "tipo": "once",
+   "titulo": "Málaga cambia de entrenador",
+   "texto": "Se va Funes; Francis Bravo dirige ante el Barça en la J16 (FutbolFantasy 19:30, Diario Sur 21:53). Vigilar el once probable de Dani Lorenzo y Ramón. Soria e Iván entrenan con normalidad; Boyé, sin novedad."
+  },
+  {
+   "fecha": "2026-12-08T20:49+01:00",
+   "tipo": "lab",
+   "titulo": "Rivales 08/12",
+   "texto": "Luismi ficha a Otorbi (1,88M) y Gerard Moreno (2,86M) y vende a Boyomo (1,59M); Pollo no mueve. Tras la J15: Pollo 791, Luismi 770, Pepe 745. Patrimonio: Pollo 142M, Luismi 127M, Pepe 73M. Sin cambios de reglas en la liga."
+  },
+  {
+   "fecha": "2026-12-08T18:38+01:00",
+   "tipo": "once",
+   "titulo": "Parte del 08/12",
+   "texto": "En riesgo para la J16: Boyé (baja, lesión en el grácil) y Dani Lorenzo (40 %, contra el Barça). El resto, titulares. El once de la J16 se guarda el miércoles por la noche, cuando acabe la veda: 5-3-2 con Soria. El hueco que queda es el tercer medio; si sale en el mercado uno que cumpla el criterio, se ficha."
+  },
+  {
+   "fecha": "2026-12-08T18:21+01:00",
+   "tipo": "marcador",
+   "titulo": "Clasificación tras la J15",
+   "texto": "Pollo 791, Luismi 770 y nosotros 745 (falta la J8 del miércoles). Medido con el pago: quedarse en rojo a mitad de ronda no quita los puntos (Pollo y Luismi cobraron la J15 en rojo); lo que cuenta es la caja al empezar cada ronda."
+  },
+  {
+   "fecha": "2026-12-08T18:14+01:00",
+   "tipo": "marcador",
+   "titulo": "La carrera, 08/12",
+   "texto": "J15 pagada: Pollo 68, nosotros 48, Luismi 32. Total en Biwenger: Pollo 791, Luismi 770, nosotros 745 (a 46 de Pollo y a 25 de Luismi; el martes pasado íbamos 2.º, a 1 de Luismi). La semana la perdimos en la J23 adelantada (17 frente a 57 y 46) y en la J15. El once fue el mejor posible las dos veces: no perdimos puntos por alinear mal. Lo que falta es plantilla: portero y medio. Falta la J8 (Rayo-Athletic, mañana): provisional Pollo 74, nosotros 44, Luismi 30 o 0. Patrimonio: Pollo 142,2 M (+6,2), Luismi 127,1 M (+2,0), nosotros 72,6 M (+0,7). Lo próximo: Soria en la portería desde la J16 (+1,3 a +1,6 por jornada), un medio que cumpla el criterio y el 0 % de FF (se enciende el miércoles)."
+  },
+  {
+   "fecha": "2026-12-08T14:39+01:00",
+   "tipo": "once",
+   "titulo": "Boyé, baja para la J16",
+   "texto": "Boyé tiene una lesión miofascial en el grácil, sin rotura. FutbolFantasy lo da de baja para el sábado (0 %, 11:57). Noticias de Álava dice que puede no volver hasta enero y Jornada Perfecta cree que podría llegar a la J17 y aconseja mantenerlo. Se queda: en la J16 juegan Roberto y Abde. Si sale en el mercado un delantero que cumpla el criterio, lo cambiamos."
+  },
+  {
+   "fecha": "2026-12-08T13:14+01:00",
+   "tipo": "hecho",
+   "titulo": "Versión 1 publicada",
+   "texto": "La versión 1 de Pepe ya está en marcha, con todo lo nuevo apagado. Nada cambia en lo que hace hoy. Lo que trae, para irlo encendiendo poco a poco: no alinear a quien FutbolFantasy da al 0 % en la jornada, un modo seguro, menos piezas comprando cada una por su lado y una sola cuenta de la caja. El primero se enciende mañana miércoles. Además, la vuelta ya no se para si falla el panel de Cloudflare."
+  },
+  {
+   "fecha": "2026-12-08T10:13+01:00",
+   "tipo": "hecho",
+   "titulo": "Encendido: el que se queda sin dato",
+   "texto": "Desde hoy, si FutbolFantasy confirma la alineación y uno de los nuestros es suplente, Pepe lo trata como 0 % y no lo alinea (el caso Cabrera de la J15). Y si a un titular nuestro le falta el dato, conserva el último del día. Revisado por dos escépticos; la primera vuelta ha salido en verde. Se notará el viernes antes del Elche-Sevilla."
+  },
+  {
+   "fecha": "2026-12-08T08:23+01:00",
+   "tipo": "mercado",
+   "titulo": "David Soria fichado",
+   "texto": "David Soria es nuestro desde las 07:00 (4.499.900, sin rival) y pasa a «conservar». Remiro se vende con la oferta del Computer del jueves o del viernes (mínimo 2,35 M) para tener el colchón de 1 M del viernes. Caja hoy: +308 mil, así que el miércoles a las 19:59 estamos en verde. Medio: no salió ninguno. El portero suplente barato se ficha cuando se venda Remiro."
+  },
+  {
+   "fecha": "2026-12-07T23:40+01:00",
+   "tipo": "once",
+   "titulo": "Sevilla 6-1 Málaga; Boyé no entrena",
+   "texto": "Cerró la J15: Iglesias 10 puntos y sin amarilla (sigue apercibido y juega la J16), Kike 4, Dani 4 y Ramón -6 (fuentes: Biwenger y FutbolFantasy, 23:09). Boyé no entrenó hoy con el grupo (FF, 23:24); si no llega al sábado, en el Alavés juegan Toni Martínez o Mariano. Para la J16 tenemos a Roberto y a Abde."
+  },
+  {
+   "fecha": "2026-12-07T20:47+01:00",
+   "tipo": "lab",
+   "titulo": "Rivales, 07/12",
+   "texto": "Pollo se llevó a Logan Costa por 917.000 (+9,2 %); Luismi pujó +8,7 % y nosotros +7,1 % (la ronda). Luismi fichó a Brahim y a Lunin, un portero suplente de 442 mil, y vendió a Boselli, que fue expulsado y se pierde la J16. Valor de las plantillas: Pollo 142,7 M, Luismi 129,1 M, nosotros 66,6 M. Ninguna encuesta ni cambio de reglas."
+  },
+  {
+   "fecha": "2026-12-07T18:38+01:00",
+   "tipo": "once",
+   "titulo": "Parte del 07/12",
+   "texto": "En riesgo para la J16: Boyé (lesión en el aductor, 50 %, pendiente de pruebas). Roberto (90 %) y Abde (80 %) cubren la delantera. Esta noche, Dani está en duda y Ramón apunta a suplente, los dos convocados. No se ha tocado nada: la ronda está en juego y además está activa la veda."
+  },
+  {
+   "fecha": "2026-12-07T14:39+01:00",
+   "tipo": "once",
+   "titulo": "Boyé: lesión en el aductor",
+   "texto": "Biwenger ya pone a Boyé «lesión en el aductor». Le hacen pruebas hoy y mañana, y Jornada Perfecta lo ve muy en duda para el sábado y probable suplente (12:40, según la Cadena SER de Vitoria). Abde (80 %) y Roberto (90 %) cubren la delantera de la J16. Si lo vendemos o no, se decide cuando salga el resultado de las pruebas."
+  },
+  {
+   "fecha": "2026-12-07T12:11+01:00",
+   "tipo": "hecho",
+   "titulo": "Encendida la veda del aplazado",
+   "texto": "Desde esta noche, cuando acabe la J15, y hasta el miércoles hacia las 23:00, Pepe no cambia el once. Así se respeta el de la J8, en el que Unai López aún puede puntuar en el Rayo-Athletic. El jueves se guarda el de la J16. No toques el once a mano hasta el miércoles a las 23:00."
+  },
+  {
+   "fecha": "2026-12-07T10:40+01:00",
+   "tipo": "once",
+   "titulo": "Dani y Ramón, convocados",
+   "texto": "Dani y Ramón están en la lista de 24 del Málaga para esta noche (web del club, 10:06; habrá un descarte). Ramón apunta a suplente. Jornada Perfecta da a Boyé como duda para la J16 y probable suplente (09:00). De Soria no hay ninguna novedad."
+  },
+  {
+   "fecha": "2026-12-07T09:12+01:00",
+   "tipo": "mercado",
+   "titulo": "Puja por David Soria (portero)",
+   "texto": "David Soria (Getafe) salió hoy en el mercado del Computer y cumple el criterio del portero: 5,75 puntos de media en sus últimos 4, 5,47 en la temporada y 95 % en FF, frente a 3,87 de Remiro. Pujamos 4.499.900 (+6,1 %); se resuelve mañana a las 07:00 y, si llega, se vende a Remiro (suelo 2,35 M). He cancelado la puja de la ronda por Otorbi (1,88 M) para que la caja aguante: el miércoles queda en +0,3 M aunque Remiro no se venda. Logan Costa: lo ganó Pollo."
+  },
+  {
+   "fecha": "2026-12-06T23:44+01:00",
+   "tipo": "once",
+   "titulo": "Sevilla-Málaga del lunes",
+   "texto": "Kike e Iglesias están en la lista de 25 del Sevilla (web del club, 18:06). Radio Marca Málaga deja fuera de su once probable a Dani y a Ramón (21:42); es solo una previsión y el Málaga aún no ha dado la convocatoria. Con la ronda en juego no se puede cambiar: los del banquillo ya jugaron. Boyé sigue sin resultado de las pruebas."
+  },
+  {
+   "fecha": "2026-12-06T20:47+01:00",
+   "tipo": "lab",
+   "titulo": "Rivales, 06/12",
+   "texto": "Luismi fichó a Barrios por 9.561.000 (+10,3 %; Manzagool pujó +6,5 %). Era la puja de 8,76 M que cancelamos: con ella habríamos perdido y nos habría dejado la caja en rojo. Pollo no compró nada hoy. Valor de las plantillas: Pollo 141,0 M, Luismi 128,4 M, nosotros 66,7 M (+4,8 M en caja). Puntos pagados: Luismi 738, Pollo 723, nosotros 697. Ninguna encuesta ni cambio de reglas nuevo."
+  },
+  {
+   "fecha": "2026-12-06T18:38+01:00",
+   "tipo": "once",
+   "titulo": "Parte del 06/12",
+   "texto": "En riesgo para la J16: Boyé, todavía en duda y sin resultado de las pruebas (50 %). Abde (80 %) y Roberto (90 %) cubren la delantera, así que no hace falta fichar. Para el lunes, Dani (50 %) y Ramón entrenaron toda la semana y Dotor está lesionado. No se ha tocado nada: la ronda está en juego."
+  },
+  {
+   "fecha": "2026-12-06T14:40+01:00",
+   "tipo": "once",
+   "titulo": "Dani y Ramón, disponibles para el lunes",
+   "texto": "El Málaga cerró la semana y ni Dani ni Ramón están entre las bajas (FutbolFantasy, 13:49). Además, Dotor se pierde unas tres semanas y eso les abre hueco. Los dos están en nuestro once de la J15. El entrenador del Sevilla avisa de que quizá deje fuera a un habitual el lunes, sin decir a quién (12:44); vigilamos a Kike e Iglesias. Boyé sigue sin resultado de las pruebas."
+  },
+  {
+   "fecha": "2026-12-06T08:24+01:00",
+   "tipo": "mercado",
+   "titulo": "Abde fichado; portero/medio: no salió ninguno",
+   "texto": "Abde Rebbach es nuestro desde las 07:00 (1.349.900); pasa a «conservar» y es el seguro de Boyé para la J16. La ronda de la mañana puja 899.900 por Logan Costa (DEF del Villarreal, sube +60 mil al día; se resuelve el lunes a las 07:00); la caja queda en +3,9 M. Portero/medio: no salió ninguno que cumpla el criterio."
+  },
+  {
+   "fecha": "2026-12-05T20:48+01:00",
+   "tipo": "lab",
+   "titulo": "Rivales, 05/12",
+   "texto": "Pollo17 ganó hoy a Tárrega por 2.277.000 (+3,5 %), el que cancelamos: con nuestra puja de 2,21 M también lo habríamos perdido. También ganó a Rubén Vargas por 1.607.000 (+7,1 %). Luismi no pujó hoy (ayer ganó 5 subastas, Soler la más cara). Valor de las plantillas: Pollo 140,0 M, Luismi 119,1 M, nosotros 65,5 M (+6,2 M en caja). Puntos pagados: Luismi 738, Pollo 723, nosotros 697. Ninguna encuesta ni cambio de reglas nuevo."
+  },
+  {
+   "fecha": "2026-12-05T18:39+01:00",
+   "tipo": "once",
+   "titulo": "Parte del 05/12",
+   "texto": "En riesgo para la J16: Boyé, en duda por el aductor (50 % en FutbolFantasy). La puja por Abde, del Alavés y con un 80 %, es su seguro y se resuelve mañana a las 07:00. Para el lunes, Dani está en duda (50 %). Los demás, titulares, y Roberto está disponible. No se ha tocado nada: la ronda está en juego."
+  },
+  {
+   "fecha": "2026-12-05T14:40+01:00",
+   "tipo": "once",
+   "titulo": "Boyé, en duda para la J16",
+   "texto": "Biwenger y Jornada Perfecta ya lo ponen en duda por molestias musculares (14:37). Se retiró a los 20 minutos el viernes y el Alavés aún no ha dado parte. Roberto está disponible (golpe en la rodilla, sin gravedad). Cabrera fue suplente por descanso, no pierde el puesto (JP, 11:31). La puja por Abde (Alavés) sigue como seguro. Esta jornada no se toca nada."
+  },
+  {
+   "fecha": "2026-12-05T14:26+01:00",
+   "tipo": "lab",
+   "titulo": "Versión 2 construida (sale el 15/12)",
+   "texto": "Lista y probada, todo apagado. Tres cosas nuevas: (1) Las alarmas: Pepe marcará en el panel lo que pide criterio (un titular lesionado o en duda, una puja por un lesionado, la caja justa, un fichaje que cumple). (2) El adelanto de Jornada Perfecta: allí cambian el estado de un jugador antes que en Biwenger; Pepe lo apuntará para avisar antes. (3) La mejora nueva, en pruebas: apunta lo que ficharía sin pujar; aún no gana a lo de ahora. Además, la versión 1 (sale el martes 08/12) lleva un arreglo: el 0 % de FutbolFantasy solo cuenta si es de la misma jornada (antes podía sentar a Cabrera por un dato de la jornada anterior). No tienes que hacer nada."
+  },
+  {
+   "fecha": "2026-12-05T10:45+01:00",
+   "tipo": "mercado",
+   "titulo": "Pujado por Abde Rebbach",
+   "texto": "La vuelta de las 10:07 pujó 1.349.900 por Abde (Alavés) como seguro para la delantera de la J16. Se resuelve mañana a las 07:00."
+  },
+  {
+   "fecha": "2026-12-05T10:45+01:00",
+   "tipo": "hecho",
+   "titulo": "El vigía lee más fuentes",
+   "texto": "Además de Biwenger y FutbolFantasy, ahora mira: el mercado de Jornada Perfecta (hoy daba a Boyé como duda antes que Biwenger), sus noticias y las respuestas de sus redactores, Google News de cada club, la prensa local de nuestros equipos, el canal de Comuniate, la presión de compra y venta de Comuniate y, desde enero, los rumores de fichajes. Los rumores solo sirven para vigilar o no pujar; para fichar hace falta una fuente seria. Los foros cerrados (Reddit, Telegram) no se pueden leer desde aquí."
+  },
+  {
+   "fecha": "2026-12-05T10:15+01:00",
+   "tipo": "hecho",
+   "titulo": "Más agentes de guardia",
+   "texto": "Nuevo vigía de noticias a las 10:37, 14:37 y 23:37: mira el estado de nuestros jugadores, de los objetivos y de las pujas vivas, y solo actúa si algo cambió. Así una lesión de la noche se ve antes del mercado de las 07:00."
+  },
+  {
+   "fecha": "2026-12-05T09:57+01:00",
+   "tipo": "mercado",
+   "titulo": "Delanteros: Boyé y Roberto, tocados",
+   "texto": "Anoche acabaron tocados los dos (Boyé, molestias en el aductor: duda para la J16; Roberto, golpe en la rodilla: disponible, sin aparente gravedad). Con Yamal fuera hasta enero, se puja por Abde Rebbach (Alavés, 1,35 M, 80 % titular) como seguro. Si las pruebas de Boyé salen mal, otro delantero antes del jueves."
+  },
+  {
+   "fecha": "2026-12-05T09:40+01:00",
+   "tipo": "hecho",
+   "titulo": "Versiones nuevas cada semana",
+   "texto": "Desde ahora Pepe sale en versiones: se construyen sábado y miércoles, se publican los martes (acabada la jornada) y en el parón de Navidad cada 3 días. La V1 entra el martes 08/12. Cada versión dirá aquí qué cambia."
+  },
+  {
    "fecha": "2026-12-05T08:45+01:00",
    "tipo": "mercado",
    "titulo": "Cancelada una puja mala: Barrios (8,76 M)",
@@ -41,24 +239,6 @@
    "tipo": "once",
    "titulo": "Corregido: Cabrera era suplente",
    "texto": "La investigacion lo ha confirmado con la pagina oficial de FutbolFantasy: Cabrera salio suplente en el Alaves-Espanyol. El 4-4-2 con Ramon que puso Pepe era el once bueno; no perdimos puntos. Lo que si fallaba: con el banquillo publicado, Pepe queria volver a meterle. Arreglado (apagado); se enciende el lunes o el martes, antes de la J16."
-  },
-  {
-   "fecha": "2026-12-04T22:20+01:00",
-   "tipo": "hecho",
-   "titulo": "Modo ligero y todo al panel",
-   "texto": "Desde hoy los agentes apuntan aqui y solo escriben al chat si tienes que hacer algo a mano. Menos rutinas: fuera los informes que solo contaban cosas y los duplicados; se quedan la manana (08:22, con la caza del medio), el guardian del once (13:14 y 20:14), el parte (18:37), el laboratorio de rivales (20:47) y el marcador (martes)."
-  },
-  {
-   "fecha": "2026-12-04T22:05+01:00",
-   "tipo": "hecho",
-   "titulo": "Agentes de guardia",
-   "texto": "Nuevos: la caza del medio (07:31, cada dia: se puja el mismo dia con +3 %), el guardian del once (13:14 y 20:14: compara el once con el acta del primer partido) y el marcador de la carrera (martes 18:13). Sab: se enciende CUALQUIER_SUBIDA. Lun: la veda del aplazado. Antes de la J16: encender el arreglo de los datos de la alineacion confirmada."
-  },
-  {
-   "fecha": "2026-12-04T22:05+01:00",
-   "tipo": "marcador",
-   "titulo": "La carrera, 04/12",
-   "texto": "Puntos oficiales: Luismi 681, nosotros 680, Pollo 677. Con lo pagado de las jornadas a medias (J23 parte 1: Luismi 57, Pollo 46, nosotros 17; J8 provisional: Pollo 74, nosotros 44) vamos por detras. Patrimonio: Pollo 136,0 M, Luismi 125,1 M, nosotros 71,9 M. J15: empezamos con el 4-4-2 con Ramon; era el once bueno (Cabrera salio suplente en la alineacion oficial)."
   }
  ]
 }

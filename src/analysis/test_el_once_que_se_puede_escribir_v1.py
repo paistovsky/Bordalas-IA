@@ -77,6 +77,10 @@ for _nombre in (
     # El once no se toca en juego (21/11): con el calendario real y una
     # ronda en juego bloquea el SAVE_LINEUP que aqui se prueba.
     "BORDALAS_EL_ONCE_NO_SE_TOCA_EN_JUEGO",
+    # La veda del aplazado (07/12): con el calendario real y la proxima
+    # ronda un aplazado (mar 08 - mie 09/12) bloquea el SAVE_LINEUP igual.
+    "BORDALAS_LA_VEDA_DEL_APLAZADO",
+    "BORDALAS_EL_QUE_SE_QUEDA_SIN_DATO",
     # El once calibrado (05/12/2026): sin factor de linea el once de la
     # huella cambia (`--con BORDALAS_EL_ONCE_SIN_FACTOR_DE_LINEA`).
     "BORDALAS_EL_CERO_DE_FF", "BORDALAS_EL_ONCE_SIN_FACTOR_DE_LINEA",

@@ -69,6 +69,36 @@ bot completo, siempre que lo DEMUESTRE con datos.
 (el laboratorio los apunta aqui, el mas reciente arriba: fecha, hipotesis,
 datos y n, resultado, veredicto)
 
+### E143 · 08/12/2026 18:20 de Madrid · La caja con rollingLockout: la J15 se paga aunque se entre en rojo a mitad de ronda
+
+- **Hipotesis (hito 8 del plan):** con `splitRound=rollingLockout` (desde el
+  01/12), ¿Biwenger mira la caja solo en el primer partido de la ronda o en
+  cada partido?
+- **Datos:** pago de la J15 (roundFinished 4913, 08/12 16:10): los 8
+  managers cobran puntos y premio; nadie con count 0 ni «sin premio».
+  Caja reconstruida hacia atras desde la foto del lun 07/12 13:12
+  (league_center) con los movimientos del tablon entre el 1.er partido
+  (vie 04/12 21:00) y esa foto:
+  - Luismi: +6,49 M al 1.er partido; el dom 07:06 compra a Barrios
+    (9.561.000) y queda en rojo (-3,15 M el lun). Cobra la J15: 32 puntos y
+    1.210.000.
+  - Pollo17: +0,83 M al 1.er partido; el sab 07:06 compra a Ruben Vargas y
+    Tarrega (3,88 M) y queda en rojo (-3,72 M el lun). Cobra la J15: 68
+    puntos y 2.040.000.
+- **Resultado:** quedarse en rojo A MITAD de una ronda con rollingLockout NO
+  quita los puntos de esa ronda. La caja se mira al empezar la ronda (como la
+  J6 de Luismi, que no cobro por empezar en rojo), no en cada partido.
+- **Dudas:** la caja de los rivales es la reconstruida por Pepe (no la ve
+  Biwenger); no hubo nadie en rojo AL EMPEZAR la J15, asi que esto no prueba
+  que el primer partido siga contando (se da por bueno por la J6). La fase
+  aparte de la J8 (Rayo-Athletic, mie 09/12 20:00) sigue sin medir: se
+  mira con su pago.
+- **Veredicto:** hito 8 medido. Se puede comprar a mitad de ronda aunque la
+  caja quede en rojo, siempre que vuelva a >= 0 antes del primer partido de
+  la ronda siguiente (asi juegan Pollo y Luismi). Encender
+  BORDALAS_CUALQUIER_SUBIDA u otra palanca de caja lo decide el plan
+  (revision y un interruptor por rafaga), no esta entrada.
+
 ### E142 · 04/12/2026 17:14 de Madrid · Sin experimento (modo ahorro)
 
 Turno minimo: el modo ahorro del dueño sigue en vigor. La J15 esta en juego y su prediccion ya esta apuntada (E140), asi que se juzgara cuando se pague. La J8 sigue sin cerrar en los libros. No he aprendido nada nuevo.

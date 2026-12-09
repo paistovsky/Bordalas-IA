@@ -87,6 +87,48 @@ Rehacer el núcleo POR ETAPAS, sin parar la vuelta horaria:
   las 07:00 con la ronda en juego si deja la caja por debajo de 1 M; el
   mié 09/12 19:59 (fase de la J8) saldo - pujas ≥ 0.
 - Si no sale un fichaje que cumpla el criterio, no se ficha.
+- CAJA CON rollingLockout (medido el 08/12, E143): quedarse en rojo A MITAD
+  de una ronda no quita sus puntos (Luismi y Pollo cobraron la J15 en rojo
+  desde el sab/dom). Lo que cuenta es la caja al EMPEZAR cada ronda (y,
+  hasta medirlo con su pago, al empezar la fase de la J8 del mie 20:00).
+- H2, 07/12: David Soria (POR Getafe, 5,75 en los ultimos 4, 5,47 en la
+  temporada, FF 95 %) salio en el Computer: puja 4.499.900 (+6,1 %), se
+  resuelve el mar 08/12 07:00; si llega, se vende a Remiro (suelo
+  2.350.000) con la oferta del Computer del jue o del vie a las 07:00 (no
+  antes: la veda del aplazado no deja tapar su hueco hasta el mie 23:00).
+  Se cancelo
+  la puja de la ronda por Otorbi (1.879.000) para que la caja aguante:
+  saldo - pujas = +308.449 el mie 19:59 aunque Remiro no se venda; el vie
+  >= 1 M depende de venderlo.
+- GUARDIA mie 20:00 - jue 05:00: la ronda vuelve a poder comprar (40 h a
+  la J16) y no lo frena la caja propia (BORDALAS_CUALQUIER_SUBIDA
+  apagado). El vigia de las 23:37 del mie y la manana del jue: toda puja
+  viva DE LA RONDA que deje saldo - pujas < 1 M para el vie 21:00 va a
+  no_pujar. La de la orden por Pepelu NO se toca (ver abajo).
+- H2, 09/12 08:45: MEDIO. Pepelu (Valencia, 12221) en el Computer a
+  4,03 M: 5,25 en los ultimos 4, 4,4 en la temporada, 15/15 de titular,
+  FF 90 %, apercibido (4 amarillas). Sustituye a Dani Lorenzo (suplente
+  en J13-J15, FF 40). Plan y 3 escepticos. Orden: fichar 4.519.900
+  (+12,2 %; Pollo lo compro 2 veces, Luismi 1; supera todas las de Pollo
+  desde el 25/10). La puja entra sola en la vuelta del mie 20:07 (EL_RELOJ
+  la frena antes: a las 19:59 saldo - pujas = +1,85 M). Se resuelve el
+  jue 07:00. vender_si_ficha: Remiro desde el jue 00:00 (oferta de 2,64 M
+  que caduca el jue 07:00; la veda acaba el mie 23:00) y Dani Lorenzo si
+  llega Pepelu (oferta 1.438.900 hasta el vie 07:00). Caja del vie si se
+  gana: 1,85 - 4,52 + 2,64 + 1,44 = +1,41 M (sin el pago de la J8).
+  Isaac Romero (32363, candidato de la ronda) a no_pujar hasta el reset:
+  en la vuelta de las 20:07 la ronda no ve la puja de la orden.
+  Boye, Ramon y Javi a PROTEGER: el cierre ve saldo - pujas < 0 desde el
+  mie 23:07 y venderia a Boye (oferta 4,55 M) o a Ramon (simulado con su
+  decidir(): con los tres protegidos da FALTA y no escribe).
+  JUE 08:30 (la manana): si Pepelu llego y Remiro y Dani estan cobrados,
+  quitar de proteger a Boye, Ramon y Javi, quitar a Isaac Romero de
+  no_pujar, sacar a Pepelu de fichar y meterlo en conservar, y vaciar
+  vender_si_ficha. Si se perdio: lo mismo menos Pepelu (Dani se queda).
+  Ramon se queda como medio de recambio hasta la J17 (Pepelu: 27 % de
+  ver la 5.a amarilla en el Metropolitano).
+- Con Remiro vendido queda UN SOLO PORTERO: un suplente barato (<= 150 k,
+  caja propia) cuando la caja lo pague.
 - Todo lo nuevo nace apagado, con interruptor, prueba en la verja y fecha
   de juicio en esta pizarra.
 - Criterio de encendido: PUNTOS REALES hacia atrás, nunca el xP propio.
@@ -97,6 +139,91 @@ Rehacer el núcleo POR ETAPAS, sin parar la vuelta horaria:
   Pollo podría quedárselo.
 - Deuda entre rondas: 0 hasta medir la regla de caja con rollingLockout.
 - Avisos: el panel web; el chat solo para acciones manuales urgentes.
+- 05/12: la mejora del once, APAGADA (su primera puja en 72+ vueltas fue
+  Barrios por 8,76 M para +0,64 pts y dejaba la caja en rojo). Ficha la
+  orden con el criterio del H2 hasta que la sustituya la mejora nueva (H7).
+
+## Versiones (encargo del dueño del 05/12: «nuevas versiones cada 3 días o
+## al menos una semana»)
+
+Ritmo:
+- CONSTRUIR: sábado y miércoles. Medir lo de la versión anterior con puntos
+  reales, elegir 2-4 mejoras (por puntos por jornada), construirlas
+  APAGADAS en ramas con revisión adversarial y juntarlas en una rama de
+  versión con todas las verjas y el ensayo.
+- PUBLICAR: martes (acabada la jornada del fin de semana): la rama de
+  versión entra en main con todo apagado; los encendidos van uno por ráfaga
+  (mar y mié; nunca jue/vie ni con una ronda en juego).
+- En el parón (22/12-02/01), sin rondas: una versión cada 3 días.
+- Cada versión deja en el panel, en llano, qué cambia para el dueño.
+
+Versiones:
+- V1 PUBLICADA el mar 08/12 13:13 (e8f252a7; cuatro verjas en verde con la veda
+  activa y el sin dato encendido; revision de 2: subir). Sprint 1. El once no alinea al suplente de la confirmada
+  ni al 0 % de FF (y desde el parche del 05/12, solo el 0 % de una página
+  de FF de LA MISMA jornada); modo seguro y verja en CI; menos escritores;
+  libro de caja único en sombra; xP calibrado sin cablear.
+  Rama local integracion-sprint1 = d48b28ab (lleva el parche). Copia en
+  origin claude/ecstatic-turing-j6tgw6 (e7b2a357; la V1 es su 2.º padre).
+  A main entra integracion-sprint1 (o d48b28ab), no la copia.
+- V2 (mar 15/12), construida el sáb 05/12 (rama local version-1512 =
+  d23960f6, sale de la V1 final; cuatro verjas en verde, 257/257). Entra
+  en main TODO APAGADO:
+  - LAS ALARMAS (BORDALAS_LAS_ALARMAS): Pepe marca en status.json y en el
+    panel lo que pide criterio (titular nuestro lesionado o en duda, puja
+    viva por un lesionado, caja justa, candidato del criterio en el
+    mercado). Los agentes trabajarán sobre esas alarmas.
+  - EL ADELANTO DE JP (BORDALAS_EL_ADELANTO_JP): lee el mercado de Jornada
+    Perfecta, que cambia el estado de un jugador antes que Biwenger, y
+    apunta la diferencia. Solo mira: no toca el once.
+  - LA MEJORA NUEVA EN SOMBRA (BORDALAS_LA_MEJORA_NUEVA_EN_SOMBRA): primer
+    trozo del cerebro único (src/gestor/: xP, puja por valor,
+    config/los_objetivos.json). Apunta lo que compraría; no puja.
+    Prueba hacia atrás hoy: 1 compra con puntos (0,73 pts por M) frente a
+    4,55 de lo viejo. NO cumple aún: se repite cada martes.
+  Antes de encender lo de la V2 (lo arregla la V3):
+  - Las alarmas no pueden pedir tocar el once con la ronda en juego.
+  - Las alarmas deben leer el adelanto de JP; el panel no puede callarse
+    si el parte falla; la fecha «desde» necesita un libro en data/.
+  - El adelanto de JP: una corrida a mano con una foto real.
+  - La mejora nueva: la comprobación de caja tiene que poder fallar y los
+    puntos por M se comparan en el mismo horizonte.
+- V3 (mié 09/12 construir, mar 15/12 o 22/12 publicar): esos arreglos;
+  guardar en la foto de la mañana la jornada de cada página de FF (para
+  medir EL_CERO_DE_FF en puntos); y H13 (J23 parte 2) antes del 01/02.
+
+Agentes de guardia (05/12, el dueño: «los agentes corren pocas veces»; a
+criterio del gestor): mercado 08:22; vigía de noticias 10:37, 14:37 y 23:37
+(nace por Boyé y Roberto, tocados el vie 23:00); el once 13:14 y 20:14; parte
+médico 18:37; rivales 20:47; construir mié y sáb 11:17; publicar mar 12:43;
+encendido mié 10:47. El dueño da al gestor permiso total para cambiar la
+arquitectura si ve una mejor.
+- V4 y siguientes (parón): el cerebro único (H10), por áreas.
+
+Cola de encendidos (uno por ráfaga, en este orden; se tacha al hacerlo):
+0. HECHO lun 07/12: BORDALAS_LA_VEDA_DEL_APLAZADO (revision de 2: encender).
+1. HECHO mar 08/12 10:00 BORDALAS_EL_QUE_SE_QUEDA_SIN_DATO (revision de 2).
+2. HECHO mar 08/12 13:13: V1 en main (todo apagado).
+3. HECHO mié 09/12 12:40 BORDALAS_EL_CERO_DE_FF (copa y Europa comprobadas:
+   van con su propia numeración en FF). (la prueba hacia atrás no lo mide en
+   puntos: solo mejora el orden de la liga; vigilar el once de la J16).
+   ARREGLADO el 05/12 (va en la V1 final, d48b28ab): el 0,05 solo se
+   aplica al 0 % de una página de LA MISMA jornada. Depende de
+   BORDALAS_LA_JORNADA_DE_CADA_PAGINA (encendido en producción). Antes de
+   encender: mirar cómo marca FF la jornada en una página de Copa (no se ha
+   comprobado; si pone un número de LaLiga, no se enciende).
+4. mar 15/12 BORDALAS_SIN_CARRIL y BORDALAS_LA_ROTACION fuera.
+5. mié 16/12 BORDALAS_LA_CAJA_DE_LA_VUELTA + BORDALAS_LA_VUELTA_CON_TURNO
+   (sombra).
+6. Después: BORDALAS_SIN_COMPRA_V10, BORDALAS_EL_ONCE_SE_APUNTA_DESPUES,
+   BORDALAS_LA_VERJA_MANDA (con LA_VERJA_EN_CI).
+7. mar 22/12 (parón) BORDALAS_LAS_ALARMAS, si la V3 trae sus arreglos.
+8. mié 23/12 BORDALAS_EL_ADELANTO_JP (sombra), tras la corrida a mano.
+9. BORDALAS_LA_MEJORA_NUEVA_EN_SOMBRA cuando gane a lo viejo en puntos por
+   M hacia atrás (se mide cada martes) y el dueño decida lo del repositorio
+   público (su libro, plan_sombra, se sube a git).
+No se enciende: BORDALAS_EL_ONCE_SIN_FACTOR_DE_LINEA (empeora 5 pts en
+J10-J14).
 
 ## Pendiente del dueño
 

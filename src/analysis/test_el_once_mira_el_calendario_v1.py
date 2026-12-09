@@ -67,6 +67,7 @@ for _nombre in (ENV, "BORDALAS_CALIDAD_ETIQUETA", "BORDALAS_VARA_PLANA"):
 # `--con BORDALAS_EL_ONCE_SIN_LOS_QUE_SE_VAN`. Lo mismo que hizo
 # `test_sin_pronostico_v1` con el calendario del once.
 os.environ.pop("BORDALAS_EL_ONCE_SIN_LOS_QUE_SE_VAN", None)
+os.environ.pop("BORDALAS_EL_QUE_SE_QUEDA_SIN_DATO", None)
 
 
 from src.analysis import el_once_mira_el_calendario as once_cal  # noqa: E402
