@@ -352,6 +352,15 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
 
 ## Bitacora de despertares
 
+- **09/12 23:15 J8 APLAZADA JUGADA: Rayo 0-5 Athletic.** Unai López
+  (vendido, sigue en nuestro once de la J8) jugó y sacó 2 (amarilla, cambiado
+  en el 74'). Biwenger aún no publica los puntos por manager de la J8 (la
+  clasificación solo suma rondas cerradas). H13 se decide con el cierre de
+  la ronda: si nuestra J8 pasa de 44 a 46, los vendidos puntúan; si queda en
+  40, es -4; si en 44, es 0. Vuelta de las 23:07: puja por Fofana viva
+  (7.309.900); el cierre da FALTA (-5,46 M) sin vender a nadie; plantilla de
+  15 intacta.
+
 - **09/12 19:40 FOFANA EN LUGAR DE PEPELU (pregunta del dueño).** Tres
   revisiones independientes (puntos J16-J21 con el xP calibrado, puja y
   rivales, código simulado vuelta a vuelta con el reloj falso). Fofana

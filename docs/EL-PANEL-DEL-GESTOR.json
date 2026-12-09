@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-09T23:15+01:00",
+   "tipo": "hecho",
+   "titulo": "J8 aplazada jugada",
+   "texto": "Rayo 0-5 Athletic. Unai López (vendido, en nuestro once de la J8) sacó 2; Biwenger aún no da los puntos de la J8 por manager: lo miro cuando cierre la ronda. La puja por Fofana sigue viva y no se ha vendido a nadie."
+  },
+  {
    "fecha": "2026-12-09T20:48+01:00",
    "tipo": "lab",
    "titulo": "Rivales 09/12",
@@ -233,12 +239,6 @@
    "tipo": "mercado",
    "titulo": "Cancelada una puja mala: Barrios (8,76 M)",
    "texto": "La mejora del once pujó 8,76 M por Barrios para ganar solo +0,64 pts por jornada, y si la ganaba el domingo dejaba la caja en -2,6 M con la J15 en juego. Se retira en la vuelta de las 09:07 y la mejora queda apagada hasta que la sustituya la nueva. Portero/medio hoy: no salió ninguno que cumpla."
-  },
-  {
-   "fecha": "2026-12-05T02:10+01:00",
-   "tipo": "mercado",
-   "titulo": "Portero y medio: lo que de verdad sale",
-   "texto": "En 46 días, un portero que mejore claramente a Remiro (que hace 1 pt/partido en los últimos 4) salió menos de una vez por semana; el único libre hoy es David Soria (4,2 M). Hoy no hay ninguno. Se ficha el primero que cumpla, portero o medio. Ojo: el mié 09/12 a las 20:00 la caja tiene que estar en verde."
   }
  ]
 }
