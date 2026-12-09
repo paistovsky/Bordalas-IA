@@ -742,6 +742,14 @@ TESTS = [
     "src.analysis.test_la_puja_del_gestor_v1",
     "src.analysis.test_la_mejora_nueva_en_sombra_v1",
 
+    # La caja de la casa en la mejora nueva (09/12/2026, V3, arreglos de la
+    # revision de la V2): la comprobacion de caja puede fallar (saldo -
+    # pujas >= 0 al empezar cada ronda y cada fase del calendario, colchon
+    # de 1 M en la ronda que abre su jornada, la venta del sustituido solo
+    # desde la oferta del Computer de las 07:00) y la prueba hacia atras
+    # compara puntos por M con lo viejo en el MISMO horizonte. Apagada.
+    "src.analysis.test_la_caja_de_la_casa_v3",
+
     # El panel del gestor (04/12/2026, «todo al panel web»): los agentes
     # apuntan en docs/EL-PANEL-DEL-GESTOR.json y el panel lo pinta arriba.
     "src.telemetry.test_el_panel_del_gestor_v1",
