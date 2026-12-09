@@ -402,7 +402,8 @@ QUE_HACE = {
         "siguen como estaban.",
     "BORDALAS_LA_FOTO_CON_LA_JORNADA":
         "La foto de FutbolFantasy de cada mañana guarda tambien de que jornada era "
-        "la pagina de cada equipo (y si era la alineacion confirmada o la posible), "
+        "la pagina de cada equipo (y si era la alineacion confirmada o la posible, "
+        "y lo que leia el once cuando su ficha no dice lo mismo), "
         "para poder medir en puntos lo que cambia en el once el 0 % de FF (solo "
         "cuenta el de una pagina de la jornada que se alinea). Solo apunta: no toca "
         "el once, ni puja, ni vende.",

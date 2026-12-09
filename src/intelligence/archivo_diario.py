@@ -557,8 +557,9 @@ def podar(
 #                      tablero
 #         ff_motivo    por que FF falta o esta a medias; None = entera
 #         ff_pagina_por_equipo, ff_ids_por_equipo, ff_pagina,
-#         campos_ff_pagina
-#                      de que jornada era la pagina de FF de cada uno;
+#         campos_ff_pagina, ff_ficha_distinta, campos_ff_ficha
+#                      de que jornada era la pagina de FF de cada uno
+#                      (y la ficha del tablero que dice otra cosa);
 #                      SOLO con `BORDALAS_LA_FOTO_CON_LA_JORNADA` (ver
 #                      LA FOTO CON LA JORNADA, abajo)
 #
@@ -627,7 +628,13 @@ CAMPOS_FF_SIN_ID = (
 #                               `ff` cuya pagina se sabe: su % salio de
 #                               la ficha del tablero (o de una plantilla
 #                               de la cache, al completar) y la terna es
-#                               la marca de esa ficha, la que vio el once
+#                               la marca de esa ficha
+#         campos_ff_ficha       lo que dice cada ficha distinta
+#                               (CAMPOS_FF_FICHA: la terna y el %)
+#         ff_ficha_distinta     {player_id: [terna..., titular]} de los
+#                               ids de `ff` cuya ficha del tablero (con
+#                               su marca) dice OTRA cosa que la foto:
+#                               otra pagina u otro % (ver abajo)
 #
 #     La terna es [jornada, alineacion, de_otra_jornada]:
 #
@@ -638,6 +645,23 @@ CAMPOS_FF_SIN_ID = (
 #         de_otra_jornada  `ff_de_otra_jornada` exactamente True: la de
 #                          la pagina se sabe, la del tablero
 #                          (`ff_jornada`) tambien, y no son la misma
+#                          (la regla del proveedor, con su
+#                          `_misma_jornada`: ver `_de_otra_jornada`)
+#
+#     LA FICHA Y LA FOTO PUEDEN NO DECIR LO MISMO (revision del
+#     09/12). El once no lee la foto: lee la FICHA del tablero de cada
+#     uno (`candidate_starter_lookup`, `la_marca_del_cero`). En un
+#     tablero completado (TOPPED_UP), un equipo que se vuelve a bajar
+#     por un objetivo nuevo trae pagina y plantilla nuevas, pero las
+#     fichas de sus otros jugadores siguen siendo las de su bajada de
+#     antes, con su % y su marca de entonces. La foto empareja el %
+#     nuevo con la pagina nueva (bien emparejados entre si), y el once
+#     veia el % viejo con la marca vieja. En los tableros reales del
+#     06/12 (J16), 8-11 de ~150 fichas. Para no perderlo,
+#     `ff_ficha_distinta` guarda, SOLO de esas, la marca y el % de su
+#     ficha: lo que vio el once. La jerarquia y la parte de la ficha no
+#     se guardan (el cero solo mira el % y la marca). Las fichas sin la
+#     marca no entran. Lo lee `las_fichas_de_la_foto`.
 #
 #     POR EQUIPO Y NO POR JUGADOR. La jornada es de la PAGINA, y cada
 #     pagina es de un equipo: con ~510 ids en `ff`, una terna por
@@ -650,13 +674,19 @@ CAMPOS_FF_SIN_ID = (
 #     (`_entera`, `_calidad`): una linea del dia ya entera escrita sin
 #     el interruptor no se reescribe por tenerlo. Lo que no se sabe no
 #     se adivina: sin la marca en el tablero, las claves van vacias.
-#     Nadie decide con esto: es para medir.
+#     Y tambien van vacias si la linea sale antes de leer las fichas
+#     (SIN_TABLERO, SIN_FECHA, CADUCADO): quien la lea no tiene que
+#     tomar eso por «nadie al 0 % de esta jornada» (la prueba del once
+#     la estima entonces por el calendario). Nadie decide con esto: es
+#     para medir.
 #
 #     Nace APAGADO. Apagado, la linea es byte a byte la de antes.
 
 ENV_LA_FOTO_CON_LA_JORNADA = "BORDALAS_LA_FOTO_CON_LA_JORNADA"   # nace APAGADO
 
 CAMPOS_FF_PAGINA = ("jornada_de_la_pagina", "alineacion", "de_otra_jornada")
+
+CAMPOS_FF_FICHA = CAMPOS_FF_PAGINA + ("titular",)
 
 
 def la_foto_con_la_jornada() -> bool:
@@ -685,18 +715,44 @@ def _la_terna(jornada, alineacion, de_otra) -> list:
     ]
 
 
+def _de_otra_jornada(de_la_pagina, jornada) -> bool:
+    """
+    `ff_de_otra_jornada` de la pagina de un equipo con la MISMA regla con
+    la que el proveedor marca cada ficha (`build_player_entry`): la de la
+    pagina se lee, la del tablero tambien, y no son la misma segun su
+    `_misma_jornada`. Asi la terna de un equipo y la de sus fichas no
+    pueden discrepar por como se compara una jornada que no sea un entero
+    limpio. Nunca lanza: si no se puede saber, False (sin saberla no se
+    rechaza nada).
+    """
+
+    try:
+        from src.intelligence.futbolfantasy_provider import (
+            _int as _int_de_ff,
+            _misma_jornada,
+        )
+
+        return bool(
+            _int_de_ff(de_la_pagina) is not None
+            and _int_de_ff(jornada) is not None
+            and not _misma_jornada(de_la_pagina, jornada)
+        )
+
+    except Exception:                               # noqa: BLE001
+        return False
+
+
 def _las_paginas(linea, tablero, de_donde) -> None:
     """
-    Rellena `ff_pagina_por_equipo`, `ff_ids_por_equipo` y `ff_pagina` de
-    `linea` (solo con LA FOTO CON LA JORNADA). `de_donde`: {player_id:
-    equipo de la plantilla de la que salio su `ff`, o None si salio de la
-    ficha del tablero}. No toca ninguna otra clave. Nunca lanza: si algo
-    falla, se queda lo que haya.
+    Rellena `ff_pagina_por_equipo`, `ff_ids_por_equipo`, `ff_pagina` y
+    `ff_ficha_distinta` de `linea` (solo con LA FOTO CON LA JORNADA).
+    `de_donde`: {player_id: equipo de la plantilla de la que salio su
+    `ff`, o None si salio de la ficha del tablero}. No toca ninguna otra
+    clave. Nunca lanza: si algo falla, se queda lo que haya.
     """
 
     try:
         tablero = tablero if isinstance(tablero, dict) else {}
-        jornada = _int(tablero.get("matchday"))
         viejos = {str(e) for e in (linea.get("ff_viejos") or [])}
 
         # Cada pagina bajada en la vuelta del tablero. La de un equipo
@@ -711,15 +767,16 @@ def _las_paginas(linea, tablero, de_donde) -> None:
                 or str(equipo) in viejos
             ):
                 continue
-            suya = _int(meta.get("page_matchday"))
             por_equipo[str(equipo)] = _la_terna(
-                suya,
+                meta.get("page_matchday"),
                 meta.get("page_lineup"),
-                suya is not None and jornada is not None and suya != jornada,
+                _de_otra_jornada(meta.get("page_matchday"), tablero.get("matchday")),
             )
 
-        # La marca de cada ficha del tablero: la que vio el once.
+        # La marca y el % de cada ficha del tablero: lo que lee el once
+        # (`candidate_starter_lookup`, `la_marca_del_cero`).
         fichas = {}
+        titular_de_la_ficha = {}
 
         for entrada in tablero.get("players") or []:
             if not isinstance(entrada, dict) or "ff_page_matchday" not in entrada:
@@ -732,16 +789,34 @@ def _las_paginas(linea, tablero, de_donde) -> None:
                 entrada.get("ff_page_lineup"),
                 entrada.get("ff_de_otra_jornada"),
             )
+            titular_de_la_ficha[str(pid)] = _compacto(
+                entrada.get("starter_probability")
+            )
 
         ids_por_equipo = {}
         sueltos = {}
+        distintas = {}
 
-        for pid in linea.get("ff") or {}:
+        for pid, valor in (linea.get("ff") or {}).items():
             equipo = de_donde.get(pid)
             if equipo is not None and str(equipo) in por_equipo:
                 ids_por_equipo.setdefault(str(equipo), []).append(_int(pid))
+                de_la_foto = por_equipo[str(equipo)]
             elif pid in fichas:
                 sueltos[pid] = fichas[pid]
+                de_la_foto = fichas[pid]
+            else:
+                continue
+
+            # LA FICHA Y LA FOTO: si la ficha del tablero (con su marca)
+            # dice otra pagina u otro % que la foto, se apunta lo de la
+            # ficha (lo que vio el once). La foto no cambia.
+            titular = (valor or [None])[0] if isinstance(valor, list) else None
+            if pid in fichas and (
+                fichas[pid] != de_la_foto
+                or titular_de_la_ficha[pid] != titular
+            ):
+                distintas[pid] = fichas[pid] + [titular_de_la_ficha[pid]]
 
         linea["ff_pagina_por_equipo"] = por_equipo
         linea["ff_ids_por_equipo"] = {
@@ -749,6 +824,7 @@ def _las_paginas(linea, tablero, de_donde) -> None:
             for equipo, ids in sorted(ids_por_equipo.items())
         }
         linea["ff_pagina"] = sueltos
+        linea["ff_ficha_distinta"] = distintas
 
     except Exception:                               # noqa: BLE001
         pass
@@ -756,7 +832,12 @@ def _las_paginas(linea, tablero, de_donde) -> None:
 
 def la_foto_trae_la_jornada(linea) -> bool:
     """¿Es una linea escrita con LA FOTO CON LA JORNADA? (trae
-    `ff_pagina`, aunque vaya vacio). Las de antes no. Nunca lanza."""
+    `ff_pagina`, aunque vaya vacio). Las de antes no. Nunca lanza.
+
+    OJO: escrita con el interruptor no es lo mismo que con la jornada de
+    alguna pagina. Una linea de SIN_TABLERO, SIN_FECHA o CADUCADO, o de un
+    tablero sin marcas, la trae vacia: que nadie la lea como «nadie al 0 %
+    de esta jornada» (`las_paginas_de_la_foto` vacio)."""
 
     try:
         return isinstance((linea or {}).get("ff_pagina"), dict)
@@ -806,6 +887,48 @@ def las_paginas_de_la_foto(linea) -> dict:
             pagina = leer(terna, None)
             if pagina is not None and _int(pid) is not None:
                 salida[str(_int(pid))] = pagina
+
+        return salida
+
+    except Exception:                               # noqa: BLE001
+        return salida
+
+
+def las_fichas_de_la_foto(linea) -> dict:
+    """
+    Para los lectores del libro (la prueba del once): {player_id (texto):
+    {"jornada", "alineacion", "de_otra_jornada", "titular"}} de cada id
+    cuya FICHA del tablero (lo que lee el once) decia otra pagina u otro %
+    que la foto (`ff_ficha_distinta`; ver LA FICHA Y LA FOTO PUEDEN NO
+    DECIR LO MISMO). Vacio si no hay ninguna o la linea es de antes. Nunca
+    lanza: lo que no se lee, no esta.
+    """
+
+    salida = {}
+
+    try:
+        linea = linea if isinstance(linea, dict) else {}
+        distintas = linea.get("ff_ficha_distinta")
+
+        for pid, ficha in (distintas.items() if isinstance(distintas, dict) else []):
+            if (
+                _int(pid) is None
+                or not isinstance(ficha, list)
+                or len(ficha) < 4
+            ):
+                continue
+            titular = ficha[3]
+            salida[str(_int(pid))] = {
+                "jornada": _int(ficha[0]),
+                "alineacion": ficha[1],
+                "de_otra_jornada": ficha[2] is True,
+                "titular": (
+                    titular
+                    if isinstance(titular, (int, float))
+                    and not isinstance(titular, bool)
+                    else None
+                ),
+            }
 
         return salida
 
@@ -908,8 +1031,9 @@ def la_titularidad_de_hoy(snapshot, tablero, ahora, con_la_jornada=False) -> dic
 
     `con_la_jornada` (LA FOTO CON LA JORNADA, 09/12/2026): la linea
     lleva ademas `campos_ff_pagina`, `ff_pagina_por_equipo`,
-    `ff_ids_por_equipo` y `ff_pagina` (siempre, aunque vacios). Sin el,
-    la linea de siempre, ni una clave mas.
+    `ff_ids_por_equipo`, `ff_pagina`, `campos_ff_ficha` y
+    `ff_ficha_distinta` (siempre, aunque vacios). Sin el, la linea de
+    siempre, ni una clave mas.
     """
 
     from datetime import timezone
@@ -939,6 +1063,8 @@ def la_titularidad_de_hoy(snapshot, tablero, ahora, con_la_jornada=False) -> dic
         linea["ff_pagina_por_equipo"] = {}
         linea["ff_ids_por_equipo"] = {}
         linea["ff_pagina"] = {}
+        linea["campos_ff_ficha"] = list(CAMPOS_FF_FICHA)
+        linea["ff_ficha_distinta"] = {}
 
     # De que plantilla salio el `ff` de cada id (None: de la ficha del
     # tablero). Solo lo lee LA FOTO CON LA JORNADA; no sale en la linea.
@@ -1493,6 +1619,12 @@ def archivar_la_titularidad(
                     f"{len(las_paginas_de_la_foto(linea))} de "
                     f"{len(linea['ff'])} ({len(linea.get('ff_pagina_por_equipo') or {})} "
                     "paginas)."
+                    + (
+                        f" Fichas del tablero distintas de la foto: "
+                        f"{len(linea['ff_ficha_distinta'])}."
+                        if linea.get("ff_ficha_distinta")
+                        else ""
+                    )
                     if con_la_jornada
                     else ""
                 )

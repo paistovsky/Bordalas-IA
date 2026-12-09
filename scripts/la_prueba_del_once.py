@@ -108,19 +108,29 @@ EL CERO DE FF EN PUNTOS (09/12/2026, V3: `--paginas de_la_foto`)
         - el 0,05 va a quien la foto da al 0 % exacto con una pagina de la
           jornada del tablero (`ff_jornada`) y no de otra: la misma regla
           que `el_once_calibrado.la_marca_del_cero`;
+        - el once no lee la foto, lee la FICHA del tablero de cada uno, y
+          en un tablero completado la ficha puede ser de una bajada de
+          antes que la pagina de su equipo (otro %, otra marca). Para esos
+          (`ff_ficha_distinta`, los apunta la foto) mandan el % y la marca
+          de su ficha: la regla se aplica a lo mismo que vio el once
+          (`con_las_fichas`; la ronda dice a quienes);
         - si la foto trae la jornada y no la de ese jugador, no se sabe
           (lo mismo que el lookup sin marca: la tabla de siempre);
-        - si la foto es de ANTES (no trae la jornada de ninguna pagina), se
-          estima con el calendario, como `--paginas calendario`, y la ronda
-          lo dice («estimada»). La tarde (`--estados`) tambien va con el
-          calendario: el panel no guarda la jornada de cada pagina.
+        - si la foto no trae la jornada de NINGUNA pagina, se estima con el
+          calendario, como `--paginas calendario`, y la ronda lo dice
+          («estimada»): la de ANTES del interruptor y tambien la escrita
+          con el pero vacia (tablero sin marcas, o SIN_TABLERO, SIN_FECHA,
+          CADUCADO), que no es «nadie al 0 %» sino no saberlo. La tarde
+          (`--estados`) tambien va con el calendario: el panel no guarda
+          la jornada de cada pagina.
 
     Y para cada ronda, `el_cero`: el once sin el cero («hoy») contra el
     once con el («(a)»), quien entra y quien sale, los puntos reales de los
     que cambian y la diferencia (con menos sin; None si a alguno de los que
     cambian le falta el dato), a quien de la plantilla le toco el 0,05, y a
     cual de los dos se parece el once que apunto el libro
-    (`onces_de_la_jornada.jsonl`). Al final, el total en puntos y en euros
+    (`onces_de_la_jornada.jsonl`: los mismos once y, si lo apunto, el mismo
+    dibujo). Al final, el total en puntos y en euros
     (`EUROS_POR_PUNTO`: el premio es 30.000 € por punto). Con
     `--rondas 16 17 ...` se mide cualquier ronda que ya tenga foto, once y
     puntos.
@@ -129,8 +139,15 @@ EL CERO DE FF EN PUNTOS (09/12/2026, V3: `--paginas de_la_foto`)
     escribe en la ultima vuelta antes del saque, con FF de esa hora (las
     confirmadas salen una hora antes del partido). Un 0 % que solo aparece
     por la tarde no esta en la foto, y uno de la mañana puede haber cambiado.
-    Lo dice el resumen. Las demas lecturas (`de_la_ronda`, `sin_saber`,
-    `calendario`) salen igual que antes, sin el bloque nuevo.
+    Y ese 0 % de la confirmada es justo el caso principal del cero: el
+    total tiende a quedarse CORTO. Se lee junto a «el once que apunto el
+    libro», que es el control. Lo dice el resumen. La ficha de la mañana
+    tampoco es la de la ultima vuelta: lo de `ff_ficha_distinta` acerca la
+    medida a lo que vio el once EN EL TABLERO DE LA FOTO, no en el del
+    saque. Una ronda sin foto, once o puntos no se mide (si ninguna de las
+    pedidas se puede, el resumen dice «nada medido», no +0). Las demas
+    lecturas (`de_la_ronda`, `sin_saber`, `calendario`) salen igual que
+    antes, sin el bloque nuevo.
 """
 
 from __future__ import annotations
@@ -555,8 +572,12 @@ def de_esta_jornada(pid, equipo, paginas, raros):
 
 def las_paginas_de_la_ronda(foto_ff):
     """{pid (int): pagina} de la foto de la mañana (LA FOTO CON LA
-    JORNADA), o None si la foto es de antes y no trae la jornada de ninguna
-    pagina. Ver `archivo_diario.las_paginas_de_la_foto`."""
+    JORNADA), o None si la foto no trae la jornada de NINGUNA pagina: la de
+    antes del interruptor y tambien la escrita con el pero vacia (un
+    tablero sin marcas, o la linea de SIN_TABLERO, SIN_FECHA o CADUCADO,
+    que sale antes de leer las fichas). Vacia no es «nadie al 0 % de esta
+    jornada»: es no saberlo, y se estima con el calendario (revision del
+    09/12). Ver `archivo_diario.las_paginas_de_la_foto`."""
     from src.intelligence.archivo_diario import (
         la_foto_trae_la_jornada,
         las_paginas_de_la_foto,
@@ -570,7 +591,56 @@ def las_paginas_de_la_ronda(foto_ff):
             salida[int(clave)] = pagina
         except (TypeError, ValueError):
             continue
-    return salida
+    return salida or None
+
+
+def por_que_estimada(foto_ff, paginas_foto):
+    """None si la ronda se mide con la jornada de la foto; si no, por que se
+    estima con el calendario: «foto_de_antes» (escrita sin LA FOTO CON LA
+    JORNADA) o «foto_sin_paginas» (escrita con el, pero sin la jornada de
+    ninguna pagina)."""
+    from src.intelligence.archivo_diario import la_foto_trae_la_jornada
+
+    if paginas_foto is not None:
+        return None
+    return "foto_sin_paginas" if la_foto_trae_la_jornada(foto_ff) else "foto_de_antes"
+
+
+def con_las_fichas(ff, paginas_foto, foto_ff):
+    """
+    LA FICHA Y LA FOTO (revision del 09/12). El once no lee la foto: lee
+    la ficha del tablero de cada uno. En un tablero completado, la ficha
+    de un jugador puede ser de una bajada de antes que la pagina y la
+    plantilla de su equipo (otra marca, otro %), y la foto guarda la nueva.
+    Para los que la foto apunta en `ff_ficha_distinta`, el % y la pagina
+    pasan a ser los de su ficha: los que vio el once (y la marca del cero
+    sale de ellos, como en `la_marca_del_cero`). La jerarquia y la parte
+    siguen siendo las de la foto. Cambia `ff` y `paginas_foto` en su sitio
+    y devuelve los ids cambiados. Solo con la jornada en la foto.
+    """
+    from src.intelligence.archivo_diario import las_fichas_de_la_foto
+
+    cambiados = []
+    if paginas_foto is None:
+        return cambiados
+    for clave, ficha in las_fichas_de_la_foto(foto_ff).items():
+        try:
+            pid = int(clave)
+        except (TypeError, ValueError):
+            continue
+        if pid not in ff:
+            continue
+        resto = list(ff[pid] or [])[1:]
+        ff[pid] = [ficha["titular"]] + (resto + [None, None])[:2]
+        paginas_foto[pid] = {
+            "jornada": ficha["jornada"],
+            "alineacion": ficha["alineacion"],
+            "de_otra_jornada": ficha["de_otra_jornada"],
+            "equipo": None,
+            "de_la_ficha": True,
+        }
+        cambiados.append(pid)
+    return cambiados
 
 
 def de_esta_jornada_por_la_foto(pid, paginas_foto, jornada_del_tablero, equipo, raros):
@@ -583,7 +653,8 @@ def de_esta_jornada_por_la_foto(pid, paginas_foto, jornada_del_tablero, equipo, 
         None   la foto trae la jornada, pero no la de el (el lookup no le
                pondria la marca).
 
-    Foto de antes (`paginas_foto` None): la estimada por el calendario.
+    Foto sin la jornada de ninguna pagina (`paginas_foto` None): la
+    estimada por el calendario.
     """
     from src.analysis.el_once_calibrado import misma_jornada
 
@@ -598,12 +669,19 @@ def de_esta_jornada_por_la_foto(pid, paginas_foto, jornada_del_tablero, equipo, 
     )
 
 
-def lo_que_cambia_el_cero(plantilla, nombres, ff, puntos, sin, con, suyas, paginas_foto, once_real):
+def lo_que_cambia_el_cero(plantilla, nombres, ff, puntos, sin, con, suyas, paginas_foto, once_real,
+                          dibujo_real=None, estimada=None, de_la_ficha=()):
     """
     Lo que EL CERO DE FF cambia en el once de una ronda: `sin` y `con` son
     las variantes «hoy» y «(a)» de la prueba. La diferencia en puntos sale
     de los que cambian (los demas suman lo mismo en los dos onces): con
     menos sin, o None si a alguno de los que cambian le falta el dato.
+
+    `dibujo_real`: el dibujo del once que apunto el libro; si se sabe, el
+    once escrito solo «se parece» a uno de los dos si son los mismos once
+    y el mismo dibujo. `estimada`: por que la ronda va con el calendario
+    (`por_que_estimada`). `de_la_ficha`: los de la plantilla cuyo % y
+    pagina son los de su ficha y no los de la foto (`con_las_fichas`).
     """
 
     def nombre(p):
@@ -639,10 +717,18 @@ def lo_que_cambia_el_cero(plantilla, nombres, ff, puntos, sin, con, suyas, pagin
     escrito = None
     if once_real:
         real = set(once_real)
-        es_con, es_sin = real == set(con["once"]), real == set(sin["once"])
+
+        def es_el(variante):
+            return real == set(variante["once"]) and (
+                dibujo_real is None or dibujo_real == variante["dibujo"]
+            )
+
+        es_con, es_sin = es_el(con), es_el(sin)
         escrito = "los_dos" if es_con and es_sin else "con" if es_con else "sin" if es_sin else "ninguno"
     return {
         "paginas": "foto" if paginas_foto is not None else "calendario",
+        "estimada": None if paginas_foto is not None else (estimada or "foto_de_antes"),
+        "de_la_ficha": [nombre(p) for p in plantilla if p in set(de_la_ficha)],
         "cambia": cambia,
         "dibujo_sin": sin["dibujo"],
         "dibujo_con": con["dibujo"],
@@ -670,6 +756,10 @@ def el_cero_en_puntos(rondas):
         "rondas": len(filas),
         "con_la_foto": sorted(r for r, c in filas.items() if c["paginas"] == "foto"),
         "estimadas": sorted(r for r, c in filas.items() if c["paginas"] != "foto"),
+        "fotos_sin_paginas": sorted(
+            r for r, c in filas.items() if c.get("estimada") == "foto_sin_paginas"
+        ),
+        "con_fichas": sorted(r for r, c in filas.items() if c.get("de_la_ficha")),
         "onces_cambiados": sorted(r for r, c in filas.items() if c["cambia"]),
         "por_ronda": medidas,
         "sin_dato": sorted(r for r, c in filas.items() if c["diferencia"] is None),
@@ -857,7 +947,11 @@ def la_prueba(repo, calendario_ruta, carpetas, paginas="de_la_ronda", datos=None
 
         # EL CERO DE FF EN PUNTOS (09/12/2026): con `de_la_foto`, la jornada
         # de cada pagina sale de la foto (o del calendario, si es de antes).
+        # Una foto escrita con el interruptor pero sin ninguna pagina va
+        # tambien con el calendario; y la ficha que dice otra cosa que la
+        # foto manda (lo que vio el once: `con_las_fichas`).
         paginas_foto = las_paginas_de_la_ronda(foto_ff) if paginas == "de_la_foto" else None
+        de_la_ficha = con_las_fichas(ff, paginas_foto, foto_ff) if paginas == "de_la_foto" else []
 
         def suya_de(pid):
             if paginas == "de_la_foto":
@@ -937,6 +1031,9 @@ def la_prueba(repo, calendario_ruta, carpetas, paginas="de_la_ronda", datos=None
                 plantilla, nombres, ff, puntos,
                 fila["variantes"]["hoy"], fila["variantes"]["cero"],
                 {p: suya_de(p) for p in plantilla}, paginas_foto, once_real,
+                dibujo_real=(onces.get(ronda) or {}).get("formation"),
+                estimada=por_que_estimada(foto_ff, paginas_foto),
+                de_la_ficha=de_la_ficha,
             )
 
         # LA LIGA ENTERA de esa foto.
@@ -1112,18 +1209,28 @@ ESCRITO = {
 
 def _imprimir_el_cero(c):
     """Lo que cambio EL CERO DE FF en el once de una ronda (`de_la_foto`)."""
-    paginas = (
-        "la jornada de cada pagina, de la foto"
-        if c["paginas"] == "foto"
-        else "ESTIMADA por el calendario: la foto es de antes de LA FOTO CON LA JORNADA"
-    )
+    if c["paginas"] == "foto":
+        paginas = "la jornada de cada pagina, de la foto"
+    elif c.get("estimada") == "foto_sin_paginas":
+        paginas = (
+            "ESTIMADA por el calendario: la foto se escribio con LA FOTO CON LA JORNADA "
+            "pero no trae la jornada de ninguna pagina (no se sabe, no es un cero medido)"
+        )
+    else:
+        paginas = "ESTIMADA por el calendario: la foto es de antes de LA FOTO CON LA JORNADA"
     print(f"  EL CERO DE FF ({paginas})")
+    if c.get("de_la_ficha"):
+        print(
+            "    con el % y la pagina de su ficha del tablero (lo que vio el once), no los de la foto: "
+            + ", ".join(str(x) for x in c["de_la_ficha"])
+        )
     for j in c["al_cero"]:
         pagina = j["pagina"]
         if pagina is not None:
             de = (
                 f"pagina J{pagina.get('jornada')} {pagina.get('alineacion') or '-'}"
                 + (" (de otra jornada)" if pagina.get("de_otra_jornada") else "")
+                + (" (de su ficha)" if pagina.get("de_la_ficha") else "")
             )
         elif c["paginas"] == "foto":
             de = "la foto no trae su pagina"
@@ -1244,13 +1351,28 @@ def imprimir(informe):
     if c["n"]:
         print(f"  comprobacion: FF 0 % en la foto de la mañana, jugaron {c['jugaron']} de {c['n']} ({100 * c['jugaron'] / c['n']:.1f} %)")
     e = informe.get("el_cero")
-    if e:
+    if e and not e["rondas"]:
+        print()
+        print("EL CERO DE FF EN PUNTOS (lo que cambia en el once; con menos sin)")
+        print("  NADA MEDIDO: ninguna de las rondas pedidas se pudo reconstruir (no es un +0 medido).")
+    elif e:
         print()
         print("EL CERO DE FF EN PUNTOS (lo que cambia en el once; con menos sin)")
         print(
             f"  rondas {e['rondas']}: con la jornada de la foto {', '.join(f'J{r}' for r in e['con_la_foto']) or 'ninguna'}; "
             f"estimadas por el calendario {', '.join(f'J{r}' for r in e['estimadas']) or 'ninguna'}"
+            + (
+                f" (de ellas, escritas con el interruptor pero sin ninguna pagina: "
+                f"{', '.join(f'J{r}' for r in e['fotos_sin_paginas'])})"
+                if e.get("fotos_sin_paginas")
+                else ""
+            )
         )
+        if e.get("con_fichas"):
+            print(
+                "  con fichas del tablero distintas de la foto (manda la ficha, lo que vio el once): "
+                + ", ".join(f"J{r}" for r in e["con_fichas"])
+            )
         print(
             f"  onces cambiados: {', '.join(f'J{r}' for r in e['onces_cambiados']) or 'ninguno'}"
             + (f"; sin dato en {', '.join(f'J{r}' for r in e['sin_dato'])}" if e["sin_dato"] else "")
@@ -1268,7 +1390,9 @@ def imprimir(informe):
             )
         print(
             "  OJO: la foto es la de la MAÑANA del primer saque; el once se escribe en la ultima vuelta antes "
-            "del saque, con FF de esa hora. Un 0 % que solo sale por la tarde (las confirmadas) no esta aqui."
+            "del saque, con FF de esa hora. Un 0 % que solo sale por la tarde (las confirmadas) no esta aqui: "
+            "y es el caso principal del cero, asi que este total tiende a quedarse corto. Leelo junto a "
+            "«el once que apunto el libro»."
         )
         if not e["con_la_foto"]:
             print(

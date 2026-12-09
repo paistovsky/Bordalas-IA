@@ -794,8 +794,10 @@ TESTS = [
     # (la titularidad del dia) guarda tambien de que jornada era la pagina
     # de cada equipo, sin cambiar ni una clave de las de siempre, y la
     # prueba del once mide con ella EL CERO DE FF en puntos
-    # (`--paginas de_la_foto`; con una foto de antes, estimado por el
-    # calendario). BORDALAS_LA_FOTO_CON_LA_JORNADA, apagado.
+    # (`--paginas de_la_foto`; con una foto de antes, o sin ninguna
+    # pagina, estimado por el calendario; con la ficha del tablero que
+    # dice otra cosa que la foto, manda la ficha, lo que vio el once).
+    # BORDALAS_LA_FOTO_CON_LA_JORNADA, apagado.
     "src.analysis.test_la_foto_con_la_jornada_v1",
 ]
 

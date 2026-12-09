@@ -25,7 +25,11 @@ LO QUE SE FIJA
     4. Lo que no se sabe no se adivina: sin marcas en el tablero, vacio; la
        plantilla de la cache sin su pagina, sin terna; la ficha suelta, con
        su marca; el equipo viejo, fuera; tipos raros, normalizados; con
-       basura, no lanza.
+       basura, no lanza. La terna de cada pagina marca «de otra jornada»
+       con la misma regla que el proveedor marca cada ficha. Y la ficha del
+       tablero que dice otra cosa que la foto (un tablero completado: la
+       ficha de una bajada de antes, otro % y otra marca) queda apuntada,
+       para que la prueba del once mida con lo que vio el once.
     5. Con el tablero de verdad del 24/10 (`refresh_board` con LA JORNADA DE
        CADA PAGINA): Cardona al 0 % de la confirmada de la J10, en un
        tablero de la J11, sale de otra jornada; Jonny, de la suya; y cada
@@ -34,8 +38,12 @@ LO QUE SE FIJA
     7. La prueba del once mide EL CERO DE FF en puntos con la foto: con la
        pagina de la ronda el once cambia y la diferencia son los puntos
        reales; con la de otra jornada, no; sin la terna de un jugador, no
-       se sabe; con una foto de antes, se estima con el calendario y lo
-       dice; y las lecturas de antes no traen el bloque nuevo.
+       se sabe; con una foto de antes, o escrita con el interruptor pero
+       sin ninguna pagina, se estima con el calendario y lo dice; con la
+       ficha distinta de la foto, manda la ficha; el once del libro solo se
+       parece a uno si tambien es su dibujo; sin ninguna ronda que medir,
+       dice «nada medido» y no +0; y las lecturas de antes no traen el
+       bloque nuevo.
 
 Todo con datos de mentira, en carpetas temporales, sin red y sin leer el
 estado. Cada prueba quita mientras corre los `BORDALAS_*` que no son suyos
@@ -45,12 +53,14 @@ guardia del 24/10 que se reutiliza.
 
 from __future__ import annotations
 
+import io
 import json
 import os
 import sys
 import tempfile
+import types
 
-from contextlib import contextmanager
+from contextlib import contextmanager, redirect_stdout
 from datetime import timedelta
 from pathlib import Path
 
@@ -72,7 +82,11 @@ CLAVES_DE_SIEMPRE = [
     "ff", "ff_sin_id", "n_ff_leidos", "biwenger",
 ]
 
-NUEVAS = ["campos_ff_pagina", "ff_pagina_por_equipo", "ff_ids_por_equipo", "ff_pagina"]
+NUEVAS = ["campos_ff_pagina", "ff_pagina_por_equipo", "ff_ids_por_equipo", "ff_pagina",
+          "campos_ff_ficha", "ff_ficha_distinta"]
+
+# Las claves nuevas que son mapas (vacias si no se sabe).
+MAPAS = ["ff_pagina_por_equipo", "ff_ids_por_equipo", "ff_pagina", "ff_ficha_distinta"]
 
 
 @contextmanager
@@ -145,12 +159,14 @@ def test_nace_apagado_se_lee_al_llamarse_y_tiene_su_frase():
             # Al llamarse, no al importarse.
             os.environ.pop(ENV, None)
             assert A.la_foto_con_la_jornada() is False, valor
-    real = os.environ
-    os.environ = _EntornoRoto()
+    # Un entorno que no se puede leer: se cambia solo el `os` que ve
+    # archivo_diario, no el `os.environ` del proceso (revision del 09/12).
+    real = A.os
+    A.os = types.SimpleNamespace(environ=_EntornoRoto())
     try:
         assert A.la_foto_con_la_jornada() is False
     finally:
-        os.environ = real
+        A.os = real
     # Un solo lector (y su frase en el tablon).
     lectores = []
     for camino in (RAIZ / "src").rglob("*.py"):
@@ -164,8 +180,11 @@ def test_nace_apagado_se_lee_al_llamarse_y_tiene_su_frase():
     from scripts.run_validation_gate import TESTS
     assert "src.analysis.test_la_foto_con_la_jornada_v1" in TESTS
     from scripts.los_interruptores import lectores as cuando_se_lee
+    from scripts.los_interruptores import tocados
     assert cuando_se_lee(RAIZ / "src" / "intelligence" / "archivo_diario.py").get(ENV) \
         == "AL_LLAMARSE"
+    # La guardia de la linea de siempre lo quita mientras mide (doctrina 104).
+    assert ENV in tocados(RAIZ / "src" / "analysis" / "test_la_titularidad_del_dia_v1.py")
 
 
 # ------------------------------------------------------------------
@@ -203,6 +222,10 @@ def test_puesto_guarda_la_jornada_de_cada_pagina():
     # Las de siempre, igual que apagado: ni un numero cambia.
     assert {k: linea[k] for k in CLAVES_DE_SIEMPRE} == json.loads(json.dumps(apagada))
     assert linea["campos_ff_pagina"] == ["jornada_de_la_pagina", "alineacion", "de_otra_jornada"]
+    assert linea["campos_ff_ficha"] == linea["campos_ff_pagina"] + ["titular"]
+    # Cada ficha dice lo mismo que la foto: ninguna distinta.
+    assert linea["ff_ficha_distinta"] == {} and A.las_fichas_de_la_foto(linea) == {}
+    assert "Fichas del tablero distintas" not in r["reason"], r["reason"]
     # El Betis, con la confirmada de la J8 en un tablero de la J9: de otra.
     assert linea["ff_pagina_por_equipo"] == {
         "Barcelona": [9, "POSIBLE", False],
@@ -244,8 +267,19 @@ def test_lo_que_no_se_sabe_no_se_adivina():
     # (a) Un tablero sin marcas (la jornada de cada pagina apagada): las
     # claves, vacias.
     linea = A.la_titularidad_de_hoy(snapshot, T._tablero(), T.AHORA, con_la_jornada=True)
-    assert [linea[k] for k in NUEVAS[1:]] == [{}, {}, {}], linea
+    assert [linea[k] for k in MAPAS] == [{}, {}, {}, {}], linea
     assert A.la_foto_trae_la_jornada(linea) and A.las_paginas_de_la_foto(linea) == {}
+    # Y lo mismo si la linea sale antes de leer las fichas: sin tablero,
+    # sin fecha o caducado. Escrita con el interruptor, pero vacia.
+    for tablero, motivo in ((None, "SIN_TABLERO"),
+                            ({k: v for k, v in _tablero_con_paginas().items()
+                              if k != "updated_at"}, "SIN_FECHA"),
+                            (T._tablero(horas=40), "CADUCADO")):
+        linea = A.la_titularidad_de_hoy(snapshot, tablero, T.AHORA, con_la_jornada=True)
+        assert linea["ff_motivo"].startswith(motivo), linea["ff_motivo"]
+        assert list(linea) == CLAVES_DE_SIEMPRE + NUEVAS, list(linea)
+        assert [linea[k] for k in MAPAS] == [{}, {}, {}, {}], (motivo, linea)
+        assert A.la_foto_trae_la_jornada(linea) and A.las_paginas_de_la_foto(linea) == {}
 
     # (b) Al completar: el Barça no se bajo en esta vuelta (su plantilla es
     # de la cache, sin pagina en `teams`) y la ficha de Fulano trae la marca
@@ -306,6 +340,105 @@ def test_lo_que_no_se_sabe_no_se_adivina():
                    {"ff_ids_por_equipo": {"A": "x", "B": [None, "z"]},
                     "ff_pagina_por_equipo": {"A": [1], "B": [9, None, False]}}):
         assert A.las_paginas_de_la_foto(basura) == {}, basura
+    for basura in (None, "x", 5, [], {"ff_ficha_distinta": "x"},
+                   {"ff_ficha_distinta": {"1": "x", "y": [1, 2, 3, 4], "2": [1, 2, 3]}}):
+        assert A.las_fichas_de_la_foto(basura) == {}, basura
+    assert A.las_fichas_de_la_foto({"ff_ficha_distinta": {"7": ["8", 3, "si", True]}}) == {
+        "7": {"jornada": 8, "alineacion": 3, "de_otra_jornada": False, "titular": None}}
+
+
+# ------------------------------------------------------------------
+# 4 bis. LA FICHA Y LA FOTO, Y LA REGLA DEL PROVEEDOR
+# ------------------------------------------------------------------
+
+def _tablero_completado() -> dict:
+    """Un tablero completado (TOPPED_UP) de la J9: el Barça se volvio a
+    bajar (pagina de la J9 posible, plantilla nueva), pero las fichas de
+    Fulano y Mengano siguen siendo las de su bajada de antes, con la
+    confirmada de la J8. Fulano: 0 % en las dos (el caso de Unai Santos del
+    06/12). Mengano: 100 % en su ficha y 10 % en la plantilla (el de Ivan
+    Martin). Zutano no tiene ficha."""
+    tablero = _tablero_con_paginas()
+    tablero["cache"] = {"status": "TOPPED_UP"}
+    tablero["players"][0].update(
+        {"starter_probability": 0.0, "ff_page_matchday": 8, "ff_page_lineup": "CONFIRMADA",
+         "ff_de_otra_jornada": True})
+    tablero["players"].append(
+        {"player_id": 2, "player_name": "Mengano", "team": "Barcelona", "scope": "MARKET",
+         "starter_probability": 100.0, "hierarchy": {"value": 25}, "availability": {"code": 2},
+         "ff": {"slug": "mengano-de-tal"}, "ff_page_matchday": 8,
+         "ff_page_lineup": "CONFIRMADA", "ff_de_otra_jornada": True})
+    tablero["plantillas"]["Barcelona"]["players"][0]["probability"] = 0.0
+    return tablero
+
+
+def test_la_ficha_y_la_foto():
+    from scripts import la_prueba_del_once as P
+    from src.analysis.el_once_calibrado import la_marca_del_cero
+
+    tablero = _tablero_completado()
+    with _solo(**{ENV: "1"}):
+        r, texto = _escribir(tablero)
+    assert "Fichas del tablero distintas de la foto: 2." in r["reason"], r["reason"]
+    linea = json.loads(texto)
+    assert list(linea) == CLAVES_DE_SIEMPRE + NUEVAS, list(linea)
+    # La foto: el % y la pagina nuevos (bien emparejados entre si).
+    assert linea["ff"]["26271"][0] == 0 and linea["ff"]["2"][0] == 10, linea["ff"]
+    assert linea["ff_ids_por_equipo"] == {"Barcelona": [2, 3, 26271]}
+    # Y lo que vio el once, solo de las dos fichas que dicen otra cosa.
+    assert linea["ff_ficha_distinta"] == {
+        "26271": [8, "CONFIRMADA", True, 0],
+        "2": [8, "CONFIRMADA", True, 100],
+    }, linea["ff_ficha_distinta"]
+    fichas = A.las_fichas_de_la_foto(linea)
+    assert fichas["2"] == {"jornada": 8, "alineacion": "CONFIRMADA", "de_otra_jornada": True,
+                           "titular": 100}, fichas
+    # Con la foto y sus fichas, cada ficha del tablero se reconstruye tal cual.
+    paginas = A.las_paginas_de_la_foto(linea)
+    for ficha in tablero["players"]:
+        pid = str(ficha["player_id"])
+        if pid in fichas:
+            vista = tuple(fichas[pid][k] for k in ("jornada", "alineacion", "de_otra_jornada", "titular"))
+        else:
+            p = paginas[pid]
+            vista = (p["jornada"], p["alineacion"], p["de_otra_jornada"], linea["ff"][pid][0])
+        assert vista == (ficha["ff_page_matchday"], ficha["ff_page_lineup"],
+                         ficha["ff_de_otra_jornada"], ficha["starter_probability"]), (pid, vista)
+
+    # La prueba del once mide con la ficha: a Fulano la foto le daria el
+    # 0,05 (0 % de la pagina de la J9) y el once no (su ficha es de la J8).
+    de_la_ronda = P.las_paginas_de_la_ronda(linea)
+    assert P.de_esta_jornada_por_la_foto(26271, de_la_ronda, 9, {}, set()) is True
+    ff = {int(k): list(v) for k, v in linea["ff"].items()}
+    cambiados = P.con_las_fichas(ff, de_la_ronda, linea)
+    assert sorted(cambiados) == [2, 26271], cambiados
+    assert P.de_esta_jornada_por_la_foto(26271, de_la_ronda, 9, {}, set()) is False
+    assert la_marca_del_cero(tablero["players"][0], 9) == {}
+    assert ff[2] == [100, 25, 2] and ff[3] == linea["ff"]["3"], ff
+    assert de_la_ronda[2]["de_la_ficha"] is True and "de_la_ficha" not in de_la_ronda[3]
+    # Sin la jornada en la foto no se toca nada.
+    assert P.con_las_fichas(ff, None, linea) == []
+
+    # LA REGLA DEL PROVEEDOR. La terna de la pagina de un equipo marca «de
+    # otra jornada» igual que `build_player_entry` marca la ficha de un
+    # jugador de esa pagina, tambien con jornadas que no son un entero
+    # limpio.
+    from src.intelligence import futbolfantasy_provider as F
+
+    cruce = {"record": {"probability": 50.0, "hierarchy_value": 3},
+             "target": {"id": 26271, "name": "Fulano", "scope": "ROSTER"},
+             "method": "NAME", "score": 1.0, "margin": 1.0}
+    for de_la_pagina in (9, "9", " 9 ", 10, "10", 10.0, 9.0, "9.0", None, "x", True, 8):
+        for del_tablero in (9, "9", 9.0):
+            ficha = F.build_player_entry(cruce, {}, "Barcelona",
+                                         pagina={"matchday": de_la_pagina, "lineup": "POSIBLE"},
+                                         jornada=del_tablero)
+            t = _tablero_con_paginas()
+            t["matchday"] = del_tablero
+            t["teams"]["Barcelona"]["page_matchday"] = de_la_pagina
+            linea = A.la_titularidad_de_hoy(T._snapshot(26271), t, T.AHORA, con_la_jornada=True)
+            assert linea["ff_pagina_por_equipo"]["Barcelona"][2] is ficha["ff_de_otra_jornada"], (
+                de_la_pagina, del_tablero, linea["ff_pagina_por_equipo"], ficha)
 
 
 # ------------------------------------------------------------------
@@ -414,11 +547,12 @@ PLANTILLA = [
 ONCE_CON_EL_CERO = [101, 201, 202, 203, 301, 302, 303, 304, SUPLENTE, 401, 402]
 
 
-def _la_ronda(carpeta, foto_extra, once=ONCE_CON_EL_CERO):
+def _la_ronda(carpeta, foto_extra, once=ONCE_CON_EL_CERO, dibujo="3-5-2"):
     """Los libros y el calendario de la ronda en `carpeta`, y el status.json
     (en memoria: de el sale el equipo de cada uno, como de los artefactos).
-    `foto_extra`: lo que la foto de la mañana trae ademas de lo de siempre.
-    Devuelve (libros, calendario, estado)."""
+    `foto_extra`: lo que la foto de la mañana trae ademas de lo de siempre;
+    `once` y `dibujo`: el once que apunto el libro. Devuelve (libros,
+    calendario, estado)."""
     base = Path(carpeta)
     libros = base / "libros"
     libros.mkdir()
@@ -443,7 +577,7 @@ def _la_ronda(carpeta, foto_extra, once=ONCE_CON_EL_CERO):
     }
     (libros / "la_titularidad_del_dia.jsonl").write_text(json.dumps(foto) + "\n", encoding="utf-8")
     (libros / "onces_de_la_jornada.jsonl").write_text(json.dumps(
-        {"matchday": RONDA, "formation": "3-5-2", "players": once}) + "\n", encoding="utf-8")
+        {"matchday": RONDA, "formation": dibujo, "players": once}) + "\n", encoding="utf-8")
     (libros / "puntos_por_jornada.jsonl").write_text(
         json.dumps({"at": "2026-12-10T22:00:00+00:00", "jornada": RONDA - 1,
                     "players": {str(p): [40, 8] for p, *_ in PLANTILLA}}) + "\n"
@@ -459,7 +593,8 @@ def _la_ronda(carpeta, foto_extra, once=ONCE_CON_EL_CERO):
     return libros, calendario, estado
 
 
-def _medir(foto_extra, paginas="de_la_foto", once=ONCE_CON_EL_CERO):
+def _medir(foto_extra, paginas="de_la_foto", once=ONCE_CON_EL_CERO, dibujo="3-5-2",
+           rondas=(RONDA,)):
     """La prueba del once de la ronda de mentira. El status.json se le da en
     memoria (`cargar_estados` sustituido mientras corre): sin abrir ninguna
     carpeta de estado, ni de mentira."""
@@ -469,23 +604,38 @@ def _medir(foto_extra, paginas="de_la_foto", once=ONCE_CON_EL_CERO):
 
     original = P.cargar_estados
     with tempfile.TemporaryDirectory() as carpeta, _solo():
-        libros, calendario, estado = _la_ronda(carpeta, foto_extra, once)
+        libros, calendario, estado = _la_ronda(carpeta, foto_extra, once, dibujo)
         cuando = datetime(2026, 12, 11, 10, 0, tzinfo=timezone.utc)
         P.cargar_estados = lambda carpetas, repo: [(cuando, "memoria", estado)]
         try:
             return P.la_prueba(Path(carpeta), calendario, [], paginas,
-                               datos=libros, rondas=(RONDA,))
+                               datos=libros, rondas=rondas)
         finally:
             P.cargar_estados = original
 
 
-def _la_pagina_del_equipo(terna, ids=None):
+def _la_pagina_del_equipo(terna, ids=None, distintas=None):
     return {
         "campos_ff_pagina": list(A.CAMPOS_FF_PAGINA),
-        "ff_pagina_por_equipo": {"Equipo A": terna},
-        "ff_ids_por_equipo": {"Equipo A": ids if ids is not None else [p for p, *_ in PLANTILLA]},
+        "ff_pagina_por_equipo": {"Equipo A": terna} if terna is not None else {},
+        "ff_ids_por_equipo": (
+            {"Equipo A": ids if ids is not None else [p for p, *_ in PLANTILLA]}
+            if terna is not None else {}
+        ),
         "ff_pagina": {},
+        "campos_ff_ficha": list(A.CAMPOS_FF_FICHA),
+        "ff_ficha_distinta": distintas or {},
     }
+
+
+def _impreso(informe):
+    """Lo que `imprimir` saca por pantalla."""
+    from scripts import la_prueba_del_once as P
+
+    salida = io.StringIO()
+    with redirect_stdout(salida):
+        P.imprimir(informe)
+    return salida.getvalue()
 
 
 def test_la_prueba_mide_el_cero_en_puntos():
@@ -526,7 +676,67 @@ def test_la_prueba_mide_el_cero_en_puntos():
     cero = informe["rondas"][RONDA]["el_cero"]
     assert (cero["paginas"], cero["cambia"], cero["diferencia"]) == ("calendario", True, 6), cero
     assert cero["al_cero"][0]["pagina"] is None, cero
+    assert cero["estimada"] == "foto_de_antes", cero
     assert informe["el_cero"]["estimadas"] == [RONDA] and informe["el_cero"]["con_la_foto"] == []
+    assert informe["el_cero"]["fotos_sin_paginas"] == [], informe["el_cero"]
+    assert "la foto es de antes de LA FOTO CON LA JORNADA" in _impreso(informe)
+    de_antes = informe
+
+    # (d bis) Una foto escrita CON el interruptor, pero sin la jornada de
+    # ninguna pagina (tablero sin marcas, SIN_TABLERO, SIN_FECHA,
+    # CADUCADO): no es «nadie al 0 % de esta jornada» medido, es no
+    # saberlo. Se estima con el calendario, como la de antes, y se dice.
+    informe = _medir(_la_pagina_del_equipo(None))
+    cero = informe["rondas"][RONDA]["el_cero"]
+    assert (cero["paginas"], cero["estimada"], cero["cambia"], cero["diferencia"]) == (
+        "calendario", "foto_sin_paginas", True, 6), cero
+    assert cero["al_cero"][0]["cuenta_el_cero"] is True, cero
+    total = informe["el_cero"]
+    assert (total["con_la_foto"], total["estimadas"], total["fotos_sin_paginas"]) == (
+        [], [RONDA], [RONDA]), total
+    texto = _impreso(informe)
+    assert "no trae la jornada de ninguna pagina" in texto, texto
+    assert "ninguna ronda tiene la jornada en la foto" in texto, texto
+
+    # (d ter) La ficha del tablero dice otra cosa que la foto: la pagina de
+    # Cerito es de la ronda, pero su ficha (lo que vio el once) es la
+    # confirmada de la anterior. Manda la ficha: el 0 % no cuenta y el
+    # once no cambia; y se dice.
+    informe = _medir(_la_pagina_del_equipo(
+        [RONDA, "POSIBLE", False],
+        distintas={str(CERITO): [RONDA - 1, "CONFIRMADA", True, 0]}))
+    cero = informe["rondas"][RONDA]["el_cero"]
+    assert (cero["paginas"], cero["cambia"], cero["diferencia"]) == ("foto", False, 0), cero
+    assert cero["de_la_ficha"] == ["Cerito"], cero
+    (al_cero,) = cero["al_cero"]
+    assert al_cero["cuenta_el_cero"] is False and al_cero["pagina"]["de_la_ficha"] is True, al_cero
+    assert informe["el_cero"]["con_fichas"] == [RONDA], informe["el_cero"]
+    assert "(de su ficha)" in _impreso(informe)
+    # Y el % tambien es el de la ficha: la de Suplente lo da al 0 % de
+    # esta jornada (la foto, al 30 %). La prueba lo ve al 0 %, como el once.
+    informe = _medir(_la_pagina_del_equipo(
+        [RONDA, "POSIBLE", False],
+        distintas={str(SUPLENTE): [RONDA, "POSIBLE", False, 0]}))
+    fila = informe["rondas"][RONDA]
+    assert fila["jugadores"][SUPLENTE]["ff"][0] == 0, fila["jugadores"][SUPLENTE]
+    assert fila["el_cero"]["de_la_ficha"] == ["Suplente"], fila["el_cero"]
+    assert sorted(j["id"] for j in fila["el_cero"]["al_cero"]) == [CERITO, SUPLENTE]
+
+    # (d quater) El once del libro con los mismos once pero OTRO dibujo no
+    # es ninguno de los dos reconstruidos.
+    cero = _medir(_la_pagina_del_equipo([RONDA, "POSIBLE", False]), dibujo="4-4-2")[
+        "rondas"][RONDA]["el_cero"]
+    assert (cero["cambia"], cero["el_once_escrito"]) == (True, "ninguno"), cero
+    cero = _medir(_la_pagina_del_equipo([RONDA, "POSIBLE", False]), dibujo=None)[
+        "rondas"][RONDA]["el_cero"]
+    assert cero["el_once_escrito"] == "con", cero
+
+    # (d quinquies) Ninguna de las rondas pedidas se puede reconstruir: el
+    # resumen dice «nada medido», no un +0.
+    informe = _medir(_la_pagina_del_equipo([RONDA, "POSIBLE", False]), rondas=(RONDA + 1,))
+    assert informe["no_reconstruibles"] and informe["el_cero"]["rondas"] == 0, informe
+    texto = _impreso(informe)
+    assert "NADA MEDIDO" in texto and "TOTAL: +0" not in texto, texto
 
     # (e) Las lecturas de antes no traen el bloque nuevo (salen como antes)
     # y la de la ronda da los mismos onces que (a).
@@ -536,7 +746,7 @@ def test_la_prueba_mide_el_cero_en_puntos():
         assert "rondas_pedidas" in viejo, paginas
     viejo = _medir({}, "de_la_ronda")
     assert viejo["rondas"][RONDA]["variantes"]["cero"]["once"] == \
-        informe["rondas"][RONDA]["variantes"]["cero"]["once"]
+        de_antes["rondas"][RONDA]["variantes"]["cero"]["once"]
 
 
 TESTS = [
@@ -544,6 +754,7 @@ TESTS = [
     test_apagado_la_linea_es_la_de_siempre,
     test_puesto_guarda_la_jornada_de_cada_pagina,
     test_lo_que_no_se_sabe_no_se_adivina,
+    test_la_ficha_y_la_foto,
     test_con_el_tablero_de_verdad_del_24_10,
     test_los_lectores_de_antes_leen_lo_mismo,
     test_la_prueba_mide_el_cero_en_puntos,
