@@ -73,8 +73,13 @@ if str(RAIZ) not in sys.path:
     sys.path.insert(0, str(RAIZ))
 
 
+# Al encender BORDALAS_LA_CAJA_VE_LA_ORDEN (09/12/2026, V3), la cuenta del
+# cierre cambia: de cada puja viva de un `fichar` de la orden resta lo que
+# pagan las ventas de `vender_si_ficha` aun sin cobrar
+# (`la_caja_ve_la_orden.el_credito`). La "caja" de el_cierre.json saldra
+# entonces por encima de LA CAJA en ese credito: hay que decirlo aqui.
 LAS_OCHO_CAJAS = (
-    ("el cierre", "src/actions/el_cierre_de_la_jornada.py:441 (la_caja)",
+    ("el cierre", "src/actions/el_cierre_de_la_jornada.py:457 (la_caja)",
      "saldo - TODAS las pujas vivas al 100 % + lo cobrado en la vuelta",
      "Es LA CAJA sin cobros futuros: cuadra al euro salvo por lo que se cobra o "
      "se puja despues de la foto."),

@@ -456,6 +456,14 @@ QUE_HACE = {
         "el que no coinciden, y cuando Biwenger lo alcanza, para medir cuantas horas "
         "se adelanta. Las divergencias van en el status.json (adelanto_jp) para las "
         "alarmas y los agentes. Solo observa: no toca el once, ni puja, ni vende.",
+    "BORDALAS_LA_CAJA_VE_LA_ORDEN":
+        "Cuando la orden del gestor puja por un fichaje que pagan sus propias "
+        "ventas (las que hara antes de la jornada, con la oferta del Computer que "
+        "llega a su suelo), el cierre de la jornada ya no cuenta esa puja como un "
+        "agujero y no vende a otros jugadores para pagarla (el 09/12 iba a vender a "
+        "Boye para pagar a Pepelu, que ya pagaban Remiro y Dani Lorenzo). Y la ronda "
+        "de la mañana ve la puja que la orden acaba de poner en la misma vuelta, "
+        "asi que no puja por otro con ese dinero.",
     "BORDALAS_LA_MEJORA_NUEVA_EN_SOMBRA":
         "En cada vuelta, la mejora nueva mira el mercado del Computer y apunta que "
         "cambios haria (comprar a quien cumpla el criterio del plan, sobre todo "

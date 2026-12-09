@@ -1127,12 +1127,21 @@ def leer_libro(ruta: Path | str | None = None) -> dict:
 
 
 def correr(cycle, minutos_al_reset, escritor_factory=None,
-           ahora: datetime | None = None, libro_ruta=None, hucha=None) -> dict:
+           ahora: datetime | None = None, libro_ruta=None, hucha=None,
+           de_esta_vuelta=None) -> dict:
     """La ronda, en esta vuelta. Nunca lanza.
 
     LA HUCHA (02/11/2026): con `BORDALAS_LA_HUCHA`, `decidir` recibe la
     que pasa la vuelta de v10 (`hucha`) o, sin pasarla, la de la foto.
-    Apagada, como siempre."""
+    Apagada, como siempre.
+
+    LA CAJA VE LA ORDEN (09/12/2026, V3): con
+    `BORDALAS_LA_CAJA_VE_LA_ORDEN`, `de_esta_vuelta` son las `hechas` de
+    la orden de esta vuelta (las pasa v10): lo que pujo cuenta como puja
+    viva y lo que retiro deja de contar en el colchon, la caja libre, el
+    hueco y el freno (`la_caja_ve_la_orden.las_pujas_de_la_vuelta`); la
+    salida lo dice (`la_caja_ve_la_orden`). Sin el interruptor, o sin
+    `de_esta_vuelta`, las pujas de la foto, como siempre."""
 
     salida = {"activa": activa(), "motivo": None, "acciones": [], "hechas": []}
 
@@ -1198,9 +1207,25 @@ def correr(cycle, minutos_al_reset, escritor_factory=None,
         traza = {} if el_libro_de_la_ronda_activo() else None
         if traza is not None:
             extra["traza"] = traza
+        # LA CAJA VE LA ORDEN (09/12/2026, V3): la foto es de antes de la
+        # orden; lo que pujo y retiro en esta vuelta, encima (tambien en las
+        # `pujas_vivas` que dice la cartera). Quitado (o sin
+        # `de_esta_vuelta`), las de la foto.
+        nuestras_pujas = foto["nuestras_pujas"]
+        if de_esta_vuelta is not None:
+            from src.actions import la_caja_ve_la_orden as _caja_ve
+
+            if _caja_ve.activa():
+                nuestras_pujas, visto = _caja_ve.las_pujas_de_la_vuelta(
+                    nuestras_pujas, de_esta_vuelta)
+                salida["la_caja_ve_la_orden"] = {
+                    "activa": True,
+                    "pujas": {str(k): v for k, v in visto["pujas"].items()},
+                    "canceladas": list(visto["canceladas"]),
+                }
         acciones = decidir(
             mercado=mercado, fichas=fichas,
-            nuestras_pujas=foto["nuestras_pujas"], plantilla=foto["plantilla"],
+            nuestras_pujas=nuestras_pujas, plantilla=foto["plantilla"],
             ofertas_del_computer=foto["ofertas_del_computer"],
             en_venta=foto["en_venta"], maximo_de_puja=foto["maximo_de_puja"],
             minutos_al_reset=minutos_al_reset,
@@ -1228,7 +1253,7 @@ def correr(cycle, minutos_al_reset, escritor_factory=None,
         if la_cartera_activa():
             salida["cartera"] = {"activa": True, "saldo": foto.get("saldo"),
                                  "en_plantilla": len(foto["plantilla"]),
-                                 "pujas_vivas": len(foto["nuestras_pujas"])}
+                                 "pujas_vivas": len(nuestras_pujas)}
         for a in acciones:
             pid = _int(a.get("player_id"))
             if a.get("accion") == "PUJAR" and pid in vendedores:
