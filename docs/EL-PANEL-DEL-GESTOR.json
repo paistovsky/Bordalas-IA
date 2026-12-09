@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-09T19:42+01:00",
+   "tipo": "mercado",
+   "titulo": "Vamos a por Fofana",
+   "texto": "Cambio de plan: pujamos 7.309.900 por Fofana (Sevilla) en lugar de por Pepelu. Es mejor medio (unos 2 puntos más por jornada) y se paga vendiendo a Remiro, Dani y Boyé (lesionado). Se resuelve el jueves a las 07:00; si no llega, Dani y Boyé se quedan."
+  },
+  {
    "fecha": "2026-12-09T18:38+01:00",
    "tipo": "once",
    "titulo": "Parte de la J16",
@@ -233,12 +239,6 @@
    "tipo": "marcador",
    "titulo": "La carrera, 05/12 (corregida)",
    "texto": "Pagado hoy: Luismi 738, Pollo 723, nosotros 697. Falta cerrar la J8 (mié 09/12): si a Luismi le cuenta, quedamos ~33 por detrás de él; si le cuenta 0 (empezó en rojo), 3-7 por delante. Pollo queda 1.º en los dos casos, ~52 por delante: es el rival a batir. Probabilidad de ganar con +3,5 pts/jornada desde la J18: 28-48 %; sin mejorar, 5-13 %."
-  },
-  {
-   "fecha": "2026-12-05T01:37+01:00",
-   "tipo": "mercado",
-   "titulo": "Puja por Tárrega retirada",
-   "texto": "La vuelta de las 01:07 la canceló (CANCELAR_PUJA hecho) y el carril ya no vuelve a pujar por él. Quedan ~5,9 M para un portero esta semana."
   }
  ]
 }

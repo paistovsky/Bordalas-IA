@@ -352,6 +352,18 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
 
 ## Bitacora de despertares
 
+- **09/12 19:40 FOFANA EN LUGAR DE PEPELU (pregunta del dueño).** Tres
+  revisiones independientes (puntos J16-J21 con el xP calibrado, puja y
+  rivales, código simulado vuelta a vuelta con el reloj falso). Fofana
+  (Sevilla, 6,01 M, FF 95 %) da ~1,9 pts más por jornada que Pepelu. Se
+  paga con Remiro, Dani y Boyé (lesionado, baja en la J16). Puja 7.309.900
+  (+21,6 %). Caja al empezar la J16: 3,17 M si se gana, 4,49 M si se pierde.
+  Se salta a sabiendas la doctrina «no se propone vender a pérdida» con
+  Boyé (costó 5.989.900; oferta 4.554.700): manda la del dueño, «la
+  inversión son PUNTOS». Orden en 0cb2bac7 (verja verde, 19:42), antes de
+  la vuelta de las 20:07, así que la puja por Pepelu no llega a entrar.
+  Comprobación: 20:24.
+
 - **09/12 12:45 EL APLAZADO DE LA J8 (Rayo-Athletic, hoy 20:00).** La fecha
   sigue igual en el calendario LALIGA_OFFICIAL. Caja: saldo 1.848.449 y 0 en
   pujas vivas (>= 0 a las 19:59). La puja por Pepelu no entra hasta las 20:07

@@ -104,8 +104,9 @@ Rehacer el núcleo POR ETAPAS, sin parar la vuelta horaria:
   la J16) y no lo frena la caja propia (BORDALAS_CUALQUIER_SUBIDA
   apagado). El vigia de las 23:37 del mie y la manana del jue: toda puja
   viva DE LA RONDA que deje saldo - pujas < 1 M para el vie 21:00 va a
-  no_pujar. La de la orden por Pepelu NO se toca (ver abajo).
-- H2, 09/12 08:45: MEDIO. Pepelu (Valencia, 12221) en el Computer a
+  no_pujar. La de la orden (Fofana desde las 19:40) NO se toca (ver abajo).
+- H2, 09/12 08:45 (SUSTITUIDO a las 19:40 por Fofana, ver abajo): MEDIO.
+  Pepelu (Valencia, 12221) en el Computer a
   4,03 M: 5,25 en los ultimos 4, 4,4 en la temporada, 15/15 de titular,
   FF 90 %, apercibido (4 amarillas). Sustituye a Dani Lorenzo (suplente
   en J13-J15, FF 40). Plan y 3 escepticos. Orden: fichar 4.519.900
@@ -127,6 +128,30 @@ Rehacer el núcleo POR ETAPAS, sin parar la vuelta horaria:
   vender_si_ficha. Si se perdio: lo mismo menos Pepelu (Dani se queda).
   Ramon se queda como medio de recambio hasta la J17 (Pepelu: 27 % de
   ver la 5.a amarilla en el Metropolitano).
+- H2, 09/12 19:40 (pregunta del dueño: «¿no vamos a por Fofana?»): FOFANA
+  (Sevilla, 43272) en lugar de Pepelu. 3 revisiones (puntos, puja y caja,
+  código simulado vuelta a vuelta). Fofana da ~1,9 pts más por jornada que
+  Pepelu (2,2 en la J16). Solo se paga vendiendo a Boyé (lesionado, baja en
+  la J16; oferta 4.554.700). Puja 7.309.900 (+21,6 %; supera todo el tramo
+  de Manzagool; ~88 % de ganar frente a ~82 % de Pepelu a +12,2 %).
+  Ganado: J16-J21 +4 pts frente a Pepelu y caja del vie 3,17 M (2,74 M con
+  ventas un 5 % peores). Perdido: Remiro vendido, Dani y Boyé se quedan,
+  caja 4,49 M. Se vende a Boyé con pérdida (costó 5,99 M): manda «la
+  inversión son PUNTOS».
+  Orden (0cb2bac7): fichar Fofana; Pepelu a no_pujar hasta el reset;
+  vender_si_ficha Remiro (si_esta Soria, desde el jue 00:00), Dani y Boyé
+  (si_esta Fofana, si_saldo_negativo: venden aunque Fofana se tuerza tras
+  el reset); Boyé sale de proteger (si no, el escritor no acepta su oferta)
+  y sigue en conservar. Simulado con el código: el cierre da FALTA sin
+  candidatos toda la noche; jue 00:07 vende a Remiro; jue 07:15, si llega
+  Fofana, vende a Dani y Boyé.
+  JUE 08:30 (la mañana): si Fofana llegó y Remiro, Dani y Boyé están
+  cobrados: quitar de proteger a Ramón y Javi, quitar a Isaac Romero y a
+  Pepelu de no_pujar, Fofana de fichar a conservar, Boyé y Dani fuera de
+  conservar, y vaciar vender_si_ficha. Si se perdió: lo mismo, pero Dani y
+  Boyé se quedan en conservar (quitar sus líneas de vender_si_ficha). Si
+  Biwenger pasa a Fofana a duda o lesionado antes de las 07:00, la orden
+  retira la puja sola (EL_PARTE_DEL_FICHAJE).
 - Con Remiro vendido queda UN SOLO PORTERO: un suplente barato (<= 150 k,
   caja propia) cuando la caja lo pague.
 - Todo lo nuevo nace apagado, con interruptor, prueba en la verja y fecha
