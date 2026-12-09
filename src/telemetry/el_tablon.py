@@ -453,8 +453,10 @@ QUE_HACE = {
         "En cada vuelta, la mejora nueva mira el mercado del Computer y apunta que "
         "cambios haria (comprar a quien cumpla el criterio del plan, sobre todo "
         "porteros y medios, y vender al titular que sustituye), cuanto pujaria y con que "
-        "probabilidad de ganar, sin dejar la caja por debajo de 1 M al primer "
-        "partido. Solo apunta: no puja ni vende nada en Biwenger.",
+        "probabilidad de ganar, sin dejar la caja en rojo al empezar ninguna ronda "
+        "ni fase (como el aplazado de un miercoles) ni por debajo de 1 M al primer "
+        "partido, y contando la venta del sustituido solo desde que el Computer la "
+        "paga a las 07:00. Solo apunta: no puja ni vende nada en Biwenger.",
     "BORDALAS_EL_LIBRO_DE_LA_RONDA":
         "La cartera apunta, una vez al dia y cada vez que puja, que freno dejo "
         "fuera a cada jugador del mercado (o cuanto se pujo). Solo anota: sirve "

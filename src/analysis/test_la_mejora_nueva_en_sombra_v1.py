@@ -154,7 +154,7 @@ def _status(saldo=12_000_000):
         "league_center": {"laliga": {"standings": [
             {"team": n, "biwenger_team_id": i} for n, i in EQUIPOS]}},
         "offers": [{"player_ids": [101], "amount": 2_500_000, "counterparty": "COMPUTER",
-                    "expired": False}],
+                    "expired": False, "hours_to_expiry": 45.0}],
         "pujas_del_dueno": {"committed": 0},
     }
 
@@ -197,7 +197,15 @@ def _proponer(base=20_000_000, ahora=AHORA, rondas=None, maximo=30_000_000):
                           (RAIZ / "config" / "los_objetivos.json").read_text(encoding="utf-8"))),
                       cierres=cierres, protegidos=M.los_protegidos({}, _orden(), ahora),
                       vetados=M.los_vetados(_orden(), ahora), plantilla={p[0] for p in NUESTROS},
-                      ofertas={101: 2_500_000}), caja
+                      ofertas=_ofertas()), caja
+
+
+def _ofertas():
+    """La oferta viva del Computer por nuestro portero. Desde la V3 lleva
+    su caducidad: sin ella no se cuenta despues del reset (el Computer solo
+    compra a las 07:00; `test_la_caja_de_la_casa_v3`). Esta caduca el jue
+    10/12 a las 07:00: se puede aceptar tras el reset del mie 09/12."""
+    return {101: {"importe": 2_500_000, "caduca": "2026-12-10T07:00:00+01:00"}}
 
 
 # ============================================================
