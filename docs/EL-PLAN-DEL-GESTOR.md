@@ -48,6 +48,9 @@ Rehacer el núcleo POR ETAPAS, sin parar la vuelta horaria:
   que dejar saldo - pujas ≥ 0 a esa hora.
 - En esa lectura, Unai López (vendido) sale de nuestro once de la J8: -4.
   No tenemos a nadie del Rayo ni del Athletic. La veda se mantiene.
+  JUGADO mié 09/12: Rayo 0-5 Athletic; Unai López sacó 2 (amarilla, cambiado
+  en el 74'). Biwenger aún no da la J8 por manager. Al cerrar la ronda: 46
+  (de 44) = los vendidos puntúan; 40 = -4; 44 = 0. Eso decide H13.
 - J23 sigue abierta: la parte 2 (07/02) usa nuestros 9 huecos sin jugar,
   con control de caja al empezar esa fase y -4 por cada vendido que siga en
   ese once. H13 pasa a prioritario (antes del 01/02).

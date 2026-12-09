@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-10T00:21+01:00",
+   "tipo": "once",
+   "titulo": "Once de la J16 guardado",
+   "texto": "Guardado el mié a las 23:12 (5-3-2: Soria; Cabrera, Iglesias, Kike, Javi, Marc; Iván, Olasagasti, Dani; Roberto, Abde) y es el recomendado. Remiro vendido a las 00:11 por 2.640.000; la puja por Fofana sigue viva."
+  },
+  {
    "fecha": "2026-12-09T23:38+01:00",
    "tipo": "once",
    "titulo": "Corrección: Málaga sin entrenador nuevo",
@@ -233,12 +239,6 @@
    "tipo": "mercado",
    "titulo": "Delanteros: Boyé y Roberto, tocados",
    "texto": "Anoche acabaron tocados los dos (Boyé, molestias en el aductor: duda para la J16; Roberto, golpe en la rodilla: disponible, sin aparente gravedad). Con Yamal fuera hasta enero, se puja por Abde Rebbach (Alavés, 1,35 M, 80 % titular) como seguro. Si las pruebas de Boyé salen mal, otro delantero antes del jueves."
-  },
-  {
-   "fecha": "2026-12-05T09:40+01:00",
-   "tipo": "hecho",
-   "titulo": "Versiones nuevas cada semana",
-   "texto": "Desde ahora Pepe sale en versiones: se construyen sábado y miércoles, se publican los martes (acabada la jornada) y en el parón de Navidad cada 3 días. La V1 entra el martes 08/12. Cada versión dirá aquí qué cambia."
   }
  ]
 }
