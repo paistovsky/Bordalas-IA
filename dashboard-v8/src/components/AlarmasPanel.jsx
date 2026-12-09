@@ -12,7 +12,15 @@ import Tarjeta from "./Tarjeta";
  * Va arriba del todo en INICIO y NO PINTA NADA si no hay alarmas: sin
  * la clave, con la clave vacía o sin ninguna con texto, el panel no
  * existe. Lo urgente primero (ya viene ordenado).
+ *
+ * V3 (09/12/2026): con la ronda en juego, lo del once llega como INFO
+ * («el once no se toca») y se pinta en gris; lo que no se pudo mirar
+ * llega como una alarma más («No se pudo mirar ...»), así que un fallo
+ * ya no deja el panel callado.
  */
+
+const COLOR = { urgente: "var(--crit)", aviso: "var(--warn)", info: "var(--dim)" };
+const NOMBRE = { urgente: "URGENTE", aviso: "AVISO", info: "INFO" };
 
 function cuando(iso) {
   try {
@@ -35,16 +43,19 @@ export default function AlarmasPanel({ data }) {
   if (!lista.length) return null;
 
   const urgentes = lista.filter((a) => a.gravedad === "urgente").length;
+  const avisos = lista.filter((a) => a.gravedad !== "urgente" && a.gravedad !== "info").length;
+  const infos = lista.length - urgentes - avisos;
+
+  let pill;
+  if (urgentes) pill = <span className="pill crit">{`${urgentes} URGENTE${urgentes > 1 ? "S" : ""}`}</span>;
+  else if (avisos) pill = <span className="pill warn">{`${avisos} AVISO${avisos > 1 ? "S" : ""}`}</span>;
+  else pill = <span className="pill idle">{`${infos} INFO`}</span>;
 
   return (
     <Tarjeta
       titulo="ALARMAS"
       pregunta="¿Qué pide criterio ahora?"
-      pill={
-        <span className={urgentes ? "pill crit" : "pill warn"}>
-          {urgentes ? `${urgentes} URGENTE${urgentes > 1 ? "S" : ""}` : `${lista.length} AVISO${lista.length > 1 ? "S" : ""}`}
-        </span>
-      }
+      pill={pill}
     >
       <ul className="c2-reglas">
         {lista.map((a, i) => (
@@ -52,10 +63,10 @@ export default function AlarmasPanel({ data }) {
             <span
               className="c2-punto"
               aria-hidden="true"
-              style={{ background: a.gravedad === "urgente" ? "var(--crit)" : "var(--warn)" }}
+              style={{ background: COLOR[a.gravedad] || "var(--warn)" }}
             />
             <span>
-              <strong>{a.gravedad === "urgente" ? "URGENTE" : "AVISO"}</strong>
+              <strong>{NOMBRE[a.gravedad] || "AVISO"}</strong>
               {" — "}
               {a.texto}
               {a.desde ? (

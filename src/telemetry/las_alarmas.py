@@ -71,7 +71,9 @@ QUE NO HACE
     por la puerta: status (o sus piezas), el catalogo publico (para
     `fitness`), el calendario de LaLiga, la hora y las alarmas anteriores.
     Nunca lanza: si una comprobacion no se puede hacer, va a `sin_mirar`
-    con el motivo, y las demas siguen.
+    con el motivo, y las demas siguen. (Las funciones del libro del
+    `desde`, al final, y `la_lectura_de_jp`, que lee la cache de JP sin
+    salir a la red, son las unicas que tocan el disco; ver la V3.)
 
 EL INTERRUPTOR
 
@@ -79,19 +81,94 @@ EL INTERRUPTOR
     puesto publica `status["alarmas"]` y el panel (AlarmasPanel, arriba del
     todo en INICIO) las enseña. Apagado, el status.json es identico.
     `scripts/las_alarmas.py` no lo mira: es una herramienta de solo lectura
-    para los agentes.
+    para los agentes. (Desde la V3 si: ver abajo.)
+
+LOS ARREGLOS DE LA V3 (09/12/2026)
+
+    La revision de la V2 dejo cuatro cosas por arreglar antes de encender
+    (docs/EL-PLAN-DEL-GESTOR.md, «Antes de encender lo de la V2»). Van en
+    `el_parte(..., arreglos=True)`, que es lo que pide `dashboard_state`
+    con el interruptor puesto. Sin `arreglos` (por defecto), `el_parte` da
+    lo mismo que en la V2, letra por letra.
+
+    (a) CON LA RONDA EN JUEGO, EL ONCE NO SE TOCA. Lo mismo que mira el
+        once antes de guardarse (`el_once_no_se_toca_en_juego`), sobre el
+        calendario que se pasa y sin leer sus interruptores: una ronda en
+        juego (`en_juego`: del primer partido a 3 h despues del ultimo) o
+        la veda del aplazado (`en_veda`: la proxima ronda es un aplazado
+        de una jornada ya jugada). Entonces lo que pediria cambiar el once
+        (un hueco en el once guardado, uno del once tocado o por debajo del
+        50 %, uno del once que JP da tocado) sale como INFO y dice «Ronda
+        en juego, la J15 (...): el once no se toca». Al acabar la ronda
+        vuelve a ser URGENTE, con el mismo `desde`. Sin calendario no se
+        sabe: no se rebaja nada (como el once del monitor) y sale la alarma
+        «no se pudo mirar el calendario».
+
+    (b) EL ADELANTO DE JP. Con la lectura de Jornada Perfecta que deja la
+        cache de `jornada_perfecta_mercado` (la llena EL ADELANTO DE JP;
+        aqui se lee con `refrescar=False`: nunca sale a la red), una alarma
+        `jp_lo_da_tocado` cuando JP da en duda, lesionado o sancionado
+        (doubt, injured, penalized) a uno nuestro, a uno de `fichar` de
+        config/la_orden_del_gestor.json o a uno por el que hay puja viva, y
+        Biwenger aun lo da ok (o apercibido). URGENTE si esta en el once
+        (salvo ronda en juego: INFO), en `fichar` o con puja viva; AVISO si
+        es nuestro y no esta en el once. Una lectura de JP de mas de
+        `HORAS_JP_VALIDA` no vale: «no se pudo mirar el adelanto de JP».
+
+    (c) EL PANEL NO SE CALLA. Lo que no se pudo mirar (la foto, su hora, el
+        calendario, la plantilla, el once, una comprobacion que fallo, la
+        caja, el mercado, los `fitness` que faltan, JP, la orden o el libro
+        del `desde`) sale como alarma `no_se_pudo_mirar` («No se pudo mirar
+        <que>: <motivo>»), AVISO, o URGENTE si no se pudo mirar nada. Si
+        todo falla, el parte trae esa alarma: nunca una lista vacia por un
+        fallo. Las notas de `sin_mirar` siguen como estaban.
+
+    (d) EL LIBRO DEL `desde` (data/telemetry/las_alarmas_desde.json): desde
+        cuando esta activa cada alarma, de vuelta en vuelta. La foto
+        anterior del panel (dashboard/data/status.json) no esta en git ni
+        en la cache de la vuelta: en el runner cada vuelta empezaba sin
+        ella y el `desde` era siempre la hora de la vuelta. Lo lee y lo
+        escribe `dashboard_state` SOLO con el interruptor puesto, y solo si
+        cambia (una alarma nueva, una que se va), asi que no deja un commit
+        por vuelta. Una alarma de una comprobacion que no se pudo hacer no
+        se borra del libro: lo que no se mira no se olvida. Esta en
+        `src/estado/los_libros.py`, asi que el guardado de la vuelta lo
+        sube a git sin tocar el YAML.
+
+    `scripts/las_alarmas.py` da los arreglos con `--arreglos` o con el
+    interruptor puesto en su entorno; sin ninguno de los dos, lo de la V2.
+    Lee el libro del `desde`, pero no lo escribe nunca.
+
+    QUE NO HACE LA V3: no pide nada a JP ni a Biwenger, no toca el once ni
+    puja, no lee los interruptores del once, y no cuenta como «tocado» a
+    uno que JP solo anota (un «Golpe en la rodilla» con estado
+    disponible): eso lo apunta EL ADELANTO DE JP, no las alarmas.
 """
 
 from __future__ import annotations
 
+import json
 import os
 
 from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
 
 
 ENV = "BORDALAS_LAS_ALARMAS"
 
 VERSION = 1
+
+# El parte con los arreglos de la V3 (`arreglos=True`).
+VERSION_CON_ARREGLOS = 2
+
+# (d) El libro del `desde`. Ruta relativa, como todos los libros: el
+# job corre en la raiz del repo y las guardias del panel, en una copia.
+LIBRO_DEL_DESDE = Path("data") / "telemetry" / "las_alarmas_desde.json"
+
+# (b) La orden del gestor (= `la_orden_del_gestor.RUTA`; la prueba lo
+# comprueba) y cuanto vale una lectura de JP (= `el_adelanto_jp.HORAS_JP_VALIDA`).
+ORDEN_DEL_GESTOR = Path("config") / "la_orden_del_gestor.json"
+HORAS_JP_VALIDA = 6.0
 
 try:
     from zoneinfo import ZoneInfo
@@ -103,6 +180,8 @@ except Exception:                                   # noqa: BLE001
 
 URGENTE = "urgente"
 AVISO = "aviso"
+# (a) V3: lo que no pide nada ahora (el once, con la ronda en juego).
+INFO = "info"
 
 HUECO = "hueco_en_el_once"
 TOCADO = "jugador_tocado"
@@ -111,9 +190,54 @@ CAJA = "caja_justa"
 CANDIDATO = "candidato_del_criterio"
 CORTA = "plantilla_corta"
 LINEA = "linea_sin_recambio"
+# V3: (b) y (c).
+ADELANTO = "jp_lo_da_tocado"
+NO_MIRADO = "no_se_pudo_mirar"
 
-# El orden en que se enseñan, dentro de cada gravedad.
-ORDEN = (HUECO, CAJA, PUJA, CANDIDATO, TOCADO, CORTA, LINEA)
+# El orden en que se enseñan, dentro de cada gravedad. Los dos de la V3
+# no cambian el orden relativo de los de la V2.
+ORDEN = (HUECO, CAJA, PUJA, ADELANTO, CANDIDATO, TOCADO, CORTA, LINEA, NO_MIRADO)
+
+GRAVEDADES = {URGENTE: 0, AVISO: 1, INFO: 2}
+
+# (b) Lo que JP marca y cuenta como «tocado» (= `el_adelanto_jp.JP_VE_ALGO`).
+JP_TOCADO = ("doubt", "injured", "penalized")
+JP_EN_LLANO = {"doubt": "en duda", "injured": "lesionado", "penalized": "sancionado"}
+
+# (c) Lo que no se pudo mirar, en llano, y que se pierde por ello.
+LO_QUE_SE_MIRA = {
+    "foto": ("la foto (status.json)", "No sale ninguna otra alarma."),
+    "hora": ("la hora de la foto",
+             "Sin ella no se mide la caja, ni si hay ronda en juego, ni la edad de la "
+             "lectura de JP."),
+    "calendario": ("el calendario de LaLiga",
+                   "No se sabe si hay una ronda en juego: si la hay, el once no se toca."),
+    "plantilla": ("la plantilla", "No salen los tocados, ni la plantilla corta."),
+    "once": ("el once", "No salen los huecos del once."),
+    "jugadores": ("los jugadores de la plantilla y del once",
+                  "No salen los huecos del once ni los tocados."),
+    "pujas": ("las pujas vivas", "No salen las pujas por un tocado."),
+    "caja": ("la caja", "No sale la caja justa."),
+    "mercado": ("el mercado del Computer", "No salen los candidatos del criterio."),
+    "fitness": ("los últimos partidos de parte del mercado",
+                "De ellos no se sabe si cumplen el criterio del hito 2."),
+    "jp": ("el adelanto de Jornada Perfecta",
+           "No salen los nuestros, los de «fichar» ni las pujas vivas que JP da tocados "
+           "antes que Biwenger."),
+    "orden": ("la orden del gestor", "Los de «fichar» no se miran en JP."),
+    "libro_del_desde": ("el libro del «desde»",
+                        "El «desde» de cada alarma puede salir con la hora de esta vuelta."),
+    "todo": ("las alarmas", "No sale ninguna otra alarma: hay que mirarlo a mano."),
+}
+
+# (d) De que comprobacion sale cada alarma, para no olvidar en el libro
+# las de una comprobacion que no se pudo hacer.
+SECCION_DE = {HUECO: "jugadores", TOCADO: "jugadores", PUJA: "pujas", CAJA: "caja",
+              CANDIDATO: "mercado", CORTA: "plantilla", LINEA: "plantilla", ADELANTO: "jp"}
+
+# Lo que se lleva por delante una entrada que no se pudo mirar.
+ARRASTRA = {"plantilla": ("jugadores", "plantilla"), "once": ("jugadores",),
+            "hora": ("caja",), "orden": ("jp",)}
 
 # Los estados de Biwenger que no son «sano». `warned` (apercibido) juega.
 MALOS = ("doubt", "injured", "sanctioned")
@@ -579,8 +703,23 @@ def _el_parte_en_llano(ficha, catalogo=None) -> str:
         return ""
 
 
-def los_jugadores(status, *, catalogo=None, ahora=None) -> list:
-    """(a) y (f): los de la plantilla y los del once guardado."""
+def _en_juego(ronda) -> str:
+    """(a) V3: el principio de lo que no se pide con la ronda en juego
+    («Ronda en juego, la J15 (...): el once no se toca. »)."""
+    ronda = str(ronda or "ronda en juego")
+    return f"{ronda[:1].upper()}{ronda[1:]}: el once no se toca. "
+
+
+SE_MIRA_AL_ACABAR = "Se mira al acabar la ronda."
+
+
+def los_jugadores(status, *, catalogo=None, ahora=None, ronda_en_juego=None) -> list:
+    """(a) y (f): los de la plantilla y los del once guardado.
+
+    `ronda_en_juego` (V3, arreglo a): lo que da `la_ronda_en_juego` («ronda
+    en juego, la J15 (04/12 21:00 - 07/12 21:00)» o la veda del aplazado).
+    Con ella, lo que pediria cambiar el once sale como INFO y no pide
+    nada. Sin ella (la V2), como siempre."""
     salida = []
     nuestros = los_nuestros(status)
     once = el_once(status)
@@ -588,24 +727,35 @@ def los_jugadores(status, *, catalogo=None, ahora=None) -> list:
     para = f" para la J{jornada}" if jornada else " para la próxima ronda"
     en_el_once = set(once["ids"])
     nombre_del_once = "el once guardado" if once["fuente"] == "guardado" else "el once recomendado"
+    quieto = bool(ronda_en_juego)
+    del_once = INFO if quieto else URGENTE
+    datos_de_la_ronda = {"ronda_en_juego": ronda_en_juego} if quieto else {}
 
     # (f) Los del once que no van a jugar, y los que ya no son nuestros.
     if once["fuente"] == "guardado" and 0 < len(once["ids"]) < 11:
+        if quieto:
+            texto = (f"{_en_juego(ronda_en_juego)}El once guardado tiene {len(once['ids'])} "
+                     f"jugadores y no 11. {SE_MIRA_AL_ACABAR}")
+        else:
+            texto = (f"Hueco en el once: el once guardado tiene {len(once['ids'])} jugadores y no 11. "
+                     f"Cada hueco son 0 puntos.")
         salida.append(_alarma(
-            HUECO, URGENTE,
-            f"Hueco en el once: el once guardado tiene {len(once['ids'])} jugadores y no 11. "
-            f"Cada hueco son 0 puntos.",
-            clave=f"{HUECO}:faltan", datos={"en_el_once": len(once["ids"])}))
+            HUECO, del_once, texto,
+            clave=f"{HUECO}:faltan", datos={"en_el_once": len(once["ids"]), **datos_de_la_ronda}))
 
     for pid in once["ids"]:
         ficha = nuestros.get(pid)
         if ficha is None:
             if once["fuente"] == "guardado" and nuestros:
+                if quieto:
+                    texto = (f"{_en_juego(ronda_en_juego)}El jugador #{pid} está en el once "
+                             f"guardado y ya no es nuestro (vendido). {SE_MIRA_AL_ACABAR}")
+                else:
+                    texto = (f"Hueco en el once: el jugador #{pid} está en el once guardado y ya no es "
+                             f"nuestro (vendido). En el once resta: hay que quitarlo.")
                 salida.append(_alarma(
-                    HUECO, URGENTE,
-                    f"Hueco en el once: el jugador #{pid} está en el once guardado y ya no es "
-                    f"nuestro (vendido). En el once resta: hay que quitarlo.",
-                    jugador_id=pid, datos={"motivo": "NO_ES_NUESTRO"}))
+                    HUECO, del_once, texto,
+                    jugador_id=pid, datos={"motivo": "NO_ES_NUESTRO", **datos_de_la_ronda}))
             continue
         estado = el_estado(ficha, catalogo)
         prob = _prob(ficha)
@@ -615,13 +765,18 @@ def los_jugadores(status, *, catalogo=None, ahora=None) -> list:
         elif prob is not None and prob <= PROB_NO_JUEGA:
             motivo = f"FutbolFantasy le da un {_pct(prob)} de ser titular{para}"
         if motivo:
+            if quieto:
+                texto = (f"{_en_juego(ronda_en_juego)}{_quien(ficha)} está en {nombre_del_once} "
+                         f"y no va a jugar: {motivo}. {SE_MIRA_AL_ACABAR}")
+            else:
+                texto = (f"Hueco en el once: {_quien(ficha)} está en {nombre_del_once} y no va a jugar: "
+                         f"{motivo}. Hay que cambiarlo antes de su partido.")
             salida.append(_alarma(
-                HUECO, URGENTE,
-                f"Hueco en el once: {_quien(ficha)} está en {nombre_del_once} y no va a jugar: "
-                f"{motivo}. Hay que cambiarlo antes de su partido.",
+                HUECO, del_once, texto,
                 jugador_id=pid, nombre=ficha.get("name"),
                 desde=_desde_del_parte(ficha, catalogo, ahora) if estado in NO_JUEGA else None,
-                datos={"estado": estado, "probabilidad": prob, "once": once["fuente"]}))
+                datos={"estado": estado, "probabilidad": prob, "once": once["fuente"],
+                       **datos_de_la_ronda}))
 
     huecos = {a["jugador_id"] for a in salida if a["jugador_id"] is not None}
 
@@ -640,17 +795,20 @@ def los_jugadores(status, *, catalogo=None, ahora=None) -> list:
             problemas.append(f"FutbolFantasy le da un {_pct(prob)} de ser titular{para}")
         if not problemas:
             continue
-        if esta:
+        if esta and quieto:
+            texto = (f"{_en_juego(ronda_en_juego)}{_quien(ficha)} está en {nombre_del_once} y "
+                     f"{' y '.join(problemas)}. {SE_MIRA_AL_ACABAR}")
+        elif esta:
             texto = (f"{_quien(ficha)} está en {nombre_del_once} y {' y '.join(problemas)}. "
                      f"¿Se mantiene o entra otro?")
         else:
             texto = f"{_quien(ficha)} {' y '.join(problemas)}. No está en el once."
         salida.append(_alarma(
-            TOCADO, URGENTE if esta else AVISO, texto,
+            TOCADO, del_once if esta else AVISO, texto,
             jugador_id=pid, nombre=ficha.get("name"),
             desde=_desde_del_parte(ficha, catalogo, ahora) if estado in MALOS else None,
             datos={"estado": estado, "probabilidad": prob, "en_el_once": esta,
-                   "once": once["fuente"]}))
+                   "once": once["fuente"], **(datos_de_la_ronda if esta else {})}))
     return salida
 
 
@@ -815,9 +973,16 @@ def _cumple(ficha, catalogo, lineas_abiertas) -> tuple:
 def los_candidatos(status, *, catalogo=None, lineas_abiertas=()) -> tuple:
     """(d) Candidatos del criterio del hito 2 en el mercado del Computer.
     Devuelve (alarmas, nota o None)."""
+    salida, nota, _ = _los_candidatos(status, catalogo=catalogo, lineas_abiertas=lineas_abiertas)
+    return salida, nota
+
+
+def _los_candidatos(status, *, catalogo=None, lineas_abiertas=()) -> tuple:
+    """Como `los_candidatos`, y ademas que falto (V3, arreglo c):
+    (alarmas, nota o None, {"sin_mercado": bool, "por_mirar": [...]})."""
     mercado = el_mercado_del_computer(status)
     if not mercado:
-        return [], "sin el mercado del Computer en la foto"
+        return [], "sin el mercado del Computer en la foto", {"sin_mercado": True, "por_mirar": []}
     pujas = las_pujas_vivas(status)
     nuestros = los_nuestros(status)
     salida = []
@@ -854,7 +1019,355 @@ def los_candidatos(status, *, catalogo=None, lineas_abiertas=()) -> tuple:
     elif not catalogo and not any(f.get("fitness") is not None for f in mercado):
         nota = ("sin `fitness` (del catálogo público) en la foto; de todos modos, ninguno del "
                 "mercado pasa el puesto, el parte y el FF del criterio")
-    return salida, nota
+    return salida, nota, {"sin_mercado": False, "por_mirar": list(por_mirar)}
+
+
+# ============================================================
+# LOS ARREGLOS DE LA V3 (puros; nunca lanzan por su cuenta)
+# ============================================================
+
+def no_mirado(seccion, motivo, gravedad=AVISO) -> dict:
+    """(c) La alarma «No se pudo mirar <que>: <motivo>.» de una comprobacion
+    o una entrada que fallo. `seccion` es una clave de `LO_QUE_SE_MIRA`."""
+    que, consecuencia = LO_QUE_SE_MIRA.get(seccion, (str(seccion), ""))
+    motivo = " ".join(str(motivo or "sin motivo").split())[:240].rstrip(".")
+    texto = f"No se pudo mirar {que}: {motivo}." + (f" {consecuencia}" if consecuencia else "")
+    return _alarma(NO_MIRADO, gravedad, texto, clave=f"{NO_MIRADO}:{seccion}",
+                   datos={"seccion": seccion, "motivo": motivo})
+
+
+def la_ronda_en_juego(calendario, ahora) -> tuple:
+    """(a) `(por que el once no se toca o None, motivo o None)`.
+
+    Lo mismo que mira el once antes de guardarse
+    (`el_once_no_se_toca_en_juego.por_que_no_se_guarda`), sin leer sus
+    interruptores: la regla de la casa vale para quien lo cambie a mano.
+
+        «ronda en juego, la J15 (04/12 21:00 - 07/12 21:00)»
+            `en_juego`: del primer partido de una ronda a 3 h despues
+            del ultimo.
+        «veda del aplazado, la próxima ronda es la J8 aplazada (09/12 20:00)»
+            `en_veda`: sin ronda en juego, la proxima es un aplazado de
+            una jornada ya jugada; un once cambiado ahora cambiaria sus
+            huecos.
+
+    Solo con un calendario YA LEIDO (un dict): con None no se lee el de
+    produccion. `motivo` dice por que no se sabe (sin calendario, sin
+    rondas, sin hora); entonces no se rebaja nada. Nunca lanza."""
+    try:
+        if ahora is None:
+            return None, "sin la hora de la foto"
+        if not isinstance(calendario, dict):
+            return None, "no hay calendario"
+        from src.analysis.la_proxima_jornada import las_rondas
+        from src.analysis.el_once_no_se_toca_en_juego import en_juego, en_veda
+
+        if not las_rondas(calendario):
+            return None, "el calendario no trae ninguna ronda"
+        ronda = en_juego(ahora, calendario)
+        if ronda:
+            return f"ronda en juego, la {ronda}", None
+        aplazado = en_veda(ahora, calendario)
+        if aplazado:
+            return f"veda del aplazado, la próxima ronda es la {aplazado}", None
+        return None, None
+    except Exception as error:                      # noqa: BLE001
+        return None, f"{type(error).__name__}"
+
+
+def los_de_fichar(orden) -> dict:
+    """(b) {id: {"nombre", "puja"}} de `fichar` de la orden del gestor.
+    Nunca lanza."""
+    salida = {}
+    try:
+        for f in _lista(_dict(orden).get("fichar")):
+            f = _dict(f)
+            pid = _int(f.get("player_id")) or _int(f.get("jugador_id")) or _int(f.get("id"))
+            if pid is not None and pid not in salida:
+                salida[pid] = {"nombre": f.get("nombre"), "puja": _int(f.get("puja"))}
+    except Exception:                               # noqa: BLE001
+        pass
+    return salida
+
+
+def la_lectura_de_jp(ahora=None, ruta=None) -> tuple:
+    """(b) `(lectura o None, motivo o None)`: la ultima lectura de JP que
+    dejo EL ADELANTO DE JP en la cache de `jornada_perfecta_mercado`
+    (`ruta`; por defecto la suya). Con `refrescar=False`: NUNCA sale a la
+    red ni escribe la cache. Es la unica puerta de las alarmas a JP (la
+    usan el panel y el script). Nunca lanza."""
+    try:
+        from src.intelligence import jornada_perfecta_mercado as _jp
+
+        return _jp.leer_el_mercado(ahora=ahora, ruta=ruta, refrescar=False), None
+    except Exception as error:                      # noqa: BLE001
+        return None, f"{type(error).__name__}: {error}"[:200]
+
+
+def _la_edad_de_jp(jp, ahora) -> float | None:
+    """Horas desde la lectura buena de JP: con `leido_en` y la hora de la
+    foto si se saben; si no, la `edad_horas` del lector."""
+    leido = _hora(_dict(jp).get("leido_en"))
+    if leido is not None and ahora is not None:
+        return (ahora - leido).total_seconds() / 3600.0
+    return _num(_dict(jp).get("edad_horas"))
+
+
+def el_adelanto_de_jp(status, *, jp=None, orden=None, catalogo=None, ahora=None,
+                      ronda_en_juego=None) -> tuple:
+    """
+    (b) Los nuestros, los de `fichar` y las pujas vivas que JP da en duda,
+    lesionados o sancionados mientras Biwenger aun los da ok (o
+    apercibidos).
+
+    `jp`: lo que devuelve `jornada_perfecta_mercado.leer_el_mercado`
+    (`ok`, `leido_en`, `edad_horas`, `error`, `jugadores` {id: fila}).
+    `orden`: la orden del gestor ya leida (None si no se pudo).
+
+    Devuelve `(alarmas, motivo_jp o None, motivo_orden o None)`: un motivo
+    es lo que no se pudo mirar. Pura; nunca lanza por su cuenta (el parte
+    la envuelve).
+    """
+    motivo_orden = None if isinstance(orden, dict) else "no se pudo leer la orden"
+    fichar = los_de_fichar(orden)
+
+    jp = _dict(jp)
+    if not jp.get("ok"):
+        error = str(jp.get("error") or "").strip()
+        return [], ("no hay lectura de JP en la cache (la llena EL ADELANTO DE JP)"
+                    + (f"; el ultimo intento: {error}" if error else "")), motivo_orden
+    edad = _la_edad_de_jp(jp, ahora)
+    if edad is None:
+        return [], "la lectura de JP no dice su hora", motivo_orden
+    if edad < 0:
+        return [], "la lectura de JP es posterior a la hora de la foto", motivo_orden
+    if edad > HORAS_JP_VALIDA:
+        return [], (f"la ultima lectura de JP es de hace {_coma(edad, 1)} h (tope "
+                    f"{_coma(HORAS_JP_VALIDA, 0)} h)"), motivo_orden
+
+    filas = _dict(jp.get("jugadores"))
+    nuestros = los_nuestros(status)
+    once = el_once(status)
+    en_el_once = set(once["ids"]) if once["fuente"] else set()
+    nombre_del_once = "el once guardado" if once["fuente"] == "guardado" else "el once recomendado"
+    pujas = las_pujas_vivas(status)
+    del_mercado = {}
+    for f in _lista(_dict(_dict(status).get("acquisition")).get("targets")):
+        pid = _int(_dict(f).get("id"))
+        if pid is not None:
+            del_mercado.setdefault(pid, _dict(f))
+
+    salida = []
+    for pid in sorted(set(nuestros) | set(pujas) | set(fichar)):
+        fila = _dict(filas.get(pid) or filas.get(str(pid)))
+        estado_jp = str(fila.get("estado") or "").strip().lower()
+        if estado_jp not in JP_TOCADO:
+            continue
+        ficha = nuestros.get(pid) or del_mercado.get(pid) or _ficha_del_catalogo(catalogo, pid)
+        if not ficha:
+            # Sin ninguna ficha de Biwenger no se puede decir «Biwenger aun
+            # lo da ok».
+            continue
+        ficha = {"id": pid, "name": fila.get("nombre") or _dict(fichar.get(pid)).get("nombre"),
+                 **_dict(ficha)}
+        estado_biw = el_estado(ficha, catalogo) or "ok"
+        if estado_biw not in SANOS:
+            continue
+
+        esta = pid in en_el_once
+        quieto = esta and bool(ronda_en_juego)
+        piden = []
+        gravedad = AVISO
+        if pid in pujas:
+            piden.append(f"hay puja viva nuestra de {euros(pujas[pid])}: ¿se retira?")
+            gravedad = URGENTE
+        if pid in fichar:
+            puja = fichar[pid].get("puja")
+            piden.append("está en «fichar» de la orden del gestor"
+                         + (f" (puja {euros(puja)})" if puja else "") + ": ¿se quita?")
+            gravedad = URGENTE
+        if esta and quieto:
+            if gravedad == URGENTE:
+                # Urgente por la puja o por `fichar`, no por el once.
+                piden.append(f"está en {nombre_del_once}, pero el once no se toca "
+                             f"({ronda_en_juego})")
+            else:
+                piden.append(f"está en {nombre_del_once}; se mira al acabar la ronda")
+                gravedad = INFO
+        elif esta:
+            piden.append(f"está en {nombre_del_once}: ¿se mantiene o entra otro?")
+            gravedad = URGENTE
+        elif pid in nuestros:
+            piden.append("no está en el once")
+
+        desc = " ".join(str(fila.get("desc") or "").split())[:80]
+        nota = f" («{desc}»)" if desc and desc.lower() not in ("disponible", "apercibido") else ""
+        biw_en_llano = ESTADO_EN_LLANO.get(estado_biw, estado_biw)
+        pide = "; ".join(piden)
+        texto = ((_en_juego(ronda_en_juego) if quieto and gravedad == INFO else "")
+                 + f"Jornada Perfecta da a {_quien(ficha)} {JP_EN_LLANO[estado_jp]}{nota} y "
+                 f"Biwenger aún lo tiene {biw_en_llano}: {pide}" + ("" if pide.endswith("?") else "."))
+        ambitos = ([x for x, si in (("once", esta), ("plantilla", pid in nuestros),
+                                    ("puja viva", pid in pujas), ("fichar", pid in fichar)) if si])
+        salida.append(_alarma(
+            ADELANTO, gravedad, texto, jugador_id=pid, nombre=ficha.get("name"),
+            datos={"estado_jp": estado_jp, "desc_jp": desc or None, "estado_biwenger": estado_biw,
+                   "ambitos": ambitos, "en_el_once": esta, "jp_leido_en": jp.get("leido_en"),
+                   "puja_viva": pujas.get(pid), "fichar_puja": _dict(fichar.get(pid)).get("puja"),
+                   **({"ronda_en_juego": ronda_en_juego} if quieto else {})}))
+    return salida, None, motivo_orden
+
+
+def _ordenar(alarmas) -> list:
+    alarmas.sort(key=lambda a: (GRAVEDADES.get(a.get("gravedad"), 3),
+                                ORDEN.index(a["tipo"]) if a.get("tipo") in ORDEN else 99,
+                                str(a.get("nombre") or "")))
+    return alarmas
+
+
+def _el_resumen(alarmas, sin_mirar, momento, ronda, ok=True) -> dict:
+    alarmas = _ordenar(alarmas)
+    return {"ok": ok, "version": VERSION_CON_ARREGLOS, "at": _iso(momento),
+            "n": len(alarmas),
+            "urgentes": sum(1 for a in alarmas if a.get("gravedad") == URGENTE),
+            "avisos": sum(1 for a in alarmas if a.get("gravedad") == AVISO),
+            "infos": sum(1 for a in alarmas if a.get("gravedad") == INFO),
+            "ronda_en_juego": ronda,
+            "alarmas": alarmas, "sin_mirar": sin_mirar}
+
+
+def el_parte_que_no_se_pudo_mirar(motivo, que="todo") -> dict:
+    """(c) El parte de cuando no se pudo hacer nada: una alarma URGENTE
+    «No se pudo mirar las alarmas», nunca una lista vacia. Nunca lanza."""
+    try:
+        a = no_mirado(que, motivo, URGENTE)
+        return {**_el_resumen([a], [str(motivo)[:300]], None, None, ok=False)}
+    except Exception:                               # noqa: BLE001
+        return {"ok": False, "version": VERSION_CON_ARREGLOS, "at": None, "n": 1, "urgentes": 1,
+                "avisos": 0, "infos": 0, "ronda_en_juego": None,
+                "alarmas": [{"tipo": NO_MIRADO, "gravedad": URGENTE, "jugador_id": None,
+                             "nombre": None, "texto": "No se pudo mirar las alarmas.",
+                             "desde": None, "clave": f"{NO_MIRADO}:todo",
+                             "datos": {"seccion": "todo"}}],
+                "sin_mirar": ["no se pudo mirar las alarmas"]}
+
+
+def con_una_alarma_mas(parte, alarma) -> dict:
+    """El parte con una alarma mas (p. ej. el libro del `desde` que no se
+    pudo guardar), recontado y ordenado. Nunca lanza."""
+    try:
+        p = dict(_dict(parte))
+        alarmas = [a for a in _lista(p.get("alarmas")) if isinstance(a, dict)]
+        alarma = dict(alarma)
+        if not alarma.get("desde"):
+            alarma["desde"] = p.get("at")
+        alarmas = _ordenar(alarmas + [alarma])
+        p.update({"alarmas": alarmas, "n": len(alarmas),
+                  "urgentes": sum(1 for a in alarmas if a.get("gravedad") == URGENTE),
+                  "avisos": sum(1 for a in alarmas if a.get("gravedad") == AVISO),
+                  "infos": sum(1 for a in alarmas if a.get("gravedad") == INFO)})
+        return p
+    except Exception:                               # noqa: BLE001
+        return parte
+
+
+def _el_parte_con_arreglos(status, *, catalogo, calendario, ahora, previas, jp, orden,
+                           motivos) -> dict:
+    """`el_parte` con los arreglos de la V3 (ver la cabecera). Nunca lanza."""
+    sin_mirar = []
+    alarmas = []
+    momento = None
+    motivos = {str(k): v for k, v in motivos.items()} if isinstance(motivos, dict) else {}
+    try:
+        if not isinstance(status, dict):
+            return {**_el_resumen([no_mirado("foto", "no llega o no es un JSON con piezas", URGENTE)],
+                                  ["sin status"], None, None, ok=False)}
+        momento = la_hora_de_la_foto(status, ahora)
+        if momento is None:
+            sin_mirar.append("sin la hora de la foto: `desde` y la caja no se miden")
+            alarmas.append(no_mirado("hora", "la foto no trae `meta.generated_at` y no se pasó otra"))
+
+        # (a) La ronda en juego.
+        ronda, motivo = la_ronda_en_juego(calendario, momento)
+        if motivo and momento is not None:
+            alarmas.append(no_mirado("calendario", motivos.pop("calendario", None) or motivo))
+        motivos.pop("calendario", None)
+
+        # (c) Lo que la foto no trae.
+        if not los_nuestros(status):
+            alarmas.append(no_mirado("plantilla", "la foto no trae `roster.players` ni el once"))
+        elif el_once(status)["fuente"] is None:
+            alarmas.append(no_mirado("once", "la foto no trae ni el once guardado ni el recomendado"))
+
+        try:
+            alarmas += los_jugadores(status, catalogo=catalogo, ahora=momento, ronda_en_juego=ronda)
+        except Exception as error:                  # noqa: BLE001
+            sin_mirar.append(f"jugadores: {type(error).__name__}")
+            alarmas.append(no_mirado("jugadores", f"falló la comprobación ({type(error).__name__})"))
+        try:
+            alarmas += las_pujas(status, catalogo=catalogo)
+        except Exception as error:                  # noqa: BLE001
+            sin_mirar.append(f"pujas: {type(error).__name__}")
+            alarmas.append(no_mirado("pujas", f"falló la comprobación ({type(error).__name__})"))
+        try:
+            de_caja, nota = la_caja_justa(status, calendario=calendario, ahora=momento)
+            alarmas += de_caja
+            if nota:
+                sin_mirar.append(f"caja: {nota}")
+                if momento is not None:
+                    alarmas.append(no_mirado("caja", nota))
+        except Exception as error:                  # noqa: BLE001
+            sin_mirar.append(f"caja: {type(error).__name__}")
+            alarmas.append(no_mirado("caja", f"falló la comprobación ({type(error).__name__})"))
+        abiertas = []
+        try:
+            de_plantilla, abiertas = la_plantilla(status, catalogo=catalogo)
+            alarmas += de_plantilla
+        except Exception as error:                  # noqa: BLE001
+            sin_mirar.append(f"plantilla: {type(error).__name__}")
+            alarmas.append(no_mirado("plantilla", f"falló la comprobación ({type(error).__name__})"))
+        try:
+            de_mercado, nota, falta = _los_candidatos(status, catalogo=catalogo,
+                                                      lineas_abiertas=abiertas)
+            alarmas += de_mercado
+            if nota:
+                sin_mirar.append(f"mercado: {nota}")
+            if falta.get("sin_mercado"):
+                alarmas.append(no_mirado("mercado", "la foto no lo trae"))
+            elif falta.get("por_mirar"):
+                alarmas.append(no_mirado("fitness", "falta su `fitness` (del catálogo público): "
+                                         + "; ".join(falta["por_mirar"])))
+        except Exception as error:                  # noqa: BLE001
+            sin_mirar.append(f"mercado: {type(error).__name__}")
+            alarmas.append(no_mirado("mercado", f"falló la comprobación ({type(error).__name__})"))
+
+        # (b) El adelanto de JP.
+        try:
+            de_jp, motivo_jp, motivo_orden = el_adelanto_de_jp(
+                status, jp=jp, orden=orden, catalogo=catalogo, ahora=momento,
+                ronda_en_juego=ronda)
+            alarmas += de_jp
+            if motivo_jp or motivos.get("jp"):
+                alarmas.append(no_mirado("jp", motivos.get("jp") or motivo_jp))
+            if motivo_orden or motivos.get("orden"):
+                alarmas.append(no_mirado("orden", motivos.get("orden") or motivo_orden))
+        except Exception as error:                  # noqa: BLE001
+            sin_mirar.append(f"jp: {type(error).__name__}")
+            alarmas.append(no_mirado("jp", f"falló la comprobación ({type(error).__name__})"))
+        motivos.pop("jp", None)
+        motivos.pop("orden", None)
+
+        # Lo demas que quien llama no pudo leer (el libro del `desde`...).
+        for seccion in sorted(motivos):
+            if motivos[seccion]:
+                alarmas.append(no_mirado(seccion, motivos[seccion]))
+
+        alarmas = _con_desde(alarmas, previas, momento)
+        return _el_resumen(alarmas, sin_mirar, momento, ronda)
+    except Exception as error:                      # noqa: BLE001
+        parte = el_parte_que_no_se_pudo_mirar(f"{type(error).__name__}: {error}")
+        parte["sin_mirar"] = sin_mirar + parte["sin_mirar"]
+        return parte
 
 
 # ============================================================
@@ -875,7 +1388,8 @@ def _con_desde(alarmas, previas, ahora) -> list:
     return alarmas
 
 
-def el_parte(status, *, catalogo=None, calendario=None, ahora=None, previas=None) -> dict:
+def el_parte(status, *, catalogo=None, calendario=None, ahora=None, previas=None,
+             arreglos=False, jp=None, orden=None, motivos=None) -> dict:
     """
     Las alarmas de una foto:
 
@@ -890,8 +1404,19 @@ def el_parte(status, *, catalogo=None, calendario=None, ahora=None, previas=None
     `ahora`: la hora de referencia (si no, `meta.generated_at`).
     `previas`: las alarmas de la foto anterior, para `desde`.
 
+    `arreglos` (V3): los cuatro arreglos de la cabecera. El parte trae
+    ademas `infos` y `ronda_en_juego`, y `version` 2. Solo entonces
+    cuentan `jp` (la lectura de `jornada_perfecta_mercado.leer_el_mercado`),
+    `orden` (la orden del gestor ya leida; None = no se pudo) y `motivos`
+    ({seccion: motivo} de lo que quien llama no pudo leer: «calendario»,
+    «jp», «orden», «libro_del_desde»). Sin `arreglos`, lo de la V2.
+
     Pura y nunca lanza.
     """
+    if arreglos:
+        return _el_parte_con_arreglos(status, catalogo=catalogo, calendario=calendario,
+                                      ahora=ahora, previas=previas, jp=jp, orden=orden,
+                                      motivos=motivos)
     sin_mirar = []
     alarmas = []
     try:
@@ -956,8 +1481,12 @@ def en_texto(parte) -> str:
     """El parte en lineas para la consola. Nunca lanza."""
     try:
         p = _dict(parte)
+        # Las INFO solo existen con los arreglos de la V3 (`infos`).
+        infos = f", {p.get('infos', 0)} info" if "infos" in p else ""
         lineas = [f"LAS ALARMAS ({cuando(p.get('at'))}): {p.get('urgentes', 0)} urgente(s), "
-                  f"{p.get('avisos', 0)} aviso(s)."]
+                  f"{p.get('avisos', 0)} aviso(s){infos}."]
+        if p.get("ronda_en_juego"):
+            lineas.append(f"  {_en_juego(p.get('ronda_en_juego')).strip()}")
         for a in _lista(p.get("alarmas")):
             lineas.append(f"  [{str(a.get('gravedad') or '').upper()}] {a.get('texto')}"
                           + (f"  (desde {a.get('desde')})" if a.get("desde") else ""))
@@ -968,3 +1497,105 @@ def en_texto(parte) -> str:
         return "\n".join(lineas)
     except Exception as error:                      # noqa: BLE001
         return f"LAS ALARMAS: no se pudieron escribir ({type(error).__name__})"
+
+
+# ============================================================
+# (d) EL LIBRO DEL `desde` (V3). LO UNICO DE AQUI QUE TOCA EL DISCO.
+# ============================================================
+#
+#     data/telemetry/las_alarmas_desde.json:
+#
+#         {"v": 1, "alarmas": {clave: {"desde", "tipo", "jugador_id", "nombre"}}}
+#
+#     Solo las alarmas activas. No lleva la hora de la vuelta, a proposito:
+#     si no cambia ninguna alarma, el fichero no cambia y el guardado de la
+#     vuelta no hace commit. Lo lee y lo escribe `dashboard_state`, SOLO con
+#     `BORDALAS_LAS_ALARMAS` puesto; `scripts/las_alarmas.py` solo lo lee.
+
+VERSION_DEL_LIBRO = 1
+
+
+def leer_el_libro_del_desde(ruta=None) -> tuple:
+    """`(libro o None, error o None)`. Sin fichero, `(None, None)`: es la
+    primera vuelta. Un fichero que no se puede leer o sin la forma del
+    libro, `(None, motivo)`. Nunca lanza."""
+    try:
+        ruta = Path(ruta or LIBRO_DEL_DESDE)
+        if not ruta.exists():
+            return None, None
+        datos = json.loads(ruta.read_text(encoding="utf-8"))
+        if not isinstance(datos, dict) or not isinstance(datos.get("alarmas"), dict):
+            return None, f"{ruta.as_posix()} no tiene la forma del libro"
+        return datos, None
+    except Exception as error:                      # noqa: BLE001
+        return None, f"{type(error).__name__}: {error}"[:200]
+
+
+def las_previas_del_libro(libro) -> list:
+    """Las entradas del libro como `previas` de `el_parte`:
+    [{"clave", "desde"}]. Nunca lanza."""
+    try:
+        return [{"clave": clave, "desde": _dict(entrada).get("desde")}
+                for clave, entrada in sorted(_dict(_dict(libro).get("alarmas")).items())
+                if _dict(entrada).get("desde")]
+    except Exception:                               # noqa: BLE001
+        return []
+
+
+def el_libro_del_desde(anterior, parte) -> dict:
+    """
+    El libro nuevo: las alarmas activas del parte, con su `desde`, y las
+    del libro anterior de una comprobacion que esta vuelta no se pudo hacer
+    (lo que no se mira no se olvida: si se olvidara, al volver a mirarlo
+    el `desde` saldria con la hora de esa vuelta). Si no se pudo mirar
+    nada (la foto o todo), se queda entero. Pura; nunca lanza.
+    """
+    try:
+        antes = {str(k): dict(v) for k, v in _dict(_dict(anterior).get("alarmas")).items()
+                 if isinstance(v, dict)}
+        alarmas = [a for a in _lista(_dict(parte).get("alarmas")) if isinstance(a, dict)]
+        caidas = set()
+        for a in alarmas:
+            if a.get("tipo") == NO_MIRADO:
+                seccion = _dict(a.get("datos")).get("seccion")
+                caidas.add(seccion)
+                caidas.update(ARRASTRA.get(seccion, ()))
+        nuevo = {}
+        if caidas & {"todo", "foto"}:
+            nuevo.update(antes)
+        else:
+            for clave, entrada in antes.items():
+                if SECCION_DE.get(entrada.get("tipo")) in caidas:
+                    nuevo[clave] = entrada
+        for a in alarmas:
+            if a.get("clave"):
+                nuevo[str(a["clave"])] = {"desde": a.get("desde"), "tipo": a.get("tipo"),
+                                          "jugador_id": a.get("jugador_id"),
+                                          "nombre": a.get("nombre")}
+        return {"v": VERSION_DEL_LIBRO, "alarmas": dict(sorted(nuevo.items()))}
+    except Exception:                               # noqa: BLE001
+        return {"v": VERSION_DEL_LIBRO, "alarmas": _dict(_dict(anterior).get("alarmas"))}
+
+
+def guardar_el_libro_del_desde(libro, ruta=None, anterior=None) -> tuple:
+    """
+    Escribe el libro si cambia respecto a `anterior` (el leido al empezar).
+    Devuelve `(escrito, error o None)`. Escritura atomica: un `.tmp` que se
+    renombra. Nunca lanza. Lo llama SOLO `dashboard_state` con el
+    interruptor puesto.
+    """
+    try:
+        if (isinstance(anterior, dict)
+                and _dict(anterior).get("alarmas") == _dict(libro).get("alarmas")
+                and _dict(anterior).get("v") == _dict(libro).get("v")):
+            return False, None
+        ruta = Path(ruta or LIBRO_DEL_DESDE)
+        ruta.parent.mkdir(parents=True, exist_ok=True)
+        temporal = ruta.with_suffix(".json.tmp")
+        temporal.write_text(
+            json.dumps(libro, ensure_ascii=False, indent=1, sort_keys=True) + "\n",
+            encoding="utf-8")
+        temporal.replace(ruta)
+        return True, None
+    except Exception as error:                      # noqa: BLE001
+        return False, f"{type(error).__name__}: {error}"[:200]

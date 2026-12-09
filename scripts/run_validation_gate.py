@@ -782,6 +782,12 @@ TESTS = [
     # BORDALAS_LAS_ALARMAS, apagado.
     "src.telemetry.test_las_alarmas_v1",
 
+    # Las alarmas, los arreglos de la V3 (09/12/2026): con la ronda en juego
+    # el once no se toca (INFO), lo que JP da tocado antes que Biwenger, «No
+    # se pudo mirar ...» en vez de callarse, y el libro del `desde`
+    # (data/telemetry/las_alarmas_desde.json). BORDALAS_LAS_ALARMAS, apagado.
+    "src.telemetry.test_las_alarmas_v3",
+
     # El adelanto de Jornada Perfecta (05/12/2026, V2, en sombra): una lectura
     # de su pagina de mercado por vuelta como mucho, y cada divergencia con el
     # estado de Biwenger de nuestros jugadores, objetivos y los del mercado

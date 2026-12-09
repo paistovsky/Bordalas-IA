@@ -1141,7 +1141,11 @@ def test_ningun_motor_lo_lee():
                     if any(n.split(".")[-1] == modulo for n in nombres):
                         quien[modulo].add(relativo)
     assert quien["el_adelanto_jp"] == {"src/telemetry/dashboard_state.py"}, quien
-    assert quien["jornada_perfecta_mercado"] == {"src/intelligence/el_adelanto_jp.py"}, quien
+    # LAS ALARMAS (V3, arreglo b, 09/12/2026) leen la cache del lector por
+    # una sola puerta, `las_alarmas.la_lectura_de_jp`, con `refrescar=False`
+    # (nunca piden a JP) y solo para avisar: tampoco son un motor.
+    assert quien["jornada_perfecta_mercado"] == {"src/intelligence/el_adelanto_jp.py",
+                                                 "src/telemetry/las_alarmas.py"}, quien
 
 
 def test_esta_en_la_verja():

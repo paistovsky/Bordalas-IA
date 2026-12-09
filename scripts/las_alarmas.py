@@ -31,6 +31,25 @@ USO
                         (`meta.generated_at`).
     --json              solo el JSON.
 
+LOS ARREGLOS DE LA V3 (09/12/2026)
+
+    Con `--arreglos`, o con `BORDALAS_LAS_ALARMAS` puesto en el entorno de
+    quien lo corre, da lo mismo que el panel con el interruptor puesto
+    (ver `src/telemetry/las_alarmas.py`, «LOS ARREGLOS DE LA V3»): con la
+    ronda en juego, lo del once sale como INFO («el once no se toca»); lo
+    que JP da tocado antes que Biwenger; «No se pudo mirar ...» en vez de
+    callarse; y el `desde` del libro. Sin ninguno de los dos, lo de la V2,
+    letra por letra. Lee ademas:
+
+    --orden RUTA        la orden del gestor (por defecto
+                        config/la_orden_del_gestor.json), por sus `fichar`.
+    --jp RUTA           la cache de Jornada Perfecta (por defecto
+                        data/intelligence/jp_mercado.json). Solo la cache:
+                        no sale a la red.
+    --libro-desde RUTA  el libro del `desde` (por defecto
+                        data/telemetry/las_alarmas_desde.json). Lo lee y no
+                        lo escribe NUNCA: eso es del panel.
+
 Imprime las alarmas en texto y despues el parte entero en JSON. Sale con 0
 (con o sin alarmas) y con 2 si no puede leer el status.
 """
@@ -51,6 +70,11 @@ if str(RAIZ) not in sys.path:
 
 CALENDARIO = RAIZ / "data" / "calendar" / "laliga_calendar.json"
 
+# V3: lo que lee con los arreglos (las mismas rutas que el panel).
+ORDEN = RAIZ / "config" / "la_orden_del_gestor.json"
+JP = RAIZ / "data" / "intelligence" / "jp_mercado.json"
+LIBRO_DESDE = RAIZ / "data" / "telemetry" / "las_alarmas_desde.json"
+
 
 def _leer(ruta):
     """El JSON de `ruta`, o None. Nunca lanza."""
@@ -60,8 +84,47 @@ def _leer(ruta):
         return None
 
 
+def _con_los_arreglos(args, status, calendario, catalogo, ruta_calendario):
+    """V3: lee la orden, la cache de JP y el libro del `desde` (sin
+    escribir nada ni salir a la red) y devuelve `(parte, leido)`. Nunca
+    lanza: lo que no se puede leer va a `motivos` y sale como «No se pudo
+    mirar ...»."""
+    from src.telemetry import las_alarmas as A
+
+    motivos = {}
+    if ruta_calendario is None:
+        motivos["calendario"] = "no se paso y no existe data/calendar/laliga_calendar.json"
+    elif not isinstance(calendario, dict):
+        motivos["calendario"] = f"no se puede leer {ruta_calendario}"
+
+    ruta_orden = Path(args.orden or ORDEN)
+    orden = _leer(ruta_orden)
+    if not isinstance(orden, dict):
+        orden = None
+        motivos["orden"] = f"no se puede leer {ruta_orden}"
+
+    momento = A.la_hora_de_la_foto(status, args.ahora)
+    ruta_jp = Path(args.jp or JP)
+    jp, error = A.la_lectura_de_jp(momento, ruta_jp)
+    if error:
+        motivos["jp"] = error
+
+    ruta_libro = Path(args.libro_desde or LIBRO_DESDE)
+    libro, error = A.leer_el_libro_del_desde(ruta_libro)
+    if error:
+        motivos["libro_del_desde"] = error
+
+    parte = A.el_parte(status, catalogo=catalogo, calendario=calendario, ahora=args.ahora,
+                       previas=A.las_previas_del_libro(libro) if libro else None,
+                       arreglos=True, jp=jp, orden=orden, motivos=motivos)
+    leido = {"orden": str(ruta_orden) if orden is not None else None,
+             "jp": str(ruta_jp) if (jp or {}).get("ok") else None,
+             "libro_desde": str(ruta_libro) if libro is not None else None}
+    return parte, leido
+
+
 def main(argv=None) -> int:
-    from src.telemetry.las_alarmas import el_parte, en_texto
+    from src.telemetry.las_alarmas import activa, el_parte, en_texto
 
     parser = argparse.ArgumentParser(description="Las alarmas de una foto de Pepe (solo lectura).")
     parser.add_argument("--status", required=True, help="ruta de status.json")
@@ -69,6 +132,12 @@ def main(argv=None) -> int:
     parser.add_argument("--calendario", default=None, help="calendario de LaLiga (JSON)")
     parser.add_argument("--ahora", default=None, help="hora de referencia (ISO)")
     parser.add_argument("--json", action="store_true", help="solo el JSON")
+    parser.add_argument("--arreglos", action="store_true",
+                        help="los arreglos de la V3 (tambien con BORDALAS_LAS_ALARMAS puesto)")
+    parser.add_argument("--orden", default=None, help="V3: la orden del gestor (JSON)")
+    parser.add_argument("--jp", default=None, help="V3: la cache de Jornada Perfecta (JSON)")
+    parser.add_argument("--libro-desde", dest="libro_desde", default=None,
+                        help="V3: el libro del desde (solo se lee)")
     args = parser.parse_args(argv)
 
     status = _leer(args.status)
@@ -88,12 +157,17 @@ def main(argv=None) -> int:
         avisos.append(f"no se puede leer el calendario {ruta_calendario}: se sigue sin el")
         calendario = None
 
-    parte = el_parte(status, catalogo=catalogo, calendario=calendario, ahora=args.ahora)
+    if args.arreglos or activa():
+        parte, leido_v3 = _con_los_arreglos(args, status, calendario, catalogo, ruta_calendario)
+    else:
+        parte, leido_v3 = el_parte(status, catalogo=catalogo, calendario=calendario,
+                                   ahora=args.ahora), {}
     parte["leido"] = {
         "status": str(args.status),
         "catalogo": str(args.catalogo) if catalogo else None,
         "calendario": str(ruta_calendario) if calendario else None,
         "avisos": avisos,
+        **leido_v3,
     }
 
     if not args.json:

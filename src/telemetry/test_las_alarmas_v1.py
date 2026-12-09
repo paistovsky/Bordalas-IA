@@ -543,43 +543,61 @@ def test_el_panel_publica_solo_encendido():
             {"clave": "jugador_tocado:41411", "desde": "2026-12-04T22:10+01:00"}]}}), encoding="utf-8")
         calendario = Path(carpeta) / "calendario.json"
         calendario.write_text(json.dumps(CALENDARIO_0512), encoding="utf-8")
+        # V3 (09/12): el panel lee ademas la cache de JP, la orden y el libro
+        # del `desde`, y escribe el libro. En la prueba, todo en la carpeta.
+        orden = Path(carpeta) / "orden.json"
+        orden.write_text(json.dumps({"fichar": []}), encoding="utf-8")
+        jp = Path(carpeta) / "jp_mercado.json"
+        libro = Path(carpeta) / "telemetry" / "las_alarmas_desde.json"
         vistas = []
         foto = {"catalog": {"data": {"players": {"29184": {"id": 29184, "status": "ok",
                                                            "fitness": [5, 3, 6, 6, 7]}}}}}
+        rutas = dict(previa=previa, calendario_ruta=calendario, libro_desde=libro,
+                     jp_ruta=jp, orden_ruta=orden)
 
         # APAGADO (ausente, vacio o «0»): el mismo dict, sin la clave, y sin
-        # leer ni la foto anterior ni el calendario.
+        # leer ni la foto anterior, ni el calendario, ni JP, ni la orden, ni
+        # el libro; y sin escribir el libro.
         for apagado in (None, "", "0"):
             with _Entorno(**{ENV: apagado}):
                 tablero = copy.deepcopy(STATUS_0512)
                 antes = json.dumps(tablero, sort_keys=True)
                 salida = D._publicar_las_alarmas(
                     tablero, foto, "2026-12-05T08:12:43",
-                    previa=_Espia(previa, vistas), calendario_ruta=_Espia(calendario, vistas))
+                    **{k: _Espia(v, vistas) for k, v in rutas.items()})
                 assert salida is tablero and "alarmas" not in salida
                 assert json.dumps(salida, sort_keys=True) == antes
         assert vistas == [], vistas
+        assert not libro.exists() and not libro.parent.exists()
 
-        # ENCENDIDO: el parte de la foto, con el `desde` de la anterior.
+        # ENCENDIDO: el parte de la foto CON LOS ARREGLOS DE LA V3 (la
+        # J15 esta en juego: Ramon sale como INFO), con el `desde` de la
+        # anterior (aun no hay libro), y el libro escrito.
         with _Entorno(**{ENV: "1"}):
             tablero = copy.deepcopy(STATUS_0512)
-            salida = D._publicar_las_alarmas(tablero, foto, "2026-12-05T08:12:43",
-                                             previa=previa, calendario_ruta=calendario)
+            salida = D._publicar_las_alarmas(tablero, foto, "2026-12-05T08:12:43", **rutas)
         parte = salida["alarmas"]
-        assert parte["ok"] and parte["n"] == 4 and parte["urgentes"] == 1, parte
+        assert parte["ok"] and parte["version"] == 2, parte
+        assert (parte["urgentes"], parte["avisos"], parte["infos"]) == (0, 4, 1), parte
         (ramon,) = [a for a in parte["alarmas"] if a["jugador_id"] == 41411]
-        assert ramon["desde"] == "2026-12-04T22:10+01:00"
+        assert ramon["desde"] == "2026-12-04T22:10+01:00" and ramon["gravedad"] == A.INFO
+        assert [a["clave"] for a in parte["alarmas"] if a["tipo"] == A.NO_MIRADO] == [
+            "no_se_pudo_mirar:jp"], parte["alarmas"]
         sin_previa = A.el_parte(STATUS_0512, calendario=CALENDARIO_0512,
                                 catalogo=foto["catalog"]["data"]["players"])
-        assert [a["clave"] for a in parte["alarmas"]] == [a["clave"] for a in sin_previa["alarmas"]]
+        assert set(a["clave"] for a in sin_previa["alarmas"]) <= set(a["clave"] for a in parte["alarmas"])
+        assert json.loads(libro.read_text(encoding="utf-8"))["alarmas"]["jugador_tocado:41411"][
+            "desde"] == "2026-12-04T22:10+01:00"
         json.dumps(parte)
 
-        # Encendido y con todo roto: la clave sale con ok False, no lanza.
+        # Encendido y con todo roto: la clave sale con ok False o con la
+        # alarma de lo que no se pudo mirar; no lanza.
         with _Entorno(**{ENV: "1"}):
             salida = D._publicar_las_alarmas({"roster": 3}, "foto rota", None,
                                              previa=Path(carpeta) / "no.json",
-                                             calendario_ruta=Path(carpeta) / "no.json")
-        assert isinstance(salida.get("alarmas"), dict)
+                                             calendario_ruta=Path(carpeta) / "no.json",
+                                             libro_desde=libro, jp_ruta=jp, orden_ruta=orden)
+        assert isinstance(salida.get("alarmas"), dict) and salida["alarmas"]["alarmas"]
 
     # El panel llama a esta funcion, al final.
     import inspect
@@ -617,7 +635,9 @@ def test_en_la_verja():
 def test_el_script():
     from scripts import las_alarmas as S
 
-    with tempfile.TemporaryDirectory() as carpeta:
+    # Lo de la V2: sin `--arreglos` y con el interruptor QUITADO, que desde
+    # la V3 el script lo mira (doctrina 104: `--con` lo pondria).
+    with tempfile.TemporaryDirectory() as carpeta, _Entorno(**{ENV: None}):
         ruta = Path(carpeta) / "status.json"
         ruta.write_text(json.dumps(STATUS_0512), encoding="utf-8")
         cal = Path(carpeta) / "cal.json"

@@ -471,6 +471,22 @@ LIBROS = (
         ),
     },
     {
+        "ruta": "data/telemetry/las_alarmas_desde.json",
+        "que_es": (
+            "Desde cuando esta activa cada alarma del panel (LAS ALARMAS, "
+            "arreglo d de la V3): una entrada por alarma activa con su "
+            "`desde`, su tipo y su jugador. Solo cambia cuando entra o sale "
+            "una alarma, y solo con `BORDALAS_LAS_ALARMAS`."
+        ),
+        "por_que_no_se_reconstruye": (
+            "Desde cuando un titular esta tocado o la caja va justa no lo "
+            "dice ninguna foto: la foto anterior del panel "
+            "(dashboard/data/status.json) no esta en git ni en la cache de "
+            "la vuelta, asi que en el runner cada vuelta empezaba sin ella "
+            "y el `desde` salia siempre con la hora de la vuelta."
+        ),
+    },
+    {
         "ruta": "data/intelligence/scout_accuracy_ledger.json",
         "que_es": (
             "Quien dijo que un precio subiria, y si acerto."
