@@ -789,6 +789,14 @@ TESTS = [
     # alcanza a JP; se publica en status["adelanto_jp"]. Con un trozo del
     # HTML de verdad y sin red. BORDALAS_EL_ADELANTO_JP, apagado.
     "src.analysis.test_el_adelanto_jp_v1",
+
+    # La foto con la jornada (09/12/2026, V3): la foto de FF de la mañana
+    # (la titularidad del dia) guarda tambien de que jornada era la pagina
+    # de cada equipo, sin cambiar ni una clave de las de siempre, y la
+    # prueba del once mide con ella EL CERO DE FF en puntos
+    # (`--paginas de_la_foto`; con una foto de antes, estimado por el
+    # calendario). BORDALAS_LA_FOTO_CON_LA_JORNADA, apagado.
+    "src.analysis.test_la_foto_con_la_jornada_v1",
 ]
 
 

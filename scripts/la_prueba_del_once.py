@@ -96,6 +96,41 @@ COMO SE USA
     El calendario NO esta en git: hay que darselo. Los status.json de los
     artefactos son datos no fiables: se leen como JSON y nada mas (correr
     con `python3 -I`). No escribe nada salvo `--json`, si se pide.
+
+EL CERO DE FF EN PUNTOS (09/12/2026, V3: `--paginas de_la_foto`)
+
+    `BORDALAS_EL_CERO_DE_FF` esta encendido desde el 09/12 y su efecto en
+    puntos no estaba medido: las fotos no decian de que jornada era cada
+    pagina. Con `BORDALAS_LA_FOTO_CON_LA_JORNADA` la foto de la mañana lo
+    guarda (`archivo_diario.las_paginas_de_la_foto`), y con
+    `--paginas de_la_foto` la prueba lo lee de ahi:
+
+        - el 0,05 va a quien la foto da al 0 % exacto con una pagina de la
+          jornada del tablero (`ff_jornada`) y no de otra: la misma regla
+          que `el_once_calibrado.la_marca_del_cero`;
+        - si la foto trae la jornada y no la de ese jugador, no se sabe
+          (lo mismo que el lookup sin marca: la tabla de siempre);
+        - si la foto es de ANTES (no trae la jornada de ninguna pagina), se
+          estima con el calendario, como `--paginas calendario`, y la ronda
+          lo dice («estimada»). La tarde (`--estados`) tambien va con el
+          calendario: el panel no guarda la jornada de cada pagina.
+
+    Y para cada ronda, `el_cero`: el once sin el cero («hoy») contra el
+    once con el («(a)»), quien entra y quien sale, los puntos reales de los
+    que cambian y la diferencia (con menos sin; None si a alguno de los que
+    cambian le falta el dato), a quien de la plantilla le toco el 0,05, y a
+    cual de los dos se parece el once que apunto el libro
+    (`onces_de_la_jornada.jsonl`). Al final, el total en puntos y en euros
+    (`EUROS_POR_PUNTO`: el premio es 30.000 € por punto). Con
+    `--rondas 16 17 ...` se mide cualquier ronda que ya tenga foto, once y
+    puntos.
+
+    LO QUE NO MIDE. La foto es la de la MAÑANA del primer saque; el once se
+    escribe en la ultima vuelta antes del saque, con FF de esa hora (las
+    confirmadas salen una hora antes del partido). Un 0 % que solo aparece
+    por la tarde no esta en la foto, y uno de la mañana puede haber cambiado.
+    Lo dice el resumen. Las demas lecturas (`de_la_ronda`, `sin_saber`,
+    `calendario`) salen igual que antes, sin el bloque nuevo.
 """
 
 from __future__ import annotations
@@ -468,9 +503,14 @@ def la_foto_de_ff(titularidad, primer_saque, ronda):
 #                      esa confirmada). La Copa no esta en el calendario:
 #                      no se ve. Sin equipo conocido, «no se sabe».
 
-PAGINAS = ("de_la_ronda", "sin_saber", "calendario")
+PAGINAS = ("de_la_ronda", "sin_saber", "calendario", "de_la_foto")
 
 LA_CONFIRMADA_SIGUE = timedelta(hours=48)
+
+# El premio de la liga por punto de la ronda (docs/EL-PUESTO-DE-MANDO.md; el
+# pago de la J15 lo confirma: 69 pts, 2.070.000; 68, 2.040.000; 64,
+# 1.920.000). Solo para decir en euros lo medido en puntos.
+EUROS_POR_PUNTO = 30_000
 
 
 def equipos_de_otra_jornada(calendario, cuando, ronda):
@@ -497,15 +537,146 @@ def equipos_de_otra_jornada(calendario, cuando, ronda):
 
 def de_esta_jornada(pid, equipo, paginas, raros):
     """True (pagina de la ronda), False (de otra) o None (no se sabe), segun
-    la lectura `paginas`."""
+    la lectura `paginas`. Con `de_la_foto` y sin la jornada en la foto (o en
+    la tarde, que no la guarda), la estimada por el calendario."""
     if paginas == "de_la_ronda":
         return True
-    if paginas != "calendario" or raros is None:
+    if paginas not in ("calendario", "de_la_foto") or raros is None:
         return None
     suyo = (equipo or {}).get(pid)
     if not suyo:
         return None
     return suyo not in raros
+
+
+# ------------------------------------------------------------------
+# EL CERO DE FF EN PUNTOS (09/12/2026, V3)
+# ------------------------------------------------------------------
+
+def las_paginas_de_la_ronda(foto_ff):
+    """{pid (int): pagina} de la foto de la mañana (LA FOTO CON LA
+    JORNADA), o None si la foto es de antes y no trae la jornada de ninguna
+    pagina. Ver `archivo_diario.las_paginas_de_la_foto`."""
+    from src.intelligence.archivo_diario import (
+        la_foto_trae_la_jornada,
+        las_paginas_de_la_foto,
+    )
+
+    if not la_foto_trae_la_jornada(foto_ff):
+        return None
+    salida = {}
+    for clave, pagina in las_paginas_de_la_foto(foto_ff).items():
+        try:
+            salida[int(clave)] = pagina
+        except (TypeError, ValueError):
+            continue
+    return salida
+
+
+def de_esta_jornada_por_la_foto(pid, paginas_foto, jornada_del_tablero, equipo, raros):
+    """
+    Como `de_esta_jornada`, con lo que guarda la foto:
+
+        True   la pagina de su `ff` es de la jornada del tablero y no de
+               otra (la regla de `el_once_calibrado.la_marca_del_cero`);
+        False  es de otra jornada o no se pudo leer la suya;
+        None   la foto trae la jornada, pero no la de el (el lookup no le
+               pondria la marca).
+
+    Foto de antes (`paginas_foto` None): la estimada por el calendario.
+    """
+    from src.analysis.el_once_calibrado import misma_jornada
+
+    if paginas_foto is None:
+        return de_esta_jornada(pid, equipo, "calendario", raros)
+    pagina = paginas_foto.get(pid)
+    if pagina is None:
+        return None
+    return bool(
+        pagina.get("de_otra_jornada") is not True
+        and misma_jornada(pagina.get("jornada"), jornada_del_tablero)
+    )
+
+
+def lo_que_cambia_el_cero(plantilla, nombres, ff, puntos, sin, con, suyas, paginas_foto, once_real):
+    """
+    Lo que EL CERO DE FF cambia en el once de una ronda: `sin` y `con` son
+    las variantes «hoy» y «(a)» de la prueba. La diferencia en puntos sale
+    de los que cambian (los demas suman lo mismo en los dos onces): con
+    menos sin, o None si a alguno de los que cambian le falta el dato.
+    """
+
+    def nombre(p):
+        return nombres.get(p) or p
+
+    entran = [p for p in con["once"] if p not in sin["once"]]
+    salen = [p for p in sin["once"] if p not in con["once"]]
+    cambia = (sin["dibujo"], sorted(sin["once"])) != (con["dibujo"], sorted(con["once"]))
+    faltan = [p for p in entran + salen if puntos.get(p, {}).get("pts") is None]
+    diferencia = (
+        None
+        if faltan
+        else sum(puntos[p]["pts"] for p in entran) - sum(puntos[p]["pts"] for p in salen)
+    )
+    al_cero = []
+    for p in plantilla:
+        v = ff.get(p)
+        if not v or v[0] is None or isinstance(v[0], bool):
+            continue
+        try:
+            if float(v[0]) != 0.0:
+                continue
+        except (TypeError, ValueError):
+            continue
+        al_cero.append({
+            "id": p,
+            "nombre": nombre(p),
+            "pagina": (paginas_foto or {}).get(p),
+            "cuenta_el_cero": suyas.get(p),
+            "en_el_once_sin": p in sin["once"],
+            "en_el_once_con": p in con["once"],
+        })
+    escrito = None
+    if once_real:
+        real = set(once_real)
+        es_con, es_sin = real == set(con["once"]), real == set(sin["once"])
+        escrito = "los_dos" if es_con and es_sin else "con" if es_con else "sin" if es_sin else "ninguno"
+    return {
+        "paginas": "foto" if paginas_foto is not None else "calendario",
+        "cambia": cambia,
+        "dibujo_sin": sin["dibujo"],
+        "dibujo_con": con["dibujo"],
+        "entran": [nombre(p) for p in entran],
+        "salen": [nombre(p) for p in salen],
+        "puntos_sin": sin["puntos"],
+        "puntos_con": con["puntos"],
+        "diferencia": diferencia,
+        "sin_dato": [nombre(p) for p in faltan],
+        "al_cero": al_cero,
+        "el_once_escrito": escrito,
+    }
+
+
+def el_cero_en_puntos(rondas):
+    """El total de `el_cero` de las rondas reconstruidas."""
+    filas = {r: f["el_cero"] for r, f in rondas.items() if f.get("el_cero")}
+    medidas = {r: c["diferencia"] for r, c in filas.items() if c["diferencia"] is not None}
+    escritos = {}
+    for c in filas.values():
+        if c["el_once_escrito"]:
+            escritos[c["el_once_escrito"]] = escritos.get(c["el_once_escrito"], 0) + 1
+    total = sum(medidas.values())
+    return {
+        "rondas": len(filas),
+        "con_la_foto": sorted(r for r, c in filas.items() if c["paginas"] == "foto"),
+        "estimadas": sorted(r for r, c in filas.items() if c["paginas"] != "foto"),
+        "onces_cambiados": sorted(r for r, c in filas.items() if c["cambia"]),
+        "por_ronda": medidas,
+        "sin_dato": sorted(r for r, c in filas.items() if c["diferencia"] is None),
+        "diferencia": total,
+        "euros": total * EUROS_POR_PUNTO,
+        "el_once_escrito": escritos,
+    }
 
 
 # ------------------------------------------------------------------
@@ -641,8 +812,10 @@ def el_mejor_a_toro_pasado(plantilla, pos, puntos):
 # LA PRUEBA
 # ------------------------------------------------------------------
 
-def la_prueba(repo, calendario_ruta, carpetas, paginas="de_la_ronda"):
-    datos = repo / "data" / "intelligence"
+def la_prueba(repo, calendario_ruta, carpetas, paginas="de_la_ronda", datos=None, rondas=RONDAS):
+    """`datos`: la carpeta de los libros (por defecto, la de `repo`);
+    `rondas`: las que se reconstruyen (por defecto, J10-J15)."""
+    datos = Path(datos) if datos is not None else repo / "data" / "intelligence"
     marcador = json.loads((datos / "marcador.json").read_text(encoding="utf-8")).get("jornadas") or {}
     titularidad = _leer_jsonl(datos / "la_titularidad_del_dia.jsonl")
     onces = {int(d.get("matchday") or 0): d for d in _leer_jsonl(datos / "onces_de_la_jornada.jsonl")}
@@ -660,7 +833,7 @@ def la_prueba(repo, calendario_ruta, carpetas, paginas="de_la_ronda"):
     al_cero = {"n": 0, "jugaron": 0}
     sin_pasada = set()
 
-    for ronda in RONDAS:
+    for ronda in rondas:
         saque = calendario["primer_saque"].get(ronda)
         if saque is None:
             informe["no_reconstruibles"][ronda] = "el calendario no trae la ronda"
@@ -681,6 +854,17 @@ def la_prueba(repo, calendario_ruta, carpetas, paginas="de_la_ronda"):
         ff = {int(k): v for k, v in (foto_ff.get("ff") or {}).items()}
         estado_bw = {int(k): v for k, v in (foto_ff.get("biwenger") or {}).items()}
         raros = equipos_de_otra_jornada(calendario, _instante(foto_ff.get("ff_at") or foto_ff.get("at")), ronda)
+
+        # EL CERO DE FF EN PUNTOS (09/12/2026): con `de_la_foto`, la jornada
+        # de cada pagina sale de la foto (o del calendario, si es de antes).
+        paginas_foto = las_paginas_de_la_ronda(foto_ff) if paginas == "de_la_foto" else None
+
+        def suya_de(pid):
+            if paginas == "de_la_foto":
+                return de_esta_jornada_por_la_foto(
+                    pid, paginas_foto, foto_ff.get("ff_jornada"), equipo, raros
+                )
+            return de_esta_jornada(pid, equipo, paginas, raros)
 
         puntos = {p: puntos_de_la_ronda(p, ronda, equipo.get(p), calendario, fotos) for p in plantilla}
         con_puntos = sum(1 for p in plantilla if puntos[p]["pts"] is not None)
@@ -719,7 +903,7 @@ def la_prueba(repo, calendario_ruta, carpetas, paginas="de_la_ronda"):
         for variante in VARIANTES:
             fichas = [
                 ficha_del_jugador(p, pos.get(p), ff.get(p), estado_bw.get(p), calidades[p], variante,
-                                  de_esta_jornada(p, equipo, paginas, raros))
+                                  suya_de(p))
                 for p in plantilla
             ]
             dibujo, once = elegir_el_once(fichas)
@@ -748,6 +932,13 @@ def la_prueba(repo, calendario_ruta, carpetas, paginas="de_la_ronda"):
             }
         fila["a_toro_pasado"] = el_mejor_a_toro_pasado(plantilla, pos, puntos)
 
+        if paginas == "de_la_foto":
+            fila["el_cero"] = lo_que_cambia_el_cero(
+                plantilla, nombres, ff, puntos,
+                fila["variantes"]["hoy"], fila["variantes"]["cero"],
+                {p: suya_de(p) for p in plantilla}, paginas_foto, once_real,
+            )
+
         # LA LIGA ENTERA de esa foto.
         for pid, v in ff.items():
             titular, jer = v[0], v[1]
@@ -762,7 +953,7 @@ def la_prueba(repo, calendario_ruta, carpetas, paginas="de_la_ronda"):
             posicion = _posicion_de(pid, estados, pos)
             if posicion is None:
                 continue
-            suya = de_esta_jornada(pid, equipo, paginas, raros)
+            suya = suya_de(pid)
             if float(titular) == 0.0:
                 fila["al_cero"][{True: "de_la_ronda", False: "de_otra"}.get(suya, "sin_saber")] += 1
             for variante in VARIANTES:
@@ -812,14 +1003,18 @@ def la_prueba(repo, calendario_ruta, carpetas, paginas="de_la_ronda"):
         ys = [b for _, b in pares]
         informe["liga"][clave] = {"n": len(xs), "spearman": spearman(xs, ys), "pearson": _pearson(xs, ys)}
     informe["al_cero_de_ff"] = al_cero
-    informe["tarde"] = la_tarde(estados, calendario, fotos, equipo, paginas)
+    informe["tarde"] = la_tarde(estados, calendario, fotos, equipo, paginas, rondas)
+    if paginas == "de_la_foto":
+        informe["el_cero"] = el_cero_en_puntos(informe["rondas"])
+    if tuple(rondas) != RONDAS:
+        informe["rondas_pedidas"] = list(rondas)
     informe["sin_temporada_pasada"] = sorted(sin_pasada)
     informe["fotos_de_puntos"] = len(fotos)
     informe["estados"] = len(estados)
     return informe
 
 
-def la_tarde(estados, calendario, fotos, equipo, paginas="de_la_ronda"):
+def la_tarde(estados, calendario, fotos, equipo, paginas="de_la_ronda", rondas=RONDAS):
     """
     LA FOTO DE LA TARDE DEL SAQUE (solo con `--estados`). El panel guarda
     la plantilla con lo que FF decia EN ESA VUELTA (`roster.players`:
@@ -831,7 +1026,7 @@ def la_tarde(estados, calendario, fotos, equipo, paginas="de_la_ronda"):
     from src.analysis.calidad_medida import calidad_para_la_vara
 
     salida = []
-    for ronda in RONDAS:
+    for ronda in rondas:
         saque = calendario["primer_saque"].get(ronda)
         if saque is None:
             continue
@@ -907,13 +1102,71 @@ def _f(x, d=3):
     return "—" if x is None else f"{x:.{d}f}"
 
 
-def imprimir(informe):
-    print("LA PRUEBA DEL ONCE (hito 5 d) — puntos reales, J10-J15")
-    print(f"fotos de puntos: {informe['fotos_de_puntos']}  estados leidos: {informe['estados']}")
-    print(
-        f"(a) con el parche del 05/12: el 0,05 solo al 0 % de una pagina de la ronda. "
-        f"Paginas: {informe.get('paginas', 'de_la_ronda')} (las fotos no guardan la jornada de cada pagina)"
+ESCRITO = {
+    "los_dos": "el mismo que los dos reconstruidos (el cero no lo cambia)",
+    "con": "el reconstruido CON el cero",
+    "sin": "el reconstruido SIN el cero",
+    "ninguno": "otro (ninguno de los dos reconstruidos: la foto es de la mañana)",
+}
+
+
+def _imprimir_el_cero(c):
+    """Lo que cambio EL CERO DE FF en el once de una ronda (`de_la_foto`)."""
+    paginas = (
+        "la jornada de cada pagina, de la foto"
+        if c["paginas"] == "foto"
+        else "ESTIMADA por el calendario: la foto es de antes de LA FOTO CON LA JORNADA"
     )
+    print(f"  EL CERO DE FF ({paginas})")
+    for j in c["al_cero"]:
+        pagina = j["pagina"]
+        if pagina is not None:
+            de = (
+                f"pagina J{pagina.get('jornada')} {pagina.get('alineacion') or '-'}"
+                + (" (de otra jornada)" if pagina.get("de_otra_jornada") else "")
+            )
+        elif c["paginas"] == "foto":
+            de = "la foto no trae su pagina"
+        else:
+            de = {True: "estimada de la ronda", False: "estimada de otra jornada",
+                  None: "sin estimar"}[j["cuenta_el_cero"]]
+        cuenta = {True: "le toca el 0,05", False: "tabla de su escalon", None: "no se sabe: tabla"}[j["cuenta_el_cero"]]
+        print(
+            f"    al 0 %: {str(j['nombre'])[:18]:18s} {de}: {cuenta}"
+            f"  (en el once sin/con: {'si' if j['en_el_once_sin'] else 'no'}/{'si' if j['en_el_once_con'] else 'no'})"
+        )
+    if not c["al_cero"]:
+        print("    nadie de la plantilla al 0 % en la foto")
+    if c["cambia"]:
+        dif = "sin dato (" + ", ".join(str(x) for x in c["sin_dato"]) + ")" if c["diferencia"] is None else f"{c['diferencia']:+d} pts"
+        print(
+            f"    cambia el once: {c['dibujo_sin']} -> {c['dibujo_con']}; entran {', '.join(str(x) for x in c['entran']) or '-'}, "
+            f"salen {', '.join(str(x) for x in c['salen']) or '-'}: {dif}"
+        )
+    else:
+        print("    no cambia el once: 0 pts")
+    if c["el_once_escrito"]:
+        print(f"    el once que apunto el libro: {ESCRITO[c['el_once_escrito']]}")
+
+
+def imprimir(informe):
+    rondas = informe.get("rondas_pedidas")
+    print(
+        "LA PRUEBA DEL ONCE (hito 5 d) — puntos reales, "
+        + (f"J{min(rondas)}-J{max(rondas)}" if rondas else "J10-J15")
+    )
+    print(f"fotos de puntos: {informe['fotos_de_puntos']}  estados leidos: {informe['estados']}")
+    if informe.get("paginas") == "de_la_foto":
+        print(
+            "(a) con el parche del 05/12: el 0,05 solo al 0 % de una pagina de la ronda. "
+            "Paginas: de_la_foto (la jornada de cada pagina que guarda la foto con "
+            "BORDALAS_LA_FOTO_CON_LA_JORNADA; si la foto es de antes, estimada por el calendario)"
+        )
+    else:
+        print(
+            f"(a) con el parche del 05/12: el 0,05 solo al 0 % de una pagina de la ronda. "
+            f"Paginas: {informe.get('paginas', 'de_la_ronda')} (las fotos no guardan la jornada de cada pagina)"
+        )
     print()
     for ronda, motivo in sorted(informe["no_reconstruibles"].items()):
         print(f"J{ronda}: NO se puede reconstruir: {motivo}")
@@ -950,6 +1203,8 @@ def imprimir(informe):
             print(f"  {'el once que apunto el libro':44s} {r['dibujo']}  {r['puntos']:>3} pts  huecos a 0: {r['huecos_a_0']}  (sin dato: {r['sin_dato']})")
         if fila.get("a_toro_pasado"):
             print(f"  {'a toro pasado (lo maximo)':44s} {fila['a_toro_pasado'][1]}  {fila['a_toro_pasado'][0]:>3} pts")
+        if fila.get("el_cero"):
+            _imprimir_el_cero(fila["el_cero"])
     print()
     print("TOTAL de las rondas reconstruidas")
     for variante in VARIANTES:
@@ -988,6 +1243,38 @@ def imprimir(informe):
     c = informe["al_cero_de_ff"]
     if c["n"]:
         print(f"  comprobacion: FF 0 % en la foto de la mañana, jugaron {c['jugaron']} de {c['n']} ({100 * c['jugaron'] / c['n']:.1f} %)")
+    e = informe.get("el_cero")
+    if e:
+        print()
+        print("EL CERO DE FF EN PUNTOS (lo que cambia en el once; con menos sin)")
+        print(
+            f"  rondas {e['rondas']}: con la jornada de la foto {', '.join(f'J{r}' for r in e['con_la_foto']) or 'ninguna'}; "
+            f"estimadas por el calendario {', '.join(f'J{r}' for r in e['estimadas']) or 'ninguna'}"
+        )
+        print(
+            f"  onces cambiados: {', '.join(f'J{r}' for r in e['onces_cambiados']) or 'ninguno'}"
+            + (f"; sin dato en {', '.join(f'J{r}' for r in e['sin_dato'])}" if e["sin_dato"] else "")
+        )
+        print(
+            "  por ronda: " + ("  ".join(f"J{r} {d:+d}" for r, d in sorted(e["por_ronda"].items())) or "-")
+        )
+        print(
+            f"  TOTAL: {e['diferencia']:+d} pts  (~{e['euros']:+,d} € a {EUROS_POR_PUNTO:,d} € por punto)".replace(",", ".")
+        )
+        if e["el_once_escrito"]:
+            print(
+                "  el once que apunto el libro: "
+                + "; ".join(f"{v} {ESCRITO[k]}" for k, v in sorted(e["el_once_escrito"].items()))
+            )
+        print(
+            "  OJO: la foto es la de la MAÑANA del primer saque; el once se escribe en la ultima vuelta antes "
+            "del saque, con FF de esa hora. Un 0 % que solo sale por la tarde (las confirmadas) no esta aqui."
+        )
+        if not e["con_la_foto"]:
+            print(
+                "  OJO: ninguna ronda tiene la jornada en la foto: todo es estimado. La medida de verdad "
+                "empieza con la primera foto escrita con BORDALAS_LA_FOTO_CON_LA_JORNADA."
+            )
     for fila in informe.get("tarde") or []:
         print()
         print(f"LA TARDE: J{fila['ronda']}, foto de las {fila['foto']}")
@@ -1012,7 +1299,14 @@ def main(argv=None) -> int:
     parser.add_argument("--json", default=None, help="donde dejar el informe en JSON")
     parser.add_argument(
         "--paginas", choices=PAGINAS, default="de_la_ronda",
-        help="de que jornada eran las paginas de FF de las fotos (no se guarda): ver PAGINAS",
+        help=(
+            "de que jornada eran las paginas de FF de las fotos: ver PAGINAS; de_la_foto la lee "
+            "de la foto (BORDALAS_LA_FOTO_CON_LA_JORNADA) y mide EL CERO DE FF en puntos"
+        ),
+    )
+    parser.add_argument(
+        "--rondas", nargs="*", type=int, default=None,
+        help="las rondas que se reconstruyen (por defecto, J10-J15)",
     )
     args = parser.parse_args(argv)
     repo = Path(args.repo)
@@ -1020,7 +1314,10 @@ def main(argv=None) -> int:
     if not calendario.exists():
         print(f"Falta el calendario ({calendario}): no esta en git, hay que darselo con --calendario.")
         return 2
-    informe = la_prueba(repo, calendario, args.estados, args.paginas)
+    if args.rondas:
+        informe = la_prueba(repo, calendario, args.estados, args.paginas, rondas=tuple(args.rondas))
+    else:
+        informe = la_prueba(repo, calendario, args.estados, args.paginas)
     imprimir(informe)
     if args.json:
         Path(args.json).write_text(json.dumps(informe, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
