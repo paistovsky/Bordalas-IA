@@ -209,10 +209,16 @@ Versiones:
     cuenta lo que pagan las ventas de vender_si_ficha antes de la ronda (no
     vende a Boyé para pagar a Pepelu) y la ronda ve la puja de la orden de
     la misma vuelta. Sustituye el apaño de «proteger» del 09/12.
-  Publicar: mar 15/12 junto con la V2 si la revisión de los arreglos
-  (lanzada el mié 09/12 15:40; no se revisaron tras arreglar) sale limpia y
-  el ensayo está en verde; si no, mar 22/12.
-  Queda para el sáb 12/12: H13 (J23 parte 2) y el libro de pujas, que
+  Ensayo en verde (mié 09/12 15:22, run 48322897008, con los 5 de la V3
+  encendidos): ninguna escritura; en la veda las alarmas dan el once como
+  información; la lectura de JP de la misma vuelta se lee.
+  Revisión de los arreglos (mié 09/12, 4 revisores y 7 escépticos): 0
+  bloqueantes; 7 fallos medios confirmados, todos en código apagado
+  (libro «desde» de JP, prueba de la mejora, «TOTAL +0» sin medir en la
+  prueba del once, holgura de la caja que ve la orden).
+  Publicar: mar 15/12 junto con la V2 (todo apagado).
+  Queda para el sáb 12/12: esos 7 fallos medios (antes de encender
+  cualquiera de los cuatro), H13 (J23 parte 2) y el libro de pujas, que
   apunta las canceladas como perdidas (el panel infla las derrotas).
 - Medida del 09/12 (V1, puntos reales): J15 Pepe 48 (el mejor once posible
   daba 47: la alineación no perdió puntos). Lo que falta es plantilla (70,5
@@ -240,7 +246,7 @@ Cola de encendidos (uno por ráfaga, en este orden; se tacha al hacerlo):
    encender: mirar cómo marca FF la jornada en una página de Copa (no se ha
    comprobado; si pone un número de LaLiga, no se enciende).
 4. mar 15/12 BORDALAS_SIN_CARRIL y BORDALAS_LA_ROTACION fuera.
-5. mié 16/12 BORDALAS_LA_FOTO_CON_LA_JORNADA (V3; si la V3 entra el 15/12):
+5. mié 16/12 BORDALAS_LA_FOTO_CON_LA_JORNADA (V3, con el arreglo del sáb):
    así la foto del sáb 19/12 (J17) ya trae las páginas. A la mañana
    siguiente: páginas de los 20 equipos y de toda la plantilla, y ff igual.
 6. mar 22/12 (parón) BORDALAS_LA_CAJA_DE_LA_VUELTA +
