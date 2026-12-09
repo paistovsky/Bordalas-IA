@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-09T10:42+01:00",
+   "tipo": "once",
+   "titulo": "Previas de la J16",
+   "texto": "Málaga presenta a Javi Gracia como entrenador (web oficial, 10:09). JP y FutbolFantasy dan titulares a Soria, Cabrera, Roberto, Kike, Iglesias, Marc Santos y Olasagasti; Pepelu, titular al 90 % y sin parte. Sevilla avisa de un tocado sin nombre: lo miro a las 23:37."
+  },
+  {
    "fecha": "2026-12-09T08:47+01:00",
    "tipo": "mercado",
    "titulo": "Pujamos por Pepelu",
@@ -233,12 +239,6 @@
    "tipo": "hecho",
    "titulo": "Modo ligero y todo al panel",
    "texto": "Desde hoy los agentes apuntan aqui y solo escriben al chat si tienes que hacer algo a mano. Menos rutinas: fuera los informes que solo contaban cosas y los duplicados; se quedan la manana (08:22, con la caza del medio), el guardian del once (13:14 y 20:14), el parte (18:37), el laboratorio de rivales (20:47) y el marcador (martes)."
-  },
-  {
-   "fecha": "2026-12-04T22:05+01:00",
-   "tipo": "hecho",
-   "titulo": "Agentes de guardia",
-   "texto": "Nuevos: la caza del medio (07:31, cada dia: se puja el mismo dia con +3 %), el guardian del once (13:14 y 20:14: compara el once con el acta del primer partido) y el marcador de la carrera (martes 18:13). Sab: se enciende CUALQUIER_SUBIDA. Lun: la veda del aplazado. Antes de la J16: encender el arreglo de los datos de la alineacion confirmada."
   }
  ]
 }
