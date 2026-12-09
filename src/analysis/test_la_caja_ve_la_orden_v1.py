@@ -22,10 +22,18 @@ QUE SE COMPRUEBA
        apagada o caducada y el modo seguro. Con `la_pagan_sus_ventas`, el
        mayor de los dos creditos, no la suma; varios fichajes, cada venta
        una vez y nunca mas que la puja.
+    3b. Revision del 09/12: la venta que la orden YA PUDO hacer en esta
+       vuelta (su `desde` paso antes de que corriera en v10) y no hizo
+       (fallida, frenada, reventada o sin intentarlo) no cuenta, y el
+       cierre vende como siempre; si la mando sin saber si entro, si. Un
+       jugador en `proteger` (el escritor no acepta ofertas por el) no
+       cuenta, ni la venta que se cobraria con la orden ya caducada.
     4. LA RONDA: con la foto de antes de la orden pujaba por otro con la
        caja ya comprometida por la puja de la orden (cartera puesta).
        Puesto, ve esa puja (y deja de ver la que la orden retiro): el
-       colchon se agota y no puja. Su `decidir` y su `correr`.
+       colchon se agota y no puja. Su `decidir` y su `correr` (la cartera
+       dice las pujas que conto). Una PUJAR que revento al mandarse (un
+       timeout) cuenta: Biwenger pudo tomarla.
     5. La vuelta de v10 le pasa a la ronda las `hechas` de la orden solo
        con el interruptor: quitado, la llamada de siempre.
     6. Con basura no lanza.
@@ -424,7 +432,7 @@ def test_lo_que_aun_no_se_ha_cobrado_no_vale_para_adoptar():
 # ------------------------------------------------------------------
 
 def _credito(orden=ORDEN, pujas=None, plantilla=None, ofertas=None, estados=None,
-             ahora=AHORA, horas=None):
+             ahora=AHORA, horas=None, **k):
     pujas = {PEPELU: {"offer_id": 9, "amount": PUJA}} if pujas is None else pujas
     plantilla = {p["id"] for p in PLANTILLA} if plantilla is None else plantilla
     ofertas = ({p: {"offer_id": 1, "amount": a} for p, a in OFERTAS.items()}
@@ -432,7 +440,7 @@ def _credito(orden=ORDEN, pujas=None, plantilla=None, ofertas=None, estados=None
     estados = ({**{p["id"]: p["status"] for p in PLANTILLA}, PEPELU: "warned"}
                if estados is None else estados)
     horas = (INICIO - ahora).total_seconds() / 3600 if horas is None else horas
-    return M.el_credito(orden, pujas, plantilla, ofertas, estados, ahora, horas)
+    return M.el_credito(orden, pujas, plantilla, ofertas, estados, ahora, horas, **k)
 
 
 def _con(jugadores, general=None, fichar=None):
@@ -541,6 +549,118 @@ def test_varios_fichajes_cada_venta_una_vez_y_nunca_mas_que_la_puja():
 
 
 # ------------------------------------------------------------------
+# 3b. LO QUE LA ORDEN YA PUDO COBRAR, PROTEGER Y LA CADUCIDAD
+# ------------------------------------------------------------------
+
+# Remiro con su `desde` ya pasado (mie 20:00 de Madrid): la orden pudo
+# cobrarlo en esta vuelta, en v10, antes que el cierre.
+REMIRO_YA = {**ORDEN["vender_si_ficha"]["jugadores"][0], "desde": "2026-12-09T20:00:00+01:00"}
+PASADO = _con([REMIRO_YA, ORDEN["vender_si_ficha"]["jugadores"][1]])
+
+
+def _aceptar_remiro(**como):
+    return {"accion": "ACEPTAR_OFERTA_DEL_COMPUTER", "player_id": REMIRO, "nombre": "Remiro",
+            "offer_id": 1000 + REMIRO, "importe": 2_640_000, "suelo": 2_350_000, **como}
+
+
+def _motivos(c, pid):
+    return [v["motivo"] for v in c["fuera"] if v["player_id"] == pid]
+
+
+def test_la_venta_que_la_orden_ya_pudo_hacer_no_cuenta():
+    hora = AHORA - timedelta(minutes=5)          # el estado de v10 de esta vuelta
+    # Sin saber que hizo la orden: no cuenta (solo Dani, por su relevo).
+    for vuelta in (None, {}, {"hechas": [], "hora": hora}):
+        c = _credito(PASADO, de_esta_vuelta=vuelta)
+        assert c["credito"] == {PEPELU: 1_438_900}, (vuelta, c)
+        assert any("ya pudo cobrarlo" in m for m in _motivos(c, REMIRO)), c["fuera"]
+    # Fallida, frenada por el escritor o reventada: tampoco. Cada hora igual:
+    # el cierre ya no espera a la ultima vuelta para cubrirla.
+    for como in ({"enviada": True, "exito": False, "http_status": 500},
+                 {"enviada": False, "exito": False, "blocked": "PROTEGIDO"},
+                 {"enviada": False, "error": "ReadTimeout: Timeout"}):
+        c = _credito(PASADO, de_esta_vuelta={"hechas": [_aceptar_remiro(**como)], "hora": hora})
+        assert c["credito"] == {PEPELU: 1_438_900}, (como, c)
+    # Mandada sin saber si entro: quiza ya esta cobrada; cuenta.
+    c = _credito(PASADO, de_esta_vuelta={
+        "hechas": [_aceptar_remiro(enviada=True, exito=None)], "hora": hora})
+    assert c["credito"] == {PEPELU: 4_078_900}, c
+    # Sin `desde`, igual que pasado.
+    sin_desde = _con([{k: v for k, v in REMIRO_YA.items() if k != "desde"},
+                      ORDEN["vender_si_ficha"]["jugadores"][1]])
+    assert _credito(sin_desde, de_esta_vuelta={"hechas": [], "hora": hora})["credito"] == {
+        PEPELU: 1_438_900}
+    # Un `desde` que llega DESPUES de que corriera la orden (entre v10 y el
+    # cierre): la orden no lo vio; lo cobra la vuelta siguiente y cuenta.
+    justo = _con([{**REMIRO_YA, "desde": (AHORA - timedelta(minutes=2)).isoformat()},
+                  ORDEN["vender_si_ficha"]["jugadores"][1]])
+    c = _credito(justo, de_esta_vuelta={"hechas": [], "hora": hora})
+    assert c["credito"] == {PEPELU: 4_078_900}, c
+    remiro = next(v for v in c["ventas"] if v["player_id"] == REMIRO)
+    assert remiro["cobra"] == (AHORA + M.VUELTA).isoformat(), remiro
+    # Sin la hora de v10, la del cierre: ese `desde` ya paso y no cuenta.
+    assert _credito(justo, de_esta_vuelta={"hechas": []})["credito"] == {PEPELU: 1_438_900}
+    # La orden de Pepelu (el `desde` de Remiro aun no ha llegado): como antes.
+    assert _credito(de_esta_vuelta=None)["credito"] == {PEPELU: 4_078_900}
+    # Lo que lee el cierre del estado de v10 de esta vuelta.
+    v10 = {"timestamp": "2026-12-09T22:02:00Z",
+           "orden_del_gestor": {"hechas": [_aceptar_remiro(enviada=True, exito=False)]}}
+    vuelta = M.la_vuelta_de_la_orden(v10)
+    assert vuelta["hora"] == AHORA - timedelta(minutes=5), vuelta
+    assert vuelta["hechas"] == v10["orden_del_gestor"]["hechas"], vuelta
+    assert M.la_vuelta_de_la_orden({}) == {"hechas": [], "hora": None}
+
+
+def test_el_cierre_cubre_la_venta_que_la_orden_no_hizo():
+    # De punta a punta: la orden (en v10, 5 min antes) intento cobrar a
+    # Remiro y fallo. Puesto, el cierre ya no cuenta a Remiro y vende para
+    # cubrir lo que falta en ESTA vuelta, no en la ultima antes de la ronda.
+    v10 = {"timestamp": (AHORA - timedelta(minutes=5)).isoformat(), "orden_del_gestor": {
+        "hechas": [_aceptar_remiro(enviada=True, exito=False, http_status=500)]}}
+    with _Entorno(**{ENV_CIERRE: "1", ENV_ORDEN: "1", ENV: "1"}), \
+            tempfile.TemporaryDirectory() as d:
+        r = _el_cierre(d, orden=PASADO, v10=copy.deepcopy(v10))
+        bloque = r["la_caja_ve_la_orden"]
+        assert bloque["credito"] == {PEPELU: 1_438_900}, bloque
+        assert any("ya pudo cobrarlo" in m for m in _motivos(bloque, REMIRO)), bloque
+        assert r["decision"]["caja"] == SALDO - PUJA + 1_438_900, r["decision"]
+        assert _aceptadas(r) == [BOYE], r["acciones"]
+        # Si la mando sin saber si entro, cuenta (como con su `desde` por llegar).
+        v10["orden_del_gestor"]["hechas"] = [_aceptar_remiro(enviada=True, exito=None)]
+        r = _el_cierre(d, orden=PASADO, v10=copy.deepcopy(v10))
+        assert r["la_caja_ve_la_orden"]["credito"] == {PEPELU: 4_078_900}, r
+        assert r["decision"]["caja"] == 1_407_449 and _aceptadas(r) == [], r["decision"]
+
+
+def test_proteger_y_la_orden_caducada_al_cobrar():
+    # Remiro en `proteger` (como el parche del 09/12): con LA ORDEN EN EL
+    # ESCRITOR no se acepta ninguna oferta por el. No cuenta.
+    protegida = {**ORDEN, "proteger": ORDEN["proteger"] + [{"player_id": REMIRO,
+                                                             "nombre": "Remiro"}]}
+    c = _credito(protegida)
+    assert c["credito"] == {PEPELU: 1_438_900}, c
+    assert any("proteger" in m for m in _motivos(c, REMIRO)), c["fuera"]
+    # La orden caduca el jue a las 05:00: Dani (se cobraria a las 07:15) no
+    # cuenta; Remiro (la vuelta de la 01:00) si.
+    c = _credito({**ORDEN, "caduca": "2026-12-10T05:00:00+01:00"})
+    assert c["credito"] == {PEPELU: 2_640_000}, c
+    assert any("caduca" in m for m in _motivos(c, DANI)), c["fuera"]
+    # Caduca a las 23:30 del miercoles: ni Remiro.
+    assert _credito({**ORDEN, "caduca": "2026-12-09T23:30:00+01:00"})["credito"] == {}
+    # `para_el_cierre` le pasa a `el_credito` lo de esta vuelta.
+    hora = AHORA - timedelta(minutes=5)
+    with _Entorno(**{ENV: "1", ENV_ORDEN: "1"}):
+        args = (PASADO, {PEPELU: {"offer_id": 9, "amount": PUJA}}, {p["id"] for p in PLANTILLA},
+                {p: {"amount": a} for p, a in OFERTAS.items()},
+                {**{p["id"]: p["status"] for p in PLANTILLA}, PEPELU: "warned"},
+                AHORA, (INICIO - AHORA).total_seconds() / 3600)
+        assert M.para_el_cierre(*args)["credito"] == {PEPELU: 1_438_900}
+        assert M.para_el_cierre(*args, de_esta_vuelta={
+            "hechas": [_aceptar_remiro(enviada=True, exito=None)], "hora": hora,
+        })["credito"] == {PEPELU: 4_078_900}
+
+
+# ------------------------------------------------------------------
 # 4. LA RONDA
 # ------------------------------------------------------------------
 
@@ -565,15 +685,20 @@ def test_las_pujas_de_la_vuelta():
                      PEPELU: {"offer_id": None, "amount": PUJA}}, pujas
     assert visto == {"pujas": {PEPELU: PUJA}, "canceladas": [32000]}, visto
     assert 32000 in foto, "no toca las de la foto"
-    # Fallida no cuenta; enviada sin saber si entro, si; una cancelacion
-    # sin exito deja la puja.
+    # Fallida no cuenta; enviada sin saber si entro, si; la que revento al
+    # mandarse (un timeout despues de que Biwenger la tomara), tambien, como
+    # la cuenta la hucha; en ensayo (ni enviada ni error), no. Una
+    # cancelacion sin exito deja la puja.
     pujas, _ = M.las_pujas_de_la_vuelta(foto, [
         {"accion": "PUJAR", "player_id": 2, "importe": 10, "exito": False, "enviada": True},
         {"accion": "PUJAR", "player_id": 3, "importe": 20, "exito": None, "enviada": True},
         {"accion": "PUJAR", "player_id": 4, "importe": 30, "exito": None, "enviada": False},
+        {"accion": "PUJAR", "player_id": 6, "importe": 40, "enviada": False,
+         "error": "ReadTimeout: Timeout"},
         {"accion": "CANCELAR_PUJA", "player_id": 1, "exito": None},
         {"accion": "NADA", "player_id": 5}])
-    assert set(pujas) == {32000, 1, 3} and pujas[3]["amount"] == 20, pujas
+    assert set(pujas) == {32000, 1, 3, 6} and pujas[3]["amount"] == 20, pujas
+    assert pujas[6] == {"offer_id": None, "amount": 40}, pujas
     # Una subida sustituye a la de la foto.
     pujas, _ = M.las_pujas_de_la_vuelta({PEPELU: {"offer_id": 9, "amount": 4_359_900}},
                                        HECHAS_DE_LA_ORDEN[:1])
@@ -633,6 +758,7 @@ def test_la_ronda_de_punta_a_punta():
         r = _correr_la_ronda(d, **hechas)
         assert [(a["accion"], a["player_id"]) for a in r["acciones"]] == [("PUJAR", OTRO)], r
         assert "la_caja_ve_la_orden" not in r
+        assert r["cartera"]["pujas_vivas"] == 0, r["cartera"]
         assert [k.get("player_id") for k in _Escritor.llamadas] == [OTRO]
         sin = _correr_la_ronda(d)
         assert sin["acciones"] == r["acciones"] and "la_caja_ve_la_orden" not in sin
@@ -643,6 +769,8 @@ def test_la_ronda_de_punta_a_punta():
         assert r["acciones"] == [] and r["motivo"] == "NADA_QUE_HACER", r
         assert r["la_caja_ve_la_orden"] == {"activa": True, "pujas": {str(PEPELU): PUJA},
                                             "canceladas": [32000]}, r
+        # La cartera dice las pujas con las que conto (la de la orden).
+        assert r["cartera"]["pujas_vivas"] == 1, r["cartera"]
         assert _Escritor.llamadas == []
         # Sin hechas (otra llamada, la de siempre): la foto.
         r = _correr_la_ronda(d)
@@ -737,6 +865,9 @@ def _con_basura():
         assert M.para_la_ronda(basura) == {}
         assert M.las_pujas_de_la_vuelta(basura, basura)[1] == {"pujas": {}, "canceladas": []}
         assert M.descontar({}, basura, basura) == {}
+        assert M.la_vuelta_de_la_orden(basura) == {"hechas": [], "hora": None}
+        assert M.el_credito(ORDEN, {PEPELU: {"amount": PUJA}}, {p["id"] for p in PLANTILLA},
+                            {}, {}, AHORA, 40, de_esta_vuelta=basura)["credito"] == {}
         assert isinstance(M.el_parte(basura), list)
         assert M.cuando_se_cobra(ahora=basura, reset=basura, inicio=basura) is None
     assert _credito(ahora="x", horas=40)["credito"] == {}
@@ -758,6 +889,9 @@ TESTS = [
     test_lo_que_no_cuenta,
     test_el_reloj_de_las_ventas,
     test_varios_fichajes_cada_venta_una_vez_y_nunca_mas_que_la_puja,
+    test_la_venta_que_la_orden_ya_pudo_hacer_no_cuenta,
+    test_el_cierre_cubre_la_venta_que_la_orden_no_hizo,
+    test_proteger_y_la_orden_caducada_al_cobrar,
     test_las_pujas_de_la_vuelta,
     test_la_ronda_ve_la_puja_de_la_orden,
     test_la_ronda_de_punta_a_punta,

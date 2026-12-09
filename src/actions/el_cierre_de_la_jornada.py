@@ -160,7 +160,9 @@ LA CAJA VE LA ORDEN (09/12/2026, V3, `BORDALAS_LA_CAJA_VE_LA_ORDEN`)
     si llega al suelo y se cobra a tiempo. Sin esto, con un `si_esta`
     por jugador (Pepelu, 09/12) el credito era 0 y el cierre vendia a dos
     `conservar` de fuera de su once (Boye y Ramon) para pagar una puja
-    que ya pagaban Remiro y Dani Lorenzo. El plan lo dice
+    que ya pagaban Remiro y Dani Lorenzo. Una venta que la orden ya pudo
+    hacer en esta vuelta (corre antes, en v10) y no hizo no cuenta: el
+    cierre la cubre como siempre. El plan lo dice
     (`la_caja_ve_la_orden`: credito, ventas y las que no cuentan).
     Apagado, el cierre de siempre byte a byte.
 
@@ -1396,14 +1398,17 @@ def correr(status=None, snapshot=None, v10=None, libros=None, calendario=None,
         # orden hara antes de la ronda (por su relevo, o porque su relevo ya
         # es nuestro) sale de la puja viva de su `fichar`, tambien con un
         # `si_esta` por jugador. Se calcula con las pujas enteras, antes de
-        # LA PAGAN SUS VENTAS; abajo se resta sin contar dos veces. Quitado,
-        # None y nada cambia.
+        # LA PAGAN SUS VENTAS; abajo se resta sin contar dos veces. Lo que
+        # la orden ya pudo cobrar en esta vuelta (en v10, antes que el
+        # cierre) y no cobro no cuenta: se mira en sus `hechas` del estado
+        # de v10 de esta vuelta. Quitado, None y nada cambia.
         try:
             from src.actions import la_caja_ve_la_orden as _caja_ve
 
             ve_la_orden = _caja_ve.para_el_cierre(
                 orden, pujas, plantilla, foto.get("ofertas_del_computer"),
                 leer_los_estados(snapshot), ahora, ventana.get("horas"),
+                de_esta_vuelta=_caja_ve.la_vuelta_de_la_orden(de_la_vuelta),
             ) if _caja_ve.activa() else None
         except Exception:                           # noqa: BLE001
             _caja_ve, ve_la_orden = None, None

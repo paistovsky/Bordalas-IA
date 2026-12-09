@@ -50,24 +50,42 @@ LA REGLA
            antes de que caduque su oferta (07:00).
        Y solo si la orden las venderia de verdad: el jugador sigue en la
        plantilla (lo cobrado en esta vuelta ya esta en la caja), no es
-       intocable, no es el ultimo recurso (`si_saldo_negativo`), todos
-       sus relevos estan sanos ('ok' o 'warned' en el catalogo de la
-       foto: EL PARTE DEL RELEVO de la orden) y, sin `si_esta` general,
+       intocable, no esta en `proteger` ni en `fichar` (con LA ORDEN EN
+       EL ESCRITOR el escritor no acepta ninguna oferta por el, tampoco
+       la del Computer; se mira aunque ese interruptor este quitado:
+       mejor de menos), no es el ultimo recurso (`si_saldo_negativo`),
+       todos sus relevos estan sanos ('ok' o 'warned' en el catalogo de
+       la foto: EL PARTE DEL RELEVO de la orden), sin `si_esta` general
        todos los de la lista tienen el suyo (si no, la orden no vende a
-       ninguno). Las de su relevo van a su fichaje; las que ya se venden,
-       a los fichajes vivos en el orden de la lista. El credito de cada
-       fichaje nunca pasa de su puja, y una venta cuenta una sola vez.
+       ninguno) y la orden sigue viva cuando se cobra (`caduca` despues
+       de esa vuelta). Las de su relevo van a su fichaje; las que ya se
+       venden, a los fichajes vivos en el orden de la lista. El credito
+       de cada fichaje nunca pasa de su puja, y una venta cuenta una sola
+       vez.
+       LA VENTA QUE LA ORDEN YA PUDO HACER (revision del 09/12). El
+       cierre corre en la misma vuelta DESPUES de la orden (en v10). Si
+       el `desde` de una de las que ya se venden (o ninguno) ya habia
+       pasado cuando corrio la orden (la hora del estado de v10 de esta
+       vuelta; sin el, la del cierre) y sigue en la plantilla, la orden
+       pudo cobrarla y no la cobro: frenada, fallida o sin intentarlo.
+       Esa no cuenta (ni con la oferta de hoy ni con la renovada), salvo
+       que la orden la mandara en esta vuelta sin saber si entro
+       (`enviada` y `exito` None: quiza ya esta cobrada). Si no, una
+       venta que falla cada hora daba credito cada hora y dejaba al
+       cierre solo la ultima vuelta antes de la ronda. Sin credito, el
+       cierre vende como siempre.
        El cierre resta ese credito de la puja (si ya tenia el de
        `la_pagan_sus_ventas`, se queda el mayor). Una puja que pagan las
        ventas de la orden ya no hace vender a nadie, y menos a un
        `conservar`; lo que no cubren sigue contando entero.
     2. LA RONDA (`para_la_ronda`, `las_pujas_de_la_vuelta`). v10 le pasa
-       las `hechas` de la orden de esta vuelta. Cada PUJAR con exito (o
-       enviada sin saber si entro) cuenta como puja viva por su importe y
-       sustituye la que hubiera por ese jugador; cada CANCELAR_PUJA con
-       exito la quita. Con eso hacen sus cuentas el colchon de la
-       cartera, la caja libre de `solo_con_caja`, el hueco y el freno de
-       PUJA_VIVA.
+       las `hechas` de la orden de esta vuelta. Cada PUJAR que Biwenger
+       pudo tomar (con exito, enviada sin saber si entro o que revento al
+       mandarse: `la_hucha._quiza_entro`, mejor de mas) cuenta como puja
+       viva por su importe y sustituye la que hubiera por ese jugador;
+       cada CANCELAR_PUJA con exito la quita. Con eso hacen sus cuentas
+       el colchon de la cartera, la caja libre de `solo_con_caja`, el
+       hueco y el freno de PUJA_VIVA (y la cartera dice cuantas conto).
 
 QUE NO HACE
 
@@ -75,7 +93,14 @@ QUE NO HACE
     puja: solo cambia lo que el cierre y la ronda ven al contar la caja.
     No cuenta como entrada una venta que no paga a ningun fichaje con puja
     viva (sin puja viva, al empezar la ronda solo vale lo cobrado), ni la
-    del ultimo recurso, ni una oferta por debajo del suelo. En MODO
+    del ultimo recurso, ni una oferta por debajo del suelo. Una puja
+    subida a mano por encima de lo escrito (`puja`) no recibe credito,
+    ni siquiera hasta lo escrito: todo o nada, a proposito (los suelos
+    se calcularon para lo escrito). Tampoco cuenta la venta que llega
+    DESPUES de que se resuelva la puja (sin puja viva no hay credito):
+    si el jueves a las 07:15 Pepelu ya es nuestro y la oferta renovada
+    de Dani aun no esta en la foto, el cierre puede vender a otro como
+    siempre (pendiente). En MODO
     SEGURO (`BORDALAS_MODO_SEGURO`) el cierre no recibe credito: el
     escritor frena las ventas de la orden y las vende el propio cierre. A
     la ronda no le pasa lo que pujan los chollos ni lo que retira la
@@ -98,16 +123,19 @@ ENV = "BORDALAS_LA_CAJA_VE_LA_ORDEN"
 
 # Las ventas de hoy: su `desde` (o ahora) tiene que caer 3 h o mas antes
 # del reset de las 07:00. La zona de silencio empieza a las 04:45, y las
-# vueltas son a los :07 de cada hora: con 3 h queda al menos una vuelta
-# que puede escribir antes de que caduque la oferta.
+# vueltas son a los :07 de cada hora (salvo la de despues del reset, a
+# las 07:15): con 3 h queda al menos una vuelta que puede escribir antes
+# de que caduque la oferta.
 HORAS_ANTES_DEL_RESET = 3
 
 # Una vuelta por hora: lo que pasa su `desde` se cobra, como tarde, en la
 # vuelta siguiente.
 VUELTA = timedelta(hours=1)
 
-# La vuelta de despues del reset (las 07:15) es la primera que cobra la
-# oferta que el Computer renueva en el reset.
+# La vuelta de despues del reset (las 07:15, no a los :07 como las demas:
+# la zona de silencio de 04:45-07:00 solo deja las de 04:45, 04:50 y
+# 07:15, ver `el_cierre_de_la_jornada`) es la primera que cobra la oferta
+# que el Computer renueva en el reset.
 VUELTA_DEL_RESET = timedelta(minutes=15)
 
 
@@ -220,7 +248,63 @@ def cuando_se_cobra(*, ahora, reset, inicio, desde=None, tras_el_reset=False):
         return None
 
 
-def el_credito(orden, pujas, plantilla, ofertas, estados, ahora, horas) -> dict:
+def _hora(x):
+    """Un datetime con zona (UTC si no la trae), de un datetime o de un
+    texto ISO (con `Z` tambien). None si no se puede. Nunca lanza."""
+    try:
+        if not isinstance(x, datetime):
+            x = datetime.fromisoformat(str(x).replace("Z", "+00:00"))
+        return x if x.tzinfo else x.replace(tzinfo=timezone.utc)
+    except (TypeError, ValueError):
+        return None
+
+
+def la_vuelta_de_la_orden(de_la_vuelta) -> dict:
+    """
+    Lo que el cierre sabe de la orden de ESTA vuelta, del estado de v10
+    que ya dio por bueno (`de_la_vuelta`; vacio si es de otra vuelta):
+    `{"hechas": [las hechas de la orden], "hora": la hora del estado de
+    v10 o None}`. La orden corre en v10 antes de esa hora. Nunca lanza.
+    """
+    try:
+        de_la_vuelta = _dict(de_la_vuelta)
+        sello = de_la_vuelta.get("timestamp")
+        return {"hechas": _lista(_dict(de_la_vuelta.get("orden_del_gestor")).get("hechas")),
+                "hora": _hora(sello) if sello else None}
+    except Exception:                               # noqa: BLE001
+        return {"hechas": [], "hora": None}
+
+
+def _ya_pudo(pid, desde, ahora, de_esta_vuelta):
+    """
+    El motivo para no contar una de las que ya se venden si la orden ya
+    pudo cobrarla en esta vuelta y no la cobro (ver LA REGLA, 1), o None
+    si cuenta. Pudo si su `desde` (o ninguno) no es posterior a cuando
+    corrio la orden (la hora de v10 de esta vuelta; sin ella, `ahora`).
+    Cuenta solo si la orden la mando sin saber si entro (`enviada` y
+    `exito` None). Fallida, frenada (`exito` False), reventada (sin
+    enviar) o sin intentarlo: no cuenta. Nunca lanza (con basura, no
+    cuenta).
+    """
+    try:
+        vuelta = _dict(de_esta_vuelta)
+        hora = _hora(vuelta.get("hora")) if vuelta.get("hora") else None
+        corrio = min(hora, ahora) if hora is not None else ahora
+        if desde is not None and desde > corrio:
+            return None
+        for h in _lista(vuelta.get("hechas")):
+            if (h.get("accion") == "ACEPTAR_OFERTA_DEL_COMPUTER"
+                    and _int(h.get("player_id")) == pid
+                    and h.get("enviada") is True and h.get("exito") is None):
+                return None
+        return ("la orden ya pudo cobrarlo en esta vuelta y no lo cobro (frenada, "
+                "fallida o sin intentarlo): no cuenta, el cierre vende como siempre")
+    except Exception:                               # noqa: BLE001
+        return "no se sabe si la orden ya pudo cobrarlo: no cuenta"
+
+
+def el_credito(orden, pujas, plantilla, ofertas, estados, ahora, horas, *,
+               de_esta_vuelta=None) -> dict:
     """
     Lo que pagan las ventas de la orden de cada `fichar` con puja viva
     (ver LA REGLA, 1). Pura: ni red, ni disco, ni reloj.
@@ -233,6 +317,9 @@ def el_credito(orden, pujas, plantilla, ofertas, estados, ahora, horas) -> dict:
         estados   {player_id: status} del catalogo de la foto
         ahora     la hora de la vuelta; `horas`, las que faltan para la
                   proxima ronda de cualquier clase (el plazo de la caja)
+        de_esta_vuelta  lo que hizo la orden en esta vuelta
+                  (`la_vuelta_de_la_orden`); None = no se sabe: la venta
+                  que la orden ya pudo hacer no cuenta
 
     Devuelve {"credito": {fichaje: euros}, "ventas": [{player_id, nombre,
     importe, suelo, como, para, cobra}], "fuera": [{player_id, nombre,
@@ -282,6 +369,11 @@ def el_credito(orden, pujas, plantilla, ofertas, estados, ahora, horas) -> dict:
             return salida
 
         intocables = _intocables(orden)
+        # Los que el escritor no deja vender (LA ORDEN EN EL ESCRITOR):
+        # `proteger` y `fichar`, venga de quien venga la oferta.
+        protegidos = _ids(x.get("player_id") for x in
+                          _lista(orden.get("proteger")) + _lista(orden.get("fichar")))
+        caduca = _cuando(orden.get("caduca"))
         de_su_relevo = {fid: 0 for fid in vivos}
         ya_se_venden, vistos = [], set()
         for j in jugadores:
@@ -300,6 +392,9 @@ def el_credito(orden, pujas, plantilla, ofertas, estados, ahora, horas) -> dict:
                 continue
             if nombre.lower() in intocables:
                 _fuera("es intocable")
+                continue
+            if pid in protegidos:
+                _fuera("esta en proteger o fichar: el escritor no acepta ofertas por el")
                 continue
             if j.get("si_saldo_negativo"):
                 _fuera("es el ultimo recurso (si_saldo_negativo)")
@@ -325,10 +420,18 @@ def el_credito(orden, pujas, plantilla, ofertas, estados, ahora, horas) -> dict:
                 if desde is None:
                     _fuera("su desde no se puede leer")
                     continue
+            if not faltan:
+                motivo = _ya_pudo(pid, desde, ahora, de_esta_vuelta)
+                if motivo:
+                    _fuera(motivo)
+                    continue
             cobra = cuando_se_cobra(ahora=ahora, reset=reset, inicio=inicio, desde=desde,
                                     tras_el_reset=bool(faltan))
             if cobra is None:
                 _fuera("no se cobraria antes de que empiece la ronda")
+                continue
+            if caduca is not None and cobra >= caduca:
+                _fuera("la orden caduca antes de la vuelta que lo cobraria")
                 continue
             fila = {"player_id": pid, "nombre": nombre or None, "importe": oferta,
                     "suelo": suelo, "cobra": cobra.astimezone(timezone.utc).isoformat()}
@@ -360,12 +463,14 @@ def el_credito(orden, pujas, plantilla, ofertas, estados, ahora, horas) -> dict:
         return {"credito": {}, "ventas": [], "fuera": []}
 
 
-def para_el_cierre(orden, pujas, plantilla, ofertas, estados, ahora, horas):
+def para_el_cierre(orden, pujas, plantilla, ofertas, estados, ahora, horas, *,
+                   de_esta_vuelta=None):
     """
     `el_credito` para `el_cierre_de_la_jornada.correr`, o None si no toca:
     el interruptor quitado (lo de siempre), la orden apagada, caducada o
     que no vale, o el modo seguro puesto (el escritor frena las ventas de
-    la orden y las vende el cierre). Nunca lanza.
+    la orden y las vende el cierre). `de_esta_vuelta`, lo que hizo la
+    orden en esta vuelta (`la_vuelta_de_la_orden`). Nunca lanza.
     """
     try:
         if not activa():
@@ -375,7 +480,8 @@ def para_el_cierre(orden, pujas, plantilla, ofertas, estados, ahora, horas):
 
         if not orden_activa() or validar(orden, ahora) is not None or modo_seguro():
             return None
-        return el_credito(orden, pujas, plantilla, ofertas, estados, ahora, horas)
+        return el_credito(orden, pujas, plantilla, ofertas, estados, ahora, horas,
+                          de_esta_vuelta=de_esta_vuelta)
     except Exception:                               # noqa: BLE001
         return None
 
@@ -446,15 +552,19 @@ def para_la_ronda(orden_del_gestor) -> dict:
 def las_pujas_de_la_vuelta(nuestras_pujas, hechas) -> tuple:
     """
     `(pujas, visto)`: nuestras pujas de la foto con lo que la orden pujo y
-    retiro en esta vuelta encima. Un PUJAR con exito, o enviado sin saber
-    si entro, cuenta como puja viva por su importe (sin `offer_id`) y
-    sustituye la que hubiera; un CANCELAR_PUJA con exito la quita (si no
-    se sabe, se queda: cuenta de mas, nunca de menos). No toca
-    `nuestras_pujas`. `visto` = {"pujas": {player_id: importe},
+    retiro en esta vuelta encima. Un PUJAR que Biwenger pudo tomar (con
+    exito, enviado sin saber si entro, o que revento al mandarse: un
+    timeout despues del POST; `la_hucha._quiza_entro`) cuenta como puja
+    viva por su importe (sin `offer_id`) y sustituye la que hubiera; uno
+    fallido (`exito` False) o en ensayo, no. Un CANCELAR_PUJA con exito
+    la quita (si no se sabe, se queda). Cuenta de mas, nunca de menos.
+    No toca `nuestras_pujas`. `visto` = {"pujas": {player_id: importe},
     "canceladas": [player_id]}. Con basura, las de la foto tal cual.
     """
     base = _dict(nuestras_pujas)
     try:
+        from src.analysis.la_hucha import _quiza_entro
+
         pujas = dict(base)
         visto = {"pujas": {}, "canceladas": []}
         for h in _lista(hechas):
@@ -465,8 +575,7 @@ def las_pujas_de_la_vuelta(nuestras_pujas, hechas) -> tuple:
             exito = h.get("exito")
             if accion == "PUJAR":
                 importe = _int(h.get("importe"), 0) or 0
-                entro = exito is True or (h.get("enviada") and exito is None)
-                if entro and importe > 0:
+                if _quiza_entro(h) and importe > 0:
                     pujas[pid] = {"offer_id": None, "amount": importe}
                     visto["pujas"][pid] = importe
                     if pid in visto["canceladas"]:

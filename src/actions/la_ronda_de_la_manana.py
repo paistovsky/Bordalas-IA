@@ -1208,7 +1208,8 @@ def correr(cycle, minutos_al_reset, escritor_factory=None,
         if traza is not None:
             extra["traza"] = traza
         # LA CAJA VE LA ORDEN (09/12/2026, V3): la foto es de antes de la
-        # orden; lo que pujo y retiro en esta vuelta, encima. Quitado (o sin
+        # orden; lo que pujo y retiro en esta vuelta, encima (tambien en las
+        # `pujas_vivas` que dice la cartera). Quitado (o sin
         # `de_esta_vuelta`), las de la foto.
         nuestras_pujas = foto["nuestras_pujas"]
         if de_esta_vuelta is not None:
@@ -1252,7 +1253,7 @@ def correr(cycle, minutos_al_reset, escritor_factory=None,
         if la_cartera_activa():
             salida["cartera"] = {"activa": True, "saldo": foto.get("saldo"),
                                  "en_plantilla": len(foto["plantilla"]),
-                                 "pujas_vivas": len(foto["nuestras_pujas"])}
+                                 "pujas_vivas": len(nuestras_pujas)}
         for a in acciones:
             pid = _int(a.get("player_id"))
             if a.get("accion") == "PUJAR" and pid in vendedores:
