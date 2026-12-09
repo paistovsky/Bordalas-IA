@@ -3755,18 +3755,39 @@ def _publicar_las_alarmas(
     *,
     previa: Path = DASHBOARD_STATUS,
     calendario_ruta: Path | None = None,
+    libro_desde: Path | None = None,
+    jp_ruta: Path | None = None,
+    orden_ruta: Path | None = None,
 ) -> dict:
     """
-    LAS ALARMAS (05/12/2026, V2): Pepe marca lo que pide criterio.
+    LAS ALARMAS (05/12/2026, V2; arreglos de la V3 del 09/12): Pepe marca
+    lo que pide criterio.
 
     Con `BORDALAS_LAS_ALARMAS` puesto, `dashboard["alarmas"]` lleva el
-    parte de `src/telemetry/las_alarmas.py` sobre el payload ya montado:
-    el once guardado, la plantilla, las pujas vivas, el reloj de la caja
-    y el mercado del Computer, con `fitness` del catalogo de la foto, los
-    plazos del calendario de LaLiga (`calendario_ruta`; por defecto el de
-    `matchday_calendar_engine`) y el `desde` de la foto anterior
-    (`previa`). Apagado no toca nada -ni lee el calendario ni la foto
-    anterior-, asi que el status.json es identico. Nunca lanza.
+    parte de `src/telemetry/las_alarmas.py` CON LOS ARREGLOS DE LA V3
+    (`arreglos=True`) sobre el payload ya montado: el once guardado, la
+    plantilla, las pujas vivas, el reloj de la caja y el mercado del
+    Computer, con `fitness` del catalogo de la foto, y ademas:
+
+        el calendario de LaLiga (`calendario_ruta`; por defecto el de
+            `matchday_calendar_engine`): los plazos de la caja y si hay
+            ronda en juego (entonces el once no se toca: arreglo a);
+        la ultima lectura de Jornada Perfecta, SOLO DE SU CACHE (`jp_ruta`;
+            por defecto la de `jornada_perfecta_mercado`, que llena EL
+            ADELANTO DE JP): nunca sale a la red (arreglo b);
+        la orden del gestor (`orden_ruta`), por sus `fichar` (arreglo b);
+        el libro del `desde` (`libro_desde`; por defecto
+            data/telemetry/las_alarmas_desde.json) y, si aun no existe, la
+            foto anterior (`previa`), para `desde` (arreglo d).
+
+    Lo que no se pueda leer sale como alarma «No se pudo mirar ...»
+    (arreglo c), y si todo falla, el parte trae esa alarma URGENTE: nunca
+    una lista vacia por un fallo. Despues escribe el libro del `desde`,
+    solo si cambia.
+
+    Apagado no toca nada -ni lee el calendario, ni JP, ni la orden, ni el
+    libro, ni la foto anterior, ni escribe nada-, asi que el status.json es
+    identico. Nunca lanza.
     """
 
     try:
@@ -3778,9 +3799,18 @@ def _publicar_las_alarmas(
         return dashboard
 
     try:
-        catalogo = (
-            ((snapshot or {}).get("catalog") or {}).get("data") or {}
-        ).get("players")
+        motivos = {}
+
+        # Una foto que no es un dict (o un catalogo con otra forma) solo
+        # deja sin catalogo: no tumba el parte entero (revision del 09/12).
+        catalogo = None
+        try:
+            if isinstance(snapshot, dict):
+                catalogo = (
+                    ((snapshot.get("catalog") or {}).get("data") or {})
+                ).get("players")
+        except Exception:                           # noqa: BLE001
+            catalogo = None
 
         calendario = None
         try:
@@ -3795,31 +3825,87 @@ def _publicar_las_alarmas(
                 calendario = json.loads(
                     Path(calendario_ruta).read_text(encoding="utf-8")
                 )
-        except Exception:                           # noqa: BLE001
+                if not isinstance(calendario, dict):
+                    calendario = None
+                    motivos["calendario"] = "el fichero no es un calendario"
+            else:
+                motivos["calendario"] = f"no existe {Path(calendario_ruta).as_posix()}"
+        except Exception as error:                  # noqa: BLE001
             calendario = None
+            motivos["calendario"] = f"{type(error).__name__}: {error}"[:200]
 
-        previas = None
+        momento = _alarmas.la_hora_de_la_foto(dashboard, generado_en)
+
+        # (b) JP, de su cache y nada mas: `refrescar=False` no pide nunca.
+        # La que deja EL ADELANTO DE JP en esta misma vuelta es posterior a
+        # `generado_en` (la lee despues, con su reloj): las alarmas la dan
+        # por buena hasta `MINUTOS_JP_POR_DELANTE` (revision del 09/12).
+        jp, error_jp = _alarmas.la_lectura_de_jp(momento, jp_ruta)
+        if error_jp:
+            motivos["jp"] = error_jp
+
+        orden = None
         try:
-            if previa is not None and Path(previa).exists():
-                previas = (
-                    json.loads(Path(previa).read_text(encoding="utf-8")).get("alarmas")
-                    or {}
-                ).get("alarmas")
-        except Exception:                           # noqa: BLE001
-            previas = None
+            orden = json.loads(
+                Path(orden_ruta or _alarmas.ORDEN_DEL_GESTOR).read_text(encoding="utf-8")
+            )
+            if not isinstance(orden, dict):
+                orden = None
+                motivos["orden"] = "el fichero no es una orden"
+        except Exception as error:                  # noqa: BLE001
+            motivos["orden"] = f"{type(error).__name__}: {error}"[:200]
 
-        dashboard["alarmas"] = _alarmas.el_parte(
+        # (d) El libro del `desde`; sin el (la primera vuelta), la foto
+        # anterior, como en la V2.
+        libro, error_libro = _alarmas.leer_el_libro_del_desde(libro_desde)
+        if error_libro:
+            motivos["libro_del_desde"] = error_libro
+        previas = _alarmas.las_previas_del_libro(libro) if libro is not None else None
+        if previas is None:
+            try:
+                if previa is not None and Path(previa).exists():
+                    previas = (
+                        json.loads(Path(previa).read_text(encoding="utf-8")).get("alarmas")
+                        or {}
+                    ).get("alarmas")
+            except Exception:                       # noqa: BLE001
+                previas = None
+
+        parte = _alarmas.el_parte(
             dashboard,
             catalogo=catalogo if isinstance(catalogo, dict) else None,
             calendario=calendario,
             ahora=generado_en,
             previas=previas,
+            arreglos=True,
+            jp=jp,
+            orden=orden,
+            motivos=motivos,
         )
+
+        # (d) Solo si cambia. Un libro roto (que no se pudo leer) se
+        # rehace con esta vuelta: lo que tenia ya no se podia usar.
+        _, error = _alarmas.guardar_el_libro_del_desde(
+            _alarmas.el_libro_del_desde(libro, parte), libro_desde, anterior=libro,
+        )
+        if error:
+            parte = _alarmas.con_una_alarma_mas(
+                parte, _alarmas.no_mirado("libro_del_desde", f"no se pudo guardar: {error}"),
+            )
+        dashboard["alarmas"] = parte
     except Exception as error:                      # noqa: BLE001
-        dashboard["alarmas"] = {
-            "ok": False, "n": 0, "urgentes": 0, "avisos": 0, "alarmas": [],
-            "sin_mirar": [f"{type(error).__name__}: {error}"],
-        }
+        try:
+            dashboard["alarmas"] = _alarmas.el_parte_que_no_se_pudo_mirar(
+                f"{type(error).__name__}: {error}"
+            )
+        except Exception:                           # noqa: BLE001
+            dashboard["alarmas"] = {
+                "ok": False, "n": 1, "urgentes": 1, "avisos": 0, "infos": 0,
+                "alarmas": [{"tipo": "no_se_pudo_mirar", "gravedad": "urgente",
+                             "clave": "no_se_pudo_mirar:todo",
+                             "texto": "No se pudo mirar las alarmas.", "desde": None}],
+                "sin_mirar": [f"{type(error).__name__}: {error}"],
+            }
 
     return dashboard
 

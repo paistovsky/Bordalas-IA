@@ -90,6 +90,10 @@ data/
 !/data/solvency/censo_de_ofertas.jsonl
 !/data/solvency/pujas_bajo_precio.jsonl
 
+!/data/telemetry/
+/data/telemetry/*
+!/data/telemetry/las_alarmas_desde.json
+
 !/data/trading/
 /data/trading/*
 !/data/trading/bid_outcome_ledger.json

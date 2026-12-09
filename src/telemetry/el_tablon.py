@@ -428,7 +428,14 @@ QUE_HACE = {
         "no esta ok, la caja peor por debajo de 1 M a menos de 64 h del proximo plazo "
         "(el primer partido de cada ronda y cada fase de una ronda partida), un portero o "
         "medio del Computer que cumple el criterio del hito 2 y una plantilla de menos de "
-        "14 sanos o sin recambio. Solo avisa: no puja, no vende y no toca el once.",
+        "14 sanos o sin recambio. Con una ronda en juego no pide cambiar el once: lo "
+        "dice como informacion («el once no se toca»). Avisa tambien cuando Jornada "
+        "Perfecta da en duda, lesionado o sancionado a uno nuestro, a uno de «fichar» o "
+        "a uno con puja viva y Biwenger aun no; si algo no se puede mirar, lo dice; y "
+        "guarda desde cuando esta cada alarma. Lo de Jornada Perfecta solo funciona con "
+        "EL ADELANTO DE JP encendido a la vez, que es quien lee su pagina: sin el, sale "
+        "en cada vuelta un aviso de que no se pudo mirar. Solo avisa: no puja, no vende "
+        "y no toca el once.",
     "BORDALAS_EL_XP_CALIBRADO":
         "Todavia nada: es el xP medido con puntos reales (puntos por partido "
         "encogidos hacia su posicion, por la probabilidad medida de jugar segun el "
