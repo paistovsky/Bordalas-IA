@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-09T04:58:35.930340",
+  "updated_at": "2026-12-09T07:22:40.304016",
   "jornadas": {
     "4899": {
       "round_id": 4899,
@@ -3890,49 +3890,49 @@
       "clave": "RONDA_DE_BIWENGER",
       "ronda_de_biwenger": 4913,
       "escritura": 2,
-      "visto": "2026-12-09T04:58:35.930340",
-      "datos_de": "2026-12-09T04:58:16.733361+00:00",
-      "escrito_en": "2026-12-09T04:58:35.930340",
+      "visto": "2026-12-09T07:22:40.304016",
+      "datos_de": "2026-12-09T07:22:32.304505+00:00",
+      "escrito_en": "2026-12-09T07:22:40.304016",
       "clasificacion": [
-        {
-          "user_id": 14156489,
-          "name": "Luismi_Haz",
-          "points": 738
-        },
         {
           "user_id": 14145555,
           "name": "Pollo17",
-          "points": 723
+          "points": 791
+        },
+        {
+          "user_id": 14156489,
+          "name": "Luismi_Haz",
+          "points": 770
         },
         {
           "user_id": 14175949,
           "name": "Pepe Bordalás",
-          "points": 697
+          "points": 745
         },
         {
           "user_id": 14176382,
           "name": "Manzagool",
-          "points": 592
+          "points": 661
         },
         {
           "user_id": 14178736,
           "name": "Mex",
-          "points": 571
+          "points": 635
         },
         {
           "user_id": 14151726,
           "name": "DiosMande a Rodri al Palancas",
-          "points": 514
+          "points": 566
         },
         {
           "user_id": 14154203,
           "name": "Prinzipote",
-          "points": 509
+          "points": 557
         },
         {
           "user_id": 14456960,
           "name": "Alvaro Retamosa Sanguino",
-          "points": 433
+          "points": 446
         }
       ],
       "mi_user_id": 14175949,
@@ -3971,7 +3971,7 @@
           35678
         ],
         "guardado": "2026-12-04T19:13:06+00:00",
-        "visto_en": "2026-12-09T04:58:16.733361+00:00"
+        "visto_en": "2026-12-09T07:22:32.304505+00:00"
       },
       "plantilla": [
         {
