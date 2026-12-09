@@ -46,7 +46,11 @@ QUE HACE (solo con el interruptor; apagado, ni se lee nada)
          - si se resuelve con una ronda en juego: saldo - pujas >= 1 M sin
            ventas (la pizarra: ninguna puja de las 07:00 con la ronda en
            juego que deje menos de 1 M);
-         - sin calendario: saldo - pujas >= 1 M sin ventas.
+         - sin calendario: saldo - pujas >= 1 M sin ventas. Tambien cuando
+           el calendario no trae NINGUNA ronda ni fase que empiece despues
+           de resolverse (fin de temporada o un calendario cortado): sin
+           eso no queda ningun punto donde mirar la caja y la compra
+           pasaria sin regla.
        EL COMPUTER SOLO COMPRA A LAS 07:00. La venta del sustituido se
        cobra con una oferta suya: si ya tiene una viva que caduca despues
        del momento de vender (el reset en que se resuelve la puja, o el
@@ -67,6 +71,14 @@ QUE HACE (solo con el interruptor; apagado, ni se lee nada)
        punto, los mejores descartados con su motivo, el modelo de puja y
        las violaciones de caja (contadas otra vez aparte, con la linea de
        la caja: tienen que ser 0).
+       OJO, lo que esa cuenta aparte NO prueba: es otra SUMA (un paseo por
+       el tiempo), pero sobre los MISMOS puntos de `la_caja_del_plan` y la
+       MISMA hora de cobro de cada venta (`cuando_se_cobra`). Si falta una
+       fase o una venta lleva mal su hora, fallan las dos a la vez y la
+       fila dice 0: solo prueba que las cuentas cuadran. La comprobacion
+       de verdad independiente es la de despues, con la caja de la
+       bitacora en cada ronda (`la_caja_en_cada_ronda` de
+       `scripts/la_prueba_de_la_mejora.py`).
 
 LO QUE NO HACE
 
@@ -203,7 +215,16 @@ def los_objetivos(datos) -> dict:
          "proteger": [{player_id, hasta}], "conservar": {ids}}
 
     Con basura o sin fichero, lo de serie (`CRITERIO_DE_SERIE`) y sin
-    protegidos. Nunca lanza.
+    protegidos (`correr`, sin el fichero, no propone nada: no sabria a
+    quien guardar). Nunca lanza.
+
+    `conservar` se lee pero la mejora NO lo usa, a proposito: como en la
+    rotacion (`src/actions/la_rotacion.py`), `conservar` es para los
+    vendedores de liquidez, y la mejora cambia a un titular por otro
+    mejor; los que mide la `necesidad` (Remiro, Olasagasti) estan en
+    `conservar` y son justo los que se quieren mejorar. Para que nunca se
+    proponga vender a uno, `proteger`. Antes de que la pieza puje de
+    verdad, el dueno del plan tiene que decidirlo.
     """
     salida = {"criterio": dict(CRITERIO_DE_SERIE), "ganancia": dict(GANANCIA_DE_SERIE),
               "necesidad": {}, "proteger": [], "conservar": set()}
@@ -370,6 +391,13 @@ def marcar_las_fases(rondas, todas=None) -> list:
     la parte 2 de la J23 sabe que la parte 1 ya fue). Sin ellas se mira
     dentro de `rondas`, un suelto y una aplazada son siempre fase y la
     ronda que ya trae `fase` se queda como viene. Pura, nunca lanza.
+
+    OJO CON LA J23 (para el dueno del plan): lo que abre la jornada es lo
+    PRIMERO que se juega de ella, aunque sea poco. El adelantado del 02/12
+    (2 partidos) se lleva el colchon de 1 M y el bloque grande del 07/02 (8
+    partidos) queda como FASE y solo pide >= 0. Es lo que dice la pizarra
+    («control de caja al empezar esa fase»), pero el bloque grande nunca
+    pide el colchon; si se quiere, se cambia aqui.
     """
     try:
         base = [r for r in _lista(todas) if isinstance(r, dict)] if todas else []
@@ -427,7 +455,14 @@ def la_caja_del_plan(base, rondas, ahora, *, fuente=None, maximo_de_puja=None,
     `rondas`: las de `la_caja_de_la_vuelta.las_rondas` (con `inicio`,
     `fin`, `es_plazo` y `suelto_sin_plazo`), mejor ya pasadas por
     `marcar_las_fases` con el calendario entero. Sin rondas, ningun punto:
-    la comprobacion pide entonces base - pujas >= `KAPPA`. Nunca lanza.
+    la comprobacion pide entonces base - pujas >= `KAPPA`.
+
+    `con_calendario` es True solo si alguna ronda o fase EMPIEZA despues
+    de `resuelve`. La que se esta jugando no basta: si es la ultima que
+    queda (fin de temporada, o un calendario cortado) y acaba antes del
+    reset, no hay en_juego ni puntos y la compra pasaria sin ninguna
+    regla; con False se pide la de sin calendario (1 M sin ventas). Nunca
+    lanza.
     """
     t = _hora(ahora)
     salida = {"fuente": fuente, "base": _int(base), "kappa": KAPPA,
@@ -447,7 +482,10 @@ def la_caja_del_plan(base, rondas, ahora, *, fuente=None, maximo_de_puja=None,
             if ini is not None:
                 validas.append((ini, fin or ini, r))
         validas.sort(key=lambda x: x[0])
-        salida["con_calendario"] = bool(validas)
+        # Hace falta algo que EMPIECE despues de resolverse: la ronda que
+        # se juega ahora y acaba antes del reset no deja ningun punto.
+        desde = res or t
+        salida["con_calendario"] = any(desde is None or ini > desde for ini, _, _ in validas)
         cobra = res
         for ini, fin, r in validas:
             if res is not None and ini <= res <= fin + timedelta(hours=HORAS_DE_PARTIDO):
@@ -766,6 +804,13 @@ def la_linea_de_la_caja(cambios, caja) -> list:
     calendario, el reset (SIN_CALENDARIO), los dos con 1 M y sin ventas;
     y el empiece de cada ronda y fase de `caja["puntos"]`. Las pujas
     cuentan desde ahora (son pujas vivas). Sin base, []. Nunca lanza.
+
+    LO QUE NO ES: una comprobacion independiente de las fases ni de las
+    horas de cobro. Lee los mismos `caja["puntos"]` y el mismo `cobra` de
+    cada cambio que `comprobar_la_caja`: una fase que `la_caja_del_plan`
+    no vea, o una venta con mala hora, se le escapa igual. Lo que si
+    prueba es que la suma cuadra. Lo independiente es
+    `la_caja_en_cada_ronda` de la prueba hacia atras (la caja de verdad).
     """
     try:
         caja = _dict(caja)
@@ -808,7 +853,10 @@ def violaciones(cambios, caja) -> list:
     """La comprobacion APARTE de la caja de los cambios elegidos (el
     criterio de encendido pide 0 en el 100 % de las vueltas), con
     `la_linea_de_la_caja` y `maximumBid`. Puede fallar: si los cambios
-    rompen una regla de la casa, lo dice. Nunca lanza."""
+    rompen una regla de la casa, lo dice. Con los mismos puntos y las
+    mismas horas de cobro que `comprobar_la_caja`: 0 aqui dice que las
+    dos sumas cuadran, no que no falte una fase (ver
+    `la_linea_de_la_caja`). Nunca lanza."""
     try:
         cambios = [c for c in _lista(cambios) if isinstance(c, dict)]
         if not cambios:
@@ -910,13 +958,21 @@ def el_modelo_de_puja(escaparates, eventos, precios, cierres_filas, libro_de_puj
 
 def la_base(status, ahora, *, caja_ruta=None, carpeta_fotos=None, calendario=None) -> dict:
     """
-    {fuente, base, maximo_de_puja, rondas, ya_pujados}: la caja_peor de
-    `la_caja_de_la_vuelta` si es de esta vuelta; si no, la foto; si no, el
-    panel. Las rondas, las de la caja o las del calendario, con `fase`
-    mirada en el calendario entero (`marcar_las_fases`). Nunca lanza.
+    {fuente, base, maximo_de_puja, rondas, ya_pujados, cobros}: la
+    caja_peor de `la_caja_de_la_vuelta` si es de esta vuelta; si no, la
+    foto; si no, el panel. Las rondas, las de la caja o las del
+    calendario, con `fase` mirada en el calendario entero
+    (`marcar_las_fases`). Nunca lanza.
+
+    Con la caja de la vuelta, la base es su caja_peor de AHORA, y sus
+    cobros seguros de despues van aparte, en `cobros`, con su hora (para
+    `la_caja_del_plan`). La caja_peor del proximo plazo ya los sumaba, y
+    la V3 aplica la base tambien a las fases de ANTES del plazo: un cobro
+    del jueves habria contado en el suelto del miercoles. Hoy no cambia
+    nada (los cobros seguros no tienen fuente y siempre son []).
     """
     salida = {"fuente": None, "base": None, "maximo_de_puja": None, "rondas": [],
-              "ya_pujados": set()}
+              "ya_pujados": set(), "cobros": []}
     try:
         from src.analysis import la_caja_de_la_vuelta as C
 
@@ -924,14 +980,21 @@ def la_base(status, ahora, *, caja_ruta=None, carpeta_fotos=None, calendario=Non
         rondas_del_calendario = marcar_las_fases(C.las_que_vienen(todas, ahora), todas)
         caja = C.leer(caja_ruta or CAJA)
         if caja and C.es_de_esta_vuelta(caja, ahora=ahora):
-            plazo = C.el_proximo_plazo(caja.get("plazos"), ahora)
-            desglose = C.el_desglose(caja, plazo.get("inicio") if plazo else None)
+            t = _hora(ahora) or datetime.now(timezone.utc)
+            desglose = C.el_desglose(caja, t)
             if desglose:
+                # Los que `el_desglose` no ha sumado a la de ahora (los que
+                # tienen hora y es despues de ahora) entran con su hora.
+                cobros = []
+                for c in _lista(_dict(caja.get("foto")).get("cobros_seguros")):
+                    cuando, importe = _hora(_dict(c).get("cuando")), _int(_dict(c).get("importe"))
+                    if cuando is not None and cuando > t and importe:
+                        cobros.append({"cuando": _iso(cuando), "importe": importe})
                 rondas = (marcar_las_fases(caja.get("plazos"), todas) if caja.get("plazos")
                           else rondas_del_calendario)
                 salida.update({"fuente": "LA_CAJA_DE_LA_VUELTA", "base": desglose["caja_peor"],
                                "maximo_de_puja": _int(_dict(caja.get("foto")).get("maximo_de_puja")),
-                               "rondas": rondas,
+                               "rondas": rondas, "cobros": cobros,
                                "ya_pujados": {_int(k) for k in desglose["por_jugador"]}})
                 return salida
         foto = C.la_foto(_la_ultima_foto(carpeta_fotos))
@@ -980,17 +1043,44 @@ def las_ofertas(status) -> dict:
     return salida
 
 
+def la_hora_del_panel(status):
+    """La hora a la que se hizo el panel (`meta.generated_at`), en UTC.
+    `src/telemetry/dashboard_state.py` la apunta con `datetime.now()` sin
+    zona y la vuelta corre con TZ Europe/Madrid: sin zona es hora de
+    MADRID (como
+    `la_rotacion.la_hora_de_la_foto`). None si no esta o no se lee. Nunca
+    lanza."""
+    try:
+        valor = _dict(_dict(status).get("meta")).get("generated_at")
+        if valor is None:
+            return None
+        t = valor if isinstance(valor, datetime) else datetime.fromisoformat(
+            str(valor).replace("Z", "+00:00"))
+        if t.tzinfo is None:
+            t = t.replace(tzinfo=_madrid())
+        return t.astimezone(timezone.utc)
+    except Exception:                               # noqa: BLE001
+        return None
+
+
 def las_ofertas_vivas(status, ahora) -> dict:
     """
     {id: {importe, caduca}} de las ofertas vivas del Computer por los
     nuestros (`offers` del panel, las mismas que `las_ofertas`). `caduca`:
-    `ahora` + `hours_to_expiry`, llevada a las 07:00 mas cercanas (caducan
-    en un reset); sin `hours_to_expiry`, None, y entonces la oferta no
-    cuenta despues del reset (`cuando_se_cobra`). Nunca lanza.
+    la hora del panel (`la_hora_del_panel`; sin ella, `ahora`) +
+    `hours_to_expiry`, llevada a las 07:00 mas cercanas (caducan en un
+    reset); sin `hours_to_expiry`, None, y entonces la oferta no cuenta
+    despues del reset (`cuando_se_cobra`). Nunca lanza.
+
+    POR QUE LA HORA DEL PANEL: `hours_to_expiry` se cuenta desde que se
+    hizo el panel, no desde ahora. Con un panel de mas de unas 12 h,
+    `ahora` + horas caia en el reset SIGUIENTE y la oferta del Computer
+    parecia viva un dia mas. En la vuelta da igual (el panel se hace justo
+    antes), pero no con una foto vieja.
     """
     salida = {}
     try:
-        t = _hora(ahora)
+        t = la_hora_del_panel(status) or _hora(ahora)
         for o in _lista(_dict(status).get("offers")):
             o = _dict(o)
             ids = _lista(o.get("player_ids"))
@@ -1049,7 +1139,12 @@ def correr(*, ahora=None, rutas=None, apuntar_en=None) -> dict:
         status = _dict(_leer(r["status"], {}))
         calendario = _dict(_leer(r["calendario"], {}))
         filas_cierres = _leer_jsonl(r["cierres"])
-        objetivos = los_objetivos(_leer(r["objetivos"], {}))
+        # Sin `los_objetivos.json` no se sabe a quien guardar (Yamal esta en
+        # su `proteger`): no se propone nada (SIN_DATOS), como el parte que
+        # vende sin la orden. Si se lee y alguna clave trae basura, lo de
+        # serie en esa clave (`los_objetivos`).
+        datos_de_objetivos = _leer(r["objetivos"], None)
+        objetivos = los_objetivos(datos_de_objetivos)
         orden = _dict(_leer(r["orden"], {}))
 
         liga = {}
@@ -1071,19 +1166,21 @@ def correr(*, ahora=None, rutas=None, apuntar_en=None) -> dict:
         base = la_base(status, t, caja_ruta=r["caja"], carpeta_fotos=r["fotos"],
                        calendario=calendario)
         caja = la_caja_del_plan(base["base"], base["rondas"], t, fuente=base["fuente"],
-                                maximo_de_puja=base["maximo_de_puja"])
+                                maximo_de_puja=base["maximo_de_puja"], cobros=base["cobros"])
         clasificacion = _dict(_dict(status.get("league_center")).get("laliga")).get("standings")
         ctx = X.contexto(list(liga.values()), calendario, clasificacion, t)
         modelo = el_modelo_de_puja(_leer_jsonl(r["escaparate"]), _leer(r["tablon"], []),
                                    _dict(_leer(r["precios"], {})).get("players"),
                                    filas_cierres, _leer(r["pujas"], None))
 
-        if not once or not mercado or base["base"] is None:
+        sin_objetivos = not isinstance(datos_de_objetivos, dict)
+        if not once or not mercado or base["base"] is None or sin_objetivos:
             plan = {"cambios": [], "descartados": [], "candidatos": len(mercado),
                     "violaciones": [],
                     "motivo": "SIN_DATOS: " + ", ".join(
                         x for x, falta in (("once", not once), ("mercado", not mercado),
-                                           ("caja", base["base"] is None)) if falta)}
+                                           ("caja", base["base"] is None),
+                                           ("objetivos", sin_objetivos)) if falta)}
         else:
             plan = proponer(
                 once=once, mercado=mercado, liga=liga, ctx=ctx, modelo=modelo, caja=caja,

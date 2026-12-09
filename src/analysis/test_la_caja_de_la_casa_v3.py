@@ -39,6 +39,12 @@ QUE SE COMPRUEBA
     8. Encendida, `correr` apunta la fila de la V3 (version 2, linea de la
        caja, cobro de cada venta); apagada, nada (doctrina 104: cada
        prueba quita los BORDALAS_* ajenos mientras corre).
+    9. Lo de la revision de la V3: sin nada que empiece despues de
+       resolverse, 1 M sin ventas (la compra ya no pasa sin regla); la
+       caducidad de la oferta se cuenta desde la hora del panel, no desde
+       ahora; con la caja de la vuelta, la base es la de ahora y los
+       cobros seguros entran con su hora; y sin `los_objetivos.json` no
+       se propone nada (no se sabe a quien guardar).
 
 Sin red, sin `data/`, sin reloj: el mundo se escribe aqui y en carpetas
 temporales.
@@ -551,6 +557,122 @@ def test_encendida_apunta_la_fila_de_la_v3_y_apagada_nada():
     portero = [c for c in fila["cambios"] if c["sale"] == 101]
     assert portero and portero[0]["venta_de"] == "OFERTA_DEL_COMPUTER"
     assert fila["linea_de_la_caja"] and all(p["ok"] for p in fila["linea_de_la_caja"])
+
+
+# ============================================================
+# 9. LO DE LA REVISION DE LA V3
+# ============================================================
+
+def test_sin_nada_que_empiece_despues_de_resolver_pide_1_m_sin_ventas():
+    # Solo queda la J16 (empezo el vie 11/12, ultimo saque el lun 14/12 a
+    # las 21:00) y son las 20:00 del lun: se resuelve el mar 15/12 a las
+    # 07:00, ya acabada. Ni en juego ni puntos: en la V3 la compra pasaba
+    # sin ninguna regla.
+    solo_la_16 = [r for r in V1._rondas() if r["jornada"] == 16]
+    ahora = _t("2026-12-14T19:00:00+00:00")
+    caja = M.la_caja_del_plan(500_000, solo_la_16, ahora)
+    assert caja["resuelve"] == "2026-12-15T06:00:00+00:00"
+    assert caja["en_juego"] is None and caja["puntos"] == []
+    assert caja["con_calendario"] is False
+    venta = [{"importe": 20_000_000, "cobra": caja["cobra_desde"]}]
+    malas = M.comprobar_la_caja(caja, 15_000_000, venta)
+    assert malas == [f"SIN_CALENDARIO: -14500000 < {M.KAPPA}"], malas
+    # La cuenta aparte dice lo mismo, y la linea lo pinta en el reset.
+    cambio = [{"puja": 15_000_000, "venta": 20_000_000, "cobra": caja["cobra_desde"]}]
+    assert M.violaciones(cambio, caja) == malas
+    assert [(p["que"], p["cuando"], p["ok"]) for p in M.la_linea_de_la_caja(cambio, caja)] == [
+        ("SIN_CALENDARIO", caja["resuelve"], False)]
+    # Con 1 M que sobra sin ventas, pasa.
+    holgada = M.la_caja_del_plan(3_000_000, solo_la_16, ahora)
+    assert M.comprobar_la_caja(holgada, 2_000_000, 0) == []
+    # Con la J17 en el calendario hay un plazo despues: la regla de siempre.
+    caja = M.la_caja_del_plan(500_000, V1._rondas(), ahora)
+    assert caja["con_calendario"] is True
+    assert [(p["que"], p["jornada"]) for p in caja["puntos"]] == [("PLAZO", 17)]
+
+
+def test_la_caducidad_se_cuenta_desde_la_hora_del_panel():
+    # El panel se hizo el lun 07/12 a las 09:00 de Madrid (sin zona, como
+    # lo apunta `dashboard_state` con TZ Europe/Madrid): 08:00 UTC. Con
+    # 22 h, la oferta caduca en el reset del mar 08/12.
+    status = {"meta": {"generated_at": "2026-12-07T09:00:00"},
+              "offers": [{"player_ids": [1], "amount": 2_000_000, "counterparty": "COMPUTER",
+                          "hours_to_expiry": 22.0}]}
+    assert M.la_hora_del_panel(status) == _t("2026-12-07T08:00:00+00:00")
+    vivas = M.las_ofertas_vivas(status, AHORA)
+    assert vivas == {1: {"importe": 2_000_000, "caduca": "2026-12-08T06:00:00+00:00"}}, vivas
+    # Desde `ahora` (mar 08/12 10:00 UTC) + 22 h salia el reset del mie:
+    # un dia de mas. Ya no se cobra con ella la puja que se resuelve el mie.
+    assert M.el_reset_mas_cercano(AHORA + timedelta(hours=22)) == _t("2026-12-09T07:00:00+01:00")
+    caja = M.la_caja_del_plan(500_000, V1._rondas(), AHORA)
+    assert M.cuando_se_cobra(caja, vivas[1], 2_000_000)["venta_de"] == "95_POR_CIENTO"
+    # Con zona, tal cual. Sin la hora del panel (o con basura), `ahora`.
+    assert M.la_hora_del_panel({"meta": {"generated_at": "2026-12-07T09:00:00+00:00"}}) == _t(
+        "2026-12-07T09:00:00+00:00")
+    for basura in (None, "x", {}, {"meta": None}, {"meta": {"generated_at": "x"}},
+                   {"meta": {"generated_at": 5}}):
+        assert M.la_hora_del_panel(basura) is None, basura
+    sin_meta = {"offers": status["offers"]}
+    assert M.las_ofertas_vivas(sin_meta, AHORA)[1]["caduca"] == "2026-12-09T06:00:00+00:00"
+
+
+def test_con_la_caja_de_la_vuelta_la_base_es_la_de_ahora():
+    # Un cobro seguro del jue 10/12 (hoy no tienen fuente, pero `la_foto`
+    # los acepta) y otro ya pasado. La caja_peor del plazo de la J16 sumaba
+    # los dos, y la V3 la aplicaba tambien al suelto del mie 09/12.
+    foto = {"saldo": 1_000_000, "maximo_de_puja": 9_000_000, "pujas_vivas": {},
+            "cobros_seguros": [
+                {"importe": 3_000_000, "cuando": "2026-12-10T07:00:00+01:00", "que": "venta"},
+                {"importe": 200_000, "cuando": "2026-12-08T07:00:00+01:00", "que": "ya"}],
+            "cobros_probables": []}
+    caja_de_la_vuelta = C.nueva_caja(foto, V1._rondas(), ahora=AHORA - timedelta(minutes=10))
+    assert C.caja_peor(caja_de_la_vuelta, "2026-12-11T21:00:00+01:00") == 4_200_000
+    with tempfile.TemporaryDirectory() as tmp, _SinAjenos():
+        ruta = Path(tmp) / "caja.json"
+        ruta.write_text(json.dumps(caja_de_la_vuelta), encoding="utf-8")
+        b = M.la_base({}, AHORA, caja_ruta=ruta, carpeta_fotos=tmp, calendario={})
+    assert b["fuente"] == "LA_CAJA_DE_LA_VUELTA"
+    assert b["base"] == 1_200_000
+    assert b["cobros"] == [{"cuando": "2026-12-10T07:00:00+01:00", "importe": 3_000_000}]
+    caja = M.la_caja_del_plan(b["base"], b["rondas"], AHORA, cobros=b["cobros"])
+    # Una puja de 1,5 M: el suelto del mie empieza en rojo (el cobro es del
+    # jue); el plazo de la J16 ya lo ve. Con la base del plazo, pasaba.
+    malas = M.comprobar_la_caja(caja, 1_500_000, 0)
+    assert len(malas) == 1 and malas[0].startswith("SUELTO") and malas[0].endswith("(EN_ROJO)")
+    vieja = M.la_caja_del_plan(4_200_000, b["rondas"], AHORA)
+    assert M.comprobar_la_caja(vieja, 1_500_000, 0) == []
+    # Sin cobros seguros, la base es la de siempre y `cobros` va vacio.
+    foto["cobros_seguros"] = []
+    with tempfile.TemporaryDirectory() as tmp, _SinAjenos():
+        ruta = Path(tmp) / "caja.json"
+        ruta.write_text(json.dumps(C.nueva_caja(foto, V1._rondas(),
+                                                ahora=AHORA - timedelta(minutes=10))),
+                        encoding="utf-8")
+        b = M.la_base({}, AHORA, caja_ruta=ruta, carpeta_fotos=tmp, calendario={})
+    assert b["base"] == 1_000_000 and b["cobros"] == []
+
+
+def test_sin_los_objetivos_no_se_propone_nada():
+    # Yamal solo esta guardado en `proteger` de los objetivos: sin el
+    # fichero (o con algo que no es un objeto) no se sabe a quien guardar.
+    with tempfile.TemporaryDirectory() as tmp:
+        rutas = V1._escribe_el_mundo(Path(tmp))
+        destino = Path(tmp) / "plan.jsonl"
+        for objetivos in (None, "[1, 2]", "no es json"):
+            ruta = Path(tmp) / "objetivos.json"
+            if objetivos is None:
+                ruta.unlink(missing_ok=True)
+            else:
+                ruta.write_text(objetivos, encoding="utf-8")
+            with _SinAjenos(encendida=True):
+                r = M.correr(ahora=AHORA, rutas={**rutas, "objetivos": ruta},
+                             apuntar_en=destino)
+            assert r["motivo"] == "SIN_DATOS: objetivos", (objetivos, r["motivo"])
+            assert r["fila"]["cambios"] == [] and r["apuntada"] is True
+        # Con el fichero de verdad, propone (la prueba 8).
+        with _SinAjenos(encendida=True):
+            r = M.correr(ahora=AHORA, rutas=rutas, apuntar_en=destino)
+        assert r["motivo"] == "PROPONE", r["motivo"]
 
 
 if __name__ == "__main__":

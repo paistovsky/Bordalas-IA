@@ -15,10 +15,15 @@ millon? Y lo mismo de lo que de verdad compro el sistema viejo.
       2. con al menos `MUESTRA_MINIMA` compras de la nueva con su horizonte
          entero (con una sola, la comparacion es ruido);
       3. 0 violaciones de caja al decidir (las reglas de la casa con lo que
-         se sabia esa mañana, contadas aparte con la linea de la caja);
+         se sabia esa mañana, contadas aparte con la linea de la caja). OJO:
+         esa cuenta aparte usa los MISMOS puntos y las MISMAS horas de cobro
+         que la que decide (`mejora_sombra.violaciones`): solo prueba que
+         las sumas cuadran, no que no falte una fase. Lo independiente es
+         la 4;
       4. 0 rondas o fases que la sombra habria hecho empezar EN ROJO
          (saldo - pujas < 0: esa ronda no puntua) con la caja DE VERDAD de
-         la bitacora a esa hora. Las que solo habria dejado por debajo del
+         la bitacora a esa hora y TODAS las rondas de la ventana
+         (`la_caja_en_cada_ronda`). Las que solo habria dejado por debajo del
          colchon de 1 M se cuentan aparte y no deciden (al decidir si se
          exige el colchon, con lo que se sabia).
 
@@ -31,6 +36,11 @@ POR QUE EL MISMO HORIZONTE (arreglo de la V3)
     con las mismas N rondas tras su reset y en los mismos dias de mercado
     (los que la sombra pudo simular: los que tienen bitacora del saldo);
     la compra que aun no tiene sus N rondas cerradas no cuenta en ninguna.
+    El MISMO horizonte es el mismo NUMERO de rondas tras cada compra, no
+    las mismas jornadas del calendario: cada compra cuenta las suyas (en
+    la prueba del 09/12, las viejas J11-J13, J12-J14 o J13-J15 segun su
+    dia; la de la sombra, J13-J15). Las dos se tratan igual; si se
+    quisieran las mismas jornadas, habria que cambiar `los_puntos_en`.
     Se pinta tambien con 1, 2, ... N rondas y, aparte, lo de la V2 (hasta
     la ultima foto), marcado como horizontes distintos.
 
