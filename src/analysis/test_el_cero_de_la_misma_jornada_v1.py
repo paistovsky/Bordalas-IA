@@ -429,7 +429,11 @@ def test_la_prueba_del_once_sabe_de_que_jornada_es_la_pagina():
     assert [P.de_esta_jornada(p, equipo, "sin_saber", raros) for p in (1, 2, 3)] == [None, None, None]
     assert [P.de_esta_jornada(p, equipo, "calendario", raros) for p in (1, 2, 3)] == [False, True, None]
     assert P.de_esta_jornada(1, equipo, "calendario", None) is None
-    assert set(P.PAGINAS) == {"de_la_ronda", "sin_saber", "calendario"}
+    # `de_la_foto` (LA FOTO CON LA JORNADA, 09/12/2026) la lee de la foto;
+    # sin ella (una foto de antes, la tarde), la del calendario. Lo demas lo
+    # vigila `test_la_foto_con_la_jornada_v1`.
+    assert [P.de_esta_jornada(p, equipo, "de_la_foto", raros) for p in (1, 2, 3)] == [False, True, None]
+    assert set(P.PAGINAS) == {"de_la_ronda", "sin_saber", "calendario", "de_la_foto"}
 
 
 # ------------------------------------------------------------------
