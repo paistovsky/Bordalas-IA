@@ -109,6 +109,10 @@ for _nombre in (
     # marca de reparacion de caja y las demas no salen. Lo mide
     # `test_el_modo_seguro_v1`; aqui, los vendedores de siempre.
     "BORDALAS_MODO_SEGURO",
+    # LA CAJA VE LA ORDEN (09/12/2026, V3): puesto, el cierre resta de la
+    # puja del `fichar` lo que pagan las ventas de la orden y la huella de
+    # main cambia. Lo mide `test_la_caja_ve_la_orden_v1`; aqui, el de siempre.
+    "BORDALAS_LA_CAJA_VE_LA_ORDEN",
 ):
     os.environ.pop(_nombre, None)
 

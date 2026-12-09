@@ -789,6 +789,14 @@ TESTS = [
     # alcanza a JP; se publica en status["adelanto_jp"]. Con un trozo del
     # HTML de verdad y sin red. BORDALAS_EL_ADELANTO_JP, apagado.
     "src.analysis.test_el_adelanto_jp_v1",
+
+    # La caja ve la orden (09/12/2026, V3): el cierre resta de la puja de un
+    # `fichar` lo que pagan las ventas de `vender_si_ficha` que la orden hara
+    # antes de la ronda (tambien con un `si_esta` por jugador: la orden de
+    # Pepelu, con Remiro y Dani Lorenzo, ya no vende a Boye), y la ronda
+    # cuenta como viva la puja que la orden puso en la misma vuelta.
+    # BORDALAS_LA_CAJA_VE_LA_ORDEN, apagado.
+    "src.analysis.test_la_caja_ve_la_orden_v1",
 ]
 
 

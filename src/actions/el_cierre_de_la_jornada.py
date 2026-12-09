@@ -150,6 +150,20 @@ EL RELEVO NO SE VENDE (01/11/2026, `BORDALAS_EL_RELEVO_NO_SE_VENDE`)
     sin libro que leer o con la mejora apagada, nadie, como siempre).
     Apagado, el cierre de siempre byte a byte.
 
+LA CAJA VE LA ORDEN (09/12/2026, V3, `BORDALAS_LA_CAJA_VE_LA_ORDEN`)
+
+    Con el interruptor, la puja viva de un `fichar` de la orden cuenta
+    solo por lo que NO pagan las ventas de `vender_si_ficha` que la orden
+    hara antes de la ronda (`la_caja_ve_la_orden.el_credito`): las que
+    esperan a ese fichaje (su `si_esta` o el general) y las que ya se
+    venden porque su relevo es nuestro, por su oferta viva del Computer
+    si llega al suelo y se cobra a tiempo. Sin esto, con un `si_esta`
+    por jugador (Pepelu, 09/12) el credito era 0 y el cierre vendia a dos
+    `conservar` de fuera de su once (Boye y Ramon) para pagar una puja
+    que ya pagaban Remiro y Dani Lorenzo. El plan lo dice
+    (`la_caja_ve_la_orden`: credito, ventas y las que no cuentan).
+    Apagado, el cierre de siempre byte a byte.
+
 QUE NO HACE
 
     No compra, no sube pujas, no pone el once (SAVE_LINEUP es del
@@ -580,7 +594,7 @@ def decidir(
     especulativas=frozenset(), intocables=INTOCABLES, protegidos=frozenset(),
     no_vender=frozenset(), se_van=frozenset(), once_escrito=frozenset(),
     no_retirar=frozenset(), inventario=frozenset(), cartera=False,
-    relevos=frozenset(),
+    relevos=frozenset(), sin_cobrar=0,
 ) -> dict:
     """
     Que hace el cierre en esta vuelta. Pura: ni red, ni disco, ni reloj.
@@ -631,6 +645,11 @@ def decidir(
                        de la cartera) pasan a candidatos
                        (`ultimo_recurso_relevo`). Vacio (apagado), lo de
                        siempre: ni una clave nueva en la salida
+        sin_cobrar     LA CAJA VE LA ORDEN (09/12/2026): lo que ya se resto
+                       de las pujas de la orden por ventas suyas aun sin
+                       cobrar. Vale para no vender, no para adoptar: la
+                       adopcion pide la caja en >= 0 SIN contarlo. 0
+                       (apagado), lo de siempre
     """
 
     salida = {
@@ -833,10 +852,13 @@ def decidir(
         proyectada = caja_tras + sum(c["cobro"] for c in elegidos)
         salida["caja_proyectada"] = proyectada
         adoptar, no_adoptados = [], []
+        # LA CAJA VE LA ORDEN: lo que la orden aun no ha cobrado no cuenta
+        # para adoptar (0 apagado: la caja de siempre).
+        caja_cobrada = caja_tras - max(_int(sin_cobrar, 0) or 0, 0)
         for pid in sorted(xi & inventario):
-            if caja_tras < 0:
+            if caja_cobrada < 0:
                 no_adoptados.append({"player_id": pid, "motivo": (
-                    f"la caja al empezar la ronda esta en {caja_tras} sin contar lo que "
+                    f"la caja al empezar la ronda esta en {caja_cobrada} sin contar lo que "
                     "aun no se ha cobrado: su libro lo sigue vendiendo")})
             elif pid not in once_escrito:
                 no_adoptados.append({"player_id": pid, "motivo": (
@@ -1369,6 +1391,22 @@ def correr(status=None, snapshot=None, v10=None, libros=None, calendario=None,
 
         orden = _dict(leer_la_orden(orden_ruta))
         de_la_orden = la_orden(orden, plantilla, ahora, pujas, foto.get("mercado"))
+        # LA CAJA VE LA ORDEN (09/12/2026, V3; `la_caja_ve_la_orden`): con el
+        # interruptor, lo que pagan las ventas de `vender_si_ficha` que la
+        # orden hara antes de la ronda (por su relevo, o porque su relevo ya
+        # es nuestro) sale de la puja viva de su `fichar`, tambien con un
+        # `si_esta` por jugador. Se calcula con las pujas enteras, antes de
+        # LA PAGAN SUS VENTAS; abajo se resta sin contar dos veces. Quitado,
+        # None y nada cambia.
+        try:
+            from src.actions import la_caja_ve_la_orden as _caja_ve
+
+            ve_la_orden = _caja_ve.para_el_cierre(
+                orden, pujas, plantilla, foto.get("ofertas_del_computer"),
+                leer_los_estados(snapshot), ahora, ventana.get("horas"),
+            ) if _caja_ve.activa() else None
+        except Exception:                           # noqa: BLE001
+            _caja_ve, ve_la_orden = None, None
         # LA PAGAN SUS VENTAS (22/10/2026, revision adversarial): la puja
         # viva de un `fichar` con `la_pagan_sus_ventas` la pagan las ofertas
         # vivas de los que salen por el (la orden las cobra en la vuelta de
@@ -1395,6 +1433,15 @@ def correr(status=None, snapshot=None, v10=None, libros=None, calendario=None,
                 salida["credito_de_sus_ventas"] = credito
         except Exception:                           # noqa: BLE001
             pass
+        # Lo restado aqui aun no se ha cobrado: cuenta para no vender, pero no
+        # para adoptar (`decidir(sin_cobrar=...)`: se adopta con la caja YA
+        # en positivo). Quitado, ni el argumento.
+        con_lo_sin_cobrar = {}
+        if ve_la_orden is not None and _caja_ve is not None:
+            ve_la_orden["restado"] = _caja_ve.descontar(
+                pujas, ve_la_orden.get("credito"), salida.get("credito_de_sus_ventas"))
+            salida["la_caja_ve_la_orden"] = ve_la_orden
+            con_lo_sin_cobrar["sin_cobrar"] = sum(ve_la_orden["restado"].values())
         de_la_mejora = la_mejora(libros.get("mejora"), plantilla, pujas)
         # EL RELEVO NO SE VENDE (01/11/2026, `la_mejora_del_once.el_relevo`):
         # el que ENTRA por un cambio vivo de la mejora no se elige para
@@ -1476,6 +1523,7 @@ def correr(status=None, snapshot=None, v10=None, libros=None, calendario=None,
             once_escrito=once_escrito, no_retirar=no_retirar,
             inventario=de_la_ronda_y_los_chollos & plantilla,
             cartera=_la_cartera(), relevos=relevo["entran"],
+            **con_lo_sin_cobrar,
         )
         salida["decision"] = d
         if relevo["activo"] and d.get("ultimo_recurso_relevo"):
@@ -1500,6 +1548,16 @@ def correr(status=None, snapshot=None, v10=None, libros=None, calendario=None,
         if salida.get("credito_de_sus_ventas"):
             salida["plan"]["credito_de_sus_ventas"] = {
                 str(k): v for k, v in salida["credito_de_sus_ventas"].items()}
+        # LA CAJA VE LA ORDEN: lo que pagan las ventas de la orden, a quien y
+        # por que no cuenta el resto. Quitado, ni la clave.
+        if salida.get("la_caja_ve_la_orden") is not None:
+            bloque = _dict(salida["la_caja_ve_la_orden"])
+            salida["plan"]["la_caja_ve_la_orden"] = {
+                "credito": {str(k): v for k, v in _dict(bloque.get("credito")).items()},
+                "restado": {str(k): v for k, v in _dict(bloque.get("restado")).items()},
+                "ventas": _lista(bloque.get("ventas")),
+                "fuera": _lista(bloque.get("fuera")),
+            }
         if salida.get("el_relevo"):
             salida["plan"]["el_relevo"] = dict(salida["el_relevo"])
         # EL MODO SEGURO: los de la orden y la mejora que el cierre podia
@@ -1573,6 +1631,10 @@ def el_parte(r) -> list:
         for fid, menos in _dict(r.get("credito_de_sus_ventas")).items():
             lineas.append(f"  La puja por {fid} la pagan sus ventas (la orden): "
                           f"{_euros(menos)} fuera de la caja")
+        if r.get("la_caja_ve_la_orden") is not None:
+            from src.actions.la_caja_ve_la_orden import el_parte as _el_parte_de_la_orden
+
+            lineas.extend(_el_parte_de_la_orden(r.get("la_caja_ve_la_orden")))
         if d.get("cancelar"):
             lineas.append(f"  Retirar pujas especulativas: {d.get('cancelar')}"
                           f"  -> caja {_euros(d.get('caja_tras_cancelar'))}")

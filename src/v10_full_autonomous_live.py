@@ -1963,7 +1963,19 @@ def run_full_autonomous_cycle() -> dict:
     #     `BORDALAS_LA_RONDA_DE_LA_MANANA`. Nunca lanza.
     from src.actions.la_ronda_de_la_manana import correr as _la_ronda
 
-    ronda = _la_ronda(cycle, _min_reset, **_con_la_hucha(hucha))
+    # LA CAJA VE LA ORDEN (09/12/2026, V3): la foto de la ronda es la del
+    # principio de la vuelta y no trae la puja que la orden acaba de poner.
+    # Con `BORDALAS_LA_CAJA_VE_LA_ORDEN`, la ronda recibe las `hechas` de
+    # la orden y las cuenta como pujas vivas en su caja. Quitado, `{}`: la
+    # llamada de siempre.
+    try:
+        from src.actions.la_caja_ve_la_orden import para_la_ronda as _para_la_ronda
+
+        _lo_de_la_orden = _para_la_ronda(orden_del_gestor)
+    except Exception:                                   # noqa: BLE001
+        _lo_de_la_orden = {}
+
+    ronda = _la_ronda(cycle, _min_reset, **_con_la_hucha(hucha), **_lo_de_la_orden)
 
     if hucha is not None:
         from src.analysis.la_hucha import lo_pujado_en
