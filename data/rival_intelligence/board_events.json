@@ -281345,5 +281345,24 @@
         "amount": 4554700
       }
     ]
+  },
+  {
+    "event_id": "3cff68df661c1280f90151ba",
+    "date": 1796893440,
+    "type": "bonus",
+    "fixed": false,
+    "title": "",
+    "author": null,
+    "content": [
+      {
+        "user": {
+          "id": 14145555,
+          "name": "Pollo17",
+          "icon": "icons/13.png"
+        },
+        "amount": 250000,
+        "reason": "dailyStreak"
+      }
+    ]
   }
 ]
