@@ -281084,6 +281084,213 @@
     }
   },
   {
+    "event_id": "c7bc096ea1c961e1ba0dbc44",
+    "date": 1796839224,
+    "type": "bettingPool",
+    "fixed": false,
+    "title": "",
+    "author": null,
+    "content": {
+      "pool": {
+        "id": 648176,
+        "until": 1797019200,
+        "expired": false,
+        "mode": "1x2",
+        "games": [
+          {
+            "id": 50862,
+            "date": 1797019200,
+            "status": "preview",
+            "home": {
+              "id": 75,
+              "name": "Elche",
+              "slug": "elche",
+              "score": null
+            },
+            "away": {
+              "id": 17,
+              "name": "Sevilla",
+              "slug": "sevilla",
+              "score": null
+            }
+          },
+          {
+            "id": 50864,
+            "date": 1797080400,
+            "status": "preview",
+            "home": {
+              "id": 10,
+              "name": "Levante",
+              "slug": "levante",
+              "score": null
+            },
+            "away": {
+              "id": 91,
+              "name": "Alavés",
+              "slug": "alaves",
+              "score": null
+            }
+          },
+          {
+            "id": 50868,
+            "date": 1797088500,
+            "status": "preview",
+            "home": {
+              "id": 19,
+              "name": "Villarreal",
+              "slug": "villarreal",
+              "score": null
+            },
+            "away": {
+              "id": 70,
+              "name": "Rayo Vallecano",
+              "slug": "rayo-vallecano",
+              "score": null
+            }
+          },
+          {
+            "id": 50865,
+            "date": 1797096600,
+            "status": "preview",
+            "home": {
+              "id": 65,
+              "name": "Málaga",
+              "slug": "malaga",
+              "score": null
+            },
+            "away": {
+              "id": 3,
+              "name": "Barcelona",
+              "slug": "barcelona",
+              "score": null
+            }
+          },
+          {
+            "id": 50860,
+            "date": 1797105600,
+            "status": "preview",
+            "home": {
+              "id": 87,
+              "name": "Betis",
+              "slug": "betis",
+              "score": null
+            },
+            "away": {
+              "id": 812,
+              "name": "Racing",
+              "slug": "racing",
+              "score": null
+            }
+          },
+          {
+            "id": 50859,
+            "date": 1797166800,
+            "status": "preview",
+            "home": {
+              "id": 2,
+              "name": "Atlético",
+              "slug": "atletico",
+              "score": null
+            },
+            "away": {
+              "id": 18,
+              "name": "Valencia",
+              "slug": "valencia",
+              "score": null
+            }
+          },
+          {
+            "id": 50861,
+            "date": 1797174900,
+            "status": "preview",
+            "home": {
+              "id": 6,
+              "name": "Deportivo",
+              "slug": "deportivo",
+              "score": null
+            },
+            "away": {
+              "id": 1,
+              "name": "Athletic",
+              "slug": "athletic",
+              "score": null
+            }
+          },
+          {
+            "id": 50867,
+            "date": 1797183000,
+            "status": "preview",
+            "home": {
+              "id": 13,
+              "name": "Real Sociedad",
+              "slug": "real-sociedad",
+              "score": null
+            },
+            "away": {
+              "id": 8,
+              "name": "Getafe",
+              "slug": "getafe",
+              "score": null
+            }
+          },
+          {
+            "id": 50866,
+            "date": 1797192000,
+            "status": "preview",
+            "home": {
+              "id": 15,
+              "name": "Real Madrid",
+              "slug": "real-madrid",
+              "score": null
+            },
+            "away": {
+              "id": 93,
+              "name": "Osasuna",
+              "slug": "osasuna",
+              "score": null
+            }
+          },
+          {
+            "id": 50863,
+            "date": 1797278400,
+            "status": "preview",
+            "home": {
+              "id": 7,
+              "name": "Espanyol",
+              "slug": "espanyol",
+              "score": null
+            },
+            "away": {
+              "id": 5,
+              "name": "Celta",
+              "slug": "celta",
+              "score": null
+            }
+          }
+        ],
+        "prizes": [],
+        "competition": "la-liga",
+        "round": {
+          "id": 4914,
+          "name": "Jornada 16",
+          "short": "J16",
+          "season": {
+            "id": "2027",
+            "name": "Temporada 2026/2027",
+            "slug": "2026-2027"
+          }
+        },
+        "global": true,
+        "credits": {
+          "required": 1,
+          "prizes": true
+        },
+        "description": "<p style='text-align: center'>Envíanos tu <strong>pronóstico</strong> para los partidos de la jornada y podrás <strong>ganar créditos</strong></p>",
+        "responses": []
+      }
+    }
+  },
+  {
     "event_id": "e62e559e666cc5b1066a8eb0",
     "date": 1796839224,
     "type": "bettingPool",
@@ -281545,5 +281752,23 @@
       ],
       "step": 2
     }
+  },
+  {
+    "event_id": "db3aced2c565b7b9b170fb2f",
+    "date": 1796933400,
+    "type": "bonus",
+    "fixed": false,
+    "title": "",
+    "author": null,
+    "content": [
+      {
+        "user": {
+          "id": 14176382,
+          "name": "Manzagool"
+        },
+        "amount": 250000,
+        "reason": "dailyStreak"
+      }
+    ]
   }
 ]
