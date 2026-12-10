@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-10T08:23+01:00",
+   "tipo": "mercado",
+   "titulo": "Fofana fichado",
+   "texto": "Fofana es nuestro (7.309.900; Pollo pujó 6.717.000). Vendidos Remiro (2.640.000), Dani (1.438.900) y Boyé (4.554.700). Caja 3,42 M para la J16. Orden limpia; portero/medio: Pepelu cumple pero la caja propia no llega (freno del jueves)."
+  },
+  {
    "fecha": "2026-12-10T00:21+01:00",
    "tipo": "once",
    "titulo": "Once de la J16 guardado",
@@ -233,12 +239,6 @@
    "tipo": "hecho",
    "titulo": "Más agentes de guardia",
    "texto": "Nuevo vigía de noticias a las 10:37, 14:37 y 23:37: mira el estado de nuestros jugadores, de los objetivos y de las pujas vivas, y solo actúa si algo cambió. Así una lesión de la noche se ve antes del mercado de las 07:00."
-  },
-  {
-   "fecha": "2026-12-05T09:57+01:00",
-   "tipo": "mercado",
-   "titulo": "Delanteros: Boyé y Roberto, tocados",
-   "texto": "Anoche acabaron tocados los dos (Boyé, molestias en el aductor: duda para la J16; Roberto, golpe en la rodilla: disponible, sin aparente gravedad). Con Yamal fuera hasta enero, se puja por Abde Rebbach (Alavés, 1,35 M, 80 % titular) como seguro. Si las pruebas de Boyé salen mal, otro delantero antes del jueves."
   }
  ]
 }
