@@ -281364,5 +281364,24 @@
         "reason": "dailyStreak"
       }
     ]
+  },
+  {
+    "event_id": "e6354e2163d464d9b4ec4348",
+    "date": 1796902027,
+    "type": "playerMovements",
+    "fixed": false,
+    "title": "",
+    "author": null,
+    "content": [
+      {
+        "type": "leave",
+        "player": 42571,
+        "from": {
+          "id": 65,
+          "name": "Málaga",
+          "slug": "malaga"
+        }
+      }
+    ]
   }
 ]
