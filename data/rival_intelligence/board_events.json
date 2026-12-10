@@ -280302,6 +280302,68 @@
     }
   },
   {
+    "event_id": "8820b7f9b4d73406ec6348ce",
+    "date": 1796666445,
+    "type": "bettingPool",
+    "fixed": false,
+    "title": "",
+    "author": null,
+    "content": {
+      "pool": {
+        "id": 647688,
+        "until": 1796842800,
+        "expired": true,
+        "mode": "bet",
+        "games": [
+          {
+            "id": 50786,
+            "date": 1796842800,
+            "status": "finished",
+            "home": {
+              "id": 70,
+              "name": "Rayo Vallecano",
+              "slug": "rayo-vallecano",
+              "score": 0
+            },
+            "away": {
+              "id": 1,
+              "name": "Athletic",
+              "slug": "athletic",
+              "score": 5
+            }
+          }
+        ],
+        "prizes": [
+          0,
+          0
+        ],
+        "competition": "la-liga",
+        "round": {
+          "id": 5202,
+          "name": "Jornada 8 (aplazada)",
+          "short": "J8",
+          "part": 2,
+          "season": {
+            "id": "2027",
+            "name": "Temporada 2026/2027",
+            "slug": "2026-2027"
+          }
+        },
+        "global": true,
+        "winners": [
+          "-",
+          0
+        ],
+        "credits": {
+          "required": 1,
+          "prizes": true
+        },
+        "description": "<p style='text-align: center'><strong>Envíanos tu pronóstico para el Rayo Vallecano - Athletic</strong> y podrás <strong>ganar créditos</strong>.<br/>¡Mucha suerte!</p>",
+        "responses": []
+      }
+    }
+  },
+  {
     "event_id": "888e4df9ebc3750eda84e407",
     "date": 1796666445,
     "type": "bettingPool",
@@ -281383,5 +281445,105 @@
         }
       }
     ]
+  },
+  {
+    "event_id": "1626f72bd30f1b45bc77bdf4",
+    "date": 1796918672,
+    "type": "roundFinished",
+    "fixed": false,
+    "title": "",
+    "author": null,
+    "content": {
+      "round": {
+        "id": 5202,
+        "name": "Jornada 8 (aplazada)",
+        "part": 2
+      },
+      "scoreID": 5,
+      "results": [
+        {
+          "user": {
+            "id": 14145555,
+            "name": "Pollo17",
+            "icon": "icons/13.png"
+          },
+          "points": 74,
+          "bonus": 2220000
+        },
+        {
+          "user": {
+            "id": 14456960,
+            "name": "Alvaro Retamosa Sanguino",
+            "icon": "https://lh3.googleusercontent.com/a/ACg8ocJutcVZTZp4dm7Uti1m5xSJqEZHjAEPBg5ADAYZh1MnVhK1IFqC=s300-c"
+          },
+          "points": 53,
+          "bonus": 1590000
+        },
+        {
+          "user": {
+            "id": 14178736,
+            "name": "Mex"
+          },
+          "points": 51,
+          "bonus": 1530000
+        },
+        {
+          "user": {
+            "id": 14176382,
+            "name": "Manzagool"
+          },
+          "points": 49,
+          "bonus": 1470000
+        },
+        {
+          "user": {
+            "id": 14175949,
+            "name": "Pepe Bordalás",
+            "icon": "i/u/14175949.png"
+          },
+          "points": 47,
+          "bonus": 1410000
+        },
+        {
+          "user": {
+            "id": 14151726,
+            "name": "DiosMande a Rodri al Palancas",
+            "icon": "i/u/14151726.png"
+          },
+          "points": 42,
+          "bonus": 1360000,
+          "reason": {
+            "bonusPoint": 1260000,
+            "bonusRoundPosition": 100000
+          }
+        },
+        {
+          "user": {
+            "id": 14156489,
+            "name": "Luismi_Haz",
+            "icon": "icons/11.png"
+          },
+          "points": 29,
+          "bonus": 1120000,
+          "reason": {
+            "bonusPoint": 870000,
+            "bonusRoundPosition": 250000
+          }
+        },
+        {
+          "user": {
+            "id": 14154203,
+            "name": "Prinzipote"
+          },
+          "points": 28,
+          "bonus": 1340000,
+          "reason": {
+            "bonusPoint": 840000,
+            "bonusRoundPosition": 500000
+          }
+        }
+      ],
+      "step": 2
+    }
   }
 ]
