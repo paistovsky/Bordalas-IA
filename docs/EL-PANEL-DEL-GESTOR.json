@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-10T23:38+01:00",
+   "tipo": "once",
+   "titulo": "Javi Rodríguez gana opciones",
+   "texto": "Cáceres (central del Celta) se lesionó en el calentamiento en Marsella (parte médico: bíceps femoral; FutbolFantasy 23:00), así que Javi Rodríguez, nuestro único dudoso, gana opciones para el lunes. Fofana entra en la lista del Sevilla para Elche."
+  },
+  {
    "fecha": "2026-12-10T20:48+01:00",
    "tipo": "lab",
    "titulo": "Rivales 10/12",
@@ -233,12 +239,6 @@
    "tipo": "once",
    "titulo": "Boyé, en duda para la J16",
    "texto": "Biwenger y Jornada Perfecta ya lo ponen en duda por molestias musculares (14:37). Se retiró a los 20 minutos el viernes y el Alavés aún no ha dado parte. Roberto está disponible (golpe en la rodilla, sin gravedad). Cabrera fue suplente por descanso, no pierde el puesto (JP, 11:31). La puja por Abde (Alavés) sigue como seguro. Esta jornada no se toca nada."
-  },
-  {
-   "fecha": "2026-12-05T14:26+01:00",
-   "tipo": "lab",
-   "titulo": "Versión 2 construida (sale el 15/12)",
-   "texto": "Lista y probada, todo apagado. Tres cosas nuevas: (1) Las alarmas: Pepe marcará en el panel lo que pide criterio (un titular lesionado o en duda, una puja por un lesionado, la caja justa, un fichaje que cumple). (2) El adelanto de Jornada Perfecta: allí cambian el estado de un jugador antes que en Biwenger; Pepe lo apuntará para avisar antes. (3) La mejora nueva, en pruebas: apunta lo que ficharía sin pujar; aún no gana a lo de ahora. Además, la versión 1 (sale el martes 08/12) lleva un arreglo: el 0 % de FutbolFantasy solo cuenta si es de la misma jornada (antes podía sentar a Cabrera por un dato de la jornada anterior). No tienes que hacer nada."
   }
  ]
 }
