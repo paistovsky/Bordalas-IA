@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-10T14:38+01:00",
+   "tipo": "once",
+   "titulo": "Fofana, listo para la J16",
+   "texto": "Entrena con el grupo y García Plaza lo da disponible para Elche (Jornada Perfecta 11:35 y 13:13, FutbolFantasy); Jornada Perfecta lo pone titular. El resto de los nuestros, sin cambios."
+  },
+  {
    "fecha": "2026-12-10T08:23+01:00",
    "tipo": "mercado",
    "titulo": "Fofana fichado",
@@ -233,12 +239,6 @@
    "tipo": "hecho",
    "titulo": "El vigía lee más fuentes",
    "texto": "Además de Biwenger y FutbolFantasy, ahora mira: el mercado de Jornada Perfecta (hoy daba a Boyé como duda antes que Biwenger), sus noticias y las respuestas de sus redactores, Google News de cada club, la prensa local de nuestros equipos, el canal de Comuniate, la presión de compra y venta de Comuniate y, desde enero, los rumores de fichajes. Los rumores solo sirven para vigilar o no pujar; para fichar hace falta una fuente seria. Los foros cerrados (Reddit, Telegram) no se pueden leer desde aquí."
-  },
-  {
-   "fecha": "2026-12-05T10:15+01:00",
-   "tipo": "hecho",
-   "titulo": "Más agentes de guardia",
-   "texto": "Nuevo vigía de noticias a las 10:37, 14:37 y 23:37: mira el estado de nuestros jugadores, de los objetivos y de las pujas vivas, y solo actúa si algo cambió. Así una lesión de la noche se ve antes del mercado de las 07:00."
   }
  ]
 }
