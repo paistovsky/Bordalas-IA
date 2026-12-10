@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-10T20:48+01:00",
+   "tipo": "lab",
+   "titulo": "Rivales 10/12",
+   "texto": "Pollo pujó por Fofana (6.717.000, +11,8 %) y lo ganamos nosotros (+21,6 %); Luismi no mueve. Valor más caja: Pollo 146,8 M, Luismi 128,4 M, Pepe 72,6 M. Sin encuestas ni cambios de reglas."
+  },
+  {
    "fecha": "2026-12-10T18:38+01:00",
    "tipo": "once",
    "titulo": "Parte de la J16",
@@ -233,12 +239,6 @@
    "tipo": "lab",
    "titulo": "Versión 2 construida (sale el 15/12)",
    "texto": "Lista y probada, todo apagado. Tres cosas nuevas: (1) Las alarmas: Pepe marcará en el panel lo que pide criterio (un titular lesionado o en duda, una puja por un lesionado, la caja justa, un fichaje que cumple). (2) El adelanto de Jornada Perfecta: allí cambian el estado de un jugador antes que en Biwenger; Pepe lo apuntará para avisar antes. (3) La mejora nueva, en pruebas: apunta lo que ficharía sin pujar; aún no gana a lo de ahora. Además, la versión 1 (sale el martes 08/12) lleva un arreglo: el 0 % de FutbolFantasy solo cuenta si es de la misma jornada (antes podía sentar a Cabrera por un dato de la jornada anterior). No tienes que hacer nada."
-  },
-  {
-   "fecha": "2026-12-05T10:45+01:00",
-   "tipo": "mercado",
-   "titulo": "Pujado por Abde Rebbach",
-   "texto": "La vuelta de las 10:07 pujó 1.349.900 por Abde (Alavés) como seguro para la delantera de la J16. Se resuelve mañana a las 07:00."
   }
  ]
 }
