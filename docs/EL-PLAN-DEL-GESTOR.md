@@ -51,6 +51,9 @@ Rehacer el núcleo POR ETAPAS, sin parar la vuelta horaria:
   JUGADO mié 09/12: Rayo 0-5 Athletic; Unai López sacó 2 (amarilla, cambiado
   en el 74'). Biwenger aún no da la J8 por manager. Al cerrar la ronda: 46
   (de 44) = los vendidos puntúan; 40 = -4; 44 = 0. Eso decide H13.
+  CERRADA jue 10/12 17:04: Pepe 47, Pollo 74, Luismi 29. Los vendidos SÍ
+  puntúan en la fase aplazada (ni -4 ni 0): H13 parte de ahí. Clasificación
+  con la J8: Pollo ~865, Luismi ~799, Pepe ~792.
 - J23 sigue abierta: la parte 2 (07/02) usa nuestros 9 huecos sin jugar,
   con control de caja al empezar esa fase y -4 por cada vendido que siga en
   ese once. H13 pasa a prioritario (antes del 01/02).

@@ -45,6 +45,21 @@ Ventanas de la J12 (vie 06/11 21:00): la mejora y la orden con venta
 emparejada pujan hasta la vuelta del jue 05/11 04:50 (40 h). Despues, solo
 lo que pague la caja entera.
 
+## 10/12/2026, 18:37 de Madrid (J16 vie 11/12 21:00; J8 cerrada: Pepe 47)
+
+Datos de Pepe (vuelta de las 18:07) y FF (18:40). Saldo 4.832.149 (con el
+premio de la J8, 1,41 M), sin pujas vivas. Plantilla de 13: llega Fofana;
+salen Remiro, Dani y Boyé. Once guardado 5-3-2 y es el recomendado.
+- POR: David Soria TITULAR 95 (J16 en Anoeta). Sin portero suplente.
+- DEF: Kike 95 e Iglesias 95 (apercibido) TITULARES (J16 en Elche, vie
+  21:00); Cabrera TITULAR 80; **Javi Rodriguez DUDA 60** (FF 18:03: de 70 a
+  60, sigue titular; Celta-Espanyol el lun 14/12 21:00); Marc Santos TITULAR 70.
+- MED: Fofana TITULAR 90 (entrena con el grupo; García Plaza lo da
+  disponible); Olasagasti TITULAR 90; Ivan TITULAR 80; Ramon SUPLENTE 40.
+- DEL: Roberto TITULAR 90; Abde TITULAR 80 (apercibido); Yamal LESIONADO
+  (enero).
+**Hecho: nada.** Javi se mira el lunes con el once de FF (su partido cierra la J16).
+
 ## 09/12/2026, 18:37 de Madrid (J8 aplazada HOY 20:00, Rayo-Athletic, sin nadie nuestro; J16 vie 11/12 21:00)
 
 Datos de Pepe (vuelta de las 18:07) y FF (18:38). Saldo 1.848.449, sin pujas
@@ -355,20 +370,3 @@ motor viejo por Rosier (1.844.118, FF 60 %) y Javi Rodriguez (2.369.475, FF
 - DEL Yamal 90 (vuelve al grupo el 27/11; ya sin «tocado»), Roberto 90,
   Boye 90 (en el Bernabeu).
 Banquillo: Zubeldia 50. **Hecho: nada** (vie; el once se congela a las 21:00).
-
-## 26/11/2026, 18:45 de Madrid (J14 MANANA vie 27/11 21:00; caja 15:00)
-
-Datos de Pepe (vuelta de las 18:07) y FF (paginas de equipo de hoy). 13 en
-plantilla, saldo 3.646.424 sin pujas: la J14 puntua. Once 3-4-3 = el
-recomendado. Sin cambios de porcentajes desde el martes:
-- POR Remiro 80 (la Real juega hoy en Londres, Conference; el dom en Sevilla).
-- DEF Cabrera 90, Iglesias 95 (apercibido), Kike 95 (+110 k/dia); Zubeldia 50.
-- MED Olasagasti 80 (vie 21:00 con el Racing, abre la J14; Ratkov con
-  molestias en el Levante, no nos afecta); Ivan 80 (Sainz-Maza y Guliashvili
-  vuelven a la lista del Racing); **Dani 50 y Ramon 50** (Malaga-Athletic;
-  Murillo vuelve a entrenar entero).
-- DEL Roberto 90, Boye 90 (en el Bernabeu), Yamal 90 (TOCADO en Biwenger; el
-  Barca descansa y Balde es baja, no Yamal).
-Banquillo: Zubeldia 50, Espi 15 (revulsivo). **Hecho: nada** (jue: sin
-encendidos; la mejora no ficha a menos de 40 h). Ultima mirada al once: el
-turno del cierre de la J14, vie 12:45.

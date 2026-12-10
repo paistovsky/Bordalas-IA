@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-10T18:38+01:00",
+   "tipo": "once",
+   "titulo": "Parte de la J16",
+   "texto": "Riesgo: solo Javi Rodríguez (FutbolFantasy le baja de 70 a 60 %, sigue titular; juega el lunes). Fofana, titular al 90 %. El once guardado es el recomendado. J8 cerrada: Pepe 47 (+1,41 M), Pollo 74, Luismi 29; quedamos a ~7 de Luismi."
+  },
+  {
    "fecha": "2026-12-10T14:38+01:00",
    "tipo": "once",
    "titulo": "Fofana, listo para la J16",
@@ -233,12 +239,6 @@
    "tipo": "mercado",
    "titulo": "Pujado por Abde Rebbach",
    "texto": "La vuelta de las 10:07 pujó 1.349.900 por Abde (Alavés) como seguro para la delantera de la J16. Se resuelve mañana a las 07:00."
-  },
-  {
-   "fecha": "2026-12-05T10:45+01:00",
-   "tipo": "hecho",
-   "titulo": "El vigía lee más fuentes",
-   "texto": "Además de Biwenger y FutbolFantasy, ahora mira: el mercado de Jornada Perfecta (hoy daba a Boyé como duda antes que Biwenger), sus noticias y las respuestas de sus redactores, Google News de cada club, la prensa local de nuestros equipos, el canal de Comuniate, la presión de compra y venta de Comuniate y, desde enero, los rumores de fichajes. Los rumores solo sirven para vigilar o no pujar; para fichar hace falta una fuente seria. Los foros cerrados (Reddit, Telegram) no se pueden leer desde aquí."
   }
  ]
 }
