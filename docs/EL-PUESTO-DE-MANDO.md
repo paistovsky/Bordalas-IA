@@ -352,6 +352,14 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
 
 ## Bitacora de despertares
 
+- **11/12 12:45 CIERRE DE LA J16 (primer partido hoy 21:00, Elche-Sevilla;
+  first_kickoff confirmado).** Caja: saldo 4.832.149 - puja viva Sergio
+  Herrera 1.579.900 = 3,25 M (>= 1 M). Once 5-3-2 guardado y recomendado, 11
+  de 11 sanos (Iglesias y Abde apercibidos, sin sancion). Vueltas verdes.
+  Segunda mirada a las 20:12 (once oficial del Sevilla: Kike, Iglesias y
+  Fofana). Turno del cierre de la J17 creado: sab 19/12 07:47 (primer partido
+  14:00, Sevilla-Racing).
+
 - **09/12 23:15 J8 APLAZADA JUGADA: Rayo 0-5 Athletic.** Unai López
   (vendido, sigue en nuestro once de la J8) jugó y sacó 2 (amarilla, cambiado
   en el 74'). Biwenger aún no publica los puntos por manager de la J8 (la
