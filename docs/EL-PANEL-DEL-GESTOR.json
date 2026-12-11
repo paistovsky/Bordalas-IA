@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-11T08:24+01:00",
+   "tipo": "mercado",
+   "titulo": "Portero suplente: Sergio Herrera",
+   "texto": "El motor viejo pujó a las 07:21 por Sergio Herrera (portero titular de Osasuna, 6,25 pts en sus últimos 4, FF 95 %) a 1.545.897; la orden la sube a 1.579.900. Es el recambio de Soria, que hoy es nuestro único portero. Caja al empezar la J16: 3,25 M. Medio: Guido cumple, pero la caja propia no llega."
+  },
+  {
    "fecha": "2026-12-10T23:38+01:00",
    "tipo": "once",
    "titulo": "Javi Rodríguez gana opciones",
@@ -233,12 +239,6 @@
    "tipo": "once",
    "titulo": "Parte del 05/12",
    "texto": "En riesgo para la J16: Boyé, en duda por el aductor (50 % en FutbolFantasy). La puja por Abde, del Alavés y con un 80 %, es su seguro y se resuelve mañana a las 07:00. Para el lunes, Dani está en duda (50 %). Los demás, titulares, y Roberto está disponible. No se ha tocado nada: la ronda está en juego."
-  },
-  {
-   "fecha": "2026-12-05T14:40+01:00",
-   "tipo": "once",
-   "titulo": "Boyé, en duda para la J16",
-   "texto": "Biwenger y Jornada Perfecta ya lo ponen en duda por molestias musculares (14:37). Se retiró a los 20 minutos el viernes y el Alavés aún no ha dado parte. Roberto está disponible (golpe en la rodilla, sin gravedad). Cabrera fue suplente por descanso, no pierde el puesto (JP, 11:31). La puja por Abde (Alavés) sigue como seguro. Esta jornada no se toca nada."
   }
  ]
 }
