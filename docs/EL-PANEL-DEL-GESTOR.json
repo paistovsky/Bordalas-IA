@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-11T20:48+01:00",
+   "tipo": "lab",
+   "titulo": "Rivales 11/12",
+   "texto": "Luismi se lleva a Isco por 18,16 M (+30,6 %; Pollo pujó 17,11 M) y vende a seis para pagarlo (Sergio Gómez, Otorbi, Requena, Lunin, Gerard Moreno, Ceballos). Pollo vende a Baena (en duda) por 14,90 M. Con la J8: Pollo 865, Luismi 799, Pepe 792. Sin encuestas ni cambios de reglas."
+  },
+  {
    "fecha": "2026-12-11T20:14+01:00",
    "tipo": "once",
    "titulo": "Once comprobado con el acta",
@@ -233,12 +239,6 @@
    "tipo": "once",
    "titulo": "Parte del 06/12",
    "texto": "En riesgo para la J16: Boyé, todavía en duda y sin resultado de las pruebas (50 %). Abde (80 %) y Roberto (90 %) cubren la delantera, así que no hace falta fichar. Para el lunes, Dani (50 %) y Ramón entrenaron toda la semana y Dotor está lesionado. No se ha tocado nada: la ronda está en juego."
-  },
-  {
-   "fecha": "2026-12-06T14:40+01:00",
-   "tipo": "once",
-   "titulo": "Dani y Ramón, disponibles para el lunes",
-   "texto": "El Málaga cerró la semana y ni Dani ni Ramón están entre las bajas (FutbolFantasy, 13:49). Además, Dotor se pierde unas tres semanas y eso les abre hueco. Los dos están en nuestro once de la J15. El entrenador del Sevilla avisa de que quizá deje fuera a un habitual el lunes, sin decir a quién (12:44); vigilamos a Kike e Iglesias. Boyé sigue sin resultado de las pruebas."
   }
  ]
 }
