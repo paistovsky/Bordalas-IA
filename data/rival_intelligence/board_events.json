@@ -282048,5 +282048,33 @@
         "amount": 14904900
       }
     ]
+  },
+  {
+    "event_id": "dc4dca2807385c6af5c8043e",
+    "date": 1797014909,
+    "type": "transfer",
+    "fixed": false,
+    "title": "",
+    "author": null,
+    "content": [
+      {
+        "player": 1927,
+        "from": {
+          "id": 14156489,
+          "name": "Luismi_Haz",
+          "icon": "icons/11.png"
+        },
+        "amount": 3081200
+      },
+      {
+        "player": 2044,
+        "from": {
+          "id": 14156489,
+          "name": "Luismi_Haz",
+          "icon": "icons/11.png"
+        },
+        "amount": 2599900
+      }
+    ]
   }
 ]
