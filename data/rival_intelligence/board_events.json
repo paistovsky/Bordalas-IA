@@ -281789,5 +281789,33 @@
         "reason": "dailyStreak"
       }
     ]
+  },
+  {
+    "event_id": "aa0025cca30661fe94c3f9fb",
+    "date": 1796946370,
+    "type": "playerMovements",
+    "fixed": false,
+    "title": "",
+    "author": null,
+    "content": [
+      {
+        "type": "join",
+        "player": 43481,
+        "team": {
+          "id": 75,
+          "name": "Elche",
+          "slug": "elche"
+        }
+      },
+      {
+        "type": "join",
+        "player": 43482,
+        "team": {
+          "id": 65,
+          "name": "Málaga",
+          "slug": "malaga"
+        }
+      }
+    ]
   }
 ]
