@@ -281902,5 +281902,132 @@
         ]
       }
     ]
+  },
+  {
+    "event_id": "8f362e001989daa90f36377f",
+    "date": 1796987469,
+    "type": "playerMovements",
+    "fixed": false,
+    "title": "",
+    "author": null,
+    "content": [
+      {
+        "type": "position",
+        "player": 39885,
+        "from": [
+          4,
+          2,
+          3
+        ],
+        "to": [
+          2,
+          3,
+          4
+        ],
+        "reason": "<p>El próximo <strong>23 de diciembre</strong> se cambiará la posición de algunos jugadores en Biwenger Fantasy. A partir de ese momento, no se llevarán a cabo más cambios de posición hasta que finalice la temporada, en caso de que fuese necesario.</p>"
+      },
+      {
+        "type": "position",
+        "player": 30510,
+        "from": [
+          4,
+          2,
+          3
+        ],
+        "to": [
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "type": "position",
+        "player": 38308,
+        "from": [
+          4,
+          2,
+          3
+        ],
+        "to": [
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "type": "position",
+        "player": 43458,
+        "from": [
+          4,
+          2,
+          3
+        ],
+        "to": [
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "type": "position",
+        "player": 1602,
+        "from": [
+          3,
+          4
+        ],
+        "to": [
+          4,
+          3
+        ]
+      },
+      {
+        "type": "position",
+        "player": 18256,
+        "from": [
+          3,
+          4
+        ],
+        "to": [
+          4,
+          3
+        ]
+      },
+      {
+        "type": "position",
+        "player": 9402,
+        "from": [
+          3,
+          2
+        ],
+        "to": [
+          2,
+          3
+        ]
+      },
+      {
+        "type": "position",
+        "player": 18916,
+        "from": [
+          3,
+          2
+        ],
+        "to": [
+          2,
+          3
+        ]
+      },
+      {
+        "type": "position",
+        "player": 34127,
+        "from": [
+          4,
+          3
+        ],
+        "to": [
+          3,
+          4
+        ]
+      }
+    ]
   }
 ]
