@@ -45,6 +45,21 @@ Ventanas de la J12 (vie 06/11 21:00): la mejora y la orden con venta
 emparejada pujan hasta la vuelta del jue 05/11 04:50 (40 h). Despues, solo
 lo que pague la caja entera.
 
+## 11/12/2026, 18:37 de Madrid (J16 HOY 21:00, Elche-Sevilla)
+
+Datos de Pepe (vuelta de las 18:07) y FF (18:40). Saldo 4.832.149; puja viva
+por Sergio Herrera (1.579.900, se resuelve el sab 07:00): colchon 3,25 M.
+Once guardado 5-3-2 y es el recomendado.
+- POR: David Soria TITULAR 95 (Real Sociedad-Getafe, dom 18:30).
+- DEF: Kike 95 e Iglesias 95 (apercibido) TITULARES (Elche-Sevilla, hoy
+  21:00); Cabrera TITULAR 80; **Javi Rodriguez DUDA 60** (FF; Caceres
+  lesionado le abre sitio; Espanyol-Celta el lun 21:00); Marc Santos TITULAR 70.
+- MED: Fofana TITULAR 90 (hoy); Olasagasti TITULAR 90; Ivan TITULAR 80;
+  Ramon SUPLENTE 40.
+- DEL: Roberto TITULAR 90 (contusion, disponible); Abde TITULAR 80
+  (apercibido); Yamal LESIONADO (enero).
+**Hecho: nada.** Segunda mirada a las 20:12 con el once oficial del Sevilla.
+
 ## 10/12/2026, 18:37 de Madrid (J16 vie 11/12 21:00; J8 cerrada: Pepe 47)
 
 Datos de Pepe (vuelta de las 18:07) y FF (18:40). Saldo 4.832.149 (con el
@@ -355,18 +370,3 @@ Roberto (lun 21:00, Espanyol-Getafe). El once de la J14 sigue congelado
 hasta el 19/12, para que Pepe deje de ponerlo en el once. Quedan cinco
 defensas (seis si entra Sarr) y cuatro medios, uno suplente: falta un medio
 titular de ~2,5 M como mucho. Se busca desde el mar 01/12. No mas defensas.
-
-## 27/11/2026, 18:45 de Madrid (J14 HOY 21:00, Levante-Racing)
-
-Datos de Pepe (vuelta de las 18:07) y FF (paginas de hoy). 12 en plantilla
-(Espi vendido hoy por la cartera, +31.300). Saldo 5.347.624; pujas vivas del
-motor viejo por Rosier (1.844.118, FF 60 %) y Javi Rodriguez (2.369.475, FF
-70 %): +1,13 M neto, la J14 puntua. Once 3-4-3 = el recomendado, 11/11 «ok»:
-- POR Remiro 80 (dom en casa con el Sevilla).
-- DEF Kike 95 (+130 k/dia), Cabrera 90, Iglesias 95 (apercibido).
-- MED Olasagasti 80 (HOY 21:00), Ivan 80 (HOY 21:00, en Valencia); **Dani 50
-  y Ramon 50** (Malaga-Athletic; el Malaga va con 26 y tres bajas, ninguna
-  nuestra).
-- DEL Yamal 90 (vuelve al grupo el 27/11; ya sin «tocado»), Roberto 90,
-  Boye 90 (en el Bernabeu).
-Banquillo: Zubeldia 50. **Hecho: nada** (vie; el once se congela a las 21:00).
