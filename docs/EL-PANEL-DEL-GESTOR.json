@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-11T23:38+01:00",
+   "tipo": "once",
+   "titulo": "J16: primer partido",
+   "texto": "Elche 0-0 Sevilla: Kike 6, Fofana 4 e Iglesias 2 (sin amarilla: sigue apercibido, no se pierde la J17). Cáceres se pierde lo que queda de año (FutbolFantasy): Javi Rodríguez gana opciones para el lunes."
+  },
+  {
    "fecha": "2026-12-11T20:48+01:00",
    "tipo": "lab",
    "titulo": "Rivales 11/12",
@@ -233,12 +239,6 @@
    "tipo": "lab",
    "titulo": "Rivales, 06/12",
    "texto": "Luismi fichó a Barrios por 9.561.000 (+10,3 %; Manzagool pujó +6,5 %). Era la puja de 8,76 M que cancelamos: con ella habríamos perdido y nos habría dejado la caja en rojo. Pollo no compró nada hoy. Valor de las plantillas: Pollo 141,0 M, Luismi 128,4 M, nosotros 66,7 M (+4,8 M en caja). Puntos pagados: Luismi 738, Pollo 723, nosotros 697. Ninguna encuesta ni cambio de reglas nuevo."
-  },
-  {
-   "fecha": "2026-12-06T18:38+01:00",
-   "tipo": "once",
-   "titulo": "Parte del 06/12",
-   "texto": "En riesgo para la J16: Boyé, todavía en duda y sin resultado de las pruebas (50 %). Abde (80 %) y Roberto (90 %) cubren la delantera, así que no hace falta fichar. Para el lunes, Dani (50 %) y Ramón entrenaron toda la semana y Dotor está lesionado. No se ha tocado nada: la ronda está en juego."
   }
  ]
 }
