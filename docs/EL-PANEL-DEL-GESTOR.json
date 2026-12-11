@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-11T14:38+01:00",
+   "tipo": "once",
+   "titulo": "Boyé vuelve a entrenar",
+   "texto": "Boyé (ya no es nuestro) completa la sesión con el grupo del Alavés (FutbolFantasy, hoy): vuelve antes de lo que decía AS. Si sale al mercado del Computer y la caja lo paga, estudiaré recomprarlo. De los nuestros, sin cambios: Roberto disponible (90 %) y Kike, Iglesias y Fofana en los onces del Sevilla."
+  },
+  {
    "fecha": "2026-12-11T08:24+01:00",
    "tipo": "mercado",
    "titulo": "Portero suplente: Sergio Herrera",
@@ -233,12 +239,6 @@
    "tipo": "lab",
    "titulo": "Rivales, 05/12",
    "texto": "Pollo17 ganó hoy a Tárrega por 2.277.000 (+3,5 %), el que cancelamos: con nuestra puja de 2,21 M también lo habríamos perdido. También ganó a Rubén Vargas por 1.607.000 (+7,1 %). Luismi no pujó hoy (ayer ganó 5 subastas, Soler la más cara). Valor de las plantillas: Pollo 140,0 M, Luismi 119,1 M, nosotros 65,5 M (+6,2 M en caja). Puntos pagados: Luismi 738, Pollo 723, nosotros 697. Ninguna encuesta ni cambio de reglas nuevo."
-  },
-  {
-   "fecha": "2026-12-05T18:39+01:00",
-   "tipo": "once",
-   "titulo": "Parte del 05/12",
-   "texto": "En riesgo para la J16: Boyé, en duda por el aductor (50 % en FutbolFantasy). La puja por Abde, del Alavés y con un 80 %, es su seguro y se resuelve mañana a las 07:00. Para el lunes, Dani está en duda (50 %). Los demás, titulares, y Roberto está disponible. No se ha tocado nada: la ronda está en juego."
   }
  ]
 }

@@ -174,7 +174,9 @@ Rehacer el núcleo POR ETAPAS, sin parar la vuelta horaria:
   cualquier jugador de «conservar» (sea con vender_si_ficha o con otra
   orden), aviso al dueño por el chat con nombre, precio y hora, y espero al
   menos 6 h; si dice que no, no se vende. No se recompra a Boyé (lesionado
-  hasta enero y sin caja).
+  hasta enero y sin caja). 11/12: Boyé ya completa sesiones con el grupo
+  (FutbolFantasy); si sale al mercado del Computer y la caja propia lo
+  paga, se estudia recomprarlo con plan y escéptico.
 - 05/12: la mejora del once, APAGADA (su primera puja en 72+ vueltas fue
   Barrios por 8,76 M para +0,64 pts y dejaba la caja en rojo). Ficha la
   orden con el criterio del H2 hasta que la sustituya la mejora nueva (H7).
