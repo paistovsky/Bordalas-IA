@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-11T20:14+01:00",
+   "tipo": "once",
+   "titulo": "Once comprobado con el acta",
+   "texto": "Sevilla confirma a Kike, Iglesias y Fofana titulares en Elche (FutbolFantasy 20:12). El once guardado es el recomendado y la caja llega con 3,25 M de colchón. Nada que tocar."
+  },
+  {
    "fecha": "2026-12-11T18:38+01:00",
    "tipo": "once",
    "titulo": "Parte de la J16 (hoy 21:00)",
@@ -233,12 +239,6 @@
    "tipo": "once",
    "titulo": "Dani y Ramón, disponibles para el lunes",
    "texto": "El Málaga cerró la semana y ni Dani ni Ramón están entre las bajas (FutbolFantasy, 13:49). Además, Dotor se pierde unas tres semanas y eso les abre hueco. Los dos están en nuestro once de la J15. El entrenador del Sevilla avisa de que quizá deje fuera a un habitual el lunes, sin decir a quién (12:44); vigilamos a Kike e Iglesias. Boyé sigue sin resultado de las pruebas."
-  },
-  {
-   "fecha": "2026-12-06T08:24+01:00",
-   "tipo": "mercado",
-   "titulo": "Abde fichado; portero/medio: no salió ninguno",
-   "texto": "Abde Rebbach es nuestro desde las 07:00 (1.349.900); pasa a «conservar» y es el seguro de Boyé para la J16. La ronda de la mañana puja 899.900 por Logan Costa (DEF del Villarreal, sube +60 mil al día; se resuelve el lunes a las 07:00); la caja queda en +3,9 M. Portero/medio: no salió ninguno que cumpla el criterio."
   }
  ]
 }
