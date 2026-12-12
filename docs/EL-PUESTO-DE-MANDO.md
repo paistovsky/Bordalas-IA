@@ -352,6 +352,42 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
 
 ## Bitacora de despertares
 
+- **11/12 12:45 CIERRE DE LA J16 (primer partido hoy 21:00, Elche-Sevilla;
+  first_kickoff confirmado).** Caja: saldo 4.832.149 - puja viva Sergio
+  Herrera 1.579.900 = 3,25 M (>= 1 M). Once 5-3-2 guardado y recomendado, 11
+  de 11 sanos (Iglesias y Abde apercibidos, sin sancion). Vueltas verdes.
+  Segunda mirada a las 20:12 (once oficial del Sevilla: Kike, Iglesias y
+  Fofana). Turno del cierre de la J17 creado: sab 19/12 07:47 (primer partido
+  14:00, Sevilla-Racing).
+
+- **09/12 23:15 J8 APLAZADA JUGADA: Rayo 0-5 Athletic.** Unai López
+  (vendido, sigue en nuestro once de la J8) jugó y sacó 2 (amarilla, cambiado
+  en el 74'). Biwenger aún no publica los puntos por manager de la J8 (la
+  clasificación solo suma rondas cerradas). H13 se decide con el cierre de
+  la ronda: si nuestra J8 pasa de 44 a 46, los vendidos puntúan; si queda en
+  40, es -4; si en 44, es 0. Vuelta de las 23:07: puja por Fofana viva
+  (7.309.900); el cierre da FALTA (-5,46 M) sin vender a nadie; plantilla de
+  15 intacta.
+
+- **09/12 19:40 FOFANA EN LUGAR DE PEPELU (pregunta del dueño).** Tres
+  revisiones independientes (puntos J16-J21 con el xP calibrado, puja y
+  rivales, código simulado vuelta a vuelta con el reloj falso). Fofana
+  (Sevilla, 6,01 M, FF 95 %) da ~1,9 pts más por jornada que Pepelu. Se
+  paga con Remiro, Dani y Boyé (lesionado, baja en la J16). Puja 7.309.900
+  (+21,6 %). Caja al empezar la J16: 3,17 M si se gana, 4,49 M si se pierde.
+  Se salta a sabiendas la doctrina «no se propone vender a pérdida» con
+  Boyé (costó 5.989.900; oferta 4.554.700): manda la del dueño, «la
+  inversión son PUNTOS». Orden en 0cb2bac7 (verja verde, 19:42), antes de
+  la vuelta de las 20:07, así que la puja por Pepelu no llega a entrar.
+  Comprobación: 20:24.
+
+- **09/12 12:45 EL APLAZADO DE LA J8 (Rayo-Athletic, hoy 20:00).** La fecha
+  sigue igual en el calendario LALIGA_OFFICIAL. Caja: saldo 1.848.449 y 0 en
+  pujas vivas (>= 0 a las 19:59). La puja por Pepelu no entra hasta las 20:07
+  (EL_RELOJ). No tenemos a nadie del Rayo ni del Athletic. La veda sigue: no
+  se ha guardado once desde el 04/12. Vueltas verdes. Los puntos de la J8 se
+  apuntan tras la vuelta de las 23:07.
+
 - **09/12 12:40 ENCENDIDO BORDALAS_EL_CERO_DE_FF** (cola del plan, mie
   09/12). Comprobado antes: las paginas de FF de seis equipos (Real Madrid,
   Atletico, Betis, Villarreal y Barcelona, con Europa esta semana, y

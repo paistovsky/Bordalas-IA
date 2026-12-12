@@ -45,6 +45,54 @@ Ventanas de la J12 (vie 06/11 21:00): la mejora y la orden con venta
 emparejada pujan hasta la vuelta del jue 05/11 04:50 (40 h). Despues, solo
 lo que pague la caja entera.
 
+## 11/12/2026, 18:37 de Madrid (J16 HOY 21:00, Elche-Sevilla)
+
+Datos de Pepe (vuelta de las 18:07) y FF (18:40). Saldo 4.832.149; puja viva
+por Sergio Herrera (1.579.900, se resuelve el sab 07:00): colchon 3,25 M.
+Once guardado 5-3-2 y es el recomendado.
+- POR: David Soria TITULAR 95 (Real Sociedad-Getafe, dom 18:30).
+- DEF: Kike 95 e Iglesias 95 (apercibido) TITULARES (Elche-Sevilla, hoy
+  21:00); Cabrera TITULAR 80; **Javi Rodriguez DUDA 60** (FF; Caceres
+  lesionado le abre sitio; Espanyol-Celta el lun 21:00); Marc Santos TITULAR 70.
+- MED: Fofana TITULAR 90 (hoy); Olasagasti TITULAR 90; Ivan TITULAR 80;
+  Ramon SUPLENTE 40.
+- DEL: Roberto TITULAR 90 (contusion, disponible); Abde TITULAR 80
+  (apercibido); Yamal LESIONADO (enero).
+**Hecho: nada.** Segunda mirada a las 20:12 con el once oficial del Sevilla.
+
+## 10/12/2026, 18:37 de Madrid (J16 vie 11/12 21:00; J8 cerrada: Pepe 47)
+
+Datos de Pepe (vuelta de las 18:07) y FF (18:40). Saldo 4.832.149 (con el
+premio de la J8, 1,41 M), sin pujas vivas. Plantilla de 13: llega Fofana;
+salen Remiro, Dani y Boyé. Once guardado 5-3-2 y es el recomendado.
+- POR: David Soria TITULAR 95 (J16 en Anoeta). Sin portero suplente.
+- DEF: Kike 95 e Iglesias 95 (apercibido) TITULARES (J16 en Elche, vie
+  21:00); Cabrera TITULAR 80; **Javi Rodriguez DUDA 60** (FF 18:03: de 70 a
+  60, sigue titular; Celta-Espanyol el lun 14/12 21:00); Marc Santos TITULAR 70.
+- MED: Fofana TITULAR 90 (entrena con el grupo; García Plaza lo da
+  disponible); Olasagasti TITULAR 90; Ivan TITULAR 80; Ramon SUPLENTE 40.
+- DEL: Roberto TITULAR 90; Abde TITULAR 80 (apercibido); Yamal LESIONADO
+  (enero).
+**Hecho: nada.** Javi se mira el lunes con el once de FF (su partido cierra la J16).
+
+## 09/12/2026, 18:37 de Madrid (J8 aplazada HOY 20:00, Rayo-Athletic, sin nadie nuestro; J16 vie 11/12 21:00)
+
+Datos de Pepe (vuelta de las 18:07) y FF (18:38). Saldo 1.848.449, sin pujas
+vivas. La puja por Pepelu (4.519.900) entra a las 20:07 y se resuelve el jue
+07:00. Veda hasta que acabe el Rayo-Athletic; despues Pepe guarda el once de
+la J16.
+- POR: David Soria TITULAR 95 (J16 en Anoeta); Remiro TITULAR 90 en la Real
+  (convocado en Copa; se vende desde el jue 00:00 si ficha Pepelu).
+- DEF: Kike 95 e Iglesias 95 (apercibido) TITULARES (J16 en Elche); Cabrera
+  TITULAR 80 (suplente en la J15 por decision tecnica); Javi Rodriguez
+  TITULAR 70; Marc Santos TITULAR 90.
+- MED: Olasagasti TITULAR 90 e Ivan TITULAR 80; **Dani DUDA 40** y Ramon
+  SUPLENTE 40 (Malaga-Barca; Bravo dirige de interino). Pepelu, si llega,
+  ocupa el tercer medio y sale Dani.
+- DEL: Roberto TITULAR 90; Abde TITULAR 80 (apercibido); **Boye LESIONADO**
+  (FF: baja confirmada para la J16); Yamal LESIONADO (enero).
+**Hecho: nada.** Solo dos delanteros sanos: si cae uno, el once pasa a 5-4-1.
+
 ## 08/12/2026, 18:37 de Madrid (J15 pagada: 48; J8 aplazada mie 09/12 20:00; J16 vie 11/12 21:00)
 
 Datos de Pepe (vuelta de las 18:07) y FF (18:40). Saldo 1.848.449 (con el
@@ -322,52 +370,3 @@ Roberto (lun 21:00, Espanyol-Getafe). El once de la J14 sigue congelado
 hasta el 19/12, para que Pepe deje de ponerlo en el once. Quedan cinco
 defensas (seis si entra Sarr) y cuatro medios, uno suplente: falta un medio
 titular de ~2,5 M como mucho. Se busca desde el mar 01/12. No mas defensas.
-
-## 27/11/2026, 18:45 de Madrid (J14 HOY 21:00, Levante-Racing)
-
-Datos de Pepe (vuelta de las 18:07) y FF (paginas de hoy). 12 en plantilla
-(Espi vendido hoy por la cartera, +31.300). Saldo 5.347.624; pujas vivas del
-motor viejo por Rosier (1.844.118, FF 60 %) y Javi Rodriguez (2.369.475, FF
-70 %): +1,13 M neto, la J14 puntua. Once 3-4-3 = el recomendado, 11/11 «ok»:
-- POR Remiro 80 (dom en casa con el Sevilla).
-- DEF Kike 95 (+130 k/dia), Cabrera 90, Iglesias 95 (apercibido).
-- MED Olasagasti 80 (HOY 21:00), Ivan 80 (HOY 21:00, en Valencia); **Dani 50
-  y Ramon 50** (Malaga-Athletic; el Malaga va con 26 y tres bajas, ninguna
-  nuestra).
-- DEL Yamal 90 (vuelve al grupo el 27/11; ya sin «tocado»), Roberto 90,
-  Boye 90 (en el Bernabeu).
-Banquillo: Zubeldia 50. **Hecho: nada** (vie; el once se congela a las 21:00).
-
-## 26/11/2026, 18:45 de Madrid (J14 MANANA vie 27/11 21:00; caja 15:00)
-
-Datos de Pepe (vuelta de las 18:07) y FF (paginas de equipo de hoy). 13 en
-plantilla, saldo 3.646.424 sin pujas: la J14 puntua. Once 3-4-3 = el
-recomendado. Sin cambios de porcentajes desde el martes:
-- POR Remiro 80 (la Real juega hoy en Londres, Conference; el dom en Sevilla).
-- DEF Cabrera 90, Iglesias 95 (apercibido), Kike 95 (+110 k/dia); Zubeldia 50.
-- MED Olasagasti 80 (vie 21:00 con el Racing, abre la J14; Ratkov con
-  molestias en el Levante, no nos afecta); Ivan 80 (Sainz-Maza y Guliashvili
-  vuelven a la lista del Racing); **Dani 50 y Ramon 50** (Malaga-Athletic;
-  Murillo vuelve a entrenar entero).
-- DEL Roberto 90, Boye 90 (en el Bernabeu), Yamal 90 (TOCADO en Biwenger; el
-  Barca descansa y Balde es baja, no Yamal).
-Banquillo: Zubeldia 50, Espi 15 (revulsivo). **Hecho: nada** (jue: sin
-encendidos; la mejora no ficha a menos de 40 h). Ultima mirada al once: el
-turno del cierre de la J14, vie 12:45.
-
-## 25/11/2026, 18:45 de Madrid (J14: vie 27/11 21:00; caja: vie 15:00)
-
-Datos de Pepe (vuelta de las 18:07) y FF (paginas de equipo de hoy). 13 en
-plantilla (entra Espi: Real Madrid, revulsivo, 15 %; para revender). Saldo
-3.646.424, 0 pujas: la J14 empieza en verde. Once 3-4-3 = el recomendado.
-Sin cambios respecto a ayer:
-- POR Remiro 80 (Marrero 20; unico portero). DEF Cabrera 90, Iglesias 95
-  (apercibido), Kike 95 (+120 k/dia); Zubeldia 50 (banquillo).
-- MED Olasagasti 90 (vie 21:00 con el Racing, abre la J14); Ivan 80; Dani
-  Lorenzo 50 y Ramon 50 (Malaga-Athletic; el Malaga echa a su director
-  deportivo y Funes sigue «una jornada mas»).
-- DEL Roberto 90, Boye 90 (Alaves-Real Madrid), Yamal 90 (TOCADO en Biwenger;
-  FF: disponible para Riazor).
-**Riesgo J14:** los dos medios del Malaga al 50 % y un solo portero. En el
-Computer de hoy ningun medio mejora (Turrientes 40, Kochorashvili 30).
-**Hecho: nada** (mie-vie: sin encendidos).

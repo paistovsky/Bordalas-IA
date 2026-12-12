@@ -48,6 +48,12 @@ Rehacer el núcleo POR ETAPAS, sin parar la vuelta horaria:
   que dejar saldo - pujas ≥ 0 a esa hora.
 - En esa lectura, Unai López (vendido) sale de nuestro once de la J8: -4.
   No tenemos a nadie del Rayo ni del Athletic. La veda se mantiene.
+  JUGADO mié 09/12: Rayo 0-5 Athletic; Unai López sacó 2 (amarilla, cambiado
+  en el 74'). Biwenger aún no da la J8 por manager. Al cerrar la ronda: 46
+  (de 44) = los vendidos puntúan; 40 = -4; 44 = 0. Eso decide H13.
+  CERRADA jue 10/12 17:04: Pepe 47, Pollo 74, Luismi 29. Los vendidos SÍ
+  puntúan en la fase aplazada (ni -4 ni 0): H13 parte de ahí. Clasificación
+  con la J8: Pollo ~865, Luismi ~799, Pepe ~792.
 - J23 sigue abierta: la parte 2 (07/02) usa nuestros 9 huecos sin jugar,
   con control de caja al empezar esa fase y -4 por cada vendido que siga en
   ese once. H13 pasa a prioritario (antes del 01/02).
@@ -104,8 +110,9 @@ Rehacer el núcleo POR ETAPAS, sin parar la vuelta horaria:
   la J16) y no lo frena la caja propia (BORDALAS_CUALQUIER_SUBIDA
   apagado). El vigia de las 23:37 del mie y la manana del jue: toda puja
   viva DE LA RONDA que deje saldo - pujas < 1 M para el vie 21:00 va a
-  no_pujar. La de la orden por Pepelu NO se toca (ver abajo).
-- H2, 09/12 08:45: MEDIO. Pepelu (Valencia, 12221) en el Computer a
+  no_pujar. La de la orden (Fofana desde las 19:40) NO se toca (ver abajo).
+- H2, 09/12 08:45 (SUSTITUIDO a las 19:40 por Fofana, ver abajo): MEDIO.
+  Pepelu (Valencia, 12221) en el Computer a
   4,03 M: 5,25 en los ultimos 4, 4,4 en la temporada, 15/15 de titular,
   FF 90 %, apercibido (4 amarillas). Sustituye a Dani Lorenzo (suplente
   en J13-J15, FF 40). Plan y 3 escepticos. Orden: fichar 4.519.900
@@ -127,6 +134,30 @@ Rehacer el núcleo POR ETAPAS, sin parar la vuelta horaria:
   vender_si_ficha. Si se perdio: lo mismo menos Pepelu (Dani se queda).
   Ramon se queda como medio de recambio hasta la J17 (Pepelu: 27 % de
   ver la 5.a amarilla en el Metropolitano).
+- H2, 09/12 19:40 (pregunta del dueño: «¿no vamos a por Fofana?»): FOFANA
+  (Sevilla, 43272) en lugar de Pepelu. 3 revisiones (puntos, puja y caja,
+  código simulado vuelta a vuelta). Fofana da ~1,9 pts más por jornada que
+  Pepelu (2,2 en la J16). Solo se paga vendiendo a Boyé (lesionado, baja en
+  la J16; oferta 4.554.700). Puja 7.309.900 (+21,6 %; supera todo el tramo
+  de Manzagool; ~88 % de ganar frente a ~82 % de Pepelu a +12,2 %).
+  Ganado: J16-J21 +4 pts frente a Pepelu y caja del vie 3,17 M (2,74 M con
+  ventas un 5 % peores). Perdido: Remiro vendido, Dani y Boyé se quedan,
+  caja 4,49 M. Se vende a Boyé con pérdida (costó 5,99 M): manda «la
+  inversión son PUNTOS».
+  Orden (0cb2bac7): fichar Fofana; Pepelu a no_pujar hasta el reset;
+  vender_si_ficha Remiro (si_esta Soria, desde el jue 00:00), Dani y Boyé
+  (si_esta Fofana, si_saldo_negativo: venden aunque Fofana se tuerza tras
+  el reset); Boyé sale de proteger (si no, el escritor no acepta su oferta)
+  y sigue en conservar. Simulado con el código: el cierre da FALTA sin
+  candidatos toda la noche; jue 00:07 vende a Remiro; jue 07:15, si llega
+  Fofana, vende a Dani y Boyé.
+  JUE 08:30 (la mañana): si Fofana llegó y Remiro, Dani y Boyé están
+  cobrados: quitar de proteger a Ramón y Javi, quitar a Isaac Romero y a
+  Pepelu de no_pujar, Fofana de fichar a conservar, Boyé y Dani fuera de
+  conservar, y vaciar vender_si_ficha. Si se perdió: lo mismo, pero Dani y
+  Boyé se quedan en conservar (quitar sus líneas de vender_si_ficha). Si
+  Biwenger pasa a Fofana a duda o lesionado antes de las 07:00, la orden
+  retira la puja sola (EL_PARTE_DEL_FICHAJE).
 - Con Remiro vendido queda UN SOLO PORTERO: un suplente barato (<= 150 k,
   caja propia) cuando la caja lo pague.
 - Todo lo nuevo nace apagado, con interruptor, prueba en la verja y fecha
@@ -139,6 +170,13 @@ Rehacer el núcleo POR ETAPAS, sin parar la vuelta horaria:
   Pollo podría quedárselo.
 - Deuda entre rondas: 0 hasta medir la regla de caja con rollingLockout.
 - Avisos: el panel web; el chat solo para acciones manuales urgentes.
+- 10/12 (tras la venta de Boyé, que al dueño no le gustó): antes de vender a
+  cualquier jugador de «conservar» (sea con vender_si_ficha o con otra
+  orden), aviso al dueño por el chat con nombre, precio y hora, y espero al
+  menos 6 h; si dice que no, no se vende. No se recompra a Boyé (lesionado
+  hasta enero y sin caja). 11/12: Boyé ya completa sesiones con el grupo
+  (FutbolFantasy); si sale al mercado del Computer y la caja propia lo
+  paga, se estudia recomprarlo con plan y escéptico.
 - 05/12: la mejora del once, APAGADA (su primera puja en 72+ vueltas fue
   Barrios por 8,76 M para +0,64 pts y dejaba la caja en rojo). Ficha la
   orden con el criterio del H2 hasta que la sustituya la mejora nueva (H7).
@@ -188,9 +226,42 @@ Versiones:
   - El adelanto de JP: una corrida a mano con una foto real.
   - La mejora nueva: la comprobación de caja tiene que poder fallar y los
     puntos por M se comparan en el mismo horizonte.
-- V3 (mié 09/12 construir, mar 15/12 o 22/12 publicar): esos arreglos;
-  guardar en la foto de la mañana la jornada de cada página de FF (para
-  medir EL_CERO_DE_FF en puntos); y H13 (J23 parte 2) antes del 01/02.
+- V3 CONSTRUIDA mié 09/12 (rama local version-2212 = 668ad7cc, sale de la
+  V2 + main; subida a origin claude/ecstatic-turing-j6tgw6; cuatro verjas
+  en verde, 261/261, también con los 88 interruptores encendidos; 2
+  revisores por pieza y arreglos). Todo APAGADO:
+  - LAS ALARMAS V3: con la ronda en juego o en la veda no piden tocar el
+    once (lo dan como información); leen el adelanto de JP (vale la lectura
+    de la misma vuelta); si algo no se puede mirar, lo dicen; libro «desde»
+    en data/telemetry/las_alarmas_desde.json. Hacia atrás J9-J15: la V2 habría
+    pedido 5 veces tocar el once con la ronda en juego (13 pts en riesgo);
+    la V3, 0.
+  - LA MEJORA NUEVA EN SOMBRA V3: la caja ya puede fallar; puntos por M en
+    el mismo horizonte (3 rondas). Hoy NO CUMPLE: 4,38 frente a 6,81 de lo
+    viejo, 1 compra frente a 7.
+  - LA FOTO CON LA JORNADA (BORDALAS_LA_FOTO_CON_LA_JORNADA, nuevo): la
+    foto de FF de la mañana guarda la jornada de cada página. No decide
+    nada; sirve para medir EL_CERO_DE_FF en puntos tras J17-J19 (se queda
+    si TOTAL >= 0).
+  - LA CAJA VE LA ORDEN (BORDALAS_LA_CAJA_VE_LA_ORDEN, nuevo): el cierre
+    cuenta lo que pagan las ventas de vender_si_ficha antes de la ronda (no
+    vende a Boyé para pagar a Pepelu) y la ronda ve la puja de la orden de
+    la misma vuelta. Sustituye el apaño de «proteger» del 09/12.
+  Ensayo en verde (mié 09/12 15:22, run 48322897008, con los 5 de la V3
+  encendidos): ninguna escritura; en la veda las alarmas dan el once como
+  información; la lectura de JP de la misma vuelta se lee.
+  Revisión de los arreglos (mié 09/12, 4 revisores y 7 escépticos): 0
+  bloqueantes; 7 fallos medios confirmados, todos en código apagado
+  (libro «desde» de JP, prueba de la mejora, «TOTAL +0» sin medir en la
+  prueba del once, holgura de la caja que ve la orden).
+  Publicar: mar 15/12 junto con la V2 (todo apagado).
+  Queda para el sáb 12/12: esos 7 fallos medios (antes de encender
+  cualquiera de los cuatro), H13 (J23 parte 2) y el libro de pujas, que
+  apunta las canceladas como perdidas (el panel infla las derrotas).
+- Medida del 09/12 (V1, puntos reales): J15 Pepe 48 (el mejor once posible
+  daba 47: la alineación no perdió puntos). Lo que falta es plantilla (70,5
+  M frente a 144,7 de Pollo y 131,6 de Luismi). Pujas en disputa: 0 de 3
+  (Zabiri, Boyomo, Logan Costa; los rivales pujan +9 % a +32 %).
 
 Agentes de guardia (05/12, el dueño: «los agentes corren pocas veces»; a
 criterio del gestor): mercado 08:22; vigía de noticias 10:37, 14:37 y 23:37
@@ -213,13 +284,22 @@ Cola de encendidos (uno por ráfaga, en este orden; se tacha al hacerlo):
    encender: mirar cómo marca FF la jornada en una página de Copa (no se ha
    comprobado; si pone un número de LaLiga, no se enciende).
 4. mar 15/12 BORDALAS_SIN_CARRIL y BORDALAS_LA_ROTACION fuera.
-5. mié 16/12 BORDALAS_LA_CAJA_DE_LA_VUELTA + BORDALAS_LA_VUELTA_CON_TURNO
-   (sombra).
-6. Después: BORDALAS_SIN_COMPRA_V10, BORDALAS_EL_ONCE_SE_APUNTA_DESPUES,
+5. mié 16/12 BORDALAS_LA_FOTO_CON_LA_JORNADA (V3, con el arreglo del sáb):
+   así la foto del sáb 19/12 (J17) ya trae las páginas. A la mañana
+   siguiente: páginas de los 20 equipos y de toda la plantilla, y ff igual.
+6. mar 22/12 (parón) BORDALAS_LA_CAJA_DE_LA_VUELTA +
+   BORDALAS_LA_VUELTA_CON_TURNO (sombra).
+7. mié 23/12 BORDALAS_EL_ADELANTO_JP (sombra), tras la corrida a mano.
+8. sáb 26/12 BORDALAS_LAS_ALARMAS (después del adelanto: sin él avisan en
+   cada vuelta de que no pudieron mirar JP), si la repetición hacia atrás
+   con J16-J17 da 0 peticiones de tocar el once con la ronda en juego.
+9. Después: BORDALAS_SIN_COMPRA_V10, BORDALAS_EL_ONCE_SE_APUNTA_DESPUES,
    BORDALAS_LA_VERJA_MANDA (con LA_VERJA_EN_CI).
-7. mar 22/12 (parón) BORDALAS_LAS_ALARMAS, si la V3 trae sus arreglos.
-8. mié 23/12 BORDALAS_EL_ADELANTO_JP (sombra), tras la corrida a mano.
-9. BORDALAS_LA_MEJORA_NUEVA_EN_SOMBRA cuando gane a lo viejo en puntos por
+10. BORDALAS_LA_CAJA_VE_LA_ORDEN cuando la repetición de cada vuelta con un
+   «fichar» vivo (22/10-15/12, con Pepelu) cumpla: 0 rondas en rojo de
+   más, al menos 1 venta evitada de un conservar o suplente, y ninguna
+   puja de la ronda que deje el colchón en negativo.
+11. BORDALAS_LA_MEJORA_NUEVA_EN_SOMBRA cuando gane a lo viejo en puntos por
    M hacia atrás (se mide cada martes) y el dueño decida lo del repositorio
    público (su libro, plan_sombra, se sube a git).
 No se enciende: BORDALAS_EL_ONCE_SIN_FACTOR_DE_LINEA (empeora 5 pts en
