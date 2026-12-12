@@ -292,6 +292,8 @@ Versiones:
     caja queda entre 0 y 1 M (p. ej. jue 07:15 vendería a Guido, que es
     titular: Pepe rehace el once en la vuelta siguiente; el guardián lo
     mira).
+    Ensayo en verde sáb 12/12 17:39, run 48998131184, con él encendido:
+    264/264, ninguna escritura, el cierre dice JORNADA_EN_CURSO (J16).
   Publicar: mar 15/12 junto con la V2 y la V3 (todo apagado).
 - Medida del 12/12 (puntos reales): J8 cerrada 47 (los vendidos SÍ
   puntúan en la fase aplazada: Unai sumó 3); general Pollo 865, Luismi
