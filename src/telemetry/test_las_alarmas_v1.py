@@ -40,6 +40,7 @@ import json
 import os
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 RAIZ = Path(__file__).parents[2]
@@ -89,6 +90,28 @@ class _Entorno:
             else:
                 os.environ[k] = v
         return False
+
+
+@contextlib.contextmanager
+def _en_la_zona(zona):
+    """Pone `TZ` y llama a `time.tzset()`; al salir, deja la de antes (como
+    test_el_once_se_apunta_despues_v1). Con None, o sin `time.tzset` (no
+    esta en Windows: ahi se prueba solo la zona en la que corre), no toca
+    nada."""
+    if zona is None or not hasattr(time, "tzset"):
+        yield
+        return
+    antes = os.environ.get("TZ")
+    os.environ["TZ"] = zona
+    time.tzset()
+    try:
+        yield
+    finally:
+        if antes is None:
+            os.environ.pop("TZ", None)
+        else:
+            os.environ["TZ"] = antes
+        time.tzset()
 
 
 def _de(parte, tipo=None, jugador_id=None):
@@ -546,6 +569,17 @@ class _Espia:
 
 
 def test_el_panel_publica_solo_encendido():
+    """Con el proceso en Madrid, como el job (`TZ: Europe/Madrid`). Desde la
+    V3.1 el panel lee su `generado_en` sin zona en la zona local del
+    proceso, y el «2026-12-05T08:12:43» de la prueba es hora de Madrid: en
+    Kiritimati (UTC+14) caeria el 04/12 a las 19:12 de Madrid, antes del
+    saque de la J15, y el parte seria otro. Asi no depende de la zona en
+    la que corran las pruebas."""
+    with _en_la_zona("Europe/Madrid"):
+        _el_panel_publica_solo_encendido()
+
+
+def _el_panel_publica_solo_encendido():
     from src.telemetry import dashboard_state as D
 
     with tempfile.TemporaryDirectory() as carpeta:

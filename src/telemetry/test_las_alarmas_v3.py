@@ -94,29 +94,11 @@ def _hora(texto):
 
 
 # V3.1: la zona del proceso. Cambiarla necesita `time.tzset` (no esta en
-# Windows: ahi se prueba solo la zona en la que corre).
+# Windows: ahi se prueba solo la zona en la que corre). `_en_la_zona` es
+# la de las pruebas de la V2.
 PUEDE_CAMBIAR_LA_ZONA = hasattr(time, "tzset")
 ZONAS = ("Europe/Madrid", "UTC", "America/New_York") if PUEDE_CAMBIAR_LA_ZONA else (None,)
-
-
-@contextlib.contextmanager
-def _en_la_zona(zona):
-    """Pone `TZ` y llama a `time.tzset()`; al salir, deja la de antes (como
-    test_el_once_se_apunta_despues_v1). Con None, no toca nada."""
-    if zona is None or not PUEDE_CAMBIAR_LA_ZONA:
-        yield
-        return
-    antes = os.environ.get("TZ")
-    os.environ["TZ"] = zona
-    time.tzset()
-    try:
-        yield
-    finally:
-        if antes is None:
-            os.environ.pop("TZ", None)
-        else:
-            os.environ["TZ"] = antes
-        time.tzset()
+_en_la_zona = V1._en_la_zona
 
 
 def _jp(filas=None, ahora=LIBRE, horas_antes=0.5, **mas):
@@ -559,13 +541,9 @@ def test_b_la_hora_local_de_la_foto():
             # Lo de siempre no cambia: `_hora` (la foto leida de disco)
             # sigue en Madrid, en cualquier zona.
             assert A._iso(A._hora("2026-12-10T09:00:00")) == "2026-12-10T09:00+01:00", zona
-    # El panel la usa para su `generado_en` (y no `_hora`).
-    import inspect
-
-    from src.telemetry import dashboard_state as D
-
-    fuente = inspect.getsource(D._publicar_las_alarmas)
-    assert "_alarmas.la_hora_local(generado_en)" in fuente and "ahora=hora_de_la_foto" in fuente
+    # Que el panel la usa para su `generado_en` (y no `_hora`) lo mira
+    # de punta a punta `test_b_la_lectura_de_la_misma_vuelta_vale`, en
+    # Madrid, UTC y Nueva York; aqui no se busca el texto de su codigo.
 
 
 def test_b_la_orden_que_el_bot_ya_no_cumple():
@@ -706,6 +684,12 @@ def test_b_sin_biwenger_del_once_con_la_ronda_en_juego():
             "Ronda en juego, la J15 (04/12 21:00 - 07/12 21:00): el once no se toca. No se pudo "
             "mirar en Biwenger a quien JP da tocado: #12 (nuestro, en el once, sin estado)."), a["texto"]
         assert a["texto"].endswith(A.SE_MIRA_AL_ACABAR) and "¿" not in a["texto"], a["texto"]
+        # Sin «hay que mirarlo a mano», que con «el once no se toca»
+        # delante se contradice (V3.1, revision de los arreglos).
+        assert a["texto"].endswith(
+            "(nuestro, en el once, sin estado). De ellos no se sabe si Biwenger aún los da ok. "
+            "Se mira al acabar la ronda."), a["texto"]
+        assert "mirarlo a mano" not in a["texto"], a["texto"]
         assert a["datos"]["jugadores"] == [12] and a["datos"]["en_el_once"] == [12]
         assert a["datos"]["ronda_en_juego"].startswith("ronda en juego, la J15")
 

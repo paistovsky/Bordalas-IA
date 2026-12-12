@@ -790,7 +790,9 @@ def test_la_prueba_no_da_un_total_sin_medir():
         True, ["Suplente"], None, ["Suplente"]), cero
     e, texto = sin_total(informe)
     assert (e["rondas"], e["sin_dato"], e["por_ronda"]) == (1, [RONDA], {}), e
-    assert f"TOTAL: NADA MEDIDO: sin dato en J{RONDA}" in texto, texto
+    assert f"TOTAL: NADA MEDIDO: sin dato en J{RONDA} (no es un +0 medido)" in texto, texto
+    # Sin otra ronda medida no se habla de «lo de las demas rondas».
+    assert "demas rondas" not in texto, texto
 
     # 2. La linea de CADUCADO: escrita con el interruptor, sin FF de nadie.
     caducada = _la_pagina_del_equipo(None)
@@ -803,6 +805,15 @@ def test_la_prueba_no_da_un_total_sin_medir():
     assert e["sin_dato"] == [RONDA] and e["por_ronda"] == {}, e
     assert f"J{RONDA} +0" not in texto and "no cambia el once: 0 pts" not in texto, texto
     assert "no trae el FF de nadie de la plantilla" in texto, texto
+    assert "no cambia el once porque no se sabe: sin dato" in texto, texto
+    # Si sin el FF de nadie el once cambiara (hoy no pasa: los dos onces
+    # salen iguales), se diria que cambia, sin medirlo, y no «no cambia».
+    salida = io.StringIO()
+    with redirect_stdout(salida):
+        P._imprimir_el_cero({**cero, "cambia": True})
+    raro = salida.getvalue()
+    assert "cambia el once:" in raro and "no cambia el once" not in raro, raro
+    assert "sin dato (la foto no trae el FF de nadie)" in raro, raro
 
     # 3. Ninguna ronda reconstruida: tambien null en el --json.
     informe = _medir(_la_pagina_del_equipo([RONDA, "POSIBLE", False]), rondas=(RONDA + 1,))
@@ -817,6 +828,10 @@ def test_la_prueba_no_da_un_total_sin_medir():
     e = P.el_cero_en_puntos({RONDA: medida, RONDA + 1: sin_dato})
     assert (e["diferencia"], e["euros"], e["por_ronda"], e["sin_dato"]) == (
         None, None, {RONDA: 6}, [RONDA + 1]), e
+    informe = _medir(_la_pagina_del_equipo([RONDA, "POSIBLE", False]))
+    texto = _impreso({**informe, "el_cero": e})
+    assert (f"TOTAL: NADA MEDIDO: sin dato en J{RONDA + 1} (no es un +0 medido, y lo de las "
+            f"demas rondas no es el total)") in texto, texto
     e = P.el_cero_en_puntos({RONDA: medida, RONDA + 1: medida})
     assert (e["diferencia"], e["euros"], e["sin_dato"]) == (12, 12 * P.EUROS_POR_PUNTO, []), e
 

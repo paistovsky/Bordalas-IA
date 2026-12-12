@@ -165,7 +165,8 @@ LOS ARREGLOS DE LA V3 (09/12/2026)
           lectura de JP de la misma vuelta salia «posterior a la foto»;
         - «No se pudo mirar en Biwenger a quien JP da tocado» de uno del
           once con la ronda en juego sale como INFO con «el once no se
-          toca» delante (si hay otros, AVISO y lo dice).
+          toca» delante y sin «hay que mirarlo a mano» (si hay otros,
+          AVISO y lo dice).
 
     QUE NO HACE LA V3: no pide nada a JP ni a Biwenger, no toca el once ni
     puja, no lee los interruptores del once, y no cuenta como «tocado» a
@@ -1115,15 +1116,19 @@ def _los_candidatos(status, *, catalogo=None, lineas_abiertas=()) -> tuple:
 # LOS ARREGLOS DE LA V3 (puros; nunca lanzan por su cuenta)
 # ============================================================
 
-def no_mirado(seccion, motivo, gravedad=AVISO, *, antes="", despues="", datos=None) -> dict:
+def no_mirado(seccion, motivo, gravedad=AVISO, *, antes="", despues="", datos=None,
+              consecuencia=None) -> dict:
     """(c) La alarma «No se pudo mirar <que>: <motivo>.» de una comprobacion
     o una entrada que fallo. `seccion` es una clave de `LO_QUE_SE_MIRA`.
 
     `antes` y `despues` (V3.1): texto que va delante y detras (el «el
     once no se toca» de la ronda en juego). `datos`: lo que se añade a
     `{"seccion", "motivo"}` (los jugadores que no se pudieron mirar, para
-    el libro del `desde`). Sin ellos, la alarma de siempre."""
-    que, consecuencia = LO_QUE_SE_MIRA.get(seccion, (str(seccion), ""))
+    el libro del `desde`). `consecuencia`: la que va en lugar de la de
+    `LO_QUE_SE_MIRA` (la del once en juego no dice «hay que mirarlo a
+    mano»). Sin ellos, la alarma de siempre."""
+    que, de_siempre = LO_QUE_SE_MIRA.get(seccion, (str(seccion), ""))
+    consecuencia = de_siempre if consecuencia is None else consecuencia
     motivo = " ".join(str(motivo or "sin motivo").split())[:240].rstrip(".")
     texto = (f"{antes}No se pudo mirar {que}: {motivo}." + (f" {consecuencia}" if consecuencia else "")
              + (f" {despues}" if despues else ""))
@@ -1386,6 +1391,13 @@ def el_adelanto_de_jp(status, *, jp=None, orden=None, catalogo=None, ahora=None,
     return salida, None, motivo_orden
 
 
+# La consecuencia de «No se pudo mirar en Biwenger a quien JP da tocado»
+# cuando todos son del once y la ronda esta en juego: la de siempre sin
+# «hay que mirarlo a mano», que con «el once no se toca» delante se
+# contradice (V3.1).
+SIN_BIWENGER_EN_JUEGO = "De ellos no se sabe si Biwenger aún los da ok."
+
+
 def _los_que_no_se_miraron_en_biwenger(sin_biwenger, ronda_en_juego) -> dict:
     """(b) La alarma «No se pudo mirar en Biwenger a quien JP da tocado»
     de `sin_biwenger` ([(id, en llano, del once con la ronda en juego)]).
@@ -1394,10 +1406,11 @@ def _los_que_no_se_miraron_en_biwenger(sin_biwenger, ronda_en_juego) -> dict:
         - `datos["jugadores"]`: los ids, para que el libro del `desde`
           guarde solo sus `jp_lo_da_tocado` y no las de toda la seccion;
         - (a) si TODOS son del once y la ronda esta en juego (o la veda),
-          INFO con «el once no se toca» delante: «hay que mirarlo a mano»
-          no se puede hacer hasta acabar la ronda. Si hay alguno mas (una
-          puja viva, uno de `fichar`, uno fuera del once), AVISO como
-          siempre, y dice que los del once se miran al acabar la ronda.
+          INFO con «el once no se toca» delante y sin «hay que mirarlo a
+          mano» (no se puede hacer nada hasta acabar la ronda: «Se mira al
+          acabar la ronda.»). Si hay alguno mas (una puja viva, uno de
+          `fichar`, uno fuera del once), AVISO como siempre, y dice que
+          los del once se miran al acabar la ronda.
     Sin ronda en juego, la alarma de siempre con los ids en `datos`."""
     ids = [pid for pid, _, _ in sin_biwenger]
     quietos = [pid for pid, _, del_once_quieto in sin_biwenger if del_once_quieto]
@@ -1408,7 +1421,8 @@ def _los_que_no_se_miraron_en_biwenger(sin_biwenger, ronda_en_juego) -> dict:
     datos.update({"en_el_once": quietos, "ronda_en_juego": ronda_en_juego})
     if len(quietos) == len(ids):
         return no_mirado(JP_SIN_BIWENGER, motivo, INFO, antes=_en_juego(ronda_en_juego),
-                         despues=SE_MIRA_AL_ACABAR, datos=datos)
+                         consecuencia=SIN_BIWENGER_EN_JUEGO, despues=SE_MIRA_AL_ACABAR,
+                         datos=datos)
     return no_mirado(JP_SIN_BIWENGER, motivo, datos=datos,
                      despues=f"Los del once no se tocan ({ronda_en_juego}): se miran al acabar "
                              f"la ronda.")

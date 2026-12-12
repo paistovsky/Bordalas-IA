@@ -1280,10 +1280,17 @@ def _imprimir_el_cero(c):
               "no se mide (sin dato, no es un 0)")
     elif not c["al_cero"]:
         print("    nadie de la plantilla al 0 % en la foto")
-    if c.get("sin_ff"):
+    if c.get("sin_ff") and not c["cambia"]:
         print("    no cambia el once porque no se sabe: sin dato")
     elif c["cambia"]:
-        dif = "sin dato (" + ", ".join(str(x) for x in c["sin_dato"]) + ")" if c["diferencia"] is None else f"{c['diferencia']:+d} pts"
+        if c["diferencia"] is not None:
+            dif = f"{c['diferencia']:+d} pts"
+        elif c["sin_dato"]:
+            dif = "sin dato (" + ", ".join(str(x) for x in c["sin_dato"]) + ")"
+        else:
+            # V3.1: hoy no pasa (sin el FF de nadie los dos onces salen
+            # iguales), pero si cambia, se dice que cambia y que no se mide.
+            dif = "sin dato (la foto no trae el FF de nadie)"
         print(
             f"    cambia el once: {c['dibujo_sin']} -> {c['dibujo_con']}; entran {', '.join(str(x) for x in c['entran']) or '-'}, "
             f"salen {', '.join(str(x) for x in c['salen']) or '-'}: {dif}"
@@ -1423,7 +1430,9 @@ def imprimir(informe):
             # total; y un «+0» sin medir decidiria el encendido.
             print(
                 f"  TOTAL: NADA MEDIDO: sin dato en {', '.join(f'J{r}' for r in e['sin_dato'])} "
-                f"(no es un +0 medido, y lo de las demas rondas no es el total)"
+                f"(no es un +0 medido"
+                + (", y lo de las demas rondas no es el total" if e["por_ronda"] else "")
+                + ")"
             )
         else:
             print(
