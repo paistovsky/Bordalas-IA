@@ -5798,7 +5798,7 @@
         "17482": {
           "player_name": "Dituro",
           "team": "Elche",
-          "appearances_at_prediction": 15,
+          "appearances_at_prediction": 16,
           "sources": {},
           "consensus": "UNCERTAIN",
           "consensus_probability": 50.0
@@ -5858,7 +5858,7 @@
         "38194": {
           "player_name": "Gabriel Suazo",
           "team": "Sevilla",
-          "appearances_at_prediction": 15,
+          "appearances_at_prediction": 16,
           "sources": {
             "ANALITICA_FANTASY": 80.0
           },

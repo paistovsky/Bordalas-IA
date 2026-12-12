@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-12T04:54:13.778278",
+  "updated_at": "2026-12-12T07:22:41.085018",
   "jornadas": {
     "4899": {
       "round_id": 4899,
@@ -4410,12 +4410,12 @@
     },
     "4914": {
       "round_id": 4914,
-      "clave": "RONDA_EN_JUEGO",
-      "ronda_de_biwenger": 5202,
+      "clave": "RONDA_DE_BIWENGER",
+      "ronda_de_biwenger": 4914,
       "escritura": 2,
-      "visto": "2026-12-12T04:54:13.778278",
-      "datos_de": "2026-12-12T04:54:09.143525+00:00",
-      "escrito_en": "2026-12-12T04:54:13.778278",
+      "visto": "2026-12-12T07:22:41.085018",
+      "datos_de": "2026-12-12T07:22:30.803987+00:00",
+      "escrito_en": "2026-12-12T07:22:41.085018",
       "clasificacion": [
         {
           "user_id": 14145555,
@@ -4494,13 +4494,23 @@
           30510
         ],
         "guardado": "2026-12-10T06:20:22+00:00",
-        "visto_en": "2026-12-12T04:54:09.143525+00:00"
+        "visto_en": "2026-12-12T07:22:30.803987+00:00"
       },
       "plantilla": [
         {
           "id": 11,
           "name": "David Soria",
           "position": 1
+        },
+        {
+          "id": 163,
+          "name": "Guido Rodríguez",
+          "position": 3
+        },
+        {
+          "id": 5069,
+          "name": "Isi Palazón",
+          "position": 4
         },
         {
           "id": 11800,
@@ -4511,6 +4521,11 @@
           "id": 12403,
           "name": "Iván Martín",
           "position": 3
+        },
+        {
+          "id": 18251,
+          "name": "Sergio Herrera",
+          "position": 1
         },
         {
           "id": 23840,
@@ -4565,18 +4580,21 @@
       ],
       "totales": {
         "11": 82,
+        "163": 48,
+        "5069": 39,
         "11800": 60,
         "12403": 57,
-        "23840": 81,
+        "18251": 38,
+        "23840": 86,
         "26271": 177,
-        "28115": 79,
+        "28115": 85,
         "29661": 76,
         "30510": 51,
         "33839": 43,
         "35678": 97,
         "41411": 32,
         "42277": 22,
-        "43272": 79
+        "43272": 82
       },
       "once_alternativo": {
         "formation": "4-3-3",
@@ -4608,7 +4626,10 @@
         "35678": "Roberto Fernández",
         "41411": "Ramón Enríquez",
         "42277": "Marc Santos",
-        "43272": "Fofana"
+        "43272": "Fofana",
+        "163": "Guido Rodríguez",
+        "5069": "Isi Palazón",
+        "18251": "Sergio Herrera"
       },
       "onces_por_vara": {
         "base": {
