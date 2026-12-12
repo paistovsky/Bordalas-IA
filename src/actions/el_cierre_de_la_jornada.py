@@ -120,6 +120,19 @@ LA REGLA
        ventana y tambien si algo falla (activo False y el error), para
        que nadie lea uno viejo.
 
+LA FASE DE LA J23 (12/12/2026, `la_fase_de_la_jornada`, nace APAGADA)
+
+    Con `rollingLockout`, la parte 2 de la J23 (febrero) es una fase
+    aparte («Jornada 23 (aplazada)») que se puntua con el once del 02/12,
+    como el Rayo-Athletic de la J8. Sin el interruptor, la mediana la
+    hacia la ronda PRINCIPAL de la J23: el once del cierre y el xP de
+    quedarse salian de los partidos de esa fase, que no cambian por lo
+    que se venda (los del Barça, Madrid, Atletico y Real Sociedad, que no
+    la juegan, con su xP neutro, factor 1,0: no a 0). Con el, y ya jugada
+    la parte 1, la fase es el PLAZO (1) y el once y las ventas son los de
+    la J24 (2), igual que con la J8 (plazo, la J8 aplazada; once, la
+    J16). Antes del primer partido de una parte 1 asi, nada cambia.
+
 LOS `conservar`
 
     El modelo del dueño: «se vende a los que falten para estar en
@@ -358,6 +371,18 @@ def _formaciones() -> dict:
 # ============================================================
 # 1. CUANDO
 # ============================================================
+
+def _la_fase() -> dict:
+    """LA FASE DE LA J23 (12/12/2026): lo que se le pasa a `contexto`
+    (`la_fase_de_la_jornada.argumentos`). Vacio apagada o si no se puede
+    saber. Nunca lanza."""
+    try:
+        from src.analysis.la_fase_de_la_jornada import argumentos
+
+        return dict(argumentos())
+    except Exception:                               # noqa: BLE001
+        return {}
+
 
 def la_ventana(ahora, calendario=None) -> dict:
     """
@@ -1511,8 +1536,12 @@ def correr(status=None, snapshot=None, v10=None, libros=None, calendario=None,
             salida["modo_seguro_no_vender"] = sorted(no_vender)
             no_vender = set()
 
-        # Rondas de sobra: `decidir` se queda con las principales.
-        ctx = contexto(status, calendario, ahora, RONDAS_A_MIRAR)
+        # Rondas de sobra: `decidir` se queda con las principales. LA FASE
+        # DE LA J23 (12/12/2026, `la_fase_de_la_jornada`): encendida, la
+        # parte 2 de la J23 es una fase aparte (su plazo de caja, sin once:
+        # se puntua con el del 02/12) y el once es el de la J24. Apagada, la
+        # llamada de siempre.
+        ctx = contexto(status, calendario, ahora, RONDAS_A_MIRAR, **_la_fase())
         d = decidir(
             plantilla=las_fichas(status, plantilla, leer_los_estados(snapshot), foto["precios"]),
             ctx=ctx, horas=ventana["horas"], en_curso=ventana["en_curso"],

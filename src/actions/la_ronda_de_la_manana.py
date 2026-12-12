@@ -366,7 +366,8 @@ def el_reset_cae_en_ronda(ahora, calendario=None):
         if not isinstance(ahora, datetime):
             return None
         _, proximo = los_resets(ahora)
-        rondas = las_rondas(calendario if calendario is not None else CALENDARIO)
+        # `ahora`: LA FASE DE LA J23 (12/12/2026); apagada, se ignora.
+        rondas = las_rondas(calendario if calendario is not None else CALENDARIO, ahora)
         if not rondas:
             return None
         for r in rondas:
@@ -390,7 +391,8 @@ def la_proxima_ronda_es_partida(ahora, calendario=None):
 
         if not isinstance(ahora, datetime):
             return None
-        rondas = las_rondas(calendario if calendario is not None else CALENDARIO)
+        # `ahora`: LA FASE DE LA J23 (12/12/2026); apagada, se ignora.
+        rondas = las_rondas(calendario if calendario is not None else CALENDARIO, ahora)
         futuras = sorted((r for r in rondas if r["inicio"] > ahora), key=lambda r: r["inicio"])
         if not futuras:
             return None

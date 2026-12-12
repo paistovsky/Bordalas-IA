@@ -1081,8 +1081,9 @@ def correr(cycle=None, escritor_factory=None, ahora: datetime | None = None, *,
         # 3. CUANDO: con una ronda jugandose, en la zona de silencio o sin
         # calendario, nada (y sin leer nada mas).
         cal = CALENDARIO if calendario is None else calendario
-        # Las rondas tambien dicen cuando ha jugado un fichaje (H1).
-        rondas = las_rondas(cal)
+        # Las rondas tambien dicen cuando ha jugado un fichaje (H1). `ahora`:
+        # LA FASE DE LA J23 (12/12/2026); apagada, se ignora.
+        rondas = las_rondas(cal, ahora)
         sin_calendario = not rondas
         en_curso = bool(jornada_en_curso(ahora, cal))
         puede_escribir = bool(_puede_escribir(ahora))

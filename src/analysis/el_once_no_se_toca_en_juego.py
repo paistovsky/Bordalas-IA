@@ -68,6 +68,25 @@ LA VEDA DEL APLAZADO (03/12/2026, estudio de puntos perdidos J1-J14)
     (la J16 empieza el vie 11/12 21:00). Un ADELANTADO (la J23 del 02/12:
     jornada mayor que la ultima jugada) no veda: ahi si hay que poner el
     once. Sin calendario, no veda (como arriba). Nace APAGADA.
+
+LA VEDA DE LA FASE (12/12/2026, LA FASE DE LA J23, `la_fase_de_la_jornada`)
+
+    La J23 se jugo en parte el 02/12 y el resto es una fase aparte en
+    febrero («Jornada 23 (aplazada)» en Biwenger, entre la J22 y la J24),
+    puntuada con el once del 02/12. Su numero es MAYOR que el de la ultima
+    jornada entera jugada (23 > 22), asi que la regla de arriba la tomaba
+    por un adelantado y no vedaba. Con LA FASE DE LA J23 encendida
+    (`la_fase_de_la_jornada.activa`), tambien veda si la proxima ronda es
+    una FASE: la ventana de la mediana de una jornada cuya parte 1 (desde
+    el 01/12, un adelantado) ya empezo (`fase` en
+    `la_proxima_jornada.las_rondas`, y `ya_empezo_su_jornada`). Solo eso:
+    un aplazado suelto de la jornada que acaba de jugarse (su parte 1 es
+    la de la mediana) sigue como apagada, sin vedar, y un adelantado de
+    verdad (su jornada aun no ha empezado) tampoco veda. La fase cuenta
+    como jornada jugada igual que apagada. Lo que queda igual que con el
+    aplazado de la J8: si la ronda siguiente empezase antes de acabar la
+    fase (+3 h), el once de esa ronda no se podria guardar. Apagada, lo
+    de siempre.
 """
 
 import os
@@ -96,12 +115,32 @@ def la_veda_activa() -> bool:
         return False
 
 
+def _es_fase(proxima, rondas, ahora) -> bool:
+    """LA VEDA DE LA FASE (12/12/2026): con LA FASE DE LA J23 encendida,
+    True si `proxima` es una fase (`fase` True en
+    `la_proxima_jornada.las_rondas`: la ventana de la mediana de una
+    jornada cuya parte 1, un adelantado desde el 01/12, ya empezo) y una
+    ronda anterior de su jornada ya empezo
+    (`la_fase_de_la_jornada.ya_empezo_su_jornada`). Un aplazado suelto no
+    es una fase. Apagada o sin saberlo, False (lo de siempre). Nunca
+    lanza."""
+    try:
+        from src.analysis.la_fase_de_la_jornada import activa, ya_empezo_su_jornada
+
+        return bool(activa() and isinstance(proxima, dict) and proxima.get("fase") is True
+                    and ya_empezo_su_jornada(proxima, rondas, ahora))
+    except Exception:                               # noqa: BLE001
+        return False
+
+
 def en_veda(ahora=None, calendario=None):
     """
     El aplazado que veda el once ahora, como «J8 aplazada (09/12 20:00)»,
     o None si no hay veda o no se sabe. Veda: no hay ronda en juego y la
     proxima ronda que no ha empezado es partida y de una jornada MENOR que
-    la de la ultima ronda entera ya terminada. No lee el interruptor.
+    la de la ultima ronda entera ya terminada. No lee el interruptor (el
+    de la veda). Con LA FASE DE LA J23 encendida, tambien la fase de una
+    jornada ya empezada (`_es_fase`), y las rondas se miran a `ahora`.
     Nunca lanza.
     """
 
@@ -109,7 +148,7 @@ def en_veda(ahora=None, calendario=None):
         from src.analysis.la_proxima_jornada import MARGEN_FINAL, las_rondas, _ahora
 
         ahora = _ahora(datetime.now(timezone.utc) if ahora is None else ahora)
-        rondas = las_rondas(calendario)
+        rondas = las_rondas(calendario, ahora)
         if not rondas:
             return None
         if any(r["inicio"] <= ahora <= r["fin"] + MARGEN_FINAL for r in rondas):
@@ -118,8 +157,15 @@ def en_veda(ahora=None, calendario=None):
         def partida(r):
             return bool(r.get("aparte") or (int(r.get("partidos") or 0) < PARTIDOS_DE_UNA_RONDA))
 
+        def entera(r):
+            # LA FASE DE LA J23: el `aparte` de una fase lo pone su
+            # interruptor; como jornada jugada cuenta igual que apagada.
+            if r.get("fase") is True:
+                return int(r.get("partidos") or 0) >= PARTIDOS_DE_UNA_RONDA
+            return not partida(r)
+
         jugadas = [int(r["jornada"]) for r in rondas
-                   if r["fin"] + MARGEN_FINAL < ahora and not partida(r)
+                   if r["fin"] + MARGEN_FINAL < ahora and entera(r)
                    and r.get("jornada") is not None]
         futuras = sorted((r for r in rondas if r["inicio"] > ahora), key=lambda r: r["inicio"])
         if not jugadas or not futuras:
@@ -127,7 +173,7 @@ def en_veda(ahora=None, calendario=None):
         proxima = futuras[0]
         if proxima.get("jornada") is None or not partida(proxima):
             return None
-        if int(proxima["jornada"]) >= max(jugadas):
+        if int(proxima["jornada"]) >= max(jugadas) and not _es_fase(proxima, rondas, ahora):
             return None
         return f"J{proxima['jornada']} aplazada ({proxima['inicio']:%d/%m %H:%M})"
     except Exception:                               # noqa: BLE001
