@@ -49,35 +49,54 @@ LO QUE HACIA MAL PEPE (calendario de produccion del 12/12)
         ronda partida (la ronda)  si            bien      no         MAL
         motor viejo / tablero FF  J16           bien      J24        bien
 
-    El cierre elegia su once y el xP de quedarse para los partidos del
-    07/02 (los del Barça, Madrid, Atletico y Real Sociedad, a 0) y la veda
-    no frenaba el once en la semana antes de la fase.
+    El cierre elegia su once y el xP de quedarse con los partidos del
+    07/02, que no cambian por lo que se venda (se puntuan con el once del
+    02/12), y la veda no frenaba el once en la semana antes de la fase.
+    No a 0: `el_calendario_de_puntos` da a quien no juega una ronda su xP
+    neutro (factor 1,0, nunca 0), asi que los del Barça, Madrid, Atletico
+    y Real Sociedad no salian a 0 en la fase. El efecto es menor de lo que
+    parece: el xP de cada uno cambia poco (con el status y el calendario
+    de produccion del 12/12, el 03/02/2027, el defensa del Barça con mas
+    puntos a una ronda y titularidad 100: 5,51 apagada, 5,39 encendida; el
+    del Madrid, 5,78 y 5,51); lo que cambia de verdad es para que jornada
+    se eligen el once y las ventas del cierre (la J24).
 
 QUE HACE, ENCENDIDO (`BORDALAS_LA_FASE_DE_LA_J23`)
 
-    1. LA PARTE QUE FIJA EL ONCE (`la_parte_que_fija_el_once`). En una
-       jornada partida cuya PRIMERA parte empieza el 01/12/2026 o
+    1. LA PARTE QUE FIJA EL ONCE (`la_parte_que_ya_fijo_el_once`). En
+       una jornada partida cuya PRIMERA parte empieza el 01/12/2026 o
        despues (`DESDE`, el `rollingLockout`), la primera parte fija el
        once de toda la jornada. Si esa primera parte es un adelantado (no
-       es la ventana de la mediana), la ventana de la mediana deja de ser
-       principal y va aparte: «Jornada N (aplazada)», una fase. La parte
-       1 se queda como estaba: antes de jugarse, como hoy (que once poner
-       antes de un adelantado que fija la jornada entera es otra pieza);
-       despues, es pasado. Si la primera parte es de antes (la J8, la J6
-       con `ignoreFirst`) o ya es la de la mediana, la regla de siempre.
-       Lo aplican `la_proxima_jornada.las_rondas` (lee el interruptor
-       aqui) y `el_calendario_de_puntos.las_rondas` (con `fase=True`, que
-       le pasan el cierre, la mejora y el once que mira el calendario con
+       es la ventana de la mediana) y YA HA EMPEZADO (su primer partido es
+       `ahora` o antes), la ventana de la mediana deja de ser principal y
+       va aparte: «Jornada N (aplazada)», una fase. Antes de ese primer
+       partido, nada cambia: el once que se guarde entonces es el de toda
+       la jornada y se elige como hoy (que once poner antes de un
+       adelantado que fija la jornada entera es otra pieza). La regla vale
+       para cualquier jornada partida asi desde el 01/12, no solo la J23;
+       en el calendario de produccion del 12/12 solo la J23 lo esta. Si la
+       primera parte es de antes (la J8, la J6 con `ignoreFirst`) o ya es
+       la de la mediana, la regla de siempre. Lo aplican
+       `la_proxima_jornada.las_rondas` (lee el interruptor aqui; mira a
+       `ahora`, o al reloj) y `el_calendario_de_puntos.las_rondas` (con
+       `fase=True` y su `ahora`, que le pasan el cierre, la mejora, el once
+       que mira el calendario y el xP en sombra del gestor con
        `argumentos()`: ese modulo no lee el entorno).
     2. LA VEDA DE LA FASE (`ya_empezo_su_jornada`). La veda del aplazado
-       tambien veda cuando la proxima ronda es una fase aparte de una
-       jornada cuya parte anterior YA empezo (la J23 del 02/12), aunque su
-       numero sea mayor que el de la ultima jornada entera jugada (J23 >
-       J22). Un adelantado (su jornada aun no ha empezado) no veda.
+       tambien veda cuando la proxima ronda es una de esas fases (`fase`
+       en `la_proxima_jornada.las_rondas`) y su parte 1 YA empezo (la J23
+       del 02/12), aunque su numero sea mayor que el de la ultima jornada
+       entera jugada (J23 > J22). Solo la fase: un aplazado suelto de la
+       jornada que acaba de jugarse no veda (como apagada), ni un
+       adelantado (su jornada aun no ha empezado).
     3. DE PASO, como con el aplazado de la J8: la fase es una ronda
        partida para todo el que lee `la_proxima_jornada`. La rotacion la
        toma por ronda parcial (no vende a un titular de sus 16 equipos
-       hasta que acabe), el parte no la cuenta como la primera ronda de un
+       hasta que acabe: es un coste aceptado, como con la J8, porque los
+       vendidos puntuan igual en la fase y esa semana la rotacion pierde
+       ocasiones) y su ventana se llama «J23-aparte» (si se enciende a
+       mitad de esa ventana, su cupo empieza de nuevo; el tope de 2 por
+       semana sigue), el parte no la cuenta como la primera ronda de un
        fichaje posterior (no puede estar en el once del 02/12) y la ronda,
        con «cualquier subida» encendida, solo compra con caja.
 
@@ -92,19 +111,36 @@ QUE NO HACE
     No toca el reloj de la solvencia (`solvency_clock`, del motor viejo):
     no vio la fase de la J8 y tampoco ve la de la J23 (apunta a la J24).
     El plazo de la fase lo llevan el cierre, EL_RELOJ de la orden, la
-    ronda y los chollos. Tampoco decide que once poner ANTES de un
-    adelantado que fija la jornada entera (el del 02/12 ya se jugo).
+    ronda y los chollos (y `la_caja_de_la_vuelta`, que ya la tenia por
+    plazo). Tampoco decide que once poner ANTES de un adelantado que fija
+    la jornada entera (el del 02/12 ya se jugo), ni cambia el once que el
+    marcador apunta para la fase (el que se ve, no el del 02/12, como con
+    la J8).
 
-HACIA ATRAS (12/12/2026)
+HACIA ATRAS (12/12/2026, repetido tras la revision)
 
     Con el calendario de produccion del 12/12, cada hora del 10/08/2026 al
-    01/03/2027, encendida contra apagada (la veda, el plazo y el once del
-    cierre, las horas, el en curso, la ronda partida y la ventana de la
-    rotacion): 4.873 horas, distintas solo del primer partido de la J22
-    (31/01) al primer partido de la fase (07/02). Hacia atras, ninguna: 0
-    puntos y 0 € de diferencia. Solo cambia la parte 2 de la J23 (la unica
-    jornada partida desde el 01/12 con la primera parte fuera de la
-    mediana). Nace APAGADO. Nunca lanza.
+    01/03/2027 (4.873 horas), encendida contra apagada, pieza a pieza
+    (horas UTC):
+
+        horizonte de 3 rondas de la mejora, del
+        cierre y del xP en sombra (J21, J22, J23
+        -> J21, J22, J24)                       17/01 16:00 - 07/02 15:00
+        ronda objetivo del once que mira el
+        calendario (J23 -> J24), el parte, la
+        ronda partida y la rotacion (parcial,
+        16 equipos, ventana «J23-aparte»)        31/01 16:00 - 07/02 15:00
+        la veda                                  31/01 20:00 - 07/02 15:00
+        plazo y once del cierre (su ventana)     05/02 00:00 - 07/02 15:00
+        horas al cierre y «en curso»             nunca
+
+    Lo del 17/01 es la J23 entrando en el horizonte de 3 rondas: con la
+    fase ya fijada el 02/12, la J24 es la que cuenta (el cierre solo
+    decide dentro de su ventana, asi que para el pesa desde el 05/02; la
+    mejora, desde el 17/01). Hacia atras, ninguna: 0 puntos y 0 € de
+    diferencia. Solo cambia la parte 2 de la J23 (la unica jornada partida
+    desde el 01/12 con la primera parte fuera de la mediana). Nace
+    APAGADO. Nunca lanza.
 """
 
 from __future__ import annotations
@@ -163,6 +199,29 @@ def la_parte_que_fija_el_once(inicios) -> int | None:
             return None
         primera = min(range(len(horas)), key=lambda i: horas[i])
         if horas[primera] < DESDE:
+            return None
+        return primera
+    except Exception:                               # noqa: BLE001
+        return None
+
+
+def la_parte_que_ya_fijo_el_once(inicios, ahora) -> int | None:
+    """
+    Como `la_parte_que_fija_el_once`, pero solo si esa parte YA empezo a
+    `ahora` (su primer partido es `ahora` o antes): desde ese momento el
+    once de toda la jornada esta fijado y lo que queda de ella es una
+    fase. Antes, None: el once que se guarde aun vale para la jornada
+    entera y se elige como hoy (que once poner antes de un adelantado que
+    fija la jornada es otra pieza). Sin `ahora` legible, None. No lee el
+    interruptor. Pura, nunca lanza.
+    """
+    try:
+        ahora = _con_zona(ahora)
+        if ahora is None:
+            return None
+        inicios = list(inicios or [])
+        primera = la_parte_que_fija_el_once(inicios)
+        if primera is None or _con_zona(inicios[primera]) > ahora:
             return None
         return primera
     except Exception:                               # noqa: BLE001

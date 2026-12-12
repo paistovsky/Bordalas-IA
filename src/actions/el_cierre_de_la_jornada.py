@@ -126,10 +126,12 @@ LA FASE DE LA J23 (12/12/2026, `la_fase_de_la_jornada`, nace APAGADA)
     aparte («Jornada 23 (aplazada)») que se puntua con el once del 02/12,
     como el Rayo-Athletic de la J8. Sin el interruptor, la mediana la
     hacia la ronda PRINCIPAL de la J23: el once del cierre y el xP de
-    quedarse salian de los partidos de esa fase (los del Barça, Madrid,
-    Atletico y Real Sociedad, a 0). Con el, la fase es el PLAZO (1) y el
-    once es el de la J24 (2), igual que con la J8 (plazo, la J8 aplazada;
-    once, la J16).
+    quedarse salian de los partidos de esa fase, que no cambian por lo
+    que se venda (los del Barça, Madrid, Atletico y Real Sociedad, que no
+    la juegan, con su xP neutro, factor 1,0: no a 0). Con el, y ya jugada
+    la parte 1, la fase es el PLAZO (1) y el once y las ventas son los de
+    la J24 (2), igual que con la J8 (plazo, la J8 aplazada; once, la
+    J16). Antes del primer partido de una parte 1 asi, nada cambia.
 
 LOS `conservar`
 

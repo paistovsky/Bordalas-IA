@@ -52,10 +52,12 @@ LA FASE DE LA J23 (12/12/2026, `la_fase_de_la_jornada`, nace APAGADA)
     parte 1) y la «Jornada 23 (aplazada)» de febrero (ocho, parte 2), y la
     parte 2 se puntua con el once de la parte 1 (medido con la J8). Con
     el interruptor, si la primera parte de una jornada empieza el 01/12 o
-    despues y no es la ventana de la mediana (un adelantado), esa ventana
-    tambien va aparte: es una fase. La parte 1 queda como estaba (antes de
-    jugarse, como hoy; despues, es pasado). Las horas (4) y el «en curso»
-    (5) no cambian.
+    despues, no es la ventana de la mediana (un adelantado) y YA ha
+    empezado (`las_rondas(..., ahora)`), esa ventana tambien va aparte
+    (con `fase` True): es una fase. Antes del primer partido de la parte
+    1, nada cambia: el once que se guarde aun vale para toda la jornada.
+    La parte 1 queda como estaba. Las horas (4) y el «en curso» (5) no
+    cambian.
 
 QUE NO HACE
 
@@ -159,29 +161,35 @@ def _la_fase() -> bool:
         return False
 
 
-def _con_la_fase(suyas: list) -> list:
+def _con_la_fase(suyas: list, ahora) -> list:
     """
     LA FASE DE LA J23 (12/12/2026). Las rondas de UNA jornada con
-    `rollingLockout`: si la parte que fija el once
-    (`la_fase_de_la_jornada.la_parte_que_fija_el_once`, la primera) no es
-    la ventana de la mediana, esa ventana tambien va aparte (es una fase
-    que se puntua con el once de la parte 1). La parte 1 se queda como
-    estaba. Si no aplica, tal cual. Nunca lanza.
+    `rollingLockout`: si la parte que fija el once (la primera) YA empezo
+    a `ahora` (`la_fase_de_la_jornada.la_parte_que_ya_fijo_el_once`) y no
+    es la ventana de la mediana, esa ventana tambien va aparte y lleva
+    `fase` True: es una fase que se puntua con el once de la parte 1.
+    Antes de que empiece la parte 1, tal cual: el once que se guarde aun
+    es el de toda la jornada. La parte 1 se queda como estaba. Si no
+    aplica, tal cual. Nunca lanza.
     """
     try:
-        from src.analysis.la_fase_de_la_jornada import la_parte_que_fija_el_once
+        from src.analysis.la_fase_de_la_jornada import la_parte_que_ya_fijo_el_once
 
-        primera = la_parte_que_fija_el_once([r["inicio"] for r in suyas])
+        primera = la_parte_que_ya_fijo_el_once([r["inicio"] for r in suyas], ahora)
         if primera is None or not suyas[primera].get("aparte"):
             return suyas
-        return [{**r, "aparte": True} for r in suyas]
+        return [r if r.get("aparte") else {**r, "aparte": True, "fase": True} for r in suyas]
     except Exception:                               # noqa: BLE001
         return suyas
 
 
-def _las_rondas(calendario) -> list:
+def _las_rondas(calendario, ahora=None) -> list:
     """Como `las_rondas`, pero lanza si el calendario no se puede leer."""
     fase = _la_fase()
+    if fase:
+        # LA FASE DE LA J23: la fase va aparte solo si la parte 1 de su
+        # jornada ya empezo a esta hora (sin ella, la del reloj).
+        momento = datetime.now(timezone.utc) if ahora is None else ahora
     rondas = []
     for jornada, horas in _horas_por_jornada(_leer(calendario)).items():
         desde = len(rondas)
@@ -201,11 +209,11 @@ def _las_rondas(calendario) -> list:
         if fase:
             # LA FASE DE LA J23: con `rollingLockout`, la primera parte de
             # la jornada fija el once y lo que viene despues es fase aparte.
-            rondas[desde:] = _con_la_fase(rondas[desde:])
+            rondas[desde:] = _con_la_fase(rondas[desde:], momento)
     return sorted(rondas, key=lambda r: (r["inicio"], r["fin"]))
 
 
-def las_rondas(calendario=None) -> list:
+def las_rondas(calendario=None, ahora=None) -> list:
     """
     Las rondas «a lo Biwenger» del calendario, por hora de inicio:
 
@@ -215,9 +223,14 @@ def las_rondas(calendario=None) -> list:
     `aparte` dice que son partidos fuera de la ventana de su jornada
     (adelantados o aplazados). `calendario` es un dict ya leído o una
     ruta (por defecto la de producción). [] si no se puede leer.
+
+    `ahora` solo cuenta con LA FASE DE LA J23 encendida: la hora a la que
+    se mira si la parte 1 de una jornada ya empezo (sin ella, la del
+    reloj). Entonces la fase lleva ademas `fase` True. Apagada, se
+    ignora: lo de siempre.
     """
     try:
-        return _las_rondas(calendario)
+        return _las_rondas(calendario, ahora)
     except Exception:                               # noqa: BLE001
         return []
 

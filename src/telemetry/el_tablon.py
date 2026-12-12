@@ -558,7 +558,8 @@ QUE_HACE = {
         "aplazado de la J8: la caja tiene que estar en positivo a su primer "
         "partido, no guarda el once en la semana antes de la fase, y el once y "
         "las ventas del cierre se piensan para la J24, no para esos ocho "
-        "partidos.",
+        "partidos. Igual con cualquier jornada que la liga parta asi desde el "
+        "01/12, pero solo una vez jugada su primera parte: antes, nada cambia.",
 }
 
 

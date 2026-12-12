@@ -29,7 +29,9 @@ QUE ES
 LO QUE NO HACE
 
     No lee ficheros, ni red, ni reloj (`ahora` lo pasa quien llama). No
-    decide nada. Nunca lanza: con basura, None o vacio.
+    decide nada. Nunca lanza: con basura, None o vacio. Del entorno solo
+    mira LA FASE DE LA J23 (12/12/2026, `la_fase_de_la_jornada.argumentos`)
+    para planear las mismas rondas que la mejora de verdad.
 """
 
 from __future__ import annotations
@@ -95,6 +97,7 @@ def contexto(jugadores, calendario=None, clasificacion=None, ahora=None,
         salida["motivo"] = f"sin medias: {type(error).__name__}"
     try:
         from src.analysis.el_calendario_de_puntos import los_ids, proximas_rondas
+        from src.analysis.la_fase_de_la_jornada import argumentos
 
         if not isinstance(calendario, dict) or not calendario:
             salida["motivo"] = salida["motivo"] or "sin calendario: rondas neutras"
@@ -103,8 +106,11 @@ def contexto(jugadores, calendario=None, clasificacion=None, ahora=None,
             salida["motivo"] = "sin hora: rondas neutras"
             return salida
         salida["ids"] = los_ids(clasificacion or [], calendario)
+        # LA FASE DE LA J23 (12/12/2026): encendida, las mismas rondas que
+        # la mejora de verdad (la fase, una vez empezada su parte 1, no es
+        # principal). Apagada, la llamada de siempre.
         salida["rondas"] = proximas_rondas(calendario, ahora, salida["n"],
-                                           solo_principales=True)
+                                           solo_principales=True, **argumentos())
         salida["con_calendario"] = bool(salida["ids"]) and bool(salida["rondas"])
         if not salida["con_calendario"]:
             salida["motivo"] = ("sin mapa de equipos: rondas neutras" if not salida["ids"]

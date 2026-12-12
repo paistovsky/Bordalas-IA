@@ -718,16 +718,18 @@ def _la_ronda_objetivo(calendario, huella, momento, fase=False):
     rondas del calendario montadas una vez por huella. None si no
     hay. La misma que elige `los_factores`: el aplazado no cuenta.
     Con `fase` (LA FASE DE LA J23, 12/12/2026), la parte 2 de la J23
-    tampoco, y se recuerdan aparte."""
+    tampoco, una vez empezada su parte 1: entonces las rondas dependen
+    de `momento` y se montan en cada llamada, sin recordarlas."""
     try:
         from src.analysis.el_calendario_de_puntos import las_rondas
 
-        if huella and fase:
-            huella = f"{huella}|fase"
+        if fase:
+            huella = None
         rondas = _RONDAS.get(huella) if huella else None
         if rondas is None:
             rondas = []
-            for r in las_rondas(calendario, fase=bool(fase)):
+            for r in (las_rondas(calendario, fase=True, ahora=momento) if fase
+                      else las_rondas(calendario)):
                 if not isinstance(r, dict) or r.get("principal") is not True:
                     continue
                 inicio = _momento(r.get("start"))

@@ -649,19 +649,21 @@ def _inicio(ronda):
         return None
 
 
-def _con_la_fase(suyas, nombre) -> list:
+def _con_la_fase(suyas, nombre, ahora) -> list:
     """
     LA FASE DE LA J23 (12/12/2026). Las rondas de UNA jornada con
-    `rollingLockout`: si la parte que fija el once
-    (`la_fase_de_la_jornada.la_parte_que_fija_el_once`, pura: la primera)
-    es una "(adelantada)", la ventana principal pasa a "(aplazada)" y deja
-    de ser principal: es una fase que se puntua con el once de la parte 1.
+    `rollingLockout`: si la parte que fija el once (la primera) es una
+    "(adelantada)" y YA empezo a `ahora`
+    (`la_fase_de_la_jornada.la_parte_que_ya_fijo_el_once`, pura), la
+    ventana principal pasa a "(aplazada)" y deja de ser principal: es una
+    fase que se puntua con el once de la parte 1. Antes de que empiece la
+    parte 1, tal cual: el once que se guarde aun es el de toda la jornada.
     La parte 1 se queda como estaba. Si no aplica, tal cual. Nunca lanza.
     """
     try:
-        from src.analysis.la_fase_de_la_jornada import la_parte_que_fija_el_once
+        from src.analysis.la_fase_de_la_jornada import la_parte_que_ya_fijo_el_once
 
-        primera = la_parte_que_fija_el_once([_inicio(r) for r in suyas])
+        primera = la_parte_que_ya_fijo_el_once([_inicio(r) for r in suyas], ahora)
         if primera is None or suyas[primera].get("principal"):
             return suyas
         return [
@@ -673,7 +675,7 @@ def _con_la_fase(suyas, nombre) -> list:
         return suyas
 
 
-def las_rondas(calendario, *, fase=False) -> list:
+def las_rondas(calendario, *, fase=False, ahora=None) -> list:
     """
     Las rondas a la Biwenger, ordenadas por su primer partido.
 
@@ -691,12 +693,17 @@ def las_rondas(calendario, *, fase=False) -> list:
     `fase` (LA FASE DE LA J23, 12/12/2026; lo pasa quien llama con
     `la_fase_de_la_jornada.argumentos()`, aqui no se lee el entorno): en
     una jornada cuya primera parte empieza el 01/12/2026 o despues
-    (`rollingLockout`) y es una "(adelantada)", la ventana de la mediana
-    pasa a "(aplazada)", no principal: la J23 de febrero se puntua con el
-    once del 02/12 (en Biwenger, 5203 "Jornada 23 (aplazada)"). Sin
-    pasarlo, como antes.
+    (`rollingLockout`), es una "(adelantada)" y YA ha empezado a `ahora`
+    (sin `ahora`, la hora del reloj), la ventana de la mediana pasa a
+    "(aplazada)", no principal: la J23 de febrero se puntua con el once
+    del 02/12 (en Biwenger, 5203 "Jornada 23 (aplazada)"). Antes del
+    primer partido de esa parte 1, nada cambia. Sin `fase`, como antes (y
+    `ahora` no se mira).
     """
     try:
+        momento = None
+        if fase:
+            momento = _cuando(ahora) if ahora is not None else datetime.now(timezone.utc)
         por_jornada = {}
         for m in _partidos_del_calendario(calendario):
             if _cuando(m.get("kickoff")) is None:
@@ -735,7 +742,7 @@ def las_rondas(calendario, *, fase=False) -> list:
 
             # LA FASE DE LA J23: con `rollingLockout`, la primera parte fija
             # el once y lo que viene despues va aparte.
-            rondas.extend(_con_la_fase(suyas, nombre) if fase else suyas)
+            rondas.extend(_con_la_fase(suyas, nombre, momento) if fase else suyas)
 
         rondas.sort(key=lambda r: (_inicio(r), r["matchday"] or 0, not r["principal"]))
         return rondas
@@ -759,7 +766,8 @@ def proximas_rondas(calendario, ahora=None, n=HORIZONTE, *, solo_principales=Fal
     jugadores ni para el once que se busca. Las `n` son entonces
     `n` principales. Sin pasarlo, todas, como antes.
 
-    `fase`: el de `las_rondas` (LA FASE DE LA J23, 12/12/2026).
+    `fase`: el de `las_rondas` (LA FASE DE LA J23, 12/12/2026), mirado
+    a la misma hora que las rondas que no han empezado.
     """
     try:
         cuando = _cuando(ahora) if ahora is not None else datetime.now(timezone.utc)
@@ -767,7 +775,7 @@ def proximas_rondas(calendario, ahora=None, n=HORIZONTE, *, solo_principales=Fal
             return []
         cuantas = max(_int(n, HORIZONTE) or 0, 0)
         futuras = [
-            r for r in las_rondas(calendario, fase=fase)
+            r for r in las_rondas(calendario, fase=fase, ahora=cuando)
             if _inicio(r) is not None and _inicio(r) > cuando
             and (not solo_principales or r.get("principal"))
         ]

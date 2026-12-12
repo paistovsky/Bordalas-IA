@@ -17,7 +17,8 @@ QUE SE COMPRUEBA
     0. Nace apagada, un lector, su frase en el tablon, en la verja y fuera
        del YAML de produccion.
     1. Las piezas puras: `la_parte_que_fija_el_once` (la primera parte, si
-       empieza desde el 01/12/2026) y `ya_empezo_su_jornada`.
+       empieza desde el 01/12/2026), `la_parte_que_ya_fijo_el_once` (solo
+       si ya empezo) y `ya_empezo_su_jornada`.
     2. Apagada, lo de siempre: la J23 de febrero es la ronda principal, el
        cierre elige su once para ella y la veda no la ve. Sin una jornada
        partida desde el 01/12, encendida y apagada dan lo mismo.
@@ -32,12 +33,19 @@ QUE SE COMPRUEBA
        calendario son los de la J24, y entre la fase y la J24 todo apunta a
        la J24. Un adelantado de verdad sigue sin vedar. Lo que cambia en la
        rotacion, el parte y la ronda (la fase es una ronda partida).
+       Y la venta del cierre en rojo: apagada vende al que peor juega la
+       fase; encendida, al que peor juega la J24.
     5. (c) EL CERO DE FF: con la fase por jugar, el tablero va con la J24
        (motor viejo, encendida o apagada); el 0 % de una pagina de la J23
        no se marca, el de la J24 si, y no salta ninguna alarma.
     6. Hacia atras: del 01/12 al 12/12 (cada hora) encendida y apagada dan
        lo mismo en todas las piezas. Solo cambia la J23.
-    7. Con basura no lanza.
+    7. ANTES DE LA PARTE 1, COMO HOY (revision del 12/12): un adelantado
+       de la proxima jornada (o de una jornada con otra en medio) que aun
+       no se ha jugado no cambia nada encendida; desde su primer partido,
+       el grueso es una fase. Un aplazado suelto de la jornada que acaba
+       de jugarse no veda, encendida o apagada.
+    8. Con basura no lanza.
 
     Cada prueba quita los `BORDALAS_*` que no mide (doctrina 104).
 """
@@ -235,6 +243,27 @@ def test_la_parte_que_fija_el_once():
         assert f(basura) is None, basura
 
 
+def test_la_parte_que_ya_fijo_el_once():
+    f = F.la_parte_que_ya_fijo_el_once
+    p1 = datetime.fromisoformat("2026-12-02T19:00:00+01:00")
+    p2 = datetime.fromisoformat("2027-02-05T21:00:00+01:00")
+    # Desde el primer partido de la parte 1 (incluido), la parte 1.
+    assert f([p2, p1], p1) == 1 and f([p1, p2], SEMANA_J23) == 0
+    # Un minuto antes, nada: el once que se guarde aun es el de la jornada.
+    assert f([p2, p1], p1 - timedelta(minutes=1)) is None
+    # Sin zona, UTC (la parte 1 es a las 18:00 UTC).
+    assert f([p1, p2], datetime(2026, 12, 2, 18, 0)) == 0
+    assert f([p1, p2], datetime(2026, 12, 2, 17, 59)) is None
+    # Lo que no fija el once con `rollingLockout` (la J8), tampoco despues.
+    j8 = [datetime.fromisoformat("2026-10-09T21:00:00+02:00"),
+          datetime.fromisoformat("2026-12-09T20:00:00+01:00")]
+    assert f(j8, SEMANA_J23) is None
+    # Basura.
+    for inicios, ahora in ((None, SEMANA_J23), ([p1, "x"], SEMANA_J23), (5, SEMANA_J23),
+                           ([p1, p2], None), ([p1, p2], "x"), ([p1, p2], 5)):
+        assert f(inicios, ahora) is None, (inicios, ahora)
+
+
 def test_ya_empezo_su_jornada():
     f = F.ya_empezo_su_jornada
     p1 = {"jornada": 23, "inicio": datetime.fromisoformat("2026-12-02T19:00:00+01:00")}
@@ -257,19 +286,19 @@ def test_ya_empezo_su_jornada():
 # 2. APAGADA, LO DE SIEMPRE
 # ------------------------------------------------------------------
 
-def _resumen_p(cal):
+def _resumen_p(cal, ahora=SEMANA_J23):
     return [(r["jornada"], r["inicio"].isoformat(), r["partidos"], r["aparte"])
-            for r in P.las_rondas(cal)]
+            for r in P.las_rondas(cal, ahora)]
 
 
-def _resumen_c(cal, **fase):
+def _resumen_c(cal, ahora=SEMANA_J23, **fase):
     return [(r["label"], r["principal"], r["start"], len(r["matches"]))
-            for r in C.las_rondas(cal, **fase)]
+            for r in C.las_rondas(cal, ahora=ahora, **fase)]
 
 
 def test_apagada_lo_de_siempre():
     with _solo(**{ENV_VEDA: "1"}):
-        de_la_j23 = [r for r in P.las_rondas(CAL) if r["jornada"] == 23]
+        de_la_j23 = [r for r in P.las_rondas(CAL, SEMANA_J23) if r["jornada"] == 23]
         assert [(r["partidos"], r["aparte"]) for r in de_la_j23] == [(2, True), (8, False)]
         assert [(r["label"], r["principal"]) for r in C.las_rondas(CAL)
                 if r["matchday"] == 23] == [("Jornada 23 (adelantada)", False), ("Jornada 23", True)]
@@ -430,9 +459,15 @@ def test_b_un_adelantado_de_verdad_no_veda():
     with _solo(**{ENV: "1", ENV_VEDA: "1"}):
         assert V.en_veda(_utc(2026, 12, 22, 10), cal) is None
         assert V.en_veda(_utc(2027, 1, 5, 10), cal) == "J19 aplazada (08/01 21:00)"
-        assert [(r["label"], r["principal"]) for r in C.las_rondas(cal, fase=True)
+        assert [(r["label"], r["principal"])
+                for r in C.las_rondas(cal, fase=True, ahora=_utc(2027, 1, 5, 10))
                 if r["matchday"] == 19] == [("Jornada 19 (adelantada)", False),
                                             ("Jornada 19 (aplazada)", False)]
+        # Antes de su primer partido, el grueso de la J19 sigue principal.
+        assert [(r["label"], r["principal"])
+                for r in C.las_rondas(cal, fase=True, ahora=_utc(2026, 12, 22, 10))
+                if r["matchday"] == 19] == [("Jornada 19 (adelantada)", False),
+                                            ("Jornada 19", True)]
     with _solo(**{ENV_VEDA: "1"}):
         assert V.en_veda(_utc(2027, 1, 5, 10), cal) is None
 
@@ -486,7 +521,7 @@ def test_b_lo_que_cambia_en_la_rotacion_el_parte_y_la_ronda():
             # El parte: un fichaje del 03/02 no cuenta la fase como su primera
             # ronda (no esta en el once del 02/12): espera a que acabe la J24
             # (apagada, a los 7 dias, que pasan despues de la fase).
-            hasta = parte.hasta_cuando_no_se_toca(SEMANA_J23, P.las_rondas(CAL))
+            hasta = parte.hasta_cuando_no_se_toca(SEMANA_J23, P.las_rondas(CAL, SEMANA_J23))
             fin = (datetime.fromisoformat("2027-02-15T21:00:00+01:00") if partida
                    else datetime.fromisoformat("2027-02-08T21:00:00+01:00")) + P.MARGEN_FINAL
             assert hasta == max(fin, SEMANA_J23 + timedelta(days=parte.DIAS_DE_FICHAJE)), \
@@ -559,6 +594,14 @@ def test_hacia_atras_solo_cambia_la_j23():
     assert distintas_c == [(("Jornada 23", True, "2027-02-05T21:00:00+01:00", 8),
                             ("Jornada 23 (aplazada)", False, "2027-02-05T21:00:00+01:00", 8))], \
         distintas_c
+    # Antes del 02/12 (la parte 1 de la J23 sin jugar), ni eso.
+    antes = _utc(2026, 12, 2, 17, 59)
+    with _solo():
+        p_antes, c_antes = _resumen_p(CAL, antes), _resumen_c(CAL, antes)
+    with _solo(**{ENV: "1"}):
+        assert _resumen_p(CAL, antes) == p_antes
+        assert _resumen_c(CAL, antes, **F.argumentos()) == c_antes
+        assert _resumen_p(CAL, antes + timedelta(minutes=1)) == p_puesta
     # Cada hora del 01/12 al 12/12 (lo jugado con `rollingLockout`, el
     # aplazado de la J8 incluido): las mismas decisiones.
     momento = _utc(2026, 12, 1, 0, 0)
@@ -572,21 +615,214 @@ def test_hacia_atras_solo_cambia_la_j23():
 
 
 # ------------------------------------------------------------------
-# 7. CON BASURA NO LANZA
+# 4 bis. LA VENTA DEL CIERRE EN ROJO
+# ------------------------------------------------------------------
+
+def test_b_la_venta_del_cierre_en_rojo_mira_la_j24():
+    """La semana antes de la fase, en rojo y con dos suplentes iguales por
+    vender (lesionados, mismo precio, tasa y tramo): el Equipo 6 juega la
+    fase fuera contra un duro y la J24 fuera contra uno que no lo es; el
+    Equipo 1 jugo el 02/12 (en la fase no juega: factor neutro, 1,0) y la
+    J24 juega fuera contra un duro. Apagada, el xP de quedarse cuenta la
+    fase y se vende al del Equipo 6; encendida, solo la J24 (la fase se
+    puntua con el once del 02/12, venda a quien venda) y se vende al del
+    Equipo 1."""
+    from src.actions.el_cierre_de_la_jornada import RONDAS_A_MIRAR, decidir
+
+    j23 = (J23[:2] + _jornada(23, "2027-02-05", "2027-02-06", "2027-02-07", "2027-02-08", n=8,
+                              equipos=[11, 6, 5, 7, 8, 9, 10, 12, 13, 14, 15, 16, 17, 18, 19, 20]))
+    j24 = _jornada(24, "2027-02-12", "2027-02-13", "2027-02-14", "2027-02-15",
+                   equipos=[5, 6, 12, 1, 2, 3, 4, 7, 8, 9, 10, 11, 13, 14, 15, 16, 17, 18, 19, 20])
+    cal = {"matches": J22 + j23 + j24}
+    # Duros, los seis primeros (Equipo 11 a 16); el 1 y el 6, en el mismo
+    # tramo (11-20).
+    orden = list(range(11, 21)) + list(range(1, 11))
+    status = {"league_center": {"laliga": {"standings": [
+        {"team": f"Equipo {e}", "biwenger_team_id": e, "rank": i + 1}
+        for i, e in enumerate(orden)]}}}
+
+    def ficha(equipo):
+        return {"id": equipo, "name": f"Suplente {equipo}", "position": 3, "team_id": equipo,
+                "points": 30, "played": 10, "price": 1_000_000, "status": "injured",
+                "starter_probability": 60}
+
+    vendido = {}
+    for puesto in (None, "1"):
+        with _solo(**{ENV: puesto}):
+            ctx = C.contexto(status, cal, SEMANA_J23, RONDAS_A_MIRAR, **F.argumentos())
+            assert ctx["available"] and not ctx["sin_casar"], ctx["reason"]
+            d = decidir(plantilla=[ficha(6), ficha(1)], ctx=ctx,
+                        horas=P.horas_al_proximo_cierre(SEMANA_J23, cal), en_curso=False,
+                        puede_escribir=True, saldo=-500_000)
+            assert d["motivo"] == "EN_ROJO_SE_VENDE" and d["deficit"] == 500_000, d
+            # El plazo, la fase siempre.
+            assert d["plazo"]["start"] == "2027-02-05T21:00:00+01:00", d["plazo"]
+            vendido[puesto] = (d["ronda"]["label"], d["vender"])
+    assert vendido == {None: ("Jornada 23", [6]), "1": ("Jornada 24", [1])}, vendido
+
+
+# ------------------------------------------------------------------
+# 7. ANTES DE LA PARTE 1, COMO HOY
+# ------------------------------------------------------------------
+
+# La J25 con un partido adelantado al martes 16/02 21:00 (Equipo 1-2) y el
+# resto del 19 al 22/02: con `rollingLockout`, ese martes fija el once de
+# toda la J25.
+J25_ADELANTADA = ([_p(25, 1, 2, "2027-02-16T21:00:00+01:00")]
+                  + _jornada(25, "2027-02-19", "2027-02-20", "2027-02-21", "2027-02-22", n=9,
+                             equipos=list(range(3, 21))))
+CAL_J25 = {"matches": (J24 + J25_ADELANTADA
+                       + _jornada(26, "2027-02-26", "2027-02-27", "2027-02-28", "2027-03-01")
+                       + _jornada(27, "2027-03-05", "2027-03-06", "2027-03-07", "2027-03-08")
+                       + _jornada(28, "2027-03-12", "2027-03-13", "2027-03-14", "2027-03-15"))}
+
+
+def _lo_que_ve_el_once(cal, ahora):
+    """Todo lo que elige un once o una venta a `ahora`, con la fase que
+    diga el entorno."""
+    from src.actions import el_parte_vende as parte
+    from src.actions import la_mejora_del_once as mejora
+    from src.actions import la_ronda_de_la_manana as ronda
+    from src.actions import la_rotacion as rotacion
+    from src.actions.el_cierre_de_la_jornada import RONDAS_A_MIRAR, decidir
+    from src.analysis import el_once_mira_el_calendario as mira
+
+    fase = F.argumentos()
+    ctx = C.contexto({}, cal, ahora, RONDAS_A_MIRAR, **fase)
+    d = decidir(plantilla=[], ctx=ctx, horas=P.horas_al_proximo_cierre(ahora, cal),
+                en_curso=False, puede_escribir=True, saldo=1)
+    reloj = rotacion.el_reloj(ahora, cal)
+    mira.olvidar()
+    objetivo = mira._la_ronda_objetivo(cal, "h", ahora, mira._la_fase())
+    mira.olvidar()
+    return {
+        "plazo": (d.get("plazo") or {}).get("label"),
+        "once_del_cierre": (d.get("ronda") or {}).get("label"),
+        "xp_del_cierre": [r["label"] for r in ctx["rondas"] if r.get("principal")][:3],
+        "mejora": [r["label"] for r in
+                   mejora.las_rondas_que_cuentan(mejora.el_contexto({}, cal, ahora))],
+        "mira": objetivo and objetivo[1],
+        "veda": V.en_veda(ahora, cal),
+        "partida": ronda.la_proxima_ronda_es_partida(ahora, cal),
+        "rotacion": (reloj["ronda_parcial"], reloj["equipos_parcial"], reloj["ventana"]),
+        "parte": parte.hasta_cuando_no_se_toca(ahora, P.las_rondas(cal, ahora)),
+    }
+
+
+def test_un_adelantado_de_la_proxima_jornada_antes_de_jugarse():
+    """El fallo de la revision: encendida, el grueso de la J25 dejaba de ser
+    principal ANTES de jugarse el adelantado, y el once que fija la J25
+    entera se elegia para la J26. Ahora, antes del martes 16/02 21:00,
+    encendida = apagada en todo; desde ese partido, el grueso es una fase
+    (once, xP y mejora para la J26; veda hasta la fase)."""
+    antes = (_utc(2027, 2, 16, 8), _utc(2027, 2, 16, 19, 59))
+    for ahora in antes:
+        with _solo(**{ENV_VEDA: "1"}):
+            apagada = _lo_que_ve_el_once(CAL_J25, ahora)
+        with _solo(**{ENV_VEDA: "1", ENV: "1"}):
+            puesta = _lo_que_ve_el_once(CAL_J25, ahora)
+        assert puesta == apagada, (ahora, apagada, puesta)
+        assert puesta["once_del_cierre"] == "Jornada 25" and puesta["mira"] == "Jornada 25"
+        assert puesta["xp_del_cierre"] == ["Jornada 25", "Jornada 26", "Jornada 27"]
+        assert puesta["mejora"][0] == "Jornada 25" and puesta["veda"] is None
+        assert len(puesta["rotacion"][1] or []) == 2, puesta
+    # Desde el primer partido del adelantado, la fase.
+    despues = _utc(2027, 2, 17, 10)
+    with _solo(**{ENV_VEDA: "1"}):
+        apagada = _lo_que_ve_el_once(CAL_J25, despues)
+    with _solo(**{ENV_VEDA: "1", ENV: "1"}):
+        puesta = _lo_que_ve_el_once(CAL_J25, despues)
+    assert apagada["once_del_cierre"] == "Jornada 25" and apagada["veda"] is None
+    assert puesta["once_del_cierre"] == "Jornada 26" and puesta["mira"] == "Jornada 26"
+    assert puesta["xp_del_cierre"] == ["Jornada 26", "Jornada 27", "Jornada 28"]
+    assert puesta["mejora"][0] == "Jornada 26"
+    assert puesta["veda"] == "J25 aplazada (19/02 21:00)"
+    # El plazo de la caja, el mismo partido (el del viernes 19/02).
+    assert (apagada["plazo"], puesta["plazo"]) == ("Jornada 25", "Jornada 25 (aplazada)")
+
+
+def test_un_adelantado_con_otra_jornada_en_medio_antes_de_jugarse():
+    """La J18 con un partido adelantado al 16/12 y la J17 entera del 18 al
+    21/12: el 15/12, encendida = apagada (la J18 sigue principal); el 17/12
+    (jugado el adelantado), el grueso de la J18 ya es una fase."""
+    cal = {"matches": (
+        [_p(18, 1, 2, "2026-12-16T21:00:00+01:00")]
+        + _jornada(17, "2026-12-18", "2026-12-19", "2026-12-20", "2026-12-21")
+        + _jornada(18, "2027-01-02", "2027-01-03", "2027-01-04", "2027-01-05", n=9,
+                   equipos=list(range(3, 21)))
+        + _jornada(19, "2027-01-08", "2027-01-09", "2027-01-10", "2027-01-11"))}
+
+    def principales(ahora):
+        return [r["label"] for r in C.proximas_rondas(cal, ahora, 2, solo_principales=True,
+                                                     **F.argumentos())]
+
+    with _solo(**{ENV_VEDA: "1"}):
+        apagada = _lo_que_ve_el_once(cal, _utc(2026, 12, 15, 10))
+        assert principales(_utc(2026, 12, 15, 10)) == ["Jornada 17", "Jornada 18"]
+        assert principales(_utc(2026, 12, 17, 10)) == ["Jornada 17", "Jornada 18"]
+    with _solo(**{ENV_VEDA: "1", ENV: "1"}):
+        assert _lo_que_ve_el_once(cal, _utc(2026, 12, 15, 10)) == apagada
+        assert principales(_utc(2026, 12, 15, 10)) == ["Jornada 17", "Jornada 18"]
+        assert principales(_utc(2026, 12, 17, 10)) == ["Jornada 17", "Jornada 19"]
+
+
+def test_un_aplazado_de_la_jornada_recien_jugada_no_veda():
+    """La veda de la fase es solo para la fase. Un partido suelto de la J16
+    aplazado al 17/12 (su parte 1 es la de la mediana) no veda el 15/12,
+    encendida o apagada. Y con un aplazado de la J25 justo antes de la J26
+    (jueves 25/02 21:00 o viernes 26/02 18:30), las horas para guardar el
+    once de la J26 son las mismas encendida que apagada."""
+    cal = {"matches": J15 + _jornada(16, "2026-12-11", "2026-12-12", "2026-12-13",
+                                     "2026-12-14", n=9)
+           + [_p(16, 19, 20, "2026-12-17T21:00:00+01:00")]
+           + _jornada(17, "2026-12-18", "2026-12-19", "2026-12-20", "2026-12-21")}
+    for puesto in (None, "1"):
+        with _solo(**{ENV_VEDA: "1", ENV: puesto}):
+            assert V.en_veda(_utc(2026, 12, 15, 10), cal) is None, puesto
+            assert V.por_que_no_se_guarda(_utc(2026, 12, 15, 10), cal) is None, puesto
+            assert not any(r.get("fase") for r in P.las_rondas(cal, _utc(2026, 12, 15, 10)))
+    for hora in ("2027-02-25T21:00:00+01:00", "2027-02-26T18:30:00+01:00"):
+        cal = {"matches": (J24 + _jornada(25, "2027-02-19", "2027-02-20", "2027-02-21",
+                                          "2027-02-22", n=9, equipos=list(range(3, 21)))
+                           + [_p(25, 1, 2, hora)]
+                           + _jornada(26, "2027-02-26", "2027-02-27", "2027-02-28",
+                                      "2027-03-01"))}
+        libres = {}
+        for puesto in (None, "1"):
+            with _solo(**{ENV_VEDA: "1", ENV_JUEGO: "1", ENV: puesto}):
+                momento, horas = _utc(2027, 2, 23), []
+                while momento < _utc(2027, 2, 26, 20):
+                    if V.por_que_no_se_guarda(momento, cal) is None:
+                        horas.append(momento)
+                    momento += timedelta(hours=1)
+                libres[puesto] = horas
+        assert libres[None] == libres["1"] and len(libres["1"]) >= 88, (hora, len(libres["1"]))
+
+
+# ------------------------------------------------------------------
+# 8. CON BASURA NO LANZA
 # ------------------------------------------------------------------
 
 def test_con_basura_no_lanza():
-    with _solo(**{ENV: "1", ENV_VEDA: "1"}):
-        for cal in (None, "x", {}, {"matches": "x"}, {"matchdays": [{"matchday": None}]},
+    with _solo(**{ENV: "1", ENV_VEDA: "1"}), tempfile.TemporaryDirectory() as carpeta:
+        # Sin None: con None se leeria el calendario de produccion.
+        no_hay = Path(carpeta) / "no_hay.json"
+        for cal in (no_hay, "x", {}, {"matches": "x"}, {"matchdays": [{"matchday": None}]},
                     {"matches": [{"matchday": 23, "kickoff": "x"}]}):
-            P.las_rondas(cal)
-            C.las_rondas(cal, fase=True)
+            for ahora in (SEMANA_J23, None, "x"):
+                P.las_rondas(cal, ahora)
+                C.las_rondas(cal, fase=True, ahora=ahora)
             C.proximas_rondas(cal, SEMANA_J23, fase=True)
             V.en_veda(SEMANA_J23, cal)
             V.por_que_no_se_guarda(SEMANA_J23, cal)
-        assert P._con_la_fase([{"inicio": "x"}]) == [{"inicio": "x"}]
-        assert C._con_la_fase([{"start": None}], "Jornada ?") == [{"start": None}]
+        # Una hora que no se lee: ninguna fase (la regla de siempre).
+        assert _resumen_p(CAL, "x") == _resumen_p(CAL, _utc(2026, 11, 30))
+        assert P._con_la_fase([{"inicio": "x"}], SEMANA_J23) == [{"inicio": "x"}]
+        assert C._con_la_fase([{"start": None}], "Jornada ?", SEMANA_J23) == [{"start": None}]
         assert V._es_fase(None, None, None) is False
+        # Una ronda con `fase` pero sin su parte 1 empezada: no veda.
+        assert V._es_fase({"jornada": 23, "inicio": _utc(2027, 2, 5), "fase": True}, [],
+                          SEMANA_J23) is False
 
 
 if __name__ == "__main__":

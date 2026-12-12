@@ -436,7 +436,9 @@ def el_reloj(ahora, calendario=None, puede_escribir=True) -> dict:
         reloj.update({"horas_reset": round((proximo - ahora).total_seconds() / 3600, 4),
                       "proximo_reset": proximo.isoformat(), "dia": dia.isoformat(),
                       "semana": f"{ano}-W{semana:02d}"})
-        rondas = las_rondas(calendario)
+        # `ahora`: LA FASE DE LA J23 (12/12/2026) mira a esta hora si la
+        # parte 1 de una jornada ya empezo. Apagada, se ignora.
+        rondas = las_rondas(calendario, ahora)
         if not rondas:
             return reloj
         futuras = sorted((r for r in rondas if r["inicio"] > ahora), key=lambda r: r["inicio"])
