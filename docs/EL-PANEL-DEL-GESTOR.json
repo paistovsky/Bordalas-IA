@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-12T08:24+01:00",
+   "tipo": "mercado",
+   "titulo": "Herrera fichado; la ronda compra para revender",
+   "texto": "Sergio Herrera es nuestro (1.579.900): portero suplente, a conservar. La ronda (comprar para revender, encargo del 12/10) compró anoche a Guido (2,68 M) e Isi Palazón (2,80 M) y hoy puja por Belocian (2,73 M): la caja está en -2,23 M hasta que los venda. Tiene que quedar por encima de 1 M el sáb 19/12 a las 14:00 (J17); lo vigilo cada mañana."
+  },
+  {
    "fecha": "2026-12-11T23:38+01:00",
    "tipo": "once",
    "titulo": "J16: primer partido",
@@ -233,12 +239,6 @@
    "tipo": "once",
    "titulo": "Sevilla-Málaga del lunes",
    "texto": "Kike e Iglesias están en la lista de 25 del Sevilla (web del club, 18:06). Radio Marca Málaga deja fuera de su once probable a Dani y a Ramón (21:42); es solo una previsión y el Málaga aún no ha dado la convocatoria. Con la ronda en juego no se puede cambiar: los del banquillo ya jugaron. Boyé sigue sin resultado de las pruebas."
-  },
-  {
-   "fecha": "2026-12-06T20:47+01:00",
-   "tipo": "lab",
-   "titulo": "Rivales, 06/12",
-   "texto": "Luismi fichó a Barrios por 9.561.000 (+10,3 %; Manzagool pujó +6,5 %). Era la puja de 8,76 M que cancelamos: con ella habríamos perdido y nos habría dejado la caja en rojo. Pollo no compró nada hoy. Valor de las plantillas: Pollo 141,0 M, Luismi 128,4 M, nosotros 66,7 M (+4,8 M en caja). Puntos pagados: Luismi 738, Pollo 723, nosotros 697. Ninguna encuesta ni cambio de reglas nuevo."
   }
  ]
 }
