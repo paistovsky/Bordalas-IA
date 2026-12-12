@@ -4795,3 +4795,5 @@
 {"dia":"2026-12-12","id":41940,"name":"Tsitaishvili","value":1210884,"price":1190000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":"SPECULATION","seller":"MANAGER"}
 {"dia":"2026-12-12","id":39357,"name":"Maciá","value":814040,"price":800000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":"SPECULATION","seller":"MANAGER"}
 {"dia":"2026-12-12","id":35763,"name":"Pablo García","value":0,"price":2410000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":null,"seller":"MANAGER"}
+{"dia":"2026-12-12","id":25384,"name":"Tenaglia","value":4320000,"price":3780000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":"XI_UPGRADE","seller":"MANAGER"}
+{"dia":"2026-12-12","id":43262,"name":"Félix Correia","value":5393412,"price":5300000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":"SPECULATION","seller":"MANAGER"}
