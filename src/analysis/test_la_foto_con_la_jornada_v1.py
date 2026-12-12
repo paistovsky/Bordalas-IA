@@ -44,6 +44,10 @@ LO QUE SE FIJA
        parece a uno si tambien es su dibujo; sin ninguna ronda que medir,
        dice «nada medido» y no +0; y las lecturas de antes no traen el
        bloque nuevo.
+    8. V3.1 (revision del 12/12): con una ronda sin dato (a uno de los que
+       cambian le faltan los puntos, o la foto no trae el FF de nadie) o
+       sin ninguna ronda, el TOTAL dice «NADA MEDIDO» y el --json lleva
+       null, nunca un +0 sin medir.
 
 Todo con datos de mentira, en carpetas temporales, sin red y sin leer el
 estado. Cada prueba quita mientras corre los `BORDALAS_*` que no son suyos
@@ -547,12 +551,13 @@ PLANTILLA = [
 ONCE_CON_EL_CERO = [101, 201, 202, 203, 301, 302, 303, 304, SUPLENTE, 401, 402]
 
 
-def _la_ronda(carpeta, foto_extra, once=ONCE_CON_EL_CERO, dibujo="3-5-2"):
+def _la_ronda(carpeta, foto_extra, once=ONCE_CON_EL_CERO, dibujo="3-5-2", sin_equipo=()):
     """Los libros y el calendario de la ronda en `carpeta`, y el status.json
     (en memoria: de el sale el equipo de cada uno, como de los artefactos).
     `foto_extra`: lo que la foto de la mañana trae ademas de lo de siempre;
-    `once` y `dibujo`: el once que apunto el libro. Devuelve (libros,
-    calendario, estado)."""
+    `once` y `dibujo`: el once que apunto el libro; `sin_equipo`: los que
+    faltan en `todaLaLiga` (un recien fichado: SIN_EQUIPO, sin puntos).
+    Devuelve (libros, calendario, estado)."""
     base = Path(carpeta)
     libros = base / "libros"
     libros.mkdir()
@@ -588,13 +593,13 @@ def _la_ronda(carpeta, foto_extra, once=ONCE_CON_EL_CERO, dibujo="3-5-2"):
         "meta": {"generated_at": "2026-12-11T10:00:00+00:00"},
         "elCalendario": {"equipos": [{"team_id": 1, "team": "Equipo A"}]},
         "todaLaLiga": {"players": [{"id": p, "team_id": 1, "points": 40, "played": 8, "position": pos}
-                                   for p, _, pos, _, _, _ in PLANTILLA]},
+                                   for p, _, pos, _, _, _ in PLANTILLA if p not in sin_equipo]},
     }
     return libros, calendario, estado
 
 
 def _medir(foto_extra, paginas="de_la_foto", once=ONCE_CON_EL_CERO, dibujo="3-5-2",
-           rondas=(RONDA,)):
+           rondas=(RONDA,), sin_equipo=()):
     """La prueba del once de la ronda de mentira. El status.json se le da en
     memoria (`cargar_estados` sustituido mientras corre): sin abrir ninguna
     carpeta de estado, ni de mentira."""
@@ -604,7 +609,7 @@ def _medir(foto_extra, paginas="de_la_foto", once=ONCE_CON_EL_CERO, dibujo="3-5-
 
     original = P.cargar_estados
     with tempfile.TemporaryDirectory() as carpeta, _solo():
-        libros, calendario, estado = _la_ronda(carpeta, foto_extra, once, dibujo)
+        libros, calendario, estado = _la_ronda(carpeta, foto_extra, once, dibujo, sin_equipo)
         cuando = datetime(2026, 12, 11, 10, 0, tzinfo=timezone.utc)
         P.cargar_estados = lambda carpetas, repo: [(cuando, "memoria", estado)]
         try:
@@ -749,6 +754,73 @@ def test_la_prueba_mide_el_cero_en_puntos():
         de_antes["rondas"][RONDA]["variantes"]["cero"]["once"]
 
 
+def test_la_prueba_no_da_un_total_sin_medir():
+    """REVISION DEL 12/12 (V3.1). El TOTAL de EL CERO DE FF decide si se
+    queda (>= 0): un «+0» sin medir lo aprobaria. Antes salia «TOTAL: +0»
+    (y en el --json `diferencia` 0, `euros` 0) en tres casos:
+
+        1. el cero cambia el once y a uno de los que entran le faltan los
+           puntos (un recien fichado que no esta en `todaLaLiga`:
+           SIN_EQUIPO): la ronda se quitaba de la suma y la suma de nada
+           era 0;
+        2. la foto de la mañana es la linea de CADUCADO (o SIN_FECHA): sin
+           el FF de nadie los dos onces salen iguales, y se contaba «J20
+           +0» como medido;
+        3. no se reconstruye ninguna ronda (el texto ya decia «NADA
+           MEDIDO», el --json no).
+
+    Ahora el TOTAL dice «NADA MEDIDO» y el --json lleva null en los tres;
+    con todas las rondas medidas, el total de siempre."""
+    from scripts import la_prueba_del_once as P
+
+    def sin_total(informe):
+        e = informe["el_cero"]
+        assert e["diferencia"] is None and e["euros"] is None, e
+        en_json = json.loads(json.dumps(informe, default=str))["el_cero"]
+        assert en_json["diferencia"] is None and en_json["euros"] is None, en_json
+        texto = _impreso(informe)
+        assert "NADA MEDIDO" in texto and "TOTAL: +0" not in texto, texto
+        assert "TOTAL: +" not in texto and "TOTAL: -" not in texto, texto
+        return e, texto
+
+    # 1. Suplente entra con el cero y no tiene puntos (SIN_EQUIPO).
+    informe = _medir(_la_pagina_del_equipo([RONDA, "POSIBLE", False]), sin_equipo=(SUPLENTE,))
+    cero = informe["rondas"][RONDA]["el_cero"]
+    assert (cero["cambia"], cero["entran"], cero["diferencia"], cero["sin_dato"]) == (
+        True, ["Suplente"], None, ["Suplente"]), cero
+    e, texto = sin_total(informe)
+    assert (e["rondas"], e["sin_dato"], e["por_ronda"]) == (1, [RONDA], {}), e
+    assert f"TOTAL: NADA MEDIDO: sin dato en J{RONDA}" in texto, texto
+
+    # 2. La linea de CADUCADO: escrita con el interruptor, sin FF de nadie.
+    caducada = _la_pagina_del_equipo(None)
+    caducada.update({"ff": {}, "ff_motivo": "CADUCADO: el tablero de FF es de hace 40 h."})
+    informe = _medir(caducada)
+    assert not informe["no_reconstruibles"], informe["no_reconstruibles"]
+    cero = informe["rondas"][RONDA]["el_cero"]
+    assert (cero["sin_ff"], cero["cambia"], cero["diferencia"]) == (True, False, None), cero
+    e, texto = sin_total(informe)
+    assert e["sin_dato"] == [RONDA] and e["por_ronda"] == {}, e
+    assert f"J{RONDA} +0" not in texto and "no cambia el once: 0 pts" not in texto, texto
+    assert "no trae el FF de nadie de la plantilla" in texto, texto
+
+    # 3. Ninguna ronda reconstruida: tambien null en el --json.
+    informe = _medir(_la_pagina_del_equipo([RONDA, "POSIBLE", False]), rondas=(RONDA + 1,))
+    assert informe["el_cero"]["rondas"] == 0
+    sin_total(informe)
+
+    # Una ronda medida y otra sin dato: tampoco hay total (lo de la medida
+    # no es el total); todas medidas, la suma de siempre.
+    medida = _medir(_la_pagina_del_equipo([RONDA, "POSIBLE", False]))["rondas"][RONDA]
+    assert medida["el_cero"]["diferencia"] == 6 and medida["el_cero"]["sin_ff"] is False
+    sin_dato = {**medida, "el_cero": {**medida["el_cero"], "diferencia": None}}
+    e = P.el_cero_en_puntos({RONDA: medida, RONDA + 1: sin_dato})
+    assert (e["diferencia"], e["euros"], e["por_ronda"], e["sin_dato"]) == (
+        None, None, {RONDA: 6}, [RONDA + 1]), e
+    e = P.el_cero_en_puntos({RONDA: medida, RONDA + 1: medida})
+    assert (e["diferencia"], e["euros"], e["sin_dato"]) == (12, 12 * P.EUROS_POR_PUNTO, []), e
+
+
 TESTS = [
     test_nace_apagado_se_lee_al_llamarse_y_tiene_su_frase,
     test_apagado_la_linea_es_la_de_siempre,
@@ -758,6 +830,7 @@ TESTS = [
     test_con_el_tablero_de_verdad_del_24_10,
     test_los_lectores_de_antes_leen_lo_mismo,
     test_la_prueba_mide_el_cero_en_puntos,
+    test_la_prueba_no_da_un_total_sin_medir,
 ]
 
 

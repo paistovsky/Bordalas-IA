@@ -154,6 +154,19 @@ LOS ARREGLOS DE LA V3 (09/12/2026)
     interruptor puesto en su entorno; sin ninguno de los dos, lo de la V2.
     Lee el libro del `desde`, pero no lo escribe nunca.
 
+    LA REVISION DEL 12/12 (V3.1; todo con el mismo interruptor):
+        - el libro del `desde` ya no guarda TODAS las `jp_lo_da_tocado`
+          viejas cuando uno de JP no tiene ficha o estado de Biwenger: solo
+          las de esos ids (`datos["jugadores"]`). Antes, mientras durara
+          uno asi, un jugador que se curaba y volvia a tocarse salia con el
+          `desde` de dias antes;
+        - el panel lee su `generado_en` (sin zona) en la zona local del
+          proceso (`la_hora_local`), no en Madrid fija: con TZ=UTC la
+          lectura de JP de la misma vuelta salia «posterior a la foto»;
+        - «No se pudo mirar en Biwenger a quien JP da tocado» de uno del
+          once con la ronda en juego sale como INFO con «el once no se
+          toca» delante (si hay otros, AVISO y lo dice).
+
     QUE NO HACE LA V3: no pide nada a JP ni a Biwenger, no toca el once ni
     puja, no lee los interruptores del once, y no cuenta como «tocado» a
     uno que JP solo anota (un «Golpe en la rodilla» con estado
@@ -263,8 +276,16 @@ SECCION_DE = {HUECO: "jugadores", TOCADO: "jugadores", PUJA: "pujas", CAJA: "caj
               CANDIDATO: "mercado", CORTA: "plantilla", LINEA: "plantilla", ADELANTO: "jp"}
 
 # Lo que se lleva por delante una entrada que no se pudo mirar.
+#
+# `jp_biwenger` no arrastra la seccion «jp» entera (revision del 12/12,
+# V3.1): con un solo tocado de JP sin ficha o sin estado de Biwenger, el
+# libro guardaba TODAS las `jp_lo_da_tocado` viejas, tambien las de
+# jugadores que esta vuelta si se miraron y ya no estan tocados, y al
+# volver a tocarse salian con un `desde` de dias antes. Ahora esa alarma
+# lleva en `datos["jugadores"]` los que no se pudieron mirar, y el libro
+# guarda solo las suyas (ver `el_libro_del_desde`).
 ARRASTRA = {"plantilla": ("jugadores", "plantilla"), "once": ("jugadores",),
-            "hora": ("caja",), "orden": ("jp",), "jp_biwenger": ("jp",)}
+            "hora": ("caja",), "orden": ("jp",)}
 
 # (b) La seccion de los que JP da tocados sin ficha (o sin estado) de
 # Biwenger.
@@ -364,7 +385,8 @@ def _num(x, defecto=None):
 
 def _hora(valor) -> datetime | None:
     """Una hora con zona. Sin zona, de Madrid (el job corre con
-    `TZ: Europe/Madrid` y `generated_at` sale de `datetime.now()`)."""
+    `TZ: Europe/Madrid` y `generated_at` sale de `datetime.now()`). La
+    hora que pone el mismo proceso se lee con `la_hora_local` (V3.1)."""
     try:
         if isinstance(valor, datetime):
             t = valor
@@ -388,6 +410,42 @@ def la_hora_de_la_foto(status, ahora=None) -> datetime | None:
     if t is not None:
         return t
     return _hora(_dict(_dict(status).get("meta")).get("generated_at"))
+
+
+def la_hora_local(valor, zona=None) -> datetime | None:
+    """
+    La hora de una foto tomada EN ESTE PROCESO, con zona y en Madrid, o
+    None si no se lee. Nunca lanza.
+
+    Revision del 12/12 (V3.1). El panel fija `generado_en` con
+    `datetime.now()` SIN zona: es la hora LOCAL del proceso (la del `TZ`
+    del job). `_hora` la lee siempre en Madrid, y la lectura de JP de la
+    misma vuelta (`leido_en`, un instante de verdad en UTC) solo salia
+    «de ahora» con el proceso en Madrid: con TZ=UTC (un `build_dashboard`
+    a mano, el sandbox) la foto quedaba una hora antes, la lectura salia
+    «posterior a la hora de la foto (en 60 min)» y no habia ninguna
+    alarma de JP. Aqui, sin zona, se lee en la zona local del proceso
+    (`astimezone()`), como `el_once_que_jugo.la_hora_de_la_foto` desde el
+    H5; con zona, se respeta. `zona` la fija a mano (las pruebas).
+
+    Solo para la hora que el mismo proceso acaba de poner (la usa
+    `dashboard_state._publicar_las_alarmas`). Un status.json leido de
+    disco (el script de los agentes) se sigue leyendo en Madrid, que es
+    donde lo escribio el job. Queda la hora repetida del ultimo domingo
+    de octubre (02:00-03:00), que sin zona no se distingue.
+    """
+    try:
+        if isinstance(valor, datetime):
+            t = valor
+        elif isinstance(valor, str) and valor.strip():
+            t = datetime.fromisoformat(valor.strip().replace("Z", "+00:00"))
+        else:
+            return None
+        if t.tzinfo is None:
+            t = t.replace(tzinfo=zona) if zona is not None else t.astimezone()
+        return t.astimezone(MADRID)
+    except Exception:                               # noqa: BLE001
+        return None
 
 
 def _iso(t) -> str | None:
@@ -1057,14 +1115,20 @@ def _los_candidatos(status, *, catalogo=None, lineas_abiertas=()) -> tuple:
 # LOS ARREGLOS DE LA V3 (puros; nunca lanzan por su cuenta)
 # ============================================================
 
-def no_mirado(seccion, motivo, gravedad=AVISO) -> dict:
+def no_mirado(seccion, motivo, gravedad=AVISO, *, antes="", despues="", datos=None) -> dict:
     """(c) La alarma «No se pudo mirar <que>: <motivo>.» de una comprobacion
-    o una entrada que fallo. `seccion` es una clave de `LO_QUE_SE_MIRA`."""
+    o una entrada que fallo. `seccion` es una clave de `LO_QUE_SE_MIRA`.
+
+    `antes` y `despues` (V3.1): texto que va delante y detras (el «el
+    once no se toca» de la ronda en juego). `datos`: lo que se añade a
+    `{"seccion", "motivo"}` (los jugadores que no se pudieron mirar, para
+    el libro del `desde`). Sin ellos, la alarma de siempre."""
     que, consecuencia = LO_QUE_SE_MIRA.get(seccion, (str(seccion), ""))
     motivo = " ".join(str(motivo or "sin motivo").split())[:240].rstrip(".")
-    texto = f"No se pudo mirar {que}: {motivo}." + (f" {consecuencia}" if consecuencia else "")
+    texto = (f"{antes}No se pudo mirar {que}: {motivo}." + (f" {consecuencia}" if consecuencia else "")
+             + (f" {despues}" if despues else ""))
     return _alarma(NO_MIRADO, gravedad, texto, clave=f"{NO_MIRADO}:{seccion}",
-                   datos={"seccion": seccion, "motivo": motivo})
+                   datos={"seccion": seccion, "motivo": motivo, **_dict(datos)})
 
 
 def la_ronda_en_juego(calendario, ahora) -> tuple:
@@ -1110,7 +1174,9 @@ def la_orden_no_vale(orden, ahora) -> str | None:
     """(b) Por que el bot no cumple la orden del gestor a la hora de la
     foto, o None si la cumple. Es lo mismo que mira el bot antes de hacer
     nada con ella (`la_orden_del_gestor.validar`): sin `caduca`,
-    CADUCADA, un `fichar` mal escrito o que nombra a un intocable. Una
+    CADUCADA, un `fichar` mal escrito (sin `player_id` o sin `puja`) o un
+    `vender_si_ficha` que nombra a un intocable (`validar` mira los
+    intocables en `vender_si_ficha`, no en `fichar`). Una
     orden que el bot ya no cumple no pide nada, asi que sus `fichar` no se
     miran en JP (revision del 09/12: la de hoy caduca el 21/12, y despues
     seguia saliendo «¿se quita?»). No lee el interruptor de la orden.
@@ -1195,7 +1261,12 @@ def el_adelanto_de_jp(status, *, jp=None, orden=None, catalogo=None, ahora=None,
     Uno que JP da tocado y del que no hay ficha de Biwenger (ni nuestro, ni
     del mercado, ni del catalogo) o cuya ficha no trae estado no se da por
     «ok»: sale en una alarma «No se pudo mirar en Biwenger a quien JP da
-    tocado».
+    tocado». Revision del 12/12 (V3.1): esa alarma lleva sus ids en
+    `datos["jugadores"]` (el libro del `desde` guarda solo las suyas), y
+    uno del once con la ronda en juego no pide nada: si todos los de la
+    alarma son del once, sale como INFO con «el once no se toca» delante,
+    como las demas del once; si hay otros, sigue en AVISO y dice que los
+    del once se miran al acabar la ronda.
 
     Devuelve `(alarmas, motivo_jp o None, motivo_orden o None)`: un motivo
     es lo que no se pudo mirar. Pura; nunca lanza por su cuenta (el parte
@@ -1246,11 +1317,18 @@ def el_adelanto_de_jp(status, *, jp=None, orden=None, catalogo=None, ahora=None,
         ficha = nuestros.get(pid) or del_mercado.get(pid) or _ficha_del_catalogo(catalogo, pid)
         quien = fila.get("nombre") or _dict(fichar.get(pid)).get("nombre") or f"#{pid}"
         por_que = ("puja viva" if pid in pujas else "«fichar»" if pid in fichar else "nuestro")
+        esta = pid in en_el_once
+        quieto = esta and bool(ronda_en_juego)
+        # (a) Del once, con la ronda en juego, y sin puja ni `fichar` (que
+        # piden algo que no es el once): no pide nada hasta acabar la ronda.
+        del_once_quieto = quieto and pid not in pujas and pid not in fichar
+        en_el_once_ = ", en el once" if del_once_quieto else ""
         if not ficha:
             # Sin ninguna ficha de Biwenger no se puede decir «Biwenger aun
             # lo da ok»: se dice que no se pudo mirar (revision del 09/12;
             # antes se callaba).
-            sin_biwenger.append(f"{quien} ({por_que}, sin ficha)")
+            sin_biwenger.append((pid, f"{quien} ({por_que}{en_el_once_}, sin ficha)",
+                                 del_once_quieto))
             continue
         ficha = {"id": pid, "name": fila.get("nombre") or _dict(fichar.get(pid)).get("nombre"),
                  **_dict(ficha)}
@@ -1258,13 +1336,12 @@ def el_adelanto_de_jp(status, *, jp=None, orden=None, catalogo=None, ahora=None,
         if estado_biw is None:
             # Una ficha sin estado no es «ok» (antes se daba por ok y el
             # texto decia «Biwenger aun lo tiene ok» sin saberlo).
-            sin_biwenger.append(f"{quien} ({por_que}, sin estado)")
+            sin_biwenger.append((pid, f"{quien} ({por_que}{en_el_once_}, sin estado)",
+                                 del_once_quieto))
             continue
         if estado_biw not in SANOS:
             continue
 
-        esta = pid in en_el_once
-        quieto = esta and bool(ronda_en_juego)
         piden = []
         gravedad = AVISO
         if pid in pujas:
@@ -1305,8 +1382,36 @@ def el_adelanto_de_jp(status, *, jp=None, orden=None, catalogo=None, ahora=None,
                    "puja_viva": pujas.get(pid), "fichar_puja": _dict(fichar.get(pid)).get("puja"),
                    **({"ronda_en_juego": ronda_en_juego} if quieto else {})}))
     if sin_biwenger:
-        salida.append(no_mirado(JP_SIN_BIWENGER, "; ".join(sin_biwenger)))
+        salida.append(_los_que_no_se_miraron_en_biwenger(sin_biwenger, ronda_en_juego))
     return salida, None, motivo_orden
+
+
+def _los_que_no_se_miraron_en_biwenger(sin_biwenger, ronda_en_juego) -> dict:
+    """(b) La alarma «No se pudo mirar en Biwenger a quien JP da tocado»
+    de `sin_biwenger` ([(id, en llano, del once con la ronda en juego)]).
+
+    Revision del 12/12 (V3.1):
+        - `datos["jugadores"]`: los ids, para que el libro del `desde`
+          guarde solo sus `jp_lo_da_tocado` y no las de toda la seccion;
+        - (a) si TODOS son del once y la ronda esta en juego (o la veda),
+          INFO con «el once no se toca» delante: «hay que mirarlo a mano»
+          no se puede hacer hasta acabar la ronda. Si hay alguno mas (una
+          puja viva, uno de `fichar`, uno fuera del once), AVISO como
+          siempre, y dice que los del once se miran al acabar la ronda.
+    Sin ronda en juego, la alarma de siempre con los ids en `datos`."""
+    ids = [pid for pid, _, _ in sin_biwenger]
+    quietos = [pid for pid, _, del_once_quieto in sin_biwenger if del_once_quieto]
+    motivo = "; ".join(texto for _, texto, _ in sin_biwenger)
+    datos = {"jugadores": ids}
+    if not quietos:
+        return no_mirado(JP_SIN_BIWENGER, motivo, datos=datos)
+    datos.update({"en_el_once": quietos, "ronda_en_juego": ronda_en_juego})
+    if len(quietos) == len(ids):
+        return no_mirado(JP_SIN_BIWENGER, motivo, INFO, antes=_en_juego(ronda_en_juego),
+                         despues=SE_MIRA_AL_ACABAR, datos=datos)
+    return no_mirado(JP_SIN_BIWENGER, motivo, datos=datos,
+                     despues=f"Los del once no se tocan ({ronda_en_juego}): se miran al acabar "
+                             f"la ronda.")
 
 
 def _ordenar(alarmas) -> list:
@@ -1648,23 +1753,36 @@ def el_libro_del_desde(anterior, parte) -> dict:
     (lo que no se mira no se olvida: si se olvidara, al volver a mirarlo
     el `desde` saldria con la hora de esa vuelta). Si no se pudo mirar
     nada (la foto o todo), se queda entero. Pura; nunca lanza.
+
+    «No se pudo mirar en Biwenger a quien JP da tocado» (V3.1, revision
+    del 12/12) no se lleva la seccion «jp» entera: solo se quedan las
+    `jp_lo_da_tocado` de los ids de su `datos["jugadores"]`, los que esta
+    vuelta no se pudieron mirar. Los demas si se miraron: si ya no estan
+    tocados, salen del libro, y si vuelven, con un `desde` nuevo.
     """
     try:
         antes = {str(k): dict(v) for k, v in _dict(_dict(anterior).get("alarmas")).items()
                  if isinstance(v, dict)}
         alarmas = [a for a in _lista(_dict(parte).get("alarmas")) if isinstance(a, dict)]
         caidas = set()
+        sin_mirar_en_biwenger = set()
         for a in alarmas:
             if a.get("tipo") == NO_MIRADO:
-                seccion = _dict(a.get("datos")).get("seccion")
+                datos = _dict(a.get("datos"))
+                seccion = datos.get("seccion")
                 caidas.add(seccion)
                 caidas.update(ARRASTRA.get(seccion, ()))
+                if seccion == JP_SIN_BIWENGER:
+                    for pid in _lista(datos.get("jugadores")):
+                        if _int(pid) is not None:
+                            sin_mirar_en_biwenger.add(f"{ADELANTO}:{_int(pid)}")
         nuevo = {}
         if caidas & {"todo", "foto"}:
             nuevo.update(antes)
         else:
             for clave, entrada in antes.items():
-                if SECCION_DE.get(entrada.get("tipo")) in caidas:
+                if (SECCION_DE.get(entrada.get("tipo")) in caidas
+                        or clave in sin_mirar_en_biwenger):
                     nuevo[clave] = entrada
         for a in alarmas:
             if a.get("clave"):

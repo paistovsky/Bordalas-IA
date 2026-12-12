@@ -46,6 +46,7 @@ import json
 import os
 import sys
 import tempfile
+import time
 
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -90,6 +91,32 @@ LIBRE = "2026-12-10T10:00:00+01:00"
 
 def _hora(texto):
     return A._hora(texto)
+
+
+# V3.1: la zona del proceso. Cambiarla necesita `time.tzset` (no esta en
+# Windows: ahi se prueba solo la zona en la que corre).
+PUEDE_CAMBIAR_LA_ZONA = hasattr(time, "tzset")
+ZONAS = ("Europe/Madrid", "UTC", "America/New_York") if PUEDE_CAMBIAR_LA_ZONA else (None,)
+
+
+@contextlib.contextmanager
+def _en_la_zona(zona):
+    """Pone `TZ` y llama a `time.tzset()`; al salir, deja la de antes (como
+    test_el_once_se_apunta_despues_v1). Con None, no toca nada."""
+    if zona is None or not PUEDE_CAMBIAR_LA_ZONA:
+        yield
+        return
+    antes = os.environ.get("TZ")
+    os.environ["TZ"] = zona
+    time.tzset()
+    try:
+        yield
+    finally:
+        if antes is None:
+            os.environ.pop("TZ", None)
+        else:
+            os.environ["TZ"] = antes
+        time.tzset()
 
 
 def _jp(filas=None, ahora=LIBRE, horas_antes=0.5, **mas):
@@ -434,11 +461,32 @@ def test_b_la_lectura_de_la_misma_vuelta_vale():
     otra vuelta»: con el adelanto encendido no salia ninguna alarma de JP,
     sino siempre el aviso «posterior a la hora de la foto». Aqui la cache la
     escribe el lector de verdad (como el adelanto: con `pedir`, sin red) y
-    el panel la lee con el interruptor puesto."""
+    el panel la lee con el interruptor puesto.
+
+    REVISION DEL 12/12 (V3.1). `generado_en` es la hora LOCAL del proceso
+    (`datetime.now()` sin zona) y la del lector, un instante de verdad. La
+    prueba de antes construia la lectura desde `generado_en` leido en
+    Madrid, igual que el panel, y no podia ver que fuera de Madrid fallaba:
+    con TZ=UTC la foto quedaba una hora antes y la lectura de la misma
+    vuelta salia «posterior a la hora de la foto (en 60 min)», sin alarma.
+    Ahora corre con el proceso en Madrid (el job), en UTC (un build a mano,
+    el sandbox) y en Nueva York, y la lectura sale del instante de verdad
+    de `generado_en` en esa zona, como en produccion."""
+    for zona in ZONAS:
+        with _en_la_zona(zona):
+            _la_misma_vuelta_en_la_zona(zona)
+
+
+def _la_misma_vuelta_en_la_zona(zona):
     from src.intelligence import jornada_perfecta_mercado as L
     from src.telemetry import dashboard_state as D
 
     pagina = _la_pagina_de_jp({1: ("Portero Uno", "injured", "Rotura de fibras")})
+
+    def de_verdad(generado_en):
+        """El instante de `generado_en` (sin zona) en el proceso: lo que
+        marca el reloj del lector a esa hora. Sin pasar por las alarmas."""
+        return datetime.fromisoformat(generado_en).astimezone()
 
     with _Entorno(**{**AJENOS, ENV: "1"}), tempfile.TemporaryDirectory() as carpeta:
         c = Path(carpeta)
@@ -447,11 +495,11 @@ def test_b_la_lectura_de_la_misma_vuelta_vale():
 
         def vuelta(generado_en, segundos_despues, libro):
             """Una vuelta del panel: `generado_en` como lo pone
-            `build_dashboard_state` (sin zona, en Madrid), JP leido
-            `segundos_despues` y las alarmas."""
+            `build_dashboard_state` (sin zona, hora local del proceso), JP
+            leido `segundos_despues` con el reloj de verdad y las alarmas."""
             jp = c / f"jp_{segundos_despues}.json"
             leida = L.leer_el_mercado(
-                ahora=_hora(generado_en) + timedelta(seconds=segundos_despues), ruta=jp,
+                ahora=de_verdad(generado_en) + timedelta(seconds=segundos_despues), ruta=jp,
                 pedir=lambda url: pagina, refrescar=True)
             assert leida["ok"] and leida["pidio"] and leida["error"] is None, leida
             tablero = _foto()
@@ -466,14 +514,17 @@ def test_b_la_lectura_de_la_misma_vuelta_vale():
         # despues de la foto) sale la alarma URGENTE.
         for segundos in (0, 1, 3, 30, 90, 29 * 60):
             parte, por_clave = vuelta("2026-12-10T10:00:00", segundos, c / f"libro_{segundos}.json")
-            assert "no_se_pudo_mirar:jp" not in por_clave, (segundos, por_clave)
+            assert "no_se_pudo_mirar:jp" not in por_clave, (zona, segundos, por_clave)
             a = por_clave["jp_lo_da_tocado:1"]
             assert a["gravedad"] == A.URGENTE and "lesionado («Rotura de fibras»)" in a["texto"], a
             assert parte["urgentes"] >= 1
+            # La hora de la foto es la de verdad, dicha en Madrid.
+            assert parte["at"] == de_verdad("2026-12-10T10:00:00").astimezone(A.MADRID).isoformat(
+                timespec="minutes"), (zona, parte["at"])
         # De mas de media hora despues es de otra vuelta: no vale, y se dice.
         for segundos in (31 * 60, 3600):
             _, por_clave = vuelta("2026-12-10T10:00:00", segundos, c / f"libro_{segundos}.json")
-            assert "jp_lo_da_tocado:1" not in por_clave
+            assert "jp_lo_da_tocado:1" not in por_clave, zona
             assert "posterior a la hora de la foto" in por_clave["no_se_pudo_mirar:jp"]["texto"]
 
         # Vuelta a vuelta (09:00 y 10:00, JP leido 90 s despues en cada una):
@@ -481,9 +532,40 @@ def test_b_la_lectura_de_la_misma_vuelta_vale():
         libro = c / "telemetry" / "las_alarmas_desde.json"
         _, t9 = vuelta("2026-12-10T09:00:00", 90, libro)
         _, t10 = vuelta("2026-12-10T10:00:00", 90, libro)
-        assert t9["jp_lo_da_tocado:1"]["desde"] == t10["jp_lo_da_tocado:1"]["desde"] \
-            == "2026-12-10T09:00+01:00"
+        nueve = de_verdad("2026-12-10T09:00:00").astimezone(A.MADRID).isoformat(timespec="minutes")
+        assert t9["jp_lo_da_tocado:1"]["desde"] == t10["jp_lo_da_tocado:1"]["desde"] == nueve, zona
+        if zona == "Europe/Madrid":
+            assert nueve == "2026-12-10T09:00+01:00"
         assert "jp_lo_da_tocado:1" in json.loads(libro.read_text(encoding="utf-8"))["alarmas"]
+
+
+def test_b_la_hora_local_de_la_foto():
+    """`la_hora_local` (V3.1): sin zona, la del proceso (o la que se le da);
+    con zona, se respeta; siempre en Madrid; con basura, None. Y el
+    status.json leido de disco (el script) se sigue leyendo en Madrid."""
+    from datetime import timezone
+
+    utc = timezone.utc
+    assert A._iso(A.la_hora_local("2026-12-10T09:00:00", zona=utc)) == "2026-12-10T10:00+01:00"
+    assert A._iso(A.la_hora_local("2026-12-10T09:00:00", zona=A.MADRID)) == "2026-12-10T09:00+01:00"
+    assert A._iso(A.la_hora_local("2026-12-10T09:00:00+00:00")) == "2026-12-10T10:00+01:00"
+    assert A._iso(A.la_hora_local(datetime(2026, 7, 1, 9, 0, tzinfo=utc))) == "2026-07-01T11:00+02:00"
+    for basura in (None, "", "no es hora", 3, [1], {"a": 1}):
+        assert A.la_hora_local(basura) is None, basura
+    for zona in ZONAS:
+        with _en_la_zona(zona):
+            local = datetime.fromisoformat("2026-12-10T09:00:00").astimezone()
+            assert A.la_hora_local("2026-12-10T09:00:00") == local, zona
+            # Lo de siempre no cambia: `_hora` (la foto leida de disco)
+            # sigue en Madrid, en cualquier zona.
+            assert A._iso(A._hora("2026-12-10T09:00:00")) == "2026-12-10T09:00+01:00", zona
+    # El panel la usa para su `generado_en` (y no `_hora`).
+    import inspect
+
+    from src.telemetry import dashboard_state as D
+
+    fuente = inspect.getsource(D._publicar_las_alarmas)
+    assert "_alarmas.la_hora_local(generado_en)" in fuente and "ahora=hora_de_la_foto" in fuente
 
 
 def test_b_la_orden_que_el_bot_ya_no_cumple():
@@ -539,6 +621,109 @@ def test_b_sin_ficha_o_sin_estado_de_biwenger_se_dice():
         # Con su ficha (el catalogo de la foto), como siempre.
         p = _parte(_la_foto_del_adelanto(), jp=jp, orden=ORDEN, catalogo=CATALOGO)
         assert not [x for x in p["alarmas"] if x["clave"] == "no_se_pudo_mirar:jp_biwenger"]
+        # V3.1: la alarma lleva a quienes no se pudieron mirar.
+        assert a["datos"]["jugadores"] == [14, 60], a["datos"]
+
+
+def test_b_el_libro_guarda_solo_a_los_que_no_se_miraron():
+    """REVISION DEL 12/12 (V3.1). `ARRASTRA["jp_biwenger"] = ("jp",)`
+    guardaba en el libro TODAS las `jp_lo_da_tocado` viejas mientras
+    hubiera un solo tocado de JP sin ficha o sin estado de Biwenger. Tres
+    vueltas, como en la revision:
+
+        1. JP da en duda al 12 (del once) y al 60 (de `fichar`), con su
+           ficha: las dos alarmas, `desde` 10:00.
+        2. JP ya no da tocado al 12 (se miro: esta bien) y el 60 se queda
+           sin ficha de Biwenger (sin catalogo): «no se pudo mirar en
+           Biwenger». El libro guarda la del 60 (no se miro) y NO la del 12.
+        3. JP vuelve a dar en duda al 12: su `desde` es el de esta vuelta,
+           no el de la primera.
+
+    Con el codigo de antes, el libro de la vuelta 2 guardaba la del 12 y en
+    la 3 salia con el `desde` de la 1."""
+    with _Entorno(**AJENOS):
+        foto = _la_foto_del_adelanto()
+        t1, t2, t3 = ("2026-12-10T10:00:00+01:00", "2026-12-10T11:00:00+01:00",
+                      "2026-12-10T18:00:00+01:00")
+
+        p1 = _parte(foto, ahora=t1, jp=_jp({12: ("doubt", ""), 60: ("doubt", "")}, ahora=t1),
+                    orden=ORDEN, catalogo=CATALOGO)
+        assert sorted(a["jugador_id"] for a in _de(p1, A.ADELANTO)) == [12, 60]
+        libro1 = A.el_libro_del_desde(None, p1)
+        assert {"jp_lo_da_tocado:12", "jp_lo_da_tocado:60"} <= set(libro1["alarmas"])
+
+        p2 = _parte(foto, ahora=t2, jp=_jp({60: ("doubt", "")}, ahora=t2), orden=ORDEN,
+                    catalogo=None, previas=A.las_previas_del_libro(libro1))
+        (nm,) = [a for a in p2["alarmas"] if a["clave"] == "no_se_pudo_mirar:jp_biwenger"]
+        assert "#60 («fichar», sin ficha)" in nm["texto"] and not _de(p2, A.ADELANTO), nm
+        libro2 = A.el_libro_del_desde(libro1, p2)
+        assert "jp_lo_da_tocado:12" not in libro2["alarmas"], libro2
+        assert libro2["alarmas"]["jp_lo_da_tocado:60"]["desde"] == "2026-12-10T10:00+01:00"
+        assert nm["datos"]["jugadores"] == [60], nm["datos"]
+
+        p3 = _parte(foto, ahora=t3, jp=_jp({12: ("doubt", ""), 60: ("doubt", "")}, ahora=t3),
+                    orden=ORDEN, catalogo=None, previas=A.las_previas_del_libro(libro2))
+        (doce,) = _de(p3, A.ADELANTO, 12)
+        assert doce["desde"] == "2026-12-10T18:00+01:00", doce["desde"]
+        libro3 = A.el_libro_del_desde(libro2, p3)
+        assert libro3["alarmas"]["jp_lo_da_tocado:12"]["desde"] == "2026-12-10T18:00+01:00"
+        assert libro3["alarmas"]["jp_lo_da_tocado:60"]["desde"] == "2026-12-10T10:00+01:00"
+
+        # Lo de siempre no cambia: sin JP (seccion «jp» caida) o sin la
+        # orden, se quedan todas las de JP.
+        for seccion in ("jp", "orden"):
+            nuevo = A.el_libro_del_desde(libro1, {"alarmas": [A.no_mirado(seccion, "x")]})
+            assert {"jp_lo_da_tocado:12", "jp_lo_da_tocado:60"} <= set(nuevo["alarmas"]), seccion
+        # Y sin ids (una alarma de antes, o con basura), no guarda ninguna de JP.
+        for datos in (None, {"jugadores": "x"}, {"jugadores": [None, "no"]}):
+            nuevo = A.el_libro_del_desde(libro1, {"alarmas": [
+                A.no_mirado(A.JP_SIN_BIWENGER, "x", datos=datos)]})
+            assert not [k for k in nuevo["alarmas"] if k.startswith("jp_lo_da_tocado:")], datos
+        assert "jp_biwenger" not in A.ARRASTRA
+
+
+def test_b_sin_biwenger_del_once_con_la_ronda_en_juego():
+    """REVISION DEL 12/12 (V3.1, menor). Uno del once que JP da tocado y
+    sin estado de Biwenger, con la ronda en juego: «hay que mirarlo a mano»
+    no puede pedir tocar el once. Si es el unico, INFO con «el once no se
+    toca» delante (como las demas del once); con otro fuera del once,
+    AVISO y dice que los del once se miran al acabar la ronda. Sin ronda
+    en juego, el AVISO de siempre."""
+    with _Entorno(**AJENOS):
+        foto = _la_foto_del_adelanto()
+        foto["roster"]["players"] = _con(foto["roster"]["players"], 12, status=None)
+        assert 12 in A.el_once(foto)["ids"]
+
+        def la_de_biwenger(ahora, filas, catalogo):
+            p = _parte(foto, ahora=ahora, jp=_jp(filas, ahora=ahora), orden=ORDEN, catalogo=catalogo)
+            (a,) = [x for x in p["alarmas"] if x["clave"] == "no_se_pudo_mirar:jp_biwenger"]
+            return a
+
+        # Solo el del once, con la J15 en juego: INFO.
+        a = la_de_biwenger(EN_JUEGO, {12: ("doubt", "")}, CATALOGO)
+        assert a["gravedad"] == A.INFO, a
+        assert a["texto"].startswith(
+            "Ronda en juego, la J15 (04/12 21:00 - 07/12 21:00): el once no se toca. No se pudo "
+            "mirar en Biwenger a quien JP da tocado: #12 (nuestro, en el once, sin estado)."), a["texto"]
+        assert a["texto"].endswith(A.SE_MIRA_AL_ACABAR) and "¿" not in a["texto"], a["texto"]
+        assert a["datos"]["jugadores"] == [12] and a["datos"]["en_el_once"] == [12]
+        assert a["datos"]["ronda_en_juego"].startswith("ronda en juego, la J15")
+
+        # Con uno de `fichar` sin ficha ademas: AVISO, y lo dice.
+        a = la_de_biwenger(EN_JUEGO, {12: ("doubt", ""), 60: ("doubt", "")}, None)
+        assert a["gravedad"] == A.AVISO and not a["texto"].startswith("Ronda en juego"), a
+        assert "#12 (nuestro, en el once, sin estado); #60 («fichar», sin ficha)" in a["texto"]
+        assert a["texto"].endswith("Los del once no se tocan (ronda en juego, la J15 (04/12 21:00 - "
+                                   "07/12 21:00)): se miran al acabar la ronda."), a["texto"]
+        assert a["datos"]["jugadores"] == [12, 60] and a["datos"]["en_el_once"] == [12]
+
+        # Sin ronda en juego: el AVISO de siempre, sin nada del once.
+        a = la_de_biwenger(LIBRE, {12: ("doubt", "")}, CATALOGO)
+        assert a["gravedad"] == A.AVISO, a
+        assert a["texto"] == ("No se pudo mirar en Biwenger a quien JP da tocado: #12 (nuestro, sin "
+                              "estado). " + A.LO_QUE_SE_MIRA["jp_biwenger"][1]), a["texto"]
+        assert a["datos"] == {"seccion": "jp_biwenger", "motivo": "#12 (nuestro, sin estado)",
+                              "jugadores": [12]}, a["datos"]
 
 
 def test_b_sin_la_hora_de_la_foto_no_se_mira_jp():

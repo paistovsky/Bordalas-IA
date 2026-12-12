@@ -3834,7 +3834,13 @@ def _publicar_las_alarmas(
             calendario = None
             motivos["calendario"] = f"{type(error).__name__}: {error}"[:200]
 
-        momento = _alarmas.la_hora_de_la_foto(dashboard, generado_en)
+        # La hora de la foto CON ZONA (revision del 12/12, V3.1):
+        # `generado_en` sale de `datetime.now()` sin zona en este mismo
+        # proceso, asi que es hora local (la del `TZ` del job), no Madrid
+        # fija. Con el job en Madrid sale lo mismo que antes; con TZ=UTC,
+        # la lectura de JP de esta vuelta ya no sale una hora «posterior».
+        hora_de_la_foto = _alarmas.la_hora_local(generado_en) or generado_en
+        momento = _alarmas.la_hora_de_la_foto(dashboard, hora_de_la_foto)
 
         # (b) JP, de su cache y nada mas: `refrescar=False` no pide nunca.
         # La que deja EL ADELANTO DE JP en esta misma vuelta es posterior a
@@ -3875,7 +3881,7 @@ def _publicar_las_alarmas(
             dashboard,
             catalogo=catalogo if isinstance(catalogo, dict) else None,
             calendario=calendario,
-            ahora=generado_en,
+            ahora=hora_de_la_foto,
             previas=previas,
             arreglos=True,
             jp=jp,

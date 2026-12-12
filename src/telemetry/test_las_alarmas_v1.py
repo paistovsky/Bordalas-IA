@@ -595,11 +595,14 @@ def test_el_panel_publica_solo_encendido():
         assert [a["clave"] for a in parte["alarmas"] if a["tipo"] == A.NO_MIRADO] == [
             "no_se_pudo_mirar:jp"], parte["alarmas"]
         # Es, letra por letra, `el_parte` con los arreglos sobre lo mismo que
-        # lee el panel (sin JP en la cache: «no hay lectura»).
+        # lee el panel (sin JP en la cache: «no hay lectura»). La hora es la
+        # que lee el panel desde la V3.1: su `generado_en` sin zona, en la
+        # zona local del proceso (`la_hora_local`; en el job, Madrid).
         hora = "2026-12-05T08:12:43"
-        jp_leido, _ = A.la_lectura_de_jp(A.la_hora_de_la_foto(STATUS_0512, hora), jp)
+        ahora_del_panel = A.la_hora_local(hora)
+        jp_leido, _ = A.la_lectura_de_jp(A.la_hora_de_la_foto(STATUS_0512, ahora_del_panel), jp)
         igual = A.el_parte(STATUS_0512, calendario=CALENDARIO_0512,
-                           catalogo=foto["catalog"]["data"]["players"], ahora=hora,
+                           catalogo=foto["catalog"]["data"]["players"], ahora=ahora_del_panel,
                            previas=[{"clave": "jugador_tocado:41411",
                                      "desde": "2026-12-04T22:10+01:00"}],
                            arreglos=True, jp=jp_leido, orden={"fichar": []})
