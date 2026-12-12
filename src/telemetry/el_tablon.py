@@ -265,6 +265,16 @@ QUE_HACE = {
         "y, si la caja no llega a 0, vende a los que sobran (nunca a un titular "
         "del once escrito) hasta quedar en positivo; publica a los que se pueden "
         "vender para que llegue la oferta del Computer.",
+    "BORDALAS_EL_CIERRE_DEJA_EL_COLCHON":
+        "El cierre de la jornada deja la caja en 1.000.000 o más al empezar la "
+        "jornada, no solo en positivo (la regla de la casa): a menos de 40 h retira "
+        "las pujas de la ronda y de los chollos y vende lo que falte hasta ese millón, "
+        "también (con la cartera) a los de la ronda que estén en el once escrito si "
+        "el banquillo no llega. Primero vende lo de siempre para llegar a 0 y el "
+        "colchón se añade encima, sin quitar nunca esa venta. Malvender (aceptar "
+        "menos del 90 % en las últimas 20 h) solo a los que hacen falta para no "
+        "empezar en negativo, nunca solo por el colchón. Si algo falla con el "
+        "colchón, el cierre de siempre (llegar a 0) sigue funcionando.",
     "BORDALAS_EL_MOTOR_VIEJO_SOLO_SI_SUBE":
         "El motor viejo (mejoras del once y especulación del tablero) solo puja por el que sube "
         "de verdad hoy, con la misma vara que la mejora: lo que bajaba el día de "

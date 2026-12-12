@@ -29,6 +29,9 @@ if str(RAIZ) not in sys.path:
 # `BORDALAS_MODO_SEGURO` puesto las ventas del cierre llevan la marca de
 # reparacion de caja: lo mide `test_el_modo_seguro_v1`. Aqui, lo de siempre.
 os.environ.pop("BORDALAS_MODO_SEGURO", None)
+# Con `BORDALAS_EL_CIERRE_DEJA_EL_COLCHON` (12/12/2026) el cierre cuadra la
+# caja a 1 M y no a 0: lo mide `test_el_cierre_deja_el_colchon_v1`. Aqui, 0.
+os.environ.pop("BORDALAS_EL_CIERRE_DEJA_EL_COLCHON", None)
 
 from src.actions.el_cierre_de_la_jornada import (     # noqa: E402
     ENV, VUELTA_MEJORA, a_quien_vender, adoptar, correr, decidir, el_mejor_once, el_parte,
