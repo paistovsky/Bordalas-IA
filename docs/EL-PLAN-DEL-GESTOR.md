@@ -168,7 +168,9 @@ Rehacer el núcleo POR ETAPAS, sin parar la vuelta horaria:
 
 - Yamal se queda (regla del dueño). Venderlo no compra puntos esta semana y
   Pollo podría quedárselo.
-- Deuda entre rondas: 0 hasta medir la regla de caja con rollingLockout.
+- Deuda entre rondas: la ronda compra a crédito (orden del dueño del 12/10,
+  LA_CARTERA) y el cierre la salda en las 64 h antes de cada ronda; desde
+  el mié 16/12, dejando al menos 1 M (EL_CIERRE_DEJA_EL_COLCHON).
 - Avisos: el panel web; el chat solo para acciones manuales urgentes.
 - 10/12 (tras la venta de Boyé, que al dueño no le gustó): antes de vender a
   cualquier jugador de «conservar» (sea con vender_si_ficha o con otra
@@ -275,7 +277,8 @@ Versiones:
     J23 (febrero) va como fase aparte, igual que la J8 aplazada: plazo de
     caja en su primer partido y el cierre pensando en la J24. Solo actúa
     una vez jugada la parte 1. Hacia atrás: 0 diferencias en lo ya jugado.
-  Publicar: mar 15/12 junto con la V2 y la V3 (todo apagado).
+  Publicar: mar 15/12 junto con la V2 y la V3 (todo apagado), y encima, en
+  su propio commit, EL_CIERRE_DEJA_EL_COLCHON (apagado).
 - Medida del 12/12 (puntos reales): J8 cerrada 47 (los vendidos SÍ
   puntúan en la fase aplazada: Unai sumó 3); general Pollo 865, Luismi
   799, Pepe 792. J16: 14 puntos en 3 partidos. Interruptores: APAGAR la
@@ -283,6 +286,28 @@ Versiones:
   de la semana); EL_QUE_SE_QUEDA_SIN_DATO y EL_CERO_DE_FF se quedan.
   RIESGO: la ronda no liquida a tiempo con LA_CARTERA encendida y el cierre
   apunta a >= 0, no a >= 1 M. Se estudia el remedio antes del jue 17/12.
+  REMEDIO (sáb 12/12, estudio con simulación de 2.000 vueltas y escéptico):
+  - Hecho hoy: la orden protege a los 12 de «conservar» hasta la J17 (el
+    cierre no mira «conservar»; sin esto vendía a uno en el 62 % de las
+    vueltas, con Ramón, Herrera o Javi). Cuesta: la mejora no puede cambiar
+    a esos 12 esta semana. Se quita al renovar la orden (caduca lun 21/12).
+  - EL_CIERRE_DEJA_EL_COLCHON (nuevo, apagado): el cierre apunta a 1 M en
+    vez de 0; si falla, vuelve a 0 solo. Simulado: caja < 1 M al empezar la
+    J17 del 39 % al 0,1 %; cuesta ~0,3-0,6 pts esperados (vende antes a
+    Isi o Guido). Sale el mar 15/12 en su propio commit; se enciende el mié
+    16/12 10:47 si la repetición con puntos reales (J11, J8 aplazada) y la
+    vista previa del mié 22:07 están bien. Decisión final mié 16:00.
+    Se mira: mié 22:07, mié 23:07 y jue 07:15 (sin ERROR, objetivo 1 M,
+    solo vende lo de la ronda). Si falla, se quita la línea. Juicio: lun
+    21/12 con los puntos reales de la J17.
+  - Si no se enciende: jue 08:30 (y vie 08:22), si la caja proyectada está
+    por debajo de 1 M, «viajes» de la orden vende un jugador de la ronda que
+    no esté en el once. Aviso al dueño antes del mié 16:07.
+  - Emergencia: si el vie 08:22 el cierre dice FALTA (no llega a 0) y no
+    queda nada de la ronda, aviso al dueño con nombre, precio y hora, y a
+    las 6 h se desprotege a un suplente de «conservar» (antes del sáb 07:15).
+  - Después (parón, antes de la J18): LA_RONDA_NO_PISA_EL_CIERRE: a menos de
+    64 h la ronda solo puja con caja propia dejando 1 M.
 - Medida del 09/12 (V1, puntos reales): J15 Pepe 48 (el mejor once posible
   daba 47: la alineación no perdió puntos). Lo que falta es plantilla (70,5
   M frente a 144,7 de Pollo y 131,6 de Luismi). Pujas en disputa: 0 de 3
@@ -309,9 +334,12 @@ Cola de encendidos (uno por ráfaga, en este orden; se tacha al hacerlo):
    encender: mirar cómo marca FF la jornada en una página de Copa (no se ha
    comprobado; si pone un número de LaLiga, no se enciende).
 4. mar 15/12 BORDALAS_SIN_CARRIL y BORDALAS_LA_ROTACION fuera.
-5. mié 16/12 BORDALAS_LA_FOTO_CON_LA_JORNADA (V3, con el arreglo del sáb):
-   así la foto del sáb 19/12 (J17) ya trae las páginas. A la mañana
-   siguiente: páginas de los 20 equipos y de toda la plantilla, y ff igual.
+5. mié 16/12 10:47 BORDALAS_EL_CIERRE_DEJA_EL_COLCHON (remedio de caja de
+   la J17; ver «Medida del 12/12»). Decisión final mié 16:00.
+5b. BORDALAS_LA_FOTO_CON_LA_JORNADA (V3, con el arreglo del sáb): cede su
+   hueco del mié 16/12 y entra en el primer hueco libre del parón; la
+   medida de EL_CERO_DE_FF pasa a J18-J20. A la mañana siguiente: páginas
+   de los 20 equipos y de toda la plantilla, y ff igual.
 6. mar 22/12 (parón) BORDALAS_LA_CAJA_DE_LA_VUELTA +
    BORDALAS_LA_VUELTA_CON_TURNO (sombra).
 7. mié 23/12 BORDALAS_EL_ADELANTO_JP (sombra), tras la corrida a mano.
@@ -335,8 +363,8 @@ Cola de encendidos (uno por ráfaga, en este orden; se tacha al hacerlo):
    (provisional 31/01/2027), si la API sigue dando la J23 partida (4920 ->
    5203 aplazada -> 4922) y la repetición hora a hora da 0 diferencias en
    lo ya jugado.
-Ojo con el hueco del mié 16/12: si el remedio del riesgo de caja de la J17
-necesita un interruptor, va él primero y la foto se corre.
+Renovar la orden antes del lun 21/12 23:59 (si caduca, nadie queda
+protegido, ni Yamal) y quitar entonces de «proteger» a los 12 de la J17.
 No se enciende: BORDALAS_EL_ONCE_SIN_FACTOR_DE_LINEA (empeora 5 pts en
 J10-J14).
 

@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-12T15:54+01:00",
+   "tipo": "hecho",
+   "titulo": "Caja de la J17: banquillo protegido",
+   "texto": "La ronda compra a crédito hasta el jueves y el cierre solo apuntaba a 0. Desde hoy la orden protege a los 12 de «conservar» hasta la J17: el cierre paga la deuda con los jugadores de la propia ronda. El miércoles 16/12 se enciende, si las pruebas salen bien, que el cierre deje al menos 1 M antes del sábado 14:00."
+  },
+  {
    "fecha": "2026-12-12T14:24+01:00",
    "tipo": "lab",
    "titulo": "V3.1 lista (sale el martes 15/12)",
@@ -233,12 +239,6 @@
    "tipo": "once",
    "titulo": "Dani y Ramón, convocados",
    "texto": "Dani y Ramón están en la lista de 24 del Málaga para esta noche (web del club, 10:06; habrá un descarte). Ramón apunta a suplente. Jornada Perfecta da a Boyé como duda para la J16 y probable suplente (09:00). De Soria no hay ninguna novedad."
-  },
-  {
-   "fecha": "2026-12-07T09:12+01:00",
-   "tipo": "mercado",
-   "titulo": "Puja por David Soria (portero)",
-   "texto": "David Soria (Getafe) salió hoy en el mercado del Computer y cumple el criterio del portero: 5,75 puntos de media en sus últimos 4, 5,47 en la temporada y 95 % en FF, frente a 3,87 de Remiro. Pujamos 4.499.900 (+6,1 %); se resuelve mañana a las 07:00 y, si llega, se vende a Remiro (suelo 2,35 M). He cancelado la puja de la ronda por Otorbi (1,88 M) para que la caja aguante: el miércoles queda en +0,3 M aunque Remiro no se venda. Logan Costa: lo ganó Pollo."
   }
  ]
 }
