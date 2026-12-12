@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-12T20:48+01:00",
+   "tipo": "lab",
+   "titulo": "Rivales 12/12: les ganamos a Isi, Guido y Herrera por poco",
+   "texto": "Pollo y Luismi pujaron casi a precio (+0 % a +1 %) por Isi y Guido, y nosotros ganamos con +1,1 %; Herrera con +2,6 % frente al +0 % de Luismi. Hoy Pollo fichó a Tenaglia y Félix Correia, y Luismi a De Frutos; ayer Luismi vendió 4 jugadores (14,9 M) y Pollo uno de 14,9 M. Patrimonio: Pollo 149 M, Luismi 125 M, Pepe 72 M. Ni encuestas ni cambios de reglas."
+  },
+  {
    "fecha": "2026-12-12T18:39+01:00",
    "tipo": "once",
    "titulo": "Parte 12/12: todos bien para la J17 salvo dos dudas",
@@ -233,12 +239,6 @@
    "tipo": "once",
    "titulo": "Parte del 07/12",
    "texto": "En riesgo para la J16: Boyé (lesión en el aductor, 50 %, pendiente de pruebas). Roberto (90 %) y Abde (80 %) cubren la delantera. Esta noche, Dani está en duda y Ramón apunta a suplente, los dos convocados. No se ha tocado nada: la ronda está en juego y además está activa la veda."
-  },
-  {
-   "fecha": "2026-12-07T14:39+01:00",
-   "tipo": "once",
-   "titulo": "Boyé: lesión en el aductor",
-   "texto": "Biwenger ya pone a Boyé «lesión en el aductor». Le hacen pruebas hoy y mañana, y Jornada Perfecta lo ve muy en duda para el sábado y probable suplente (12:40, según la Cadena SER de Vitoria). Abde (80 %) y Roberto (90 %) cubren la delantera de la J16. Si lo vendemos o no, se decide cuando salga el resultado de las pruebas."
   }
  ]
 }
