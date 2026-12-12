@@ -103,6 +103,16 @@ export default function BidOutcomesPanel({ data }) {
               {libro.unknown || 0} sin rastro tras 72 h
             </div>
           )}
+
+          {/* EL LIBRO LIMPIO (12/12/2026): las que no seguian vivas
+              en el reset, aparte. Solo viene con su interruptor
+              puesto; sin el, no se pinta nada. */}
+          {Number(libro.cancelled || 0) > 0 && (
+            <div className="dim" style={{ marginTop: 4 }}>
+              {libro.cancelled} canceladas: no seguian vivas en el
+              reset, ni ganadas ni perdidas
+            </div>
+          )}
         </>
       )}
     </section>

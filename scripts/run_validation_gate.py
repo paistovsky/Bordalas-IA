@@ -821,6 +821,14 @@ TESTS = [
     # cuenta como viva la puja que la orden puso en la misma vuelta.
     # BORDALAS_LA_CAJA_VE_LA_ORDEN, apagado.
     "src.analysis.test_la_caja_ve_la_orden_v1",
+
+    # El libro de pujas limpio (12/12/2026, V3.1): una puja, una fila (las
+    # repetidas del mismo jugador en el mismo reset se juntan y manda la
+    # ultima) y las que retiramos nosotros antes del reset (Tarrega,
+    # Otorbi) salen como canceladas, no como perdidas, ni en la mediana
+    # de «nos ganan por». Lo decide el tablon del reset y, si no lo sabe,
+    # la foto de la vuelta. BORDALAS_EL_LIBRO_DE_PUJAS_LIMPIO, apagado.
+    "src.analysis.test_el_libro_de_pujas_limpio_v1",
 ]
 
 
