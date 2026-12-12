@@ -16,7 +16,8 @@ QUE SE COMPRUEBA
        letra a letra: la salida de `decidir` en las situaciones de las
        guardias del cierre y la de `correr` de punta a punta (su salida,
        el plan que escribe, su parte, lo que manda al escritor y los
-       libros), medidas con el codigo de version-2212 ANTES del cambio.
+       libros), medidas con el codigo de version-2212 ANTES del cambio:
+       con las claves ordenadas y tambien en su orden de entrada.
     2. Puesto, caja 0,5 M dentro de la ventana: deficit 0,5 M, vende del
        banquillo y dice BAJO_EL_COLCHON.
     3. El borde: caja 1.000.000 justos, EN_POSITIVO y no vende.
@@ -35,6 +36,12 @@ QUE SE COMPRUEBA
        decidir con 0 y vale esa; el plan lo dice (`objetivo_caido`).
    12. Nace apagado, un solo lector, su frase en el tablon, en la verja y
        NO en el YAML.
+   13. La revision: el colchon AÑADE a lo que hoy se vende para llegar a 0
+       y nunca lo cambia (`vender_hasta_0`): ni con la cartera ni con el
+       relevo (este, solo para llegar a 0); a cualquier precio solo esos;
+       retirar pujas desde 0, la justa; y la propiedad, en 1.500 estados
+       al azar: si hoy la caja llega a 0 en esta vuelta, con el colchon
+       tambien.
 
 Todo con los datos de mentira de `test_el_cierre_de_la_jornada_v1` (la
 liga de 10, la J9 del viernes 16/10 a las 21:00 y la plantilla de 16). Sin
@@ -158,6 +165,14 @@ def _normal(x):
 
 def _huella(cosa) -> str:
     crudo = json.dumps(_normal(cosa), sort_keys=True, ensure_ascii=False, default=repr)
+    return hashlib.sha256(crudo.encode("utf-8")).hexdigest()
+
+
+def _huella_en_orden(cosa) -> str:
+    """La misma, sin ordenar las claves: mira tambien el ORDEN en que se
+    meten las claves en la salida y en el plan (revision: el JSON que se
+    publica no va ordenado). El plan publicado ya entra como texto crudo."""
+    crudo = json.dumps(_normal(cosa), ensure_ascii=False, default=repr)
     return hashlib.sha256(crudo.encode("utf-8")).hexdigest()
 
 
@@ -349,20 +364,21 @@ def _corridas() -> dict:
     }
 
 
-def la_bateria(colchon=None, objetivo=None) -> dict:
+def la_bateria(colchon=None, objetivo=None, huella=_huella) -> dict:
     """
     {situacion: huella}. `colchon`, el valor del interruptor (None:
     quitado). `objetivo`, si no es None, se pasa a `decidir` tal cual.
+    `huella`, `_huella` (claves ordenadas) o `_huella_en_orden`.
     """
     huellas = {}
     with _Entorno({ENV: colchon}):
         for nombre, k in _decisiones().items():
             if objetivo is not None:
                 k = {**k, "objetivo": objetivo}
-            huellas[f"decidir/{nombre}"] = _huella(c._d(**k))
+            huellas[f"decidir/{nombre}"] = huella(c._d(**k))
     for nombre, (interruptores, funcion) in _corridas().items():
         with _Entorno({**interruptores, ENV: colchon}), tempfile.TemporaryDirectory() as d:
-            huellas[f"correr/{nombre}"] = _huella(funcion(d))
+            huellas[f"correr/{nombre}"] = huella(funcion(d))
     return huellas
 
 
@@ -377,6 +393,14 @@ HUELLA_DE_HOY = "1b82df04dd30f36d614f959e907f1d21dd8158d2544a1896865a8e5457fb04b
 HUELLAS_DE_HOY = {
     (3, 11): HUELLA_DE_HOY,
     (3, 13): HUELLA_DE_HOY,
+}
+# La misma bateria sin ordenar las claves (`_huella_en_orden`, revision):
+# tambien el orden en que entran las claves. Medida igual, con el cierre de
+# 2a3c6fd7, en 3.11 y 3.13 con PYTHONHASHSEED 0 y 7: la misma.
+HUELLA_EN_ORDEN_DE_HOY = "64d1e256d79febb1fbee77a93292cd8cc7f9ceadb5dc9f4c1cde87551d97757e"
+HUELLAS_EN_ORDEN_DE_HOY = {
+    (3, 11): HUELLA_EN_ORDEN_DE_HOY,
+    (3, 13): HUELLA_EN_ORDEN_DE_HOY,
 }
 
 
@@ -413,6 +437,10 @@ def test_apagado_es_el_cierre_de_hoy_letra_a_letra():
     for valor in ("", "0", "no"):
         assert la_bateria(valor) == hoy, valor
     assert la_bateria(objetivo=0) == hoy
+    # Y en el mismo orden de claves.
+    en_orden = HUELLAS_EN_ORDEN_DE_HOY.get(tuple(sys.version_info[:2]))
+    assert _resumen(la_bateria(huella=_huella_en_orden).values()) == en_orden
+    assert _resumen(la_bateria("0", objetivo=0, huella=_huella_en_orden).values()) == en_orden
     # Con 0, ni la clave; ni en el plan.
     assert "objetivo" not in _d() and "objetivo" not in _d(objetivo=0)
     assert "objetivo" not in cierre._el_plan(_d(), {}, AHORA)
@@ -441,6 +469,12 @@ def test_puesto_con_medio_millon_vende_del_banquillo():
     assert ("ACEPTAR_OFERTA_DEL_COMPUTER", 13) in _acciones(d), d["acciones"]
     # Y llega: la proyectada, en el colchon.
     assert d["caja_proyectada"] >= COLCHON, d["caja_proyectada"]
+    # Su parte lo dice: BAJO_EL_COLCHON sin `falta` llega al colchon al
+    # cobrar (con `falta`, lo dice la linea de FALTA: `test_los_motivos`).
+    r = {"motivo": d["motivo"], "decision": d, "plan": cierre._el_plan(d, {}, AHORA)}
+    parte = "\n".join(cierre.el_parte(r))
+    assert "Las ventas elegidas llegan al colchon de 1.000.000 cuando se cobren" in parte, parte
+    assert "FALTA" not in parte, parte
 
 
 def test_el_borde_un_millon_justo_no_vende():
@@ -580,10 +614,13 @@ def test_a_cualquier_precio_solo_hasta_llegar_a_0():
                       15: {"offer_id": 78, "amount": 300_000}})
     d = _on(**k)
     assert sorted(d["vender"]) == [14, 15] and d["deficit"] == 1_200_000, d
-    # B2 a lo que haya (-0,2 M + 0,6 M = +0,4 M); B3 ya solo seria colchon:
-    # al 90 % (450.000), y su oferta de 300.000 no llega.
-    assert _suelos(d) == {14: 0}, d["acciones"]
-    nada = next(a for a in d["acciones"] if a["player_id"] == 15)
+    # Para llegar a 0, lo de siempre: B3 (el que elige hoy), a lo que haya
+    # (-0,2 M + 0,3 M = +0,1 M); B2 esta solo por el colchon: al 90 %
+    # (900.000), y su oferta de 600.000 no llega (revision: antes se
+    # malvendia a B2, el de id mas bajo, y B3 se quedaba).
+    assert _suelos(d) == {15: 0}, d["acciones"]
+    assert d["vender_hasta_0"] == [15] == _d(**k)["vender"], d
+    nada = next(a for a in d["acciones"] if a["player_id"] == 14)
     assert nada["accion"] == "NADA", nada
     # Lo que se cobra desde el 90 % cuenta primero: con la de B3 en 460.000
     # (+0,26 M), la de B2 bajo el 90 % ya no se acepta.
@@ -593,6 +630,227 @@ def test_a_cualquier_precio_solo_hasta_llegar_a_0():
     # Hoy (objetivo 0), el deficit es 0,2 M: solo B3, a lo que haya.
     hoy = _d(**{**k, "ofertas": {**k["ofertas"], 15: {"offer_id": 78, "amount": 300_000}}})
     assert hoy["vender"] == [15] and _suelos(hoy) == {15: 0}, hoy["acciones"]
+
+
+# ------------------------------------------------------------------
+# 6b. LA REVISION: EL COLCHON AÑADE A LO DE LLEGAR A 0, NUNCA LO CAMBIA
+# ------------------------------------------------------------------
+
+def _caja_al_empezar(d):
+    """La caja tras lo que hace esta vuelta: retirar y cobrar las ofertas
+    que acepta (lo publicado aun no es caja)."""
+    return d["caja_tras_cancelar"] + sum(
+        a["importe"] for a in d["acciones"] if a["accion"] == "ACEPTAR_OFERTA_DEL_COMPUTER")
+
+
+def test_el_colchon_no_quita_la_venta_que_llega_a_0():
+    # A 2 h, caja -0,3 M; solo B3 (15) tiene oferta (475.000). Hoy se elige
+    # a B3 y la ronda empieza en +175.000. Con el colchon (deficit 1,3 M) se
+    # elegia de una vez a B1 (13, sin oferta) y la ronda empezaba en -0,3 M.
+    k = dict(horas=2, saldo=4_700_000, ofertas={15: {"offer_id": 78, "amount": 475_000}},
+             en_venta={11, 13, 14, 15, 16})
+    hoy, d = _d(**k), _on(**k)
+    assert hoy["vender"] == [15] and _caja_al_empezar(hoy) == 175_000, hoy
+    assert _caja_al_empezar(d) == 175_000, (d["vender"], d["acciones"])
+    assert ("ACEPTAR_OFERTA_DEL_COMPUTER", 15) in _acciones(d), d["acciones"]
+    assert d["vender"][0] == 15 and len(d["vender"]) > 1, d["vender"]
+    assert d["vender_hasta_0"] == [15], d
+    assert d["falta"] == 0 and d["motivo"] == "EN_ROJO_SE_VENDE", d
+    # B1 (4 M) con 180 puntos y el 70 %: entra en el once; B3 sin puntos.
+    # A 15 h, caja -0,2 M, ofertas de B1 (2 M) y B3 (250.000). Hoy, B3 a lo
+    # que haya: +50.000. Con el colchon se elegia a M4 (8, sin oferta) y no
+    # se cobraba nada: -0,2 M.
+    pl = [({**p, "points": 180, "starter_probability": 70} if p["id"] == 13 else
+           {**p, "points": 30, "starter_probability": 5} if p["id"] == 15 else p)
+          for p in c.PLANTILLA]
+    k = dict(plantilla=pl, horas=15, saldo=4_800_000, protegidos={9, 11, 14, 16},
+             en_venta={13, 15}, ofertas={13: {"offer_id": 77, "amount": 2_000_000},
+                                         15: {"offer_id": 78, "amount": 250_000}})
+    hoy, d = _d(**k), _on(**k)
+    assert hoy["vender"] == [15] and _caja_al_empezar(hoy) == 50_000, hoy
+    assert _suelos(d) == {15: 0} and _caja_al_empezar(d) == 50_000, d["acciones"]
+    assert d["vender_hasta_0"] == [15] and 15 in d["vender"], d
+
+
+def test_con_la_cartera_el_ultimo_recurso_no_quita_la_venta_con_oferta():
+    # Como en produccion: la cartera, F3 (12) de la ronda en el once
+    # escrito, el banquillo protegido salvo B3 (15, oferta de 400.000), a
+    # 6,75 h y caja -0,3 M. Hoy: B3 a lo que haya, +100.000. Con el colchon
+    # el ultimo recurso elegia SOLO a F3 (sin oferta): -0,3 M al empezar.
+    k = dict(horas=6.75, saldo=4_700_000, inventario={12}, once_escrito=c.ONCE, cartera=True,
+             protegidos={9, 11, 13, 14, 16}, en_venta={15},
+             ofertas={15: {"offer_id": 78, "amount": 400_000}})
+    hoy, d = _d(**k), _on(**k)
+    assert hoy["vender"] == [15] and _caja_al_empezar(hoy) == 100_000, hoy
+    assert _suelos(d) == {15: 0} and _caja_al_empezar(d) == 100_000, d["acciones"]
+    assert d["vender"] == [15, 12] and d.get("ultimo_recurso") == [12], d
+    assert d["vender_hasta_0"] == [15] and d["falta"] == 0, d
+    # F3 se publica para el colchon; no se acepta nada por debajo del 90 %.
+    assert ("PONER_A_LA_VENTA", 12) in _acciones(d), d["acciones"]
+    assert d["motivo"] == "EN_ROJO_SE_VENDE", d["motivo"]
+
+
+def test_a_cualquier_precio_solo_los_elegidos_para_llegar_a_0():
+    # La cartera, F3 (12) de la ronda en el once escrito; solo B2 (14) en el
+    # banquillo. A 6,75 h, caja -0,4 M; ofertas al 85 %: B2 850.000 y F3
+    # 2.550.000. Hoy: B2 a lo que haya, +450.000, y F3 se queda. Con el
+    # colchon, el ultimo recurso trae a F3 y antes se malvendia a F3 (id mas
+    # bajo) y B2 se quedaba en el 90 %.
+    k = dict(horas=6.75, saldo=4_600_000, inventario={12}, once_escrito=c.ONCE, cartera=True,
+             protegidos={9, 11, 13, 15, 16}, en_venta={12, 14},
+             ofertas={14: {"offer_id": 83, "amount": 850_000},
+                      12: {"offer_id": 82, "amount": 2_550_000}})
+    hoy, d = _d(**k), _on(**k)
+    assert hoy["vender"] == [14] and _suelos(hoy) == {14: 0}, hoy["acciones"]
+    # Toda venta bajo el 90 % es de los que hoy se venden.
+    for a in d["acciones"]:
+        if a["accion"] == "ACEPTAR_OFERTA_DEL_COMPUTER" and a["importe"] < int(a["valor"] * 0.9):
+            assert a["player_id"] in hoy["vender"], a
+    assert _suelos(d) == {14: 0} and _caja_al_empezar(d) == 450_000, d["acciones"]
+    assert d["vender_hasta_0"] == [14] and 12 in d["vender"], d
+    nada = next(a for a in d["acciones"] if a["player_id"] == 12)
+    assert nada["accion"] == "NADA" and "90 %" in nada["motivo"], nada
+    # Y los de llegar a 0 van primero en las escrituras.
+    ventas = [a["player_id"] for a in d["acciones"] if a["accion"] != "CANCELAR_PUJA"]
+    assert ventas[:2] == [14, 12], ventas
+
+
+def test_el_relevo_solo_para_llegar_a_0():
+    # B2 (14) es el relevo de un cambio vivo de la mejora; el resto del
+    # banquillo, protegido. A 15 h.
+    k = dict(horas=15, relevos={14}, protegidos={9, 11, 13, 15, 16})
+    # Caja +0,5 M: solo falta el colchon. El relevo no pasa a candidato.
+    d = _on(saldo=5_500_000, **k)
+    assert "ultimo_recurso_relevo" not in d and 14 not in d["vender"], d
+    assert d["relevos_aparte"] == [14] and d["falta"] == 500_000, d
+    assert d["motivo"] == "BAJO_EL_COLCHON", d["motivo"]
+    # Caja -0,5 M: para llegar a 0, si (lo de siempre).
+    d, hoy = _on(saldo=4_500_000, **k), _d(saldo=4_500_000, **k)
+    assert hoy.get("ultimo_recurso_relevo") == [14] and hoy["vender"] == [14], hoy
+    assert d.get("ultimo_recurso_relevo") == [14] and d["vender_hasta_0"] == [14], d
+    # Con 0,95 M de cobro, llega a 0 pero no al colchon.
+    assert d["falta"] == 1_500_000 - _cobro(14) and d["motivo"] == "BAJO_EL_COLCHON", d
+    # Dos relevos (F2 y B2) y caja -0,5 M: pasan a candidatos para llegar a
+    # 0 y basta B2; F2 no se elige para el colchon.
+    k = {**k, "relevos": {11, 14}, "protegidos": {9, 13, 15, 16}}
+    d, hoy = _on(saldo=4_500_000, **k), _d(saldo=4_500_000, **k)
+    assert hoy["vender"] == [14] == d["vender"] == d["vender_hasta_0"], (hoy, d)
+    assert d["ultimo_recurso_relevo"] == [11, 14] and d["falta"] == 1_500_000 - _cobro(14), d
+
+
+def test_retira_la_puja_justa_para_el_colchon():
+    pujas = {500: {"offer_id": 9, "amount": 5_000_000},
+             600: {"offer_id": 61, "amount": 3_000_000},
+             601: {"offer_id": 62, "amount": 200_000}}
+    # Caja +0,9 M a 39 h: basta retirar la de 0,2 M (1,1 M); no la de 3 M.
+    d = _on(horas=39, saldo=9_100_000, pujas=pujas, especulativas={600, 601})
+    assert d["caja"] == 900_000 and d["cancelar"] == [601], d
+    assert d["caja_tras_cancelar"] == 1_100_000 and d["vender"] == [], d
+    # Si ninguna llega sola, la mayor primero: +0,5 M con 0,2 M y 0,1 M.
+    pequeñas = {500: pujas[500], 600: {"offer_id": 61, "amount": 200_000},
+                601: {"offer_id": 62, "amount": 100_000}}
+    d = _on(horas=39, saldo=5_800_000, pujas=pequeñas, especulativas={600, 601})
+    assert d["caja"] == 500_000 and d["cancelar"] == [600, 601], d
+    # En rojo, hasta 0 la mayor primero (lo de siempre) y despues la justa:
+    # -0,3 M con 3 M y 0,2 M: la de 3 M (+2,7 M) y ya llega.
+    d = _on(horas=39, saldo=7_900_000, pujas=pujas, especulativas={600, 601})
+    hoy = _d(horas=39, saldo=7_900_000, pujas=pujas, especulativas={600, 601})
+    assert d["caja"] == -300_000 and d["cancelar"] == [600] == hoy["cancelar"], d
+    # -0,1 M con 0,2 M y 3 M (y otra de 0,15 M): hasta 0 la de 3 M, como hoy.
+    tres = {**pujas, 602: {"offer_id": 63, "amount": 150_000}}
+    k = dict(horas=39, saldo=8_250_000, pujas=tres, especulativas={600, 601, 602})
+    d, hoy = _on(**k), _d(**k)
+    assert d["caja"] == -100_000 and hoy["cancelar"] == [600] == d["cancelar"], (d, hoy)
+
+
+# Los estados al azar de la propiedad: la plantilla del cierre con
+# precios, estados, ofertas, pujas, protegidos, la cartera y los relevos
+# movidos, siempre dentro de la ventana.
+_ESTADOS = ["ok", "ok", "ok", "warned", "doubt", "injured", "sanctioned", None]
+
+
+def _al_azar(rng):
+    pl = []
+    for p in c.PLANTILLA:
+        q = dict(p)
+        if rng.random() < 0.25:
+            q["status"] = rng.choice(_ESTADOS)
+        if rng.random() < 0.3:
+            q["price"] = rng.choice([0, 300_000, 500_000, 1_000_000, 2_000_000, 4_000_000,
+                                     6_000_000, 9_000_000])
+        pl.append(q)
+    ids = [p["id"] for p in pl]
+
+    def sub(xs, prob):
+        return {x for x in xs if rng.random() < prob}
+
+    pujas, especulativas = {}, set()
+    if rng.random() < 0.6:
+        pujas[500] = {"offer_id": 9, "amount": rng.choice([300_000, 1_200_000, 5_000_000])}
+    for pid, oid in ((600, 61), (601, 62), (700, 63)):
+        if rng.random() < 0.45:
+            pujas[pid] = {"offer_id": rng.choice([oid, oid, None]),
+                          "amount": rng.choice([0, 200_000, 500_000, 1_000_000, 2_000_000,
+                                                3_500_000])}
+            if rng.random() < 0.8:
+                especulativas.add(pid)
+    inventario = sub([12, 11, 14, 10, 13], 0.4) if rng.random() < 0.5 else set()
+    caja = rng.choice([rng.randint(-5_000_000, 1_500_000), -1, -300_000, -1_000_000])
+    ofertas = {}
+    for p in pl:
+        if rng.random() < 0.45:
+            pct = rng.choice([0.3, 0.5, 0.85, 0.899, 0.9, 0.95, 1.0])
+            ofertas[p["id"]] = {"offer_id": rng.choice([1000 + p["id"], 1000 + p["id"], None]),
+                                "amount": int((p["price"] or 0) * pct)}
+    return dict(
+        plantilla=pl, horas=rng.choice([rng.uniform(0, 64), rng.uniform(0, 20), 19.99, 39.99]),
+        saldo=caja + sum(p["amount"] for p in pujas.values()), pujas=pujas,
+        ofertas=ofertas, en_venta=sub(ids, 0.3), especulativas=especulativas | inventario,
+        protegidos=sub(ids, 0.2) | {9}, no_vender=sub(ids, 0.08),
+        once_escrito=rng.choice([set(), set(c.ONCE), (set(c.ONCE) - {12}) | {11},
+                                 sub(ids, 0.6)]),
+        inventario=inventario, cartera=rng.random() < 0.6, relevos=sub(ids, 0.08),
+        sin_cobrar=rng.choice([0, 0, 400_000]),
+    )
+
+
+def test_la_propiedad_con_el_colchon_nunca_peor_que_hoy():
+    import random
+
+    rng = random.Random(20261212)
+    vistos = en_rojo = 0
+    otros_hasta_0 = []
+    for i in range(1500):
+        k = _al_azar(rng)
+        hoy, d = _d(**k), _on(**k)
+        assert hoy["activo"] and d["activo"], (i, hoy["motivo"], d["motivo"])
+        vistos += 1
+        # Lo retirado: todo lo de hoy, y quiza mas.
+        assert set(hoy["cancelar"]) <= set(d["cancelar"]), (i, hoy["cancelar"], d["cancelar"])
+        # La caja al empezar la ronda con lo que hace esta vuelta: si hoy
+        # llega a 0, con el colchon tambien.
+        if _caja_al_empezar(hoy) >= 0:
+            assert _caja_al_empezar(d) >= 0, (i, _caja_al_empezar(hoy), _caja_al_empezar(d),
+                                              hoy["vender"], d["vender"])
+        # En rojo: lo elegido para llegar a 0 es lo de hoy, entero, y se
+        # vende tambien.
+        if hoy["caja_tras_cancelar"] < 0:
+            en_rojo += 1
+            assert d["caja_tras_cancelar"] == hoy["caja_tras_cancelar"], i
+            assert d["vender"][:len(hoy["vender"])] == hoy["vender"], (i, hoy["vender"],
+                                                                     d["vender"])
+            if d.get("vender_hasta_0") != hoy["vender"]:
+                otros_hasta_0.append(i)
+        # Bajo el 90 %, solo los que hoy se venden, a menos de 20 h y con la
+        # caja aun por debajo de 0.
+        for a in d["acciones"]:
+            if a["accion"] == "ACEPTAR_OFERTA_DEL_COMPUTER" and a["importe"] < int(
+                    a["valor"] * cierre.SUELO):
+                assert a["player_id"] in hoy["vender"] and k["horas"] < 20, (i, a)
+        # FALTA, solo si hoy tambien (no llegar a 0).
+        assert (d["motivo"] == "FALTA") == (hoy["motivo"] == "FALTA"), (i, hoy, d)
+    assert vistos == 1500 and en_rojo > 400, (vistos, en_rojo)
+    assert otros_hasta_0 == [], otros_hasta_0[:10]
 
 
 # ------------------------------------------------------------------
@@ -819,6 +1077,8 @@ def test_nace_apagado_un_lector_su_frase_la_verja_y_no_el_yaml():
     verja = (RAIZ / "scripts" / "run_validation_gate.py").read_text(encoding="utf-8")
     assert '"src.analysis.test_el_cierre_deja_el_colchon_v1"' in verja
     yaml = (RAIZ / ".github" / "workflows" / "bordalas-live.yml").read_text(encoding="utf-8")
+    # El dia que se encienda: esta linea pasa a `ENV in yaml`, se corre el
+    # paso 0 (`--paso-0`, config/paso_0.json) y la verja con los de produccion.
     assert ENV not in yaml, "nace apagado: no va en el YAML"
     lectores = []
     for camino in (RAIZ / "src").rglob("*.py"):
@@ -853,6 +1113,12 @@ TESTS = [
     test_con_la_cartera_lo_de_la_ronda_sale_del_once_y_es_el_ultimo_recurso,
     test_a_menos_de_20_horas_el_suelo_sigue_en_el_90_si_la_caja_esta_en_positivo,
     test_a_cualquier_precio_solo_hasta_llegar_a_0,
+    test_el_colchon_no_quita_la_venta_que_llega_a_0,
+    test_con_la_cartera_el_ultimo_recurso_no_quita_la_venta_con_oferta,
+    test_a_cualquier_precio_solo_los_elegidos_para_llegar_a_0,
+    test_el_relevo_solo_para_llegar_a_0,
+    test_retira_la_puja_justa_para_el_colchon,
+    test_la_propiedad_con_el_colchon_nunca_peor_que_hoy,
     test_yamal_y_los_protegidos_nunca,
     test_el_lector,
     test_correr_pasa_el_objetivo_solo_con_el_interruptor,
@@ -869,6 +1135,8 @@ def main() -> None:
         for nombre, huella in hoy.items():
             print(f"  {nombre:<44} {huella}")
         print(f"{tuple(sys.version_info[:2])} {_resumen(hoy.values())}")
+        en_orden = la_bateria(huella=_huella_en_orden)
+        print(f"{tuple(sys.version_info[:2])} en orden {_resumen(en_orden.values())}")
         return
     fallos = 0
     for test in TESTS:

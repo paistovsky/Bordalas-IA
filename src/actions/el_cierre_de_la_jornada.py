@@ -113,10 +113,10 @@ LA REGLA
        a nadie del once y hace nacer la oferta del proximo reset.
        ACEPTAR_OFERTA_DEL_COMPUTER para los elegidos si la oferta llega
        al 90 % de su valor, o la que haya a menos de `HORAS_SOLVENCIA`
-       (20 h; con el colchon, solo mientras la caja siga por debajo de
-       0). Nunca a uno del once, ni a un titular escrito sano o en
-       duda, ni a un protegido, ni a Yamal. Una escritura por jugador y
-       vuelta.
+       (20 h; con el colchon, solo a los elegidos para llegar a 0 y
+       mientras la caja siga por debajo de 0). Nunca a uno del once, ni
+       a un titular escrito sano o en duda, ni a un protegido, ni a
+       Yamal. Una escritura por jugador y vuelta.
     6. EL PLAN se publica en `data/trading/el_cierre.json` (la ronda del
        once, el plazo, el once, lo adoptado, a quien se vende, el
        deficit, lo que falta, las pujas retiradas y la hora), para que
@@ -196,14 +196,25 @@ nace APAGADO)
     y el objetivo manda donde antes mandaba el 0:
 
         · a menos de 40 h se retiran las pujas de la ronda y los chollos
-          hasta llegar al objetivo (4);
-        · el deficit es objetivo - caja tras retirar; con la cartera, todo
-          deficit saca lo de la ronda del once del cierre (y es el ultimo
-          recurso si el banquillo no llega);
+          hasta llegar al objetivo (4): hasta 0, la mayor primero, como
+          siempre; desde 0, la mas pequeña que sola llega al objetivo (si
+          ninguna llega sola, la mayor, y otra vez);
+        · el deficit es objetivo - caja tras retirar. Lo que se vende:
+          PRIMERO lo de siempre para llegar a 0, con sus ultimos recursos
+          (`vender_hasta_0`, lo mismo que elige el cierre con 0); el
+          colchon AÑADE, del resto, lo que falte hasta el objetivo, y nunca
+          quita nada de eso (revision: elegir de una vez para todo el
+          deficit podia dejar fuera la venta con oferta que llega a 0 y
+          empezar la ronda en rojo). Con la cartera, todo deficit saca lo
+          de la ronda del once del cierre, y lo del once escrito es el
+          ultimo recurso tambien para el colchon; el relevo de la mejora,
+          solo para llegar a 0;
         · se adopta solo con la caja YA en el objetivo (2);
-        · a menos de 20 h, la oferta que haya solo mientras la caja, con
-          lo que se cobra en esta vuelta desde el 90 %, siga por debajo de
-          0: nunca se malvende a nadie solo para el colchon (5);
+        · a menos de 20 h, la oferta que haya solo a los elegidos para
+          llegar a 0, que se escriben primero, y solo mientras la caja,
+          con lo que se cobra en esta vuelta desde el 90 %, siga por
+          debajo de 0; los que estan solo por el colchon, desde el 90 %:
+          nunca se malvende a nadie solo para el colchon (5);
         · los motivos: EN_POSITIVO (o RETIRANDO_PUJAS) solo con la caja en
           el objetivo; BAJO_EL_COLCHON entre 0 y el objetivo, ahora o con
           todo lo vendible; FALTA, si ni todo llega a 0; EN_ROJO_SE_VENDE,
@@ -738,9 +749,11 @@ def decidir(
                        (`COLCHON_DEL_CIERRE` con el interruptor). Manda
                        donde hoy manda el 0: retirar pujas, el deficit, la
                        adopcion y el motivo (BAJO_EL_COLCHON entre 0 y el
-                       objetivo); a cualquier precio, solo lo que hace
-                       falta para llegar a 0. Con 0, lo de siempre letra a
-                       letra: ni la clave `objetivo` en la salida
+                       objetivo). Lo elegido para llegar a 0 es lo de
+                       siempre (`vender_hasta_0`) y el colchon lo amplia,
+                       nunca lo cambia; a cualquier precio, solo eso. Con
+                       0, lo de siempre letra a letra: ni la clave
+                       `objetivo` ni `vender_hasta_0` en la salida
     """
 
     salida = {
@@ -829,11 +842,9 @@ def decidir(
                  for pid, p in pujas.items() if pid in especulativas),
                 key=lambda t: (-t[0], t[1]),
             )
-            for importe, pid, offer_id in vivas:
-                if caja_tras >= objetivo:
-                    break
-                if not offer_id or importe <= 0:
-                    continue
+
+            def _retirar(importe, pid, offer_id):
+                nonlocal caja_tras
                 cancelar.append(pid)
                 # Con 0, la caja antes de esta siempre esta en rojo.
                 donde = (f"en rojo a {horas:.1f} h" if caja_tras < 0 else
@@ -845,6 +856,27 @@ def decidir(
                     "motivo": (f"{donde}: se resolveria en el ultimo "
                                "reset, sin tiempo de revenderlo"),
                 })
+
+            # Hasta 0, la mayor primero (lo de siempre; con 0, todo el bucle).
+            for importe, pid, offer_id in vivas:
+                if caja_tras >= objetivo:
+                    break
+                if objetivo and caja_tras >= 0:
+                    break
+                if not offer_id or importe <= 0:
+                    continue
+                _retirar(importe, pid, offer_id)
+            # EL CIERRE DEJA EL COLCHON (revision): ya en >= 0, lo que se
+            # retira es solo por el colchon: la mas pequeña que sola llega al
+            # objetivo; si ninguna llega sola, la mayor, y otra vez. No se
+            # retira una puja de 3 M si basta la de 0,2 M.
+            if objetivo:
+                quedan = [t for t in vivas if t[1] not in cancelar and t[2] and t[0] > 0]
+                while quedan and 0 <= caja_tras < objetivo:
+                    llegan = [t for t in quedan if caja_tras + t[0] >= objetivo]
+                    t = min(llegan, key=lambda t: (t[0], t[1])) if llegan else quedan[0]
+                    quedan.remove(t)
+                    _retirar(*t)
         salida["cancelar"] = cancelar
         salida["caja_tras_cancelar"] = caja_tras
         deficit = max(0, objetivo - caja_tras)
@@ -895,13 +927,21 @@ def decidir(
                                "quedarse": round(f["quedarse"], 3)})
         salida["titulares_que_no_se_venden"] = sorted(titulares)
 
-        elegidos, falta = a_quien_vender(candidatos, deficit)
+        # EL CIERRE DEJA EL COLCHON (revision): primero, lo de siempre, para
+        # llegar a 0 (`hasta_0`; con 0, el deficit de siempre y este bloque
+        # letra a letra, ultimos recursos incluidos). Despues, el colchon
+        # AÑADE a eso, nunca lo cambia: elegir para el deficit entero de una
+        # vez podia dejar fuera la venta barata con oferta que llega a 0 y
+        # elegir a otro sin oferta (la ronda empezaria en rojo).
+        hasta_0 = max(0, -caja_tras)
+        elegidos, falta = a_quien_vender(candidatos, hasta_0)
 
         # LA CARTERA, EL ULTIMO RECURSO (revision del 16/10/2026). Si aun
         # falta, lo de la cartera que el panel alineo (once escrito) pasa a
         # candidato: la ronda lo aguanta mientras sube y nadie mas lo vende.
         # Un hueco cuesta un jugador; empezar en rojo, el once entero.
-        if cartera and falta > 0:
+        def _ultimo_recurso_de_la_cartera():
+            nonlocal candidatos, titulares
             extra = []
             for pid in titulares:
                 f = por_id.get(pid)
@@ -914,22 +954,49 @@ def decidir(
                 candidatos = candidatos + extra
                 titulares = [t for t in titulares if t not in ids]
                 salida["titulares_que_no_se_venden"] = sorted(titulares)
-                salida["ultimo_recurso"] = sorted(ids)
-                elegidos, falta = a_quien_vender(candidatos, deficit)
+                salida["ultimo_recurso"] = sorted(set(salida.get("ultimo_recurso") or ())
+                                                  | ids)
+            return bool(extra)
+
+        if cartera and falta > 0:
+            if _ultimo_recurso_de_la_cartera():
+                elegidos, falta = a_quien_vender(candidatos, hasta_0)
 
         # EL RELEVO, EL ULTIMO RECURSO (revision del 01/11/2026). Guardar al
         # que entra por un cambio de la mejora no puede dejar la ronda en
         # rojo: si a menos de `HORAS_SOLVENCIA` aun falta (el que sale sin
         # oferta, bajo su suelo, o la mejora parada), el relevo pasa a
         # candidato como cualquier suplente. Perder el cambio cuesta menos
-        # que empezar la ronda en rojo (0 puntos el once entero).
+        # que empezar la ronda en rojo (0 puntos el once entero). Con el
+        # colchon, igual: solo para llegar a 0, nunca para el colchon.
+        de_relevo = {c["id"] for c in aparte}
         if relevos:
             salida["relevos_aparte"] = sorted(c["id"] for c in aparte)
         if aparte and falta > 0 and horas < HORAS_SOLVENCIA:
             candidatos = candidatos + aparte
             salida["ultimo_recurso_relevo"] = sorted(c["id"] for c in aparte)
             aparte = []
-            elegidos, falta = a_quien_vender(candidatos, deficit)
+            elegidos, falta = a_quien_vender(candidatos, hasta_0)
+
+        # EL COLCHON, ENCIMA. Lo elegido para llegar a 0 se queda; del resto
+        # (sin los relevos) se elige lo que aun pide el colchon. Con la
+        # cartera, si el banquillo no llega, lo de la ronda del once escrito
+        # es tambien aqui el ultimo recurso. `falta` es lo que queda para el
+        # objetivo (para 0: `falta` - `objetivo`).
+        para_el_0 = {c["id"] for c in elegidos}
+        if objetivo:
+            salida["vender_hasta_0"] = [c["id"] for c in elegidos]
+            ya = sum(c["cobro"] for c in elegidos)
+
+            def _el_colchon():
+                libres = [c for c in candidatos
+                          if c["id"] not in para_el_0 and c["id"] not in de_relevo]
+                return a_quien_vender(libres, deficit - ya)
+
+            mas, falta = _el_colchon()
+            if cartera and falta > 0 and _ultimo_recurso_de_la_cartera():
+                mas, falta = _el_colchon()
+            elegidos = list(elegidos) + list(mas)
         vender = {c["id"] for c in elegidos}
         salida["vender"] = [c["id"] for c in elegidos]
         salida["falta"] = falta
@@ -980,8 +1047,10 @@ def decidir(
         # ultimo recurso).
         ventas = []
         # EL CIERRE DEJA EL COLCHON: a menos de `HORAS_SOLVENCIA`, la oferta
-        # que haya solo mientras la caja siga por debajo de 0 contando lo que
-        # se cobra en esta vuelta desde el 90 %; nunca a cualquier precio
+        # que haya solo para los elegidos para llegar a 0 (`para_el_0`, que
+        # van primero) y solo mientras la caja siga por debajo de 0 contando
+        # lo que se cobra en esta vuelta desde el 90 %; los que estan solo
+        # por el colchon, siempre desde el 90 %: nunca a cualquier precio
         # solo para el colchon. Con 0 no se mira: lo de siempre.
         caja_vendiendo = caja_tras
         if objetivo:
@@ -991,7 +1060,11 @@ def decidir(
                 if (c["id"] in vender and importe > 0 and importe >= int(c["valor"] * SUELO)
                         and _int(oferta.get("offer_id"))):
                     caja_vendiendo += importe
-        for c in sorted(candidatos + aparte, key=lambda c: (c["id"] not in vender, c["id"])):
+            orden = lambda c: (c["id"] not in vender, c["id"] not in para_el_0,  # noqa: E731
+                               c["id"])
+        else:
+            orden = lambda c: (c["id"] not in vender, c["id"])                   # noqa: E731
+        for c in sorted(candidatos + aparte, key=orden):
             pid, valor = c["id"], c["valor"]
             oferta = ofertas.get(pid)
             if pid in vender and oferta:
@@ -1000,7 +1073,8 @@ def decidir(
                     suelo = 0 if horas < HORAS_SOLVENCIA else int(valor * SUELO)
                 else:
                     suelo = int(valor * SUELO)
-                    if horas < HORAS_SOLVENCIA and importe < suelo and caja_vendiendo < 0:
+                    if (horas < HORAS_SOLVENCIA and importe < suelo and caja_vendiendo < 0
+                            and pid in para_el_0):
                         suelo = 0
                 if importe > 0 and importe >= suelo and _int(oferta.get("offer_id")):
                     if objetivo and importe < int(valor * SUELO):
@@ -1829,7 +1903,13 @@ def el_parte(r) -> list:
                                  if objetivo else ""))
             if d.get("relevos_aparte"):
                 lineas.append(f"  Sin contar los relevos de la mejora {d.get('relevos_aparte')}: "
-                              f"solo se venden a menos de {HORAS_SOLVENCIA} h si aun falta")
+                              f"solo se venden a menos de {HORAS_SOLVENCIA} h si aun falta"
+                              + (" para llegar a 0" if objetivo else ""))
+        elif objetivo and d.get("motivo") == "BAJO_EL_COLCHON":
+            # EL CIERRE DEJA EL COLCHON (revision): BAJO_EL_COLCHON sin
+            # `falta`: lo elegido llega al colchon cuando se cobre.
+            lineas.append(f"  Las ventas elegidas llegan al colchon de {_euros(objetivo)} "
+                          "cuando se cobren")
         for a in _lista(r.get("acciones")):
             lineas.append(f"  -> {a.get('accion')} {a.get('player_id')} {a.get('nombre') or ''} "
                           f"{_euros(a.get('importe') or a.get('precio')) if (a.get('importe') or a.get('precio')) else ''}"
