@@ -148,6 +148,15 @@ EL CERO DE FF EN PUNTOS (09/12/2026, V3: `--paginas de_la_foto`)
     pedidas se puede, el resumen dice «nada medido», no +0). Las demas
     lecturas (`de_la_ronda`, `sin_saber`, `calendario`) salen igual que
     antes, sin el bloque nuevo.
+
+    NADA MEDIDO, TAMBIEN CON UNA RONDA SIN DATO (V3.1, revision del 12/12).
+    Si a alguna ronda reconstruida le falta la diferencia (el cero cambia
+    el once y a uno de los que entran o salen le faltan los puntos: un
+    recien fichado fuera de `todaLaLiga`, por ejemplo; o la foto no trae el
+    FF de nadie de la plantilla, como la linea de SIN_FECHA o CADUCADO),
+    el TOTAL dice «NADA MEDIDO» y el --json lleva `diferencia` y `euros`
+    a null. Antes esas rondas se quitaban de la suma y salia «TOTAL: +0»
+    (o lo de las demas) como si se hubiera medido.
 """
 
 from __future__ import annotations
@@ -691,9 +700,18 @@ def lo_que_cambia_el_cero(plantilla, nombres, ff, puntos, sin, con, suyas, pagin
     salen = [p for p in sin["once"] if p not in con["once"]]
     cambia = (sin["dibujo"], sorted(sin["once"])) != (con["dibujo"], sorted(con["once"]))
     faltan = [p for p in entran + salen if puntos.get(p, {}).get("pts") is None]
+    # V3.1 (revision del 12/12): una foto sin el FF de NADIE de la
+    # plantilla (la linea de SIN_FECHA o CADUCADO: `ff` vacio) no dice
+    # quien estaba al 0 %. Los dos onces salen iguales porque no se sabe,
+    # no porque el cero no cambie nada: no es un 0 medido, es «sin dato».
+    def con_ff(p):
+        titular = (ff.get(p) or [None])[0]
+        return titular is not None and not isinstance(titular, bool)
+
+    sin_ff = not any(con_ff(p) for p in plantilla)
     diferencia = (
         None
-        if faltan
+        if faltan or sin_ff
         else sum(puntos[p]["pts"] for p in entran) - sum(puntos[p]["pts"] for p in salen)
     )
     al_cero = []
@@ -738,20 +756,33 @@ def lo_que_cambia_el_cero(plantilla, nombres, ff, puntos, sin, con, suyas, pagin
         "puntos_con": con["puntos"],
         "diferencia": diferencia,
         "sin_dato": [nombre(p) for p in faltan],
+        "sin_ff": sin_ff,
         "al_cero": al_cero,
         "el_once_escrito": escrito,
     }
 
 
 def el_cero_en_puntos(rondas):
-    """El total de `el_cero` de las rondas reconstruidas."""
+    """
+    El total de `el_cero` de las rondas reconstruidas.
+
+    NADA MEDIDO (V3.1, revision del 12/12): `diferencia` y `euros` son
+    None (null en el --json), y no 0, si no se reconstruyo ninguna ronda o
+    si a ALGUNA de las reconstruidas le falta la diferencia (el cero cambia
+    el once y a uno de los que entran o salen le faltan los puntos, o la
+    foto no trae el FF de nadie). Antes esas rondas se quitaban de la suma
+    y el total salia «+0» (o lo de las demas) como si estuviera medido; y
+    lo que decide encender o no es justo ese total (se queda si >= 0).
+    `por_ronda` sigue con las que si se midieron.
+    """
     filas = {r: f["el_cero"] for r, f in rondas.items() if f.get("el_cero")}
     medidas = {r: c["diferencia"] for r, c in filas.items() if c["diferencia"] is not None}
     escritos = {}
     for c in filas.values():
         if c["el_once_escrito"]:
             escritos[c["el_once_escrito"]] = escritos.get(c["el_once_escrito"], 0) + 1
-    total = sum(medidas.values())
+    sin_dato = sorted(r for r, c in filas.items() if c["diferencia"] is None)
+    total = sum(medidas.values()) if filas and not sin_dato else None
     return {
         "rondas": len(filas),
         "con_la_foto": sorted(r for r, c in filas.items() if c["paginas"] == "foto"),
@@ -762,9 +793,9 @@ def el_cero_en_puntos(rondas):
         "con_fichas": sorted(r for r, c in filas.items() if c.get("de_la_ficha")),
         "onces_cambiados": sorted(r for r, c in filas.items() if c["cambia"]),
         "por_ronda": medidas,
-        "sin_dato": sorted(r for r, c in filas.items() if c["diferencia"] is None),
+        "sin_dato": sin_dato,
         "diferencia": total,
-        "euros": total * EUROS_POR_PUNTO,
+        "euros": None if total is None else total * EUROS_POR_PUNTO,
         "el_once_escrito": escritos,
     }
 
@@ -1242,10 +1273,24 @@ def _imprimir_el_cero(c):
             f"    al 0 %: {str(j['nombre'])[:18]:18s} {de}: {cuenta}"
             f"  (en el once sin/con: {'si' if j['en_el_once_sin'] else 'no'}/{'si' if j['en_el_once_con'] else 'no'})"
         )
-    if not c["al_cero"]:
+    if c.get("sin_ff"):
+        # V3.1: sin el FF de nadie no se sabe quien estaba al 0 %, y los
+        # dos onces salen iguales por eso: ni «nadie al 0 %» ni «0 pts».
+        print("    la foto no trae el FF de nadie de la plantilla (SIN_FECHA, CADUCADO...): "
+              "no se mide (sin dato, no es un 0)")
+    elif not c["al_cero"]:
         print("    nadie de la plantilla al 0 % en la foto")
-    if c["cambia"]:
-        dif = "sin dato (" + ", ".join(str(x) for x in c["sin_dato"]) + ")" if c["diferencia"] is None else f"{c['diferencia']:+d} pts"
+    if c.get("sin_ff") and not c["cambia"]:
+        print("    no cambia el once porque no se sabe: sin dato")
+    elif c["cambia"]:
+        if c["diferencia"] is not None:
+            dif = f"{c['diferencia']:+d} pts"
+        elif c["sin_dato"]:
+            dif = "sin dato (" + ", ".join(str(x) for x in c["sin_dato"]) + ")"
+        else:
+            # V3.1: hoy no pasa (sin el FF de nadie los dos onces salen
+            # iguales), pero si cambia, se dice que cambia y que no se mide.
+            dif = "sin dato (la foto no trae el FF de nadie)"
         print(
             f"    cambia el once: {c['dibujo_sin']} -> {c['dibujo_con']}; entran {', '.join(str(x) for x in c['entran']) or '-'}, "
             f"salen {', '.join(str(x) for x in c['salen']) or '-'}: {dif}"
@@ -1380,9 +1425,19 @@ def imprimir(informe):
         print(
             "  por ronda: " + ("  ".join(f"J{r} {d:+d}" for r, d in sorted(e["por_ronda"].items())) or "-")
         )
-        print(
-            f"  TOTAL: {e['diferencia']:+d} pts  (~{e['euros']:+,d} € a {EUROS_POR_PUNTO:,d} € por punto)".replace(",", ".")
-        )
+        if e["diferencia"] is None:
+            # V3.1: con una ronda sin dato, la suma de las demas no es el
+            # total; y un «+0» sin medir decidiria el encendido.
+            print(
+                f"  TOTAL: NADA MEDIDO: sin dato en {', '.join(f'J{r}' for r in e['sin_dato'])} "
+                f"(no es un +0 medido"
+                + (", y lo de las demas rondas no es el total" if e["por_ronda"] else "")
+                + ")"
+            )
+        else:
+            print(
+                f"  TOTAL: {e['diferencia']:+d} pts  (~{e['euros']:+,d} € a {EUROS_POR_PUNTO:,d} € por punto)".replace(",", ".")
+            )
         if e["el_once_escrito"]:
             print(
                 "  el once que apunto el libro: "
