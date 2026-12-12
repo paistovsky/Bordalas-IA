@@ -464,6 +464,15 @@ QUE_HACE = {
         "Boye para pagar a Pepelu, que ya pagaban Remiro y Dani Lorenzo). Y la ronda "
         "de la mañana ve la puja que la orden acaba de poner en la misma vuelta, "
         "asi que no puja por otro con ese dinero.",
+    "BORDALAS_EL_LIBRO_DE_PUJAS_LIMPIO":
+        "El libro de pujas cuenta una sola vez cada puja (si se vuelve a pujar "
+        "por el mismo jugador en el mismo mercado, cuenta la ultima) y aparta "
+        "como canceladas las que retiramos nosotros antes del reset (la orden, la "
+        "revision de pujas, la ronda o a mano, como Tarrega, Fortuño u Otorbi): ya "
+        "no salen como perdidas ni entran en el «nos ganan por». Lo dice el tablon "
+        "del reset cuando lo sabe y, si no, la vuelta que ya no ve la puja viva. "
+        "Solo cambia lo que cuentan el panel, el log y el status.json: no puja ni "
+        "vende.",
     "BORDALAS_LA_MEJORA_NUEVA_EN_SOMBRA":
         "En cada vuelta, la mejora nueva mira el mercado del Computer y apunta que "
         "cambios haria (comprar a quien cumpla el criterio del plan, sobre todo "

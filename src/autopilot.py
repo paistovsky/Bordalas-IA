@@ -4472,6 +4472,15 @@ def run_cycle(
             .replace(",", ".")
         )
 
+        # EL LIBRO LIMPIO (12/12/2026, V3.1): las que retiramos nosotros
+        # antes del reset, aparte. Solo el resumen del libro limpio trae
+        # `cancelled`: con el interruptor quitado esto no imprime nada.
+        if bid_outcomes.get("cancelled"):
+            print(
+                f"  ({bid_outcomes['cancelled']} canceladas por nosotros "
+                f"antes del reset: ni ganadas ni perdidas.)"
+            )
+
     negotiation_persistence = (
         confirm_negotiation_transitions(
             competitive_observer,

@@ -3413,6 +3413,22 @@ def _libro_de_pujas(limite: int = 8) -> list:
     Observador puro: lee el libro ya escrito. Nunca lanza.
     """
 
+    # EL LIBRO LIMPIO (12/12/2026, V3.1): con su interruptor puesto, una
+    # fila por puja y las que retiramos nosotros como canceladas.
+    # Quitado, `filas_del_panel` da `None` y la lista es la de siempre.
+    try:
+        from src.intelligence.el_libro_de_pujas_limpio import (
+            filas_del_panel,
+        )
+
+        limpias = filas_del_panel(limite)
+
+        if limpias is not None:
+            return limpias
+
+    except Exception:                               # noqa: BLE001
+        pass
+
     try:
         from src.intelligence.bid_outcome_ledger import load_ledger
 
