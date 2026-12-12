@@ -44,10 +44,22 @@ LA REGLA
            orden las cobra en cuanto pasa su `desde`. Con la oferta de hoy
            si su `desde` (o ahora) cae a `HORAS_ANTES_DEL_RESET` (3 h) o
            mas antes del reset (antes de la zona de silencio, con una
-           vuelta por medio) y antes de la ronda; si no, con la renovada,
-           en la vuelta de las 07:15, como las de su relevo. Asi cuenta
-           Remiro a las 23:07 del miercoles: su `desde` (00:00) llega
-           antes de que caduque su oferta (07:00).
+           vuelta por medio) y a `VUELTAS_ANTES_DE_LA_RONDA` (2) vueltas
+           o mas del inicio de la ronda; si no, con la renovada, en la
+           vuelta de las 07:15, como las de su relevo. Asi cuenta Remiro a
+           las 23:07 del miercoles: su `desde` (00:00) llega antes de que
+           caduque su oferta (07:00).
+           LAS DOS VUELTAS (revision del 12/12). Con una sola, un `desde`
+           justo antes de la ronda (las 20:00 de una ronda de las 21:00,
+           con la puja aun viva: un aplazado o una puja a mano) daba
+           credito en todas las vueltas de antes y dejaba la ronda en
+           manos de la de las 20:07: si GitHub la pierde, llega tarde o se
+           cuelga, la ronda empieza con la puja sin cubrir, y apagado el
+           cierre ya habria vendido en cualquiera de las de antes. Con
+           dos, si la primera no la cobra, la segunda aun puede, y si
+           falla, su cierre lo ve (`_ya_pudo`) y vende como siempre. Las
+           de la renovada ya tenian dos (las 07:15 y las 08:07, con
+           `MARGEN_TRAS_EL_RESET` de 2 h).
        Y solo si la orden las venderia de verdad: el jugador sigue en la
        plantilla (lo cobrado en esta vuelta ya esta en la caja), no es
        intocable, no esta en `proteger` ni en `fichar` (con LA ORDEN EN
@@ -65,8 +77,10 @@ LA REGLA
        LA VENTA QUE LA ORDEN YA PUDO HACER (revision del 09/12). El
        cierre corre en la misma vuelta DESPUES de la orden (en v10). Si
        el `desde` de una de las que ya se venden (o ninguno) ya habia
-       pasado cuando corrio la orden (la hora del estado de v10 de esta
-       vuelta; sin el, la del cierre) y sigue en la plantilla, la orden
+       pasado cuando corrio la orden (su propia hora, `corrio`, que la
+       orden apunta con este interruptor; sin ella, la del estado de v10
+       de esta vuelta, que se sella al acabar la vuelta; sin ninguna, la
+       del cierre) y sigue en la plantilla, la orden
        pudo cobrarla y no la cobro: frenada, fallida o sin intentarlo.
        Esa no cuenta (ni con la oferta de hoy ni con la renovada), salvo
        que la orden la mandara en esta vuelta sin saber si entro
@@ -131,6 +145,13 @@ HORAS_ANTES_DEL_RESET = 3
 # Una vuelta por hora: lo que pasa su `desde` se cobra, como tarde, en la
 # vuelta siguiente.
 VUELTA = timedelta(hours=1)
+
+# Las vueltas que tiene que haber entre el `desde` (o ahora) de una de las
+# que ya se venden y el inicio de la ronda para darle credito con la oferta
+# de hoy (revision del 12/12): la que la cobra y otra de repuesto. Con una
+# sola, perder esa vuelta (un disparo que GitHub no lanza o una vuelta
+# colgada) dejaba la ronda con la puja viva sin cubrir. Ver LA REGLA, 1.
+VUELTAS_ANTES_DE_LA_RONDA = 2
 
 # La vuelta de despues del reset (las 07:15, no a los :07 como las demas:
 # la zona de silencio de 04:45-07:00 solo deja las de 04:45, 04:50 y
@@ -220,11 +241,12 @@ def cuando_se_cobra(*, ahora, reset, inicio, desde=None, tras_el_reset=False):
                        `reset`
 
     Sin esperar al reset, con la oferta de hoy: su `desde` (o ahora) a
-    `HORAS_ANTES_DEL_RESET` o mas antes del reset y una vuelta antes de la
-    ronda. Si no, o si espera al reset, con la oferta renovada en la
-    vuelta de las 07:15: el reset a `MARGEN_TRAS_EL_RESET` o mas del
-    inicio y su `desde`, si lo tiene, no despues de esa vuelta. Pura;
-    con basura, None.
+    `HORAS_ANTES_DEL_RESET` o mas antes del reset y a
+    `VUELTAS_ANTES_DE_LA_RONDA` vueltas o mas del inicio (la que cobra y
+    una de repuesto); se cobra en la primera. Si no, o si espera al reset,
+    con la oferta renovada en la vuelta de las 07:15: el reset a
+    `MARGEN_TRAS_EL_RESET` o mas del inicio y su `desde`, si lo tiene, no
+    despues de esa vuelta. Pura; con basura, None.
     """
     try:
         from src.actions.la_orden_del_gestor import MARGEN_TRAS_EL_RESET
@@ -236,7 +258,7 @@ def cuando_se_cobra(*, ahora, reset, inicio, desde=None, tras_el_reset=False):
         if not tras_el_reset:
             t0 = max(ahora, desde) if desde is not None else ahora
             if (t0 <= reset - timedelta(hours=HORAS_ANTES_DEL_RESET)
-                    and t0 + VUELTA <= inicio):
+                    and t0 + VUELTAS_ANTES_DE_LA_RONDA * VUELTA <= inicio):
                 return t0 + VUELTA
         cobra = reset + VUELTA_DEL_RESET
         if desde is not None and desde > cobra:
@@ -263,14 +285,23 @@ def la_vuelta_de_la_orden(de_la_vuelta) -> dict:
     """
     Lo que el cierre sabe de la orden de ESTA vuelta, del estado de v10
     que ya dio por bueno (`de_la_vuelta`; vacio si es de otra vuelta):
-    `{"hechas": [las hechas de la orden], "hora": la hora del estado de
-    v10 o None}`. La orden corre en v10 antes de esa hora. Nunca lanza.
+    `{"hechas": [las hechas de la orden], "hora": cuando corrio o None}`.
+
+    `hora` es la de la propia orden (`corrio`, el `ahora` con que miro
+    cada `desde`; la apunta con este interruptor puesto). Sin ella, la
+    del estado de v10, que se sella al ACABAR la vuelta (despues de la
+    orden, los chollos y la ronda): un `desde` que pasa entre la orden y
+    ese sello se leia como «ya pudo y no lo cobro» (revision del 12/12).
+    Nunca lanza.
     """
     try:
         de_la_vuelta = _dict(de_la_vuelta)
+        orden = _dict(de_la_vuelta.get("orden_del_gestor"))
+        hora = _hora(orden.get("corrio")) if orden.get("corrio") else None
         sello = de_la_vuelta.get("timestamp")
-        return {"hechas": _lista(_dict(de_la_vuelta.get("orden_del_gestor")).get("hechas")),
-                "hora": _hora(sello) if sello else None}
+        if hora is None and sello:
+            hora = _hora(sello)
+        return {"hechas": _lista(orden.get("hechas")), "hora": hora}
     except Exception:                               # noqa: BLE001
         return {"hechas": [], "hora": None}
 
@@ -280,7 +311,8 @@ def _ya_pudo(pid, desde, ahora, de_esta_vuelta):
     El motivo para no contar una de las que ya se venden si la orden ya
     pudo cobrarla en esta vuelta y no la cobro (ver LA REGLA, 1), o None
     si cuenta. Pudo si su `desde` (o ninguno) no es posterior a cuando
-    corrio la orden (la hora de v10 de esta vuelta; sin ella, `ahora`).
+    corrio la orden (`la_vuelta_de_la_orden`: su `corrio` o la hora de v10
+    de esta vuelta; sin ninguna, `ahora`).
     Cuenta solo si la orden la mando sin saber si entro (`enviada` y
     `exito` None). Fallida, frenada (`exito` False), reventada (sin
     enviar) o sin intentarlo: no cuenta. Nunca lanza (con basura, no
