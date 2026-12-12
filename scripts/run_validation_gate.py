@@ -704,6 +704,12 @@ TESTS = [
     # once (la J8: Unai Lopez, vendido, aun puntua). Apagada.
     "src.analysis.test_la_veda_del_aplazado_v1",
 
+    # La fase de la J23 (12/12/2026, V3.1, hito 13): la parte 2 de la J23
+    # (febrero) es una fase aparte puntuada con el once del 02/12, como el
+    # Rayo-Athletic de la J8: plazo de caja a su primer partido, veda del
+    # once la semana antes y el once del cierre para la J24. Apagada.
+    "src.analysis.test_la_fase_de_la_j23_v1",
+
     # El que se queda sin dato (04/12/2026, Cabrera en la J15): quien no
     # sale en la confirmada de FF queda al 0 % (no sin dato) y en el once
     # que se escribe no sale del banquillo; el titular nuestro del once

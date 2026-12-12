@@ -45,6 +45,18 @@ LA REGLA
        el calendario no trae ninguna ronda, True: sin saberlo, no se
        vende.
 
+LA FASE DE LA J23 (12/12/2026, `la_fase_de_la_jornada`, nace APAGADA)
+
+    Con `rollingLockout` (desde el 01/12) Biwenger parte la jornada por
+    orden de juego: la J23 son la «Jornada 23» del 02/12 (dos partidos,
+    parte 1) y la «Jornada 23 (aplazada)» de febrero (ocho, parte 2), y la
+    parte 2 se puntua con el once de la parte 1 (medido con la J8). Con
+    el interruptor, si la primera parte de una jornada empieza el 01/12 o
+    despues y no es la ventana de la mediana (un adelantado), esa ventana
+    tambien va aparte: es una fase. La parte 1 queda como estaba (antes de
+    jugarse, como hoy; despues, es pasado). Las horas (4) y el «en curso»
+    (5) no cambian.
+
 QUE NO HACE
 
     No decide nada: da horas y un sí/no a quien vende o puja. No pide
@@ -136,10 +148,43 @@ def _ronda(jornada, horas: list, aparte: bool) -> dict:
             "partidos": len(horas), "aparte": aparte}
 
 
+def _la_fase() -> bool:
+    """LA FASE DE LA J23 (12/12/2026, `la_fase_de_la_jornada`): si esta
+    encendida. Sin poder saberlo, apagada (lo de siempre). Nunca lanza."""
+    try:
+        from src.analysis.la_fase_de_la_jornada import activa
+
+        return bool(activa())
+    except Exception:                               # noqa: BLE001
+        return False
+
+
+def _con_la_fase(suyas: list) -> list:
+    """
+    LA FASE DE LA J23 (12/12/2026). Las rondas de UNA jornada con
+    `rollingLockout`: si la parte que fija el once
+    (`la_fase_de_la_jornada.la_parte_que_fija_el_once`, la primera) no es
+    la ventana de la mediana, esa ventana tambien va aparte (es una fase
+    que se puntua con el once de la parte 1). La parte 1 se queda como
+    estaba. Si no aplica, tal cual. Nunca lanza.
+    """
+    try:
+        from src.analysis.la_fase_de_la_jornada import la_parte_que_fija_el_once
+
+        primera = la_parte_que_fija_el_once([r["inicio"] for r in suyas])
+        if primera is None or not suyas[primera].get("aparte"):
+            return suyas
+        return [{**r, "aparte": True} for r in suyas]
+    except Exception:                               # noqa: BLE001
+        return suyas
+
+
 def _las_rondas(calendario) -> list:
     """Como `las_rondas`, pero lanza si el calendario no se puede leer."""
+    fase = _la_fase()
     rondas = []
     for jornada, horas in _horas_por_jornada(_leer(calendario)).items():
+        desde = len(rondas)
         horas = sorted(horas)
         mediana = horas[(len(horas) - 1) // 2]
         dentro = [h for h in horas if abs(h - mediana) <= VENTANA]
@@ -153,6 +198,10 @@ def _las_rondas(calendario) -> list:
             grupo.append(h)
         if grupo:
             rondas.append(_ronda(jornada, grupo, True))
+        if fase:
+            # LA FASE DE LA J23: con `rollingLockout`, la primera parte de
+            # la jornada fija el once y lo que viene despues es fase aparte.
+            rondas[desde:] = _con_la_fase(rondas[desde:])
     return sorted(rondas, key=lambda r: (r["inicio"], r["fin"]))
 
 

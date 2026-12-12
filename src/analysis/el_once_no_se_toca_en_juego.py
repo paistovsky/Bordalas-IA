@@ -68,6 +68,19 @@ LA VEDA DEL APLAZADO (03/12/2026, estudio de puntos perdidos J1-J14)
     (la J16 empieza el vie 11/12 21:00). Un ADELANTADO (la J23 del 02/12:
     jornada mayor que la ultima jugada) no veda: ahi si hay que poner el
     once. Sin calendario, no veda (como arriba). Nace APAGADA.
+
+LA VEDA DE LA FASE (12/12/2026, LA FASE DE LA J23, `la_fase_de_la_jornada`)
+
+    La J23 se jugo en parte el 02/12 y el resto es una fase aparte en
+    febrero («Jornada 23 (aplazada)» en Biwenger, entre la J22 y la J24),
+    puntuada con el once del 02/12. Su numero es MAYOR que el de la ultima
+    jornada entera jugada (23 > 22), asi que la regla de arriba la tomaba
+    por un adelantado y no vedaba. Con LA FASE DE LA J23 encendida
+    (`la_fase_de_la_jornada.activa`), tambien veda si la proxima ronda es
+    partida y una ronda ANTERIOR de su misma jornada ya empezo
+    (`ya_empezo_su_jornada`): la J8 del 09/12 y la J23 de febrero. Un
+    adelantado de verdad (su jornada aun no ha empezado) sigue sin vedar.
+    Apagada, lo de siempre.
 """
 
 import os
@@ -96,13 +109,27 @@ def la_veda_activa() -> bool:
         return False
 
 
+def _es_fase(proxima, rondas, ahora) -> bool:
+    """LA VEDA DE LA FASE (12/12/2026): con LA FASE DE LA J23 encendida,
+    True si `proxima` es una fase de una jornada que ya empezo
+    (`la_fase_de_la_jornada.ya_empezo_su_jornada`). Apagada o sin saberlo,
+    False (lo de siempre). Nunca lanza."""
+    try:
+        from src.analysis.la_fase_de_la_jornada import activa, ya_empezo_su_jornada
+
+        return bool(activa() and ya_empezo_su_jornada(proxima, rondas, ahora))
+    except Exception:                               # noqa: BLE001
+        return False
+
+
 def en_veda(ahora=None, calendario=None):
     """
     El aplazado que veda el once ahora, como «J8 aplazada (09/12 20:00)»,
     o None si no hay veda o no se sabe. Veda: no hay ronda en juego y la
     proxima ronda que no ha empezado es partida y de una jornada MENOR que
-    la de la ultima ronda entera ya terminada. No lee el interruptor.
-    Nunca lanza.
+    la de la ultima ronda entera ya terminada. No lee el interruptor (el
+    de la veda). Con LA FASE DE LA J23 encendida, tambien la fase de una
+    jornada ya empezada (`_es_fase`). Nunca lanza.
     """
 
     try:
@@ -127,7 +154,7 @@ def en_veda(ahora=None, calendario=None):
         proxima = futuras[0]
         if proxima.get("jornada") is None or not partida(proxima):
             return None
-        if int(proxima["jornada"]) >= max(jugadas):
+        if int(proxima["jornada"]) >= max(jugadas) and not _es_fase(proxima, rondas, ahora):
             return None
         return f"J{proxima['jornada']} aplazada ({proxima['inicio']:%d/%m %H:%M})"
     except Exception:                               # noqa: BLE001

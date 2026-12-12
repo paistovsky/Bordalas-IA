@@ -551,6 +551,14 @@ QUE_HACE = {
         "pone a nadie a la venta. Sigue retirando nuestras contraofertas vivas "
         "sobre los jugadores que no se venden (CANCEL_COUNTER), y la subida de "
         "una contraoferta (RAISE_COUNTER) no cambia.",
+    "BORDALAS_LA_FASE_DE_LA_J23":
+        "La J23 se jugo en parte el 02/12 y los otros ocho partidos (febrero) son "
+        "una fase aparte que Biwenger puntua con nuestro once del 02/12, como el "
+        "Rayo-Athletic de la J8 (los vendidos puntuan). Pepe la trata como el "
+        "aplazado de la J8: la caja tiene que estar en positivo a su primer "
+        "partido, no guarda el once en la semana antes de la fase, y el once y "
+        "las ventas del cierre se piensan para la J24, no para esos ocho "
+        "partidos.",
 }
 
 

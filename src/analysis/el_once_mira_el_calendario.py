@@ -202,6 +202,17 @@ def activa() -> bool:
         return False
 
 
+def _la_fase() -> bool:
+    """LA FASE DE LA J23 (12/12/2026, `la_fase_de_la_jornada.activa`). Sin
+    saberlo, apagada. Nunca lanza."""
+    try:
+        from src.analysis.la_fase_de_la_jornada import activa as _activa
+
+        return bool(_activa())
+    except Exception:                               # noqa: BLE001
+        return False
+
+
 def olvidar() -> None:
     """Vacia la memoria y la cuenta. Para las guardias."""
     _MEMORIA.clear()
@@ -450,17 +461,20 @@ def _vacio(motivo) -> dict:
     }
 
 
-def _la_proxima_principal(calendario, momento):
+def _la_proxima_principal(calendario, momento, fase=False):
     """
     La proxima ronda PRINCIPAL que no ha empezado, o None. El
     aplazado y el adelantado se saltan: se puntuan con el once de su
     jornada (decision del dueño, 12/10). Se filtra aqui, sobre
     `proximas_rondas`, para no tocar `el_calendario_de_puntos`.
+    `fase`: LA FASE DE LA J23 (12/12/2026), el de
+    `el_calendario_de_puntos.las_rondas` (la parte 2 de la J23 no es
+    principal).
     """
     try:
         from src.analysis.el_calendario_de_puntos import proximas_rondas
 
-        for ronda in proximas_rondas(calendario, momento, 10_000):
+        for ronda in proximas_rondas(calendario, momento, 10_000, fase=bool(fase)):
             if isinstance(ronda, dict) and ronda.get("principal") is True:
                 return ronda
         return None
@@ -468,7 +482,8 @@ def _la_proxima_principal(calendario, momento):
         return None
 
 
-def los_factores(calendario, clasificacion, ahora, equipos=None, valores=None) -> dict:
+def los_factores(calendario, clasificacion, ahora, equipos=None, valores=None, *,
+                 fase=False) -> dict:
     """
     Los partidos de cada equipo en la proxima ronda PRINCIPAL que no
     ha empezado, con la sede y si el rival es duro:
@@ -523,7 +538,7 @@ def los_factores(calendario, clasificacion, ahora, equipos=None, valores=None) -
                 fila["biwenger_team_id"] = -(indice + 1)
                 sin_id.append(str(fila.get("team") or "?"))
 
-        ronda = _la_proxima_principal(calendario, momento)
+        ronda = _la_proxima_principal(calendario, momento, fase)
         if not ronda:
             return _vacio("sin proxima ronda principal en el calendario")
 
@@ -698,17 +713,21 @@ def para_el_jugador(factores, team_id, posicion) -> dict:
 # LA VUELTA: una vez, y recordado
 # ============================================================
 
-def _la_ronda_objetivo(calendario, huella, momento):
+def _la_ronda_objetivo(calendario, huella, momento, fase=False):
     """`(inicio, etiqueta)` de la proxima ronda PRINCIPAL, con las
     rondas del calendario montadas una vez por huella. None si no
-    hay. La misma que elige `los_factores`: el aplazado no cuenta."""
+    hay. La misma que elige `los_factores`: el aplazado no cuenta.
+    Con `fase` (LA FASE DE LA J23, 12/12/2026), la parte 2 de la J23
+    tampoco, y se recuerdan aparte."""
     try:
         from src.analysis.el_calendario_de_puntos import las_rondas
 
+        if huella and fase:
+            huella = f"{huella}|fase"
         rondas = _RONDAS.get(huella) if huella else None
         if rondas is None:
             rondas = []
-            for r in las_rondas(calendario):
+            for r in las_rondas(calendario, fase=bool(fase)):
                 if not isinstance(r, dict) or r.get("principal") is not True:
                     continue
                 inicio = _momento(r.get("start"))
@@ -758,7 +777,11 @@ def del_ciclo(snapshot, ahora=None, calendario=None, clasificacion=None) -> dict
         valores = valores_del_catalogo(snapshot)
         huella_catalogo = _huella([equipos, sorted(valores.items())])
 
-        ronda = _la_ronda_objetivo(calendario, huella_calendario, momento)
+        # LA FASE DE LA J23 (12/12/2026, `la_fase_de_la_jornada`): la ronda
+        # objetivo y los factores, sin la parte 2 de la J23. Apagada, False.
+        fase = _la_fase()
+
+        ronda = _la_ronda_objetivo(calendario, huella_calendario, momento, fase)
 
         # La misma tabla deja de valer al cumplir la semana: eso
         # tambien va en la clave.
@@ -779,7 +802,8 @@ def del_ciclo(snapshot, ahora=None, calendario=None, clasificacion=None) -> dict
             _CUENTA["sin_clave"] += 1
 
         _CUENTA["calculos"] += 1
-        factores = los_factores(calendario, clasificacion, momento, equipos, valores)
+        factores = los_factores(calendario, clasificacion, momento, equipos, valores,
+                                fase=fase)
 
         if clave is not None:
             _MEMORIA[clave] = factores
