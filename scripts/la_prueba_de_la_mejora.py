@@ -28,14 +28,20 @@ millon? Y lo mismo de lo que de verdad compro el sistema viejo.
          que solo habria dejado por debajo del colchon (la de verdad lo
          tenia) se cuentan aparte y no deciden (al decidir si se exige el
          colchon, con lo que se sabia). Es independiente de la decision en
-         las fases (recorre el calendario entero contra la bitacora) y en
-         la hora de cobro de cada venta: la suma con la MAS TARDIA de la
+         el corte (mira cada ronda y fase de la ventana, no solo las que
+         la decision vio dentro de su horizonte o de `las_que_vienen`) y
+         en la hora de cobro de cada venta: la suma con la MAS TARDIA de la
          que dio la decision y la de su propia regla
-         (`el_cobro_por_su_regla`, escrita aqui aparte), asi que una venta
-         que la decision cuenta antes de tiempo no le pasa. Lo que no
-         prueba: el cobro con una oferta viva del Computer
-         (OFERTA_DEL_COMPUTER), porque no hay ofertas guardadas de esos
-         dias y la prueba no pasa ninguna (`ofertas={}`).
+         (`el_cobro_por_su_regla`, escrita aqui aparte, con el reset que
+         resuelve la puja sacado de su mañana y no de la decision), asi
+         que una venta que la decision cuenta antes de tiempo no le pasa.
+         Lo que no prueba: una fase que `las_rondas` y `marcar_las_fases`
+         no traen (las rondas salen de las mismas que usa la decision:
+         falta en las dos); una ronda sin fila de la bitacora en las 6 h
+         de antes de su saque (no se mira; se dice cuantas,
+         `rondas_sin_caja_mirada`); y el cobro con una oferta viva del
+         Computer (OFERTA_DEL_COMPUTER), porque no hay ofertas guardadas
+         de esos dias y la prueba no pasa ninguna (`ofertas={}`).
 
 POR QUE EL MISMO HORIZONTE (arreglo de la V3)
 
@@ -97,7 +103,12 @@ COMO SE SIMULA CADA DIA D (sin fuga de futuro)
       de cada dia no se guarda: sus protegidos no entran. Yamal no sale
       nunca (el suelo de `proponer`). Hasta el 12/12 la prueba no pasaba
       ninguno y vendia a quien la vuelta nunca venderia (Marc Santos el
-      06/12).
+      06/12). Si ese `proteger` no se lee entero
+      (`mejora_sombra.el_proteger_se_lee`: no es una lista, viene vacia o
+      una fila no trae su jugador), la prueba no simula ningun dia y lo
+      dice (`motivo` SIN_DATOS: objetivos), como la vuelta, que con el no
+      propone nada: probar con solo el suelo de Yamal seria probar otra
+      cosa.
     - ¿La habria ganado? Si su puja pasa a la mejor puja rival del tablon
       en esa subasta (la nuestra no cuenta). Si nadie mas pujo, si.
     - Los puntos: los de las N rondas principales que empiezan despues del
@@ -356,18 +367,36 @@ def _el_reset_despues(t):
     return reset.astimezone(timezone.utc)
 
 
+def la_puja_se_resuelve(propuesta):
+    """El reset que resuelve la puja por su propia regla: las primeras
+    07:00 de Madrid despues de su mañana (`ahora`), sin el `resuelve` que
+    dio la decision (revision del 12/12). None si no se puede saber.
+    Nunca lanza."""
+    try:
+        ahora = propuesta.get("ahora")
+        ahora = ahora if isinstance(ahora, datetime) else _hora(ahora)
+        if ahora is None:
+            return None
+        if ahora.tzinfo is None:
+            ahora = ahora.replace(tzinfo=timezone.utc)
+        return _el_reset_despues(ahora)
+    except Exception:                               # noqa: BLE001
+        return None
+
+
 def el_cobro_por_su_regla(propuesta, rondas):
     """
     LA HORA DE COBRO DE LA VENTA DEL SUSTITUIDO POR SU PROPIA REGLA, sin la
-    que dio la decision (`mejora_sombra.cuando_se_cobra`): sin ofertas
-    guardadas, el sustituido se pone a la venta en el reset que resuelve
-    la puja (`resuelve`) o, si a esa hora hay una ronda de `rondas` en
-    juego (de su primer saque a `HORAS_TRAS_EL_ULTIMO_SAQUE` despues del
-    ultimo), al acabar esa ronda; el Computer ofrece por el en el reset
-    SIGUIENTE. None si no se puede saber. Nunca lanza.
+    que dio la decision (`mejora_sombra.cuando_se_cobra`) y sin su
+    `resuelve`: sin ofertas guardadas, el sustituido se pone a la venta en
+    el reset que resuelve la puja (`la_puja_se_resuelve`, de su mañana)
+    o, si a esa hora hay una ronda de `rondas` en juego (de su primer
+    saque a `HORAS_TRAS_EL_ULTIMO_SAQUE` despues del ultimo), al acabar
+    esa ronda; el Computer ofrece por el en el reset SIGUIENTE. None si no
+    se puede saber. Nunca lanza.
     """
     try:
-        resuelve = _hora(propuesta.get("resuelve"))
+        resuelve = la_puja_se_resuelve(propuesta)
         if resuelve is None:
             return None
         momento = resuelve
@@ -421,7 +450,13 @@ def la_caja_en_cada_ronda(saldo, propuestas, rondas, desde, hasta,
 
     Cada venta del sustituido entra desde `la_hora_de_la_cuenta_aparte`
     (la mas tardia de la de la decision y la de su propia regla): una
-    venta que la decision cuenta antes de tiempo aqui no tapa la ronda.
+    venta que la decision cuenta antes de tiempo aqui no tapa la ronda. Y
+    cada puja perdida sigue viva hasta el mas tardio de su `resuelve` y el
+    de `la_puja_se_resuelve`.
+
+    Una ronda sin fila de la bitacora de `frescura` o menos antes de su
+    saque no sale aqui (no se sabe su caja de verdad): las cuenta
+    `las_rondas_sin_caja`.
 
     `rompe`: la sombra rompe una regla que la de verdad cumplia. EN_ROJO,
     si la de verdad empezaba en 0 o mas y con la sombra en rojo, TENGA O
@@ -431,7 +466,10 @@ def la_caja_en_cada_ronda(saldo, propuestas, rondas, desde, hasta,
     tenia el umbral y con la sombra queda entre 0 y el umbral. La que ya
     empezaba en rojo de verdad no la rompe la sombra.
     """
-    aparte = [{**p, "cobra": la_hora_de_la_cuenta_aparte(p, rondas)} for p in propuestas]
+    aparte = [{**p, "cobra": la_hora_de_la_cuenta_aparte(p, rondas),
+               "resuelve": max([t for t in (p.get("resuelve"), la_puja_se_resuelve(p))
+                                if t is not None], default=None)}
+              for p in propuestas]
     salida = []
     for r in rondas:
         ini = _hora(r.get("inicio"))
@@ -456,6 +494,22 @@ def la_caja_en_cada_ronda(saldo, propuestas, rondas, desde, hasta,
     return salida
 
 
+def las_rondas_sin_caja(saldo, rondas, desde, hasta, frescura=timedelta(hours=6)) -> list:
+    """Las rondas y fases de la ventana que `la_caja_en_cada_ronda` no
+    puede mirar: sin fila de la bitacora de `frescura` o menos antes de su
+    saque. [{cuando, jornada}]. No deciden; se dicen, para que un hueco de
+    la bitacora no pase por «0 rondas en rojo»."""
+    salida = []
+    for r in rondas:
+        ini = _hora(r.get("inicio"))
+        if ini is None or ini < desde or ini > hasta:
+            continue
+        fila = la_fila_de_la_bitacora(saldo, ini)
+        if fila is None or ini - _hora(fila.get("at")) > frescura:
+            salida.append({"cuando": r.get("inicio"), "jornada": r.get("jornada")})
+    return salida
+
+
 # ============================================================
 # LA SIMULACION
 # ============================================================
@@ -473,6 +527,10 @@ def simular(datos, desde, hasta, rondas=3) -> dict:
     rondas_pts = rondas_de_puntos(calendario)
     cierres = los_cierres(datos["cierres"])
     objetivos = M.los_objetivos(datos["objetivos"])
+    # Como la vuelta (`mejora_sombra.correr`): sin un `proteger` que se lea
+    # entero no se sabe a quien guardar y no se propone nada. Aqui, ningun
+    # dia; el `motivo` lo dice.
+    motivo = None if M.el_proteger_se_lee(datos["objetivos"]) else "SIN_DATOS: objetivos"
 
     ordenados = [(t, pl) for t, _, pl in cierres]
 
@@ -497,7 +555,7 @@ def simular(datos, desde, hasta, rondas=3) -> dict:
     cortados = []          # cumplian el criterio y no cabian en la caja
     for esc in sorted(datos["escaparates"], key=lambda f: f.get("dia_de_mercado") or ""):
         dia = esc.get("dia_de_mercado")
-        if not dia or dia < desde or (hasta and dia > hasta):
+        if motivo or not dia or dia < desde or (hasta and dia > hasta):
             continue
         ahora = _manana_de(dia)
         antes = [pl for t, pl in ordenados if t < ahora]
@@ -603,16 +661,20 @@ def simular(datos, desde, hasta, rondas=3) -> dict:
                 hechos.append((dia, c["entra"], c["sale"]))
 
     en_cada_ronda = []
+    sin_caja = []
     if dias:
         ultima_fila = max((_hora(f.get("at")) for f in datos["saldo"] if _hora(f.get("at"))),
                           default=None)
         if ultima_fila is not None:
             en_cada_ronda = la_caja_en_cada_ronda(datos["saldo"], propuestas, rondas_caja,
                                                   _manana_de(dias[0]), ultima_fila)
-    return {"filas": filas, "violaciones": violaciones, "hechos": len(hechos),
+            sin_caja = las_rondas_sin_caja(datos["saldo"], rondas_caja,
+                                           _manana_de(dias[0]), ultima_fila)
+    return {"motivo": motivo, "filas": filas, "violaciones": violaciones, "hechos": len(hechos),
             "dias": len(dias), "primer_dia": dias[0] if dias else None,
             "ultimo_dia": dias[-1] if dias else None, "rondas": rondas,
             "cortados_por_la_caja": cortados, "caja_en_cada_ronda": en_cada_ronda,
+            "rondas_sin_caja": sin_caja,
             "ventas_antes_de_su_hora": las_ventas_antes_de_su_hora(propuestas, rondas_caja),
             "lo_viejo": lo_viejo(datos, set(dias), cierres, rondas_pts, rondas)}
 
@@ -714,6 +776,7 @@ def resumen(r) -> dict:
         "0_rondas_en_rojo_por_la_sombra": not en_rojo,
     }
     return {
+        "motivo": r.get("motivo"),
         "dias": r.get("dias"), "ventana": [r.get("primer_dia"), r.get("ultimo_dia")],
         "horizonte_rondas": n,
         "propuestas": len(r["filas"]), "ganadas": len(ganadas),
@@ -731,6 +794,9 @@ def resumen(r) -> dict:
         "horizontes_distintos_v2": con_horizontes_distintos(r),
         "violaciones_al_decidir": r["violaciones"],
         "rondas_con_caja_mirada": len(r.get("caja_en_cada_ronda") or []),
+        # Las de la ventana sin fila fresca de la bitacora: la cuenta 4 no
+        # las ve (no deciden; se dicen).
+        "rondas_sin_caja_mirada": len(r.get("rondas_sin_caja") or []),
         "rondas_en_rojo_por_la_sombra": len(en_rojo),
         "rondas_sin_colchon_por_la_sombra": len(rompe) - len(en_rojo),
         # Las ventas que la decision cuenta antes que su propia regla: la
@@ -751,6 +817,10 @@ def pintar(r, s) -> None:
     print("=" * 100)
     print("LA PRUEBA DE LA MEJORA (hacia atras, con PUNTOS REALES y la caja de la casa)")
     print("=" * 100)
+    if r.get("motivo"):
+        print(f"  NO SE SIMULA: {r['motivo']} (el `proteger` de config/los_objetivos.json no se "
+              f"lee entero; la vuelta tampoco propondria nada)")
+        print()
     for f in r["filas"]:
         print(f"  {f['dia']}  entra {f['entra']!s:<20} (pos {f['posicion']}) sale {f['sale']}: "
               f"puja {f['puja']:,} ({f['prima']:+.1%}, P {f['p_ganar']}) rival "
@@ -774,6 +844,11 @@ def pintar(r, s) -> None:
             print(f"    {f['cuando'][:16]}  J{f['jornada']} {f['que']:<6} real {_m(f['real']):>11}"
                   f"  sombra {_m(f['sombra']):>11}  queda {_m(f['con_la_sombra']):>11}"
                   f"  (>= {_m(f['umbral'])})  {'ROMPE ' + f['regla'] if f['rompe'] else ''}")
+    for f in r.get("rondas_sin_caja") or []:
+        print(f"    {str(f['cuando'])[:16]}  J{f['jornada']} SIN FILA DE LA BITACORA: no se mira")
+    for f in r.get("ventas_antes_de_su_hora") or []:
+        print(f"    VENTA CONTADA ANTES DE SU HORA: la del {f['ahora']}, la decision la cobra "
+              f"{f['cobra']} y su regla {f['por_su_regla']} (la cuenta 4 usa la tardia)")
     print()
     print(f"  LA COMPARACION, EN EL MISMO HORIZONTE: los mismos dias de mercado "
           f"({s['ventana'][0]} .. {s['ventana'][1]}, los que la sombra simulo)")

@@ -53,6 +53,13 @@ QUE SE COMPRUEBA
        se lee entero no propone nada (SIN_DATOS: objetivos); Yamal no
        sale nunca, aunque no llegue protegido; y la prueba hacia atras
        pasa a `proponer` los protegidos de los objetivos de cada dia.
+    11. Lo de la segunda revision (12/12): la regla aparte de la 4 saca
+       el reset que resuelve la puja de su mañana, no del `resuelve` de
+       la decision (y guarda viva la perdida hasta el mas tardio de los
+       dos); la prueba hacia atras dice las rondas que no puede mirar
+       (sin fila fresca de la bitacora) y, con un `proteger` que no se
+       lee, no simula nada (SIN_DATOS: objetivos), como la vuelta; y el
+       nombre de Yamal se compara sin tildes ni espacios de mas.
 
 Sin red, sin `data/`, sin reloj: el mundo se escribe aqui y en carpetas
 temporales.
@@ -760,17 +767,77 @@ def test_la_cuenta_4_no_se_fia_de_la_hora_de_cobro_de_la_decision():
     j16 = next(f for f in T.la_caja_en_cada_ronda(saldo, [tarde], rondas, desde, hasta)
                if f["jornada"] == 16)
     assert j16["sombra"] == -2_000_000, j16
-    # Con la J16 en juego al resolverse (sab 12/12 07:00): se vende al acabar
-    # (lun 21:00 + 3 h) y el Computer ofrece en el reset del mar 15/12.
-    en_juego = {**bien, "resuelve": _t("2026-12-12T07:00:00+01:00")}
+    # Con la J16 en juego al resolverse (la puja del vie 11/12 se resuelve el
+    # sab 12/12 a las 07:00): se vende al acabar (lun 21:00 + 3 h) y el
+    # Computer ofrece en el reset del mar 15/12.
+    en_juego = {**bien, "ahora": _t("2026-12-11T08:30:00+01:00"),
+                "resuelve": _t("2026-12-12T07:00:00+01:00")}
     assert T.el_cobro_por_su_regla(en_juego, rondas) == _t("2026-12-15T07:00:00+01:00")
-    # Sin hora de la decision (o sin la suya), la venta no entra nunca.
+    # Sin hora de la decision (o sin la mañana de la puja), la venta no
+    # entra nunca. Sin el `resuelve` de la decision, si: no lo usa.
     assert T.la_hora_de_la_cuenta_aparte({**bien, "cobra": None}, rondas) is None
-    assert T.la_hora_de_la_cuenta_aparte({**bien, "resuelve": None}, rondas) is None
+    assert T.la_hora_de_la_cuenta_aparte({**bien, "ahora": None}, rondas) is None
+    assert T.la_hora_de_la_cuenta_aparte({**bien, "resuelve": None}, rondas) == bien["cobra"]
     # El resumen cuenta las ventas antes de su hora (deberia ser 0).
     s = T.resumen({"rondas": 1, "violaciones": 0, "filas": [], "lo_viejo": [],
                    "caja_en_cada_ronda": [], "ventas_antes_de_su_hora": [1, 2]})
     assert s["ventas_contadas_antes_de_su_hora"] == 2
+
+
+def test_la_regla_aparte_no_toma_el_resuelve_de_la_decision():
+    # Revision del 12/12: `el_cobro_por_su_regla` tomaba el `resuelve` de la
+    # decision. Una decision que se equivoca en los dos (resuelve el mar
+    # 08/12 a las 09:00 y cobra en el reset de despues, el mie 09/12) tenia
+    # su regla de acuerdo y la venta tapaba el suelto del mie a las 20:00.
+    rondas = M.marcar_las_fases(V1._rondas(), V1._rondas())
+    bien_cobra = _t("2026-12-10T07:00:00+01:00")
+    mal = {"ahora": _t("2026-12-08T08:30:00+01:00"),
+           "resuelve": _t("2026-12-08T09:00:00+01:00"),
+           "puja": 2_000_000, "ganada": True, "venta": 1_900_000,
+           "cobra": _t("2026-12-09T07:00:00+01:00")}
+    assert T.la_puja_se_resuelve(mal) == _t("2026-12-09T07:00:00+01:00")
+    assert T.el_cobro_por_su_regla(mal, rondas) == bien_cobra
+    assert T.la_hora_de_la_cuenta_aparte(mal, rondas) == bien_cobra
+    saldo = [{"at": "2026-12-09T18:13:00+00:00", "balance": 500_000, "committed": 0}]
+    desde, hasta = _t("2026-12-08T00:00:00+01:00"), _t("2026-12-10T00:00:00+01:00")
+    (suelto,) = [f for f in T.la_caja_en_cada_ronda(saldo, [mal], rondas, desde, hasta)
+                 if f["que"] == "SUELTO"]
+    assert (suelto["con_la_sombra"], suelto["rompe"], suelto["regla"]) == (
+        -1_500_000, True, "EN_ROJO"), suelto
+    # Y la perdida sigue viva hasta el mas tardio de los dos resets: con un
+    # `resuelve` de la decision antes de tiempo, la fase del mar a las 21:00
+    # aun la ve pujada.
+    fase = [{"jornada": 9, "inicio": "2026-12-08T21:00:00+01:00", "fase": True}]
+    saldo = [{"at": "2026-12-08T19:30:00+00:00", "balance": 500_000, "committed": 0}]
+    perdida = {**mal, "ganada": False}
+    (fila,) = T.la_caja_en_cada_ronda(saldo, [perdida], fase, desde, hasta)
+    assert (fila["sombra"], fila["rompe"], fila["regla"]) == (-2_000_000, True, "EN_ROJO"), fila
+    # Con la mañana en otro formato (texto) o sin ella.
+    assert T.la_puja_se_resuelve({"ahora": "2026-12-08T07:30:00+00:00"}) == _t(
+        "2026-12-09T07:00:00+01:00")
+    for basura in ({}, {"ahora": None}, {"ahora": "x"}, {"ahora": 5}):
+        assert T.la_puja_se_resuelve(basura) is None, basura
+        assert T.el_cobro_por_su_regla(basura, rondas) is None, basura
+
+
+def test_la_prueba_dice_las_rondas_que_no_puede_mirar():
+    # Sin fila de la bitacora en las 6 h de antes del saque, la 4 no mira
+    # esa ronda. Antes se callaba; ahora se cuenta (no decide).
+    rondas = M.marcar_las_fases(V1._rondas(), V1._rondas())
+    desde, hasta = _t("2026-12-08T00:00:00+01:00"), _t("2026-12-12T00:00:00+01:00")
+    saldo = [{"at": "2026-12-09T18:13:00+00:00", "balance": 500_000, "committed": 0}]
+    miradas = T.la_caja_en_cada_ronda(saldo, [], rondas, desde, hasta)
+    sin = T.las_rondas_sin_caja(saldo, rondas, desde, hasta)
+    assert [f["jornada"] for f in miradas] == [8], miradas
+    assert [f["jornada"] for f in sin] == [16], sin
+    # Con su fila, la J16 se mira y ya no falta.
+    saldo.append({"at": "2026-12-11T19:10:00+00:00", "balance": 500_000, "committed": 0})
+    assert T.las_rondas_sin_caja(saldo, rondas, desde, hasta) == []
+    s = T.resumen({"rondas": 1, "violaciones": 0, "filas": [], "lo_viejo": [],
+                   "caja_en_cada_ronda": [], "rondas_sin_caja": sin})
+    assert s["rondas_sin_caja_mirada"] == 1, s
+    assert all(s["partes_del_criterio"][k] for k in ("0_violaciones_al_decidir",
+                                                     "0_rondas_en_rojo_por_la_sombra")), s
 
 
 def test_un_proteger_que_no_se_lee_no_propone():
@@ -847,9 +914,15 @@ def test_yamal_no_sale_nunca_aunque_no_llegue_protegido():
     plan = _proponer_sin_protegidos(*_el_mundo_con(302, YAMAL))
     assert plan["motivo"] == "PROPONE", plan["motivo"]
     assert YAMAL not in {c["sale"] for c in plan["cambios"]}, plan["cambios"]
-    # Ni con otro id y su nombre.
-    plan = _proponer_sin_protegidos(*_el_mundo_con(302, 302, nombre="Lamine Yamal"))
-    assert 302 not in {c["sale"] for c in plan["cambios"]}, plan["cambios"]
+    # Ni con otro id y su nombre, con tildes o espacios de mas.
+    for nombre in ("Lamine Yamal", "Lamíne  YAMAL", " yamál "):
+        plan = _proponer_sin_protegidos(*_el_mundo_con(302, 302, nombre=nombre))
+        assert plan["motivo"] == "PROPONE", (nombre, plan["motivo"])
+        assert 302 not in {c["sale"] for c in plan["cambios"]}, (nombre, plan["cambios"])
+    assert M._el_nombre_llano("  Lamíne\tYAMAL ") == "lamine yamal"
+    assert [M._el_nombre_llano(x) for x in (None, "", 5)] == ["", "", "5"]
+    # Otro nombre que lo lleva dentro no es el: el suelo es por nombre entero.
+    assert M._el_nombre_llano("Yamalito") not in M.NOMBRES_QUE_NUNCA_SALEN
 
 
 def test_la_prueba_hacia_atras_pasa_los_protegidos_de_los_objetivos():
@@ -879,8 +952,25 @@ def test_la_prueba_hacia_atras_pasa_los_protegidos_de_los_objetivos():
     finally:
         M.proponer = original
     assert r["dias"] == 2, r
+    assert r["motivo"] is None and T.resumen(r)["motivo"] is None, r["motivo"]
     assert vistos == [("2026-12-14T07:30:00+00:00", {YAMAL, 42277}),
                       ("2026-12-16T07:30:00+00:00", {YAMAL})], vistos
+
+    # Con un `proteger` que no se lee entero, como la vuelta: no se propone
+    # nada, aqui ningun dia, y se dice. Antes corria con solo el suelo de
+    # Yamal (y un 26271.0 ya no se lee).
+    for malo in ({"player_id": YAMAL}, [{"player_id": float(YAMAL)}], [], None):
+        vistos.clear()
+        M.proponer = espia
+        try:
+            r = T.simular({**datos, "objetivos": {"proteger": malo}}, "2026-12-01", None,
+                          rondas=3)
+        finally:
+            M.proponer = original
+        assert vistos == [], (malo, vistos)
+        assert (r["motivo"], r["dias"], r["filas"]) == ("SIN_DATOS: objetivos", 0, []), r
+        s = T.resumen(r)
+        assert s["motivo"] == "SIN_DATOS: objetivos" and s["cumple"] is False, s
 
 
 if __name__ == "__main__":

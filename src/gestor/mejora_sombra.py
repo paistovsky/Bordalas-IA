@@ -80,14 +80,19 @@ QUE HACE (solo con el interruptor; apagado, ni se lee nada)
        MISMA hora de cobro de cada venta (`cuando_se_cobra`). Si falta una
        fase o una venta lleva mal su hora, fallan las dos a la vez y la
        fila dice 0: solo prueba que las cuentas cuadran. La comprobacion
-       independiente es la de despues, la de la prueba hacia atras
+       mas independiente es la de despues, la de la prueba hacia atras
        (`la_caja_en_cada_ronda` de `scripts/la_prueba_de_la_mejora.py`):
-       la caja de la bitacora en TODAS las rondas y fases del calendario
-       (una fase que aqui falte, alli sale) y cada venta desde la mas
-       tardia de su hora de aqui y la de su propia regla, escrita alli
-       aparte (una venta que aqui se cuenta antes de tiempo, alli no tapa
-       la ronda). No mira el cobro con una oferta viva del Computer: la
-       prueba no tiene ofertas guardadas.
+       la caja de la bitacora en cada ronda y fase de su ventana, no solo
+       en las que aqui caben (una fase que aqui se queda fuera por el
+       corte del horizonte o por `las_que_vienen`, alli sale), y cada
+       venta desde la mas tardia de su hora de aqui y la de su propia
+       regla, escrita alli aparte (una venta que aqui se cuenta antes de
+       tiempo, alli no tapa la ronda). Lo que tampoco ve alli: las rondas
+       salen de las mismas `las_rondas` y `marcar_las_fases` (una fase
+       que esas no traen falta en las dos); una ronda sin fila de la
+       bitacora en las 6 h de antes de su saque no se mira (se dice
+       cuantas: `rondas_sin_caja_mirada`); y el cobro con una oferta viva
+       del Computer (la prueba no tiene ofertas guardadas).
 
 LO QUE NO HACE
 
@@ -102,6 +107,7 @@ from __future__ import annotations
 
 import json
 import os
+import unicodedata
 
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -152,6 +158,8 @@ GANANCIA_DE_SERIE = {1: 0.3, 2: 0.5, 3: 0.3, 4: 0.5}
 # INTOCABLES de la orden (que aqui no se importa: el gestor no toca el
 # escritor).
 SIEMPRE_PROTEGIDOS = frozenset({26271})
+# Se comparan llanos (`_el_nombre_llano`): sin tildes, en minusculas y con
+# un solo espacio, asi «Lamíne  YAMAL» tambien es el.
 NOMBRES_QUE_NUNCA_SALEN = frozenset({"yamal", "lamine yamal"})
 
 
@@ -286,6 +294,18 @@ def _el_id(x):
         return None
     except Exception:                               # noqa: BLE001
         return None
+
+
+def _el_nombre_llano(nombre) -> str:
+    """El nombre sin tildes, en minusculas y con un solo espacio entre
+    palabras («Lamíne  YAMAL» -> «lamine yamal»), para compararlo con
+    `NOMBRES_QUE_NUNCA_SALEN`. Con basura, "". Nunca lanza."""
+    try:
+        sin_tildes = unicodedata.normalize("NFKD", str(nombre or ""))
+        sin_tildes = "".join(c for c in sin_tildes if not unicodedata.combining(c))
+        return " ".join(sin_tildes.lower().split())
+    except Exception:                               # noqa: BLE001
+        return ""
 
 
 def el_proteger_se_lee(datos) -> bool:
@@ -743,9 +763,8 @@ def proponer(*, once, mercado, liga, ctx, modelo, caja, objetivos, cierres=(),
         titulares = []
         for p in once or []:
             pid = _int(_dict(p).get("id"))
-            nombre = str(_dict(p).get("name") or _dict(liga.get(pid)).get("name") or "")
-            if pid is None or pid in guardados or \
-                    nombre.strip().lower() in NOMBRES_QUE_NUNCA_SALEN:
+            nombre = _el_nombre_llano(_dict(p).get("name") or _dict(liga.get(pid)).get("name"))
+            if pid is None or pid in guardados or nombre in NOMBRES_QUE_NUNCA_SALEN:
                 continue
             ff = probabilidades.get(pid)
             if ff is None:
@@ -868,11 +887,14 @@ def la_linea_de_la_caja(cambios, caja) -> list:
     horas de cobro. Lee los mismos `caja["puntos"]` y el mismo `cobra` de
     cada cambio que `comprobar_la_caja`: una fase que `la_caja_del_plan`
     no vea, o una venta con mala hora, se le escapa igual. Lo que si
-    prueba es que la suma cuadra. Lo independiente es
+    prueba es que la suma cuadra. Lo mas independiente es
     `la_caja_en_cada_ronda` de la prueba hacia atras: la caja de verdad en
-    todas las rondas del calendario y cada venta desde la mas tardia de
-    este `cobra` y el de su propia regla (`el_cobro_por_su_regla`, alli);
-    no el cobro con una oferta viva del Computer (no hay guardadas).
+    cada ronda de su ventana, no solo en las de `caja["puntos"]`, y cada
+    venta desde la mas tardia de este `cobra` y el de su propia regla
+    (`el_cobro_por_su_regla`, alli). No ve lo que tampoco ve alli: una
+    fase que `las_rondas` y `marcar_las_fases` no traen (las dos las
+    usan), una ronda sin fila fresca de la bitacora, ni el cobro con una
+    oferta viva del Computer (no hay guardadas). Ver QUE HACE, 6.
     """
     try:
         caja = _dict(caja)

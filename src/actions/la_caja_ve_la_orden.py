@@ -60,6 +60,14 @@ LA REGLA
            falla, su cierre lo ve (`_ya_pudo`) y vende como siempre. Las
            de la renovada ya tenian dos (las 07:15 y las 08:07, con
            `MARGEN_TRAS_EL_RESET` de 2 h).
+           LO QUE CUESTA. En la penultima vuelta antes de la ronda (las
+           19:07 de una ronda de las 21:00) ya no hay credito con la
+           oferta de hoy, ni siquiera si la orden mando el ACEPTAR en esa
+           vuelta sin saber si entro (`exito` None): sin credito, el
+           cierre vende como siempre (a Boye, por ejemplo) y, si el
+           ACEPTAR si entro, salen los dos. Es lo mismo que hace apagado
+           en esa vuelta, nunca peor; se prefiere vender de mas a empezar
+           la ronda con la puja sin cubrir.
        Y solo si la orden las venderia de verdad: el jugador sigue en la
        plantilla (lo cobrado en esta vuelta ya esta en la caja), no es
        intocable, no esta en `proteger` ni en `fichar` (con LA ORDEN EN
