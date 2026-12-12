@@ -277,8 +277,22 @@ Versiones:
     J23 (febrero) va como fase aparte, igual que la J8 aplazada: plazo de
     caja en su primer partido y el cierre pensando en la J24. Solo actúa
     una vez jugada la parte 1. Hacia atrás: 0 diferencias en lo ya jugado.
-  Publicar: mar 15/12 junto con la V2 y la V3 (todo apagado), y encima, en
-  su propio commit, EL_CIERRE_DEJA_EL_COLCHON (apagado).
+  - EL CIERRE DEJA EL COLCHÓN (BORDALAS_EL_CIERRE_DEJA_EL_COLCHON, nuevo;
+    sáb 12/12, rama version-2212 = 629c4c3f, fusión propia para poder
+    revertirla): primero elige lo mismo que hoy para llegar a 0 y después
+    añade lo que falte hasta 1 M; por debajo del 90 % solo vende lo que
+    hace falta para llegar a 0; si da ERROR, vuelve a 0 solo. 2 revisores
+    (3 bloqueantes, arreglados; revisión posterior OK: en 45.000 casos
+    nunca acaba peor que hoy). Apagado = igual byte a byte. Verjas:
+    264/264 normal y con él, --humo 22/22. Hacia atrás con puntos reales:
+    0 puntos perdidos (J11 sin cambios; J8 aplazada habría vendido a Boyé
+    al Computer, que no jugaba; hoy los 12 de «conservar» están
+    protegidos). Vista previa del mié 22:07: igual que hoy en los 14
+    casos (vende a Isi y, si lo ganamos, a Belocian); solo actúa si la
+    caja queda entre 0 y 1 M (p. ej. jue 07:15 vendería a Guido, que es
+    titular: Pepe rehace el once en la vuelta siguiente; el guardián lo
+    mira).
+  Publicar: mar 15/12 junto con la V2 y la V3 (todo apagado).
 - Medida del 12/12 (puntos reales): J8 cerrada 47 (los vendidos SÍ
   puntúan en la fase aplazada: Unai sumó 3); general Pollo 865, Luismi
   799, Pepe 792. J16: 14 puntos en 3 partidos. Interruptores: APAGAR la
