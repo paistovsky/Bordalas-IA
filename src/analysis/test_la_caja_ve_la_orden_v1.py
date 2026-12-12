@@ -28,6 +28,12 @@ QUE SE COMPRUEBA
        cierre vende como siempre; si la mando sin saber si entro, si. Un
        jugador en `proteger` (el escritor no acepta ofertas por el) no
        cuenta, ni la venta que se cobraria con la orden ya caducada.
+    3c. Revision de los arreglos (12/12): con la oferta de hoy, el
+       credito pide DOS vueltas entre su `desde` (o ahora) y la ronda (un
+       `desde` a las 20:00 para una ronda de las 21:00 ya no cuenta, y el
+       cierre vende a Boye en esa vuelta, como apagado); y «ya pudo» se
+       mira con la hora de la propia orden (`corrio`, que apunta solo con
+       el interruptor puesto), no con la del final de v10.
     4. LA RONDA: con la foto de antes de la orden pujaba por otro con la
        caja ya comprometida por la puja de la orden (cartera puesta).
        Puesto, ve esa puja (y deja de ver la que la orden retiro): el
@@ -661,6 +667,118 @@ def test_proteger_y_la_orden_caducada_al_cobrar():
 
 
 # ------------------------------------------------------------------
+# 3c. LA REVISION DE LOS ARREGLOS (12/12): DOS VUELTAS Y LA HORA DE LA ORDEN
+# ------------------------------------------------------------------
+
+def test_un_desde_justo_antes_de_la_ronda_pide_dos_vueltas():
+    # La J16 empieza el vie 11/12 a las 21:00 de Madrid (INICIO) y la puja
+    # por Pepelu sigue viva (un aplazado o una puja a mano). El reset de
+    # despues es el sab a las 07:00: con la oferta de hoy o nada.
+    reset = datetime(2026, 12, 12, 6, 0, tzinfo=timezone.utc)
+    viernes = datetime(2026, 12, 11, 16, 7, tzinfo=timezone.utc)       # vie 17:07 Madrid
+    # Un `desde` a las 20:00: solo quedaria la vuelta de las 20:07. Antes,
+    # credito; si esa vuelta se perdia, la ronda empezaba sin cubrir.
+    assert M.cuando_se_cobra(ahora=viernes, reset=reset, inicio=INICIO,
+                             desde=INICIO - timedelta(hours=1)) is None
+    assert M.cuando_se_cobra(ahora=viernes, reset=reset, inicio=INICIO,
+                             desde=INICIO - timedelta(minutes=119)) is None
+    assert M.VUELTAS_ANTES_DE_LA_RONDA == 2
+    # A las 19:00: la de las 19:07 la cobra y la de las 20:07 es la de
+    # repuesto. Se cobra en la primera.
+    holgado = INICIO - timedelta(hours=2)
+    assert M.cuando_se_cobra(ahora=viernes, reset=reset, inicio=INICIO,
+                             desde=holgado) == holgado + M.VUELTA
+    # Sin `desde`, lo mismo con `ahora`.
+    assert M.cuando_se_cobra(ahora=INICIO - timedelta(minutes=90), reset=reset,
+                             inicio=INICIO) is None
+    assert M.cuando_se_cobra(ahora=INICIO - timedelta(hours=2), reset=reset,
+                             inicio=INICIO) == INICIO - M.VUELTA
+
+    remiro, dani = ORDEN["vender_si_ficha"]["jugadores"]
+    tarde = _con([{**remiro, "desde": "2026-12-11T20:00:00+01:00"}, dani])
+    # Las vueltas de las 17:07, 18:07 y 19:07 de Madrid: Remiro no cuenta
+    # (y Dani tampoco: su relevo se resuelve el sab, despues de la ronda).
+    for hora in (16, 17, 18):
+        ahora = datetime(2026, 12, 11, hora, 7, tzinfo=timezone.utc)
+        c = _credito(tarde, ahora=ahora,
+                     de_esta_vuelta={"hechas": [], "hora": ahora - timedelta(minutes=5)})
+        assert c["credito"] == {}, (ahora, c)
+        assert any("antes de que empiece la ronda" in m for m in _motivos(c, REMIRO)), c["fuera"]
+    # Con su `desde` a las 19:00, en la de las 17:07 si cuenta.
+    a_tiempo = _con([{**remiro, "desde": "2026-12-11T19:00:00+01:00"}, dani])
+    c = _credito(a_tiempo, ahora=viernes,
+                 de_esta_vuelta={"hechas": [], "hora": viernes - timedelta(minutes=5)})
+    assert c["credito"] == {PEPELU: 2_640_000}, c
+
+    # De punta a punta (la del revisor): saldo 1.900.000, vuelta de las
+    # 19:07 de Madrid. Antes, puesto, el credito de Remiro dejaba la caja
+    # en +20.100 y no vendia. Ahora, puesto y quitado, vende a Boye ya.
+    ahora = datetime(2026, 12, 11, 18, 7, tzinfo=timezone.utc)
+    v10 = {"timestamp": (ahora - timedelta(minutes=5)).isoformat(),
+           "orden_del_gestor": {"hechas": []}}
+    for puesto in (None, "1"):
+        with _Entorno(**{ENV_CIERRE: "1", ENV_ORDEN: "1", ENV: puesto}), \
+                tempfile.TemporaryDirectory() as d:
+            r = _el_cierre(d, orden=tarde, ahora=ahora, foto=_foto(saldo=1_900_000),
+                           v10=copy.deepcopy(v10))
+            assert r["decision"]["caja"] == 1_900_000 - PUJA, (puesto, r["decision"])
+            assert _aceptadas(r) == [BOYE], (puesto, r["acciones"])
+            if puesto:
+                assert r["la_caja_ve_la_orden"]["credito"] == {}, r["la_caja_ve_la_orden"]
+            else:
+                assert "la_caja_ve_la_orden" not in r
+
+
+def _el_calendario(carpeta):
+    ruta = Path(carpeta) / "calendario.json"
+    ruta.write_text(json.dumps(CAL))
+    return ruta
+
+
+def test_la_hora_de_la_orden_es_la_suya_no_la_del_final_de_v10():
+    # La orden corre a las 23:58 del mie (antes del `desde` de Remiro, jue
+    # 00:00); los chollos y la ronda acaban y el estado de v10 se sella a
+    # las 00:01. El cierre de las 00:03 leia «ya pudo y no lo cobro», le
+    # quitaba el credito y podia vender a Boye.
+    corrio = datetime(2026, 12, 9, 22, 58, tzinfo=timezone.utc)
+    sello = datetime(2026, 12, 9, 23, 1, tzinfo=timezone.utc)
+    al_cierre = datetime(2026, 12, 9, 23, 3, tzinfo=timezone.utc)
+    v10 = {"timestamp": sello.isoformat(),
+           "orden_del_gestor": {"corrio": corrio.isoformat(), "hechas": []}}
+    vuelta = M.la_vuelta_de_la_orden(v10)
+    assert vuelta == {"hechas": [], "hora": corrio}, vuelta
+    c = _credito(ahora=al_cierre, de_esta_vuelta=vuelta)
+    assert c["credito"] == {PEPELU: 4_078_900}, c
+    # Sin `corrio` (una orden de antes), la hora de v10, como siempre.
+    sin = M.la_vuelta_de_la_orden({**v10, "orden_del_gestor": {"hechas": []}})
+    assert sin["hora"] == sello, sin
+    assert _credito(ahora=al_cierre, de_esta_vuelta=sin)["credito"] == {PEPELU: 1_438_900}
+    # Con basura en `corrio`, tambien la de v10.
+    for basura in ("x", 5, None, ""):
+        raro = M.la_vuelta_de_la_orden({**v10, "orden_del_gestor": {"corrio": basura}})
+        assert raro["hora"] == sello, (basura, raro)
+
+    # La orden apunta `corrio` solo con el interruptor puesto; quitado, su
+    # salida de siempre, sin la clave. El resto, igual.
+    with tempfile.TemporaryDirectory() as d:
+        ruta = Path(d) / "la_orden.json"
+        ruta.write_text(json.dumps(ORDEN))
+        calendario = _el_calendario(d)
+        salidas = {}
+        for puesto in (None, "1"):
+            with _Entorno(**{ENV_ORDEN: "1", ENV: puesto}):
+                salidas[puesto] = orden_mod.correr(
+                    {"snapshot": _foto()}, escritor_factory=_Escritor, ruta=ruta,
+                    ahora=corrio, calendario=calendario)
+    assert "corrio" not in salidas[None], salidas[None]
+    assert salidas["1"]["corrio"] == corrio.isoformat(), salidas["1"]
+    assert {k: v for k, v in salidas["1"].items() if k != "corrio"} == salidas[None]
+    # Y el cierre la lee del estado de v10.
+    assert M.la_vuelta_de_la_orden({"timestamp": sello.isoformat(),
+                                    "orden_del_gestor": salidas["1"]})["hora"] == corrio
+
+
+# ------------------------------------------------------------------
 # 4. LA RONDA
 # ------------------------------------------------------------------
 
@@ -892,6 +1010,8 @@ TESTS = [
     test_la_venta_que_la_orden_ya_pudo_hacer_no_cuenta,
     test_el_cierre_cubre_la_venta_que_la_orden_no_hizo,
     test_proteger_y_la_orden_caducada_al_cobrar,
+    test_un_desde_justo_antes_de_la_ronda_pide_dos_vueltas,
+    test_la_hora_de_la_orden_es_la_suya_no_la_del_final_de_v10,
     test_las_pujas_de_la_vuelta,
     test_la_ronda_ve_la_puja_de_la_orden,
     test_la_ronda_de_punta_a_punta,

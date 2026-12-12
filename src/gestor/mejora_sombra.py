@@ -19,7 +19,11 @@ QUE HACE (solo con el interruptor; apagado, ni se lee nada)
        tienen ya una puja nuestra viva.
     2. Cada uno contra los titulares de su puesto del once guardado que no
        estan protegidos (`proteger` de `config/los_objetivos.json` y, si
-       vive, de la orden): el sustituido es el que mas gana.
+       vive, de la orden): el sustituido es el que mas gana. Yamal (26271,
+       `SIEMPRE_PROTEGIDOS`) no sale NUNCA, lea lo que lea de `proteger`:
+       es el suelo de la casa. Y si `proteger` no se lee entero (no es una
+       lista, viene vacia o una fila no trae su jugador), no se propone
+       nada (SIN_DATOS: objetivos), como sin el fichero.
     3. EL CRITERIO UNICO (el del hito 2, en `los_objetivos.criterio_unico`):
        FF >= 80, sin parte medico, y mejorar al sustituido en >= 1,5 pts por
        partido en los ultimos 4 jugados; el portero, ademas, >= 5,3 en los
@@ -76,9 +80,19 @@ QUE HACE (solo con el interruptor; apagado, ni se lee nada)
        MISMA hora de cobro de cada venta (`cuando_se_cobra`). Si falta una
        fase o una venta lleva mal su hora, fallan las dos a la vez y la
        fila dice 0: solo prueba que las cuentas cuadran. La comprobacion
-       de verdad independiente es la de despues, con la caja de la
-       bitacora en cada ronda (`la_caja_en_cada_ronda` de
-       `scripts/la_prueba_de_la_mejora.py`).
+       mas independiente es la de despues, la de la prueba hacia atras
+       (`la_caja_en_cada_ronda` de `scripts/la_prueba_de_la_mejora.py`):
+       la caja de la bitacora en cada ronda y fase de su ventana, no solo
+       en las que aqui caben (una fase que aqui se queda fuera por el
+       corte del horizonte o por `las_que_vienen`, alli sale), y cada
+       venta desde la mas tardia de su hora de aqui y la de su propia
+       regla, escrita alli aparte (una venta que aqui se cuenta antes de
+       tiempo, alli no tapa la ronda). Lo que tampoco ve alli: las rondas
+       salen de las mismas `las_rondas` y `marcar_las_fases` (una fase
+       que esas no traen falta en las dos); una ronda sin fila de la
+       bitacora en las 6 h de antes de su saque no se mira (se dice
+       cuantas: `rondas_sin_caja_mirada`); y el cobro con una oferta viva
+       del Computer (la prueba no tiene ofertas guardadas).
 
 LO QUE NO HACE
 
@@ -93,6 +107,7 @@ from __future__ import annotations
 
 import json
 import os
+import unicodedata
 
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -136,6 +151,16 @@ CRITERIO_DE_SERIE = {
     "medio": {"ultimos_4_minimo": 4.0},
 }
 GANANCIA_DE_SERIE = {1: 0.3, 2: 0.5, 3: 0.3, 4: 0.5}
+
+# EL SUELO DE LA CASA (revision del 12/12): Yamal no sale nunca, lea lo que
+# lea de `proteger` (un `los_objetivos.json` tocado a mano que no se lee
+# bien no puede dejarlo a la venta). Por su id y por su nombre, como los
+# INTOCABLES de la orden (que aqui no se importa: el gestor no toca el
+# escritor).
+SIEMPRE_PROTEGIDOS = frozenset({26271})
+# Se comparan llanos (`_el_nombre_llano`): sin tildes, en minusculas y con
+# un solo espacio, asi «Lamíne  YAMAL» tambien es el.
+NOMBRES_QUE_NUNCA_SALEN = frozenset({"yamal", "lamine yamal"})
 
 
 def activa() -> bool:
@@ -245,7 +270,7 @@ def los_objetivos(datos) -> dict:
                     salida["ganancia"][pos] = g
                 salida["necesidad"][pos] = fila.get("necesidad")
         for fila in _lista(d.get("proteger")):
-            pid = _int(_dict(fila).get("player_id"))
+            pid = _el_id(fila.get("player_id") if isinstance(fila, dict) else fila)
             if pid is not None:
                 salida["proteger"].append({"player_id": pid, "hasta": _dict(fila).get("hasta")})
         salida["conservar"] = {_int(_dict(f).get("player_id")) for f in _lista(d.get("conservar"))
@@ -253,6 +278,55 @@ def los_objetivos(datos) -> dict:
     except Exception:                               # noqa: BLE001
         pass
     return salida
+
+
+def _el_id(x):
+    """El id de un jugador: un entero positivo, o un texto de solo
+    cifras. None con cualquier otra cosa (un bool, un decimal, un objeto).
+    Nunca lanza."""
+    try:
+        if isinstance(x, bool):
+            return None
+        if isinstance(x, int):
+            return x if x > 0 else None
+        if isinstance(x, str) and x.strip().isdigit():
+            return _el_id(int(x.strip()))
+        return None
+    except Exception:                               # noqa: BLE001
+        return None
+
+
+def _el_nombre_llano(nombre) -> str:
+    """El nombre sin tildes, en minusculas y con un solo espacio entre
+    palabras («Lamíne  YAMAL» -> «lamine yamal»), para compararlo con
+    `NOMBRES_QUE_NUNCA_SALEN`. Con basura, "". Nunca lanza."""
+    try:
+        sin_tildes = unicodedata.normalize("NFKD", str(nombre or ""))
+        sin_tildes = "".join(c for c in sin_tildes if not unicodedata.combining(c))
+        return " ".join(sin_tildes.lower().split())
+    except Exception:                               # noqa: BLE001
+        return ""
+
+
+def el_proteger_se_lee(datos) -> bool:
+    """
+    Si `proteger` de los objetivos (el fichero ya leido) se lee ENTERO:
+    una lista no vacia y cada fila un jugador, o con su id suelto o con
+    un objeto con su `player_id` (los dos los lee `los_objetivos`). Con
+    cualquier otra cosa (sin la clave, un objeto, una lista vacia, una
+    fila sin `player_id` o con `id`) no se sabe a quien guardar y `correr`
+    no propone nada (SIN_DATOS: objetivos). Revision del 12/12: con
+    `{"proteger": {"player_id": 26271}}` la sombra proponia vender a
+    Yamal. Nunca lanza.
+    """
+    try:
+        filas = _dict(datos).get("proteger")
+        if not isinstance(filas, list) or not filas:
+            return False
+        return all(_el_id(f.get("player_id") if isinstance(f, dict) else f) is not None
+                   for f in filas)
+    except Exception:                               # noqa: BLE001
+        return False
 
 
 def la_orden_vive(orden, ahora) -> bool:
@@ -683,10 +757,14 @@ def proponer(*, once, mercado, liga, ctx, modelo, caja, objetivos, cierres=(),
                                   f["ff"])
             return f
 
+        # Los protegidos que llegan y, pase lo que pase, el suelo de la
+        # casa: Yamal no es nunca el sustituido.
+        guardados = {_int(x) for x in protegidos or ()} | set(SIEMPRE_PROTEGIDOS)
         titulares = []
         for p in once or []:
             pid = _int(_dict(p).get("id"))
-            if pid is None or pid in protegidos:
+            nombre = _el_nombre_llano(_dict(p).get("name") or _dict(liga.get(pid)).get("name"))
+            if pid is None or pid in guardados or nombre in NOMBRES_QUE_NUNCA_SALEN:
                 continue
             ff = probabilidades.get(pid)
             if ff is None:
@@ -809,8 +887,14 @@ def la_linea_de_la_caja(cambios, caja) -> list:
     horas de cobro. Lee los mismos `caja["puntos"]` y el mismo `cobra` de
     cada cambio que `comprobar_la_caja`: una fase que `la_caja_del_plan`
     no vea, o una venta con mala hora, se le escapa igual. Lo que si
-    prueba es que la suma cuadra. Lo independiente es
-    `la_caja_en_cada_ronda` de la prueba hacia atras (la caja de verdad).
+    prueba es que la suma cuadra. Lo mas independiente es
+    `la_caja_en_cada_ronda` de la prueba hacia atras: la caja de verdad en
+    cada ronda de su ventana, no solo en las de `caja["puntos"]`, y cada
+    venta desde la mas tardia de este `cobra` y el de su propia regla
+    (`el_cobro_por_su_regla`, alli). No ve lo que tampoco ve alli: una
+    fase que `las_rondas` y `marcar_las_fases` no traen (las dos las
+    usan), una ronda sin fila fresca de la bitacora, ni el cobro con una
+    oferta viva del Computer (no hay guardadas). Ver QUE HACE, 6.
     """
     try:
         caja = _dict(caja)
@@ -855,7 +939,8 @@ def violaciones(cambios, caja) -> list:
     `la_linea_de_la_caja` y `maximumBid`. Puede fallar: si los cambios
     rompen una regla de la casa, lo dice. Con los mismos puntos y las
     mismas horas de cobro que `comprobar_la_caja`: 0 aqui dice que las
-    dos sumas cuadran, no que no falte una fase (ver
+    dos sumas cuadran, no que no falte una fase ni que una venta lleve
+    bien su hora (eso lo mira la prueba hacia atras; ver
     `la_linea_de_la_caja`). Nunca lanza."""
     try:
         cambios = [c for c in _lista(cambios) if isinstance(c, dict)]
@@ -1141,8 +1226,11 @@ def correr(*, ahora=None, rutas=None, apuntar_en=None) -> dict:
         filas_cierres = _leer_jsonl(r["cierres"])
         # Sin `los_objetivos.json` no se sabe a quien guardar (Yamal esta en
         # su `proteger`): no se propone nada (SIN_DATOS), como el parte que
-        # vende sin la orden. Si se lee y alguna clave trae basura, lo de
-        # serie en esa clave (`los_objetivos`).
+        # vende sin la orden. Tampoco si su `proteger` no se lee entero
+        # (`el_proteger_se_lee`, revision del 12/12): leido a medias guarda
+        # a menos de los que dice. Si se lee y otra clave trae basura, lo
+        # de serie en esa clave (`los_objetivos`). Yamal, ademas, no sale
+        # nunca (`SIEMPRE_PROTEGIDOS`, en `proponer`).
         datos_de_objetivos = _leer(r["objetivos"], None)
         objetivos = los_objetivos(datos_de_objetivos)
         orden = _dict(_leer(r["orden"], {}))
@@ -1173,7 +1261,8 @@ def correr(*, ahora=None, rutas=None, apuntar_en=None) -> dict:
                                    _dict(_leer(r["precios"], {})).get("players"),
                                    filas_cierres, _leer(r["pujas"], None))
 
-        sin_objetivos = not isinstance(datos_de_objetivos, dict)
+        sin_objetivos = (not isinstance(datos_de_objetivos, dict)
+                         or not el_proteger_se_lee(datos_de_objetivos))
         if not once or not mercado or base["base"] is None or sin_objetivos:
             plan = {"cambios": [], "descartados": [], "candidatos": len(mercado),
                     "violaciones": [],
