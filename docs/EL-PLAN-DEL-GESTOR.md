@@ -254,10 +254,35 @@ Versiones:
   bloqueantes; 7 fallos medios confirmados, todos en código apagado
   (libro «desde» de JP, prueba de la mejora, «TOTAL +0» sin medir en la
   prueba del once, holgura de la caja que ve la orden).
-  Publicar: mar 15/12 junto con la V2 (todo apagado).
-  Queda para el sáb 12/12: esos 7 fallos medios (antes de encender
-  cualquiera de los cuatro), H13 (J23 parte 2) y el libro de pujas, que
-  apunta las canceladas como perdidas (el panel infla las derrotas).
+  Publicar: mar 15/12 junto con la V2 y la V3.1 (todo apagado).
+- V3.1 CONSTRUIDA sáb 12/12 (rama local version-2212 = 2a3c6fd7, V3 + main
+  del 12/12 + 4 piezas; subida a origin claude/ecstatic-turing-j6tgw6;
+  cuatro verjas en verde, 263/263, también con los 90 interruptores; 2
+  revisores por pieza y arreglos; ensayo en verde sáb 12/12 14:23, run
+  48978838764, con los 7 de la V3/V3.1 encendidos y ninguna escritura).
+  Todo APAGADO:
+  - Los 7 fallos medios de la V3, arreglados (alarmas y foto; mejora en
+    sombra y caja que ve la orden). La prueba del once dice «NADA MEDIDO»
+    en vez de un +0 sin dato; la mejora en sombra nunca propone vender a
+    Yamal ni a un protegido. La mejora en sombra sigue sin cumplir (1
+    compra, 4,38 pts/M frente a 6,81 de lo viejo).
+  - EL LIBRO DE PUJAS LIMPIO (BORDALAS_EL_LIBRO_DE_PUJAS_LIMPIO, nuevo): una
+    fila por puja; las que retiramos nosotros salen como canceladas, no
+    como perdidas. Solo cambia lo que cuenta el panel. Hoy: 69 ganadas, 31
+    perdidas, 7 canceladas; nos ganan por 129.441 de mediana (el libro
+    viejo decía 83/40 y 155.832, con duplicados).
+  - LA FASE DE LA J23 (BORDALAS_LA_FASE_DE_LA_J23, nuevo): la parte 2 de la
+    J23 (febrero) va como fase aparte, igual que la J8 aplazada: plazo de
+    caja en su primer partido y el cierre pensando en la J24. Solo actúa
+    una vez jugada la parte 1. Hacia atrás: 0 diferencias en lo ya jugado.
+  Publicar: mar 15/12 junto con la V2 y la V3 (todo apagado).
+- Medida del 12/12 (puntos reales): J8 cerrada 47 (los vendidos SÍ
+  puntúan en la fase aplazada: Unai sumó 3); general Pollo 865, Luismi
+  799, Pepe 792. J16: 14 puntos en 3 partidos. Interruptores: APAGAR la
+  veda del aplazado (sin prisa: no protegía nada y dio las 2 vueltas rojas
+  de la semana); EL_QUE_SE_QUEDA_SIN_DATO y EL_CERO_DE_FF se quedan.
+  RIESGO: la ronda no liquida a tiempo con LA_CARTERA encendida y el cierre
+  apunta a >= 0, no a >= 1 M. Se estudia el remedio antes del jue 17/12.
 - Medida del 09/12 (V1, puntos reales): J15 Pepe 48 (el mejor once posible
   daba 47: la alineación no perdió puntos). Lo que falta es plantilla (70,5
   M frente a 144,7 de Pollo y 131,6 de Luismi). Pujas en disputa: 0 de 3
@@ -302,6 +327,16 @@ Cola de encendidos (uno por ráfaga, en este orden; se tacha al hacerlo):
 11. BORDALAS_LA_MEJORA_NUEVA_EN_SOMBRA cuando gane a lo viejo en puntos por
    M hacia atrás (se mide cada martes) y el dueño decida lo del repositorio
    público (su libro, plan_sombra, se sube a git).
+12. BORDALAS_EL_LIBRO_DE_PUJAS_LIMPIO (V3.1, solo mira) en el primer hueco
+   libre de mar/mié sin ronda, si `scripts/el_libro_de_pujas_limpio.py` da
+   CUMPLE en las 4 comprobaciones (hoy sí).
+13. APAGAR BORDALAS_LA_VEDA_DEL_APLAZADO (sin prisa, antes de febrero).
+14. BORDALAS_LA_FASE_DE_LA_J23 (V3.1) antes de que acabe la J22
+   (provisional 31/01/2027), si la API sigue dando la J23 partida (4920 ->
+   5203 aplazada -> 4922) y la repetición hora a hora da 0 diferencias en
+   lo ya jugado.
+Ojo con el hueco del mié 16/12: si el remedio del riesgo de caja de la J17
+necesita un interruptor, va él primero y la foto se corre.
 No se enciende: BORDALAS_EL_ONCE_SIN_FACTOR_DE_LINEA (empeora 5 pts en
 J10-J14).
 

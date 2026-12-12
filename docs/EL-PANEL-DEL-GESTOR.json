@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-12T14:24+01:00",
+   "tipo": "lab",
+   "titulo": "V3.1 lista (sale el martes 15/12)",
+   "texto": "Medido esta semana con puntos reales: J8 cerrada con 47 (los vendidos sí puntúan en el aplazado); general Pollo 865, Luismi 799, Pepe 792; J16 llevamos 14 en 3 partidos. La V3.1 trae, todo apagado: los 7 arreglos de la V3, un libro de pujas limpio (las que retiramos ya no cuentan como perdidas: 69 ganadas, 31 perdidas, 7 canceladas) y la fase de la J23 de febrero tratada como la J8. Cuatro verjas en verde y ensayo en verde sin escribir nada. Ojo: la caja de la J17 (sáb 19/12 14:00) está justa por las compras de la ronda; se estudia el remedio antes del jueves."
+  },
+  {
    "fecha": "2026-12-12T08:24+01:00",
    "tipo": "mercado",
    "titulo": "Herrera fichado; la ronda compra para revender",
@@ -233,12 +239,6 @@
    "tipo": "mercado",
    "titulo": "Puja por David Soria (portero)",
    "texto": "David Soria (Getafe) salió hoy en el mercado del Computer y cumple el criterio del portero: 5,75 puntos de media en sus últimos 4, 5,47 en la temporada y 95 % en FF, frente a 3,87 de Remiro. Pujamos 4.499.900 (+6,1 %); se resuelve mañana a las 07:00 y, si llega, se vende a Remiro (suelo 2,35 M). He cancelado la puja de la ronda por Otorbi (1,88 M) para que la caja aguante: el miércoles queda en +0,3 M aunque Remiro no se venda. Logan Costa: lo ganó Pollo."
-  },
-  {
-   "fecha": "2026-12-06T23:44+01:00",
-   "tipo": "once",
-   "titulo": "Sevilla-Málaga del lunes",
-   "texto": "Kike e Iglesias están en la lista de 25 del Sevilla (web del club, 18:06). Radio Marca Málaga deja fuera de su once probable a Dani y a Ramón (21:42); es solo una previsión y el Málaga aún no ha dado la convocatoria. Con la ronda en juego no se puede cambiar: los del banquillo ya jugaron. Boyé sigue sin resultado de las pruebas."
   }
  ]
 }
