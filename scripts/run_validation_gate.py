@@ -231,6 +231,12 @@ TESTS = [
     # sin once sano, el que lleva menos dudosos. Apagado.
     "src.analysis.test_el_once_que_se_puede_escribir_v1",
     "src.analysis.test_el_cierre_de_la_jornada_v1",
+    # El cierre deja el colchon (12/12/2026, la caja de la J17): con el
+    # interruptor, el cierre cuadra la caja a >= 1.000.000 al empezar la
+    # ronda, no a >= 0; malvende solo para llegar a 0 y, si el camino nuevo
+    # falla (ERROR), decide con 0. Apagado, el cierre de siempre letra a
+    # letra (huella por version de Python).
+    "src.analysis.test_el_cierre_deja_el_colchon_v1",
     "src.analysis.test_el_reroll_respeta_a_los_demas_v1",
     "src.analysis.test_la_puerta_a_precio_de_mercado_v1",
     "src.analysis.test_la_cartera_v1",

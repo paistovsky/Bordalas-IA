@@ -43,6 +43,9 @@ LA REGLA
        Esa ronda es el PLAZO: si la proxima es un aplazado (la J6
        Levante-Athletic del 21/10), la caja tiene que estar en >= 0 a
        SU hora, aunque el once se elija para la siguiente principal.
+       (Ese 0 es EL OBJETIVO: con `BORDALAS_EL_CIERRE_DEJA_EL_COLCHON`,
+       `COLCHON_DEL_CIERRE`, 1.000.000; ver EL CIERRE DEJA EL COLCHON. Lo
+       mismo en 2, 3 y 4.)
     2. EL ONCE, el de la proxima ronda PRINCIPAL (`principal` en
        `el_calendario_de_puntos.las_rondas`). Un aplazado ('Jornada 6
        (aplazada)') lo puntua Biwenger con el once que habia cuando
@@ -110,7 +113,8 @@ LA REGLA
        a nadie del once y hace nacer la oferta del proximo reset.
        ACEPTAR_OFERTA_DEL_COMPUTER para los elegidos si la oferta llega
        al 90 % de su valor, o la que haya a menos de `HORAS_SOLVENCIA`
-       (20 h). Nunca a uno del once, ni a un titular escrito sano o en
+       (20 h; con el colchon, solo mientras la caja siga por debajo de
+       0). Nunca a uno del once, ni a un titular escrito sano o en
        duda, ni a un protegido, ni a Yamal. Una escritura por jugador y
        vuelta.
     6. EL PLAN se publica en `data/trading/el_cierre.json` (la ronda del
@@ -178,6 +182,41 @@ LA CAJA VE LA ORDEN (09/12/2026, V3, `BORDALAS_LA_CAJA_VE_LA_ORDEN`)
     cierre la cubre como siempre. El plan lo dice
     (`la_caja_ve_la_orden`: credito, ventas y las que no cuentan).
     Apagado, el cierre de siempre byte a byte.
+
+EL CIERRE DEJA EL COLCHON (12/12/2026, `BORDALAS_EL_CIERRE_DEJA_EL_COLCHON`,
+nace APAGADO)
+
+    La regla de la casa: al primer partido de la ronda, la caja (saldo
+    menos las pujas vivas) en >= 1.000.000, no en >= 0. Con la cartera y
+    la ronda encendidas, la ronda compra a credito hasta el jueves 21:07
+    antes de una ronda del sabado y sus relojes de venta no corren: el
+    que cuadra la caja es el cierre, y la dejaba justo por encima de 0
+    (la J17: por debajo de 1 M en 4 de cada 10 simulaciones). Con el
+    interruptor, `correr` pasa `objetivo=COLCHON_DEL_CIERRE` a `decidir`,
+    y el objetivo manda donde antes mandaba el 0:
+
+        · a menos de 40 h se retiran las pujas de la ronda y los chollos
+          hasta llegar al objetivo (4);
+        · el deficit es objetivo - caja tras retirar; con la cartera, todo
+          deficit saca lo de la ronda del once del cierre (y es el ultimo
+          recurso si el banquillo no llega);
+        · se adopta solo con la caja YA en el objetivo (2);
+        · a menos de 20 h, la oferta que haya solo mientras la caja, con
+          lo que se cobra en esta vuelta desde el 90 %, siga por debajo de
+          0: nunca se malvende a nadie solo para el colchon (5);
+        · los motivos: EN_POSITIVO (o RETIRANDO_PUJAS) solo con la caja en
+          el objetivo; BAJO_EL_COLCHON entre 0 y el objetivo, ahora o con
+          todo lo vendible; FALTA, si ni todo llega a 0; EN_ROJO_SE_VENDE,
+          en rojo y las ventas llegan al objetivo. `falta` es lo que queda
+          para el objetivo (para 0: `falta` - `objetivo`).
+
+    La salida de `decidir` y el plan llevan `objetivo`. EL SEGURO: si con
+    el objetivo `decidir` da ERROR (un fallo del camino nuevo), `correr`
+    decide otra vez con 0, el cierre de siempre, y el plan lo dice
+    (`objetivo_caido` y `error_con_el_objetivo`): un fallo no puede dejar
+    la ventana sin cierre. No cuenta el premio de la jornada que llega
+    antes de la ronda (como siempre). Apagado, el cierre de siempre byte a
+    byte: ni el argumento ni la clave.
 
 QUE NO HACE
 
@@ -263,6 +302,14 @@ HORAS_SOLVENCIA = 20
 
 VENTA = 0.95                    # lo que se espera de la oferta del Computer
 SUELO = 0.90                    # lo minimo que se acepta antes de las 20 h
+
+# EL CIERRE DEJA EL COLCHON (12/12/2026, nace APAGADO). La regla de la
+# casa: al primer partido de la ronda, la caja (saldo - pujas vivas) en
+# >= 1.000.000, no en >= 0. Con el interruptor, `correr` le pasa a
+# `decidir` este objetivo; quitado, 0 y la llamada de siempre.
+ENV_COLCHON = "BORDALAS_EL_CIERRE_DEJA_EL_COLCHON"
+COLCHON_DEL_CIERRE = 1_000_000
+
 HORIZONTE_DE_QUEDARSE = 3       # rondas PRINCIPALES que pesan para quedarse a alguien
 SANOS = frozenset({"ok", "warned"})
 INTOCABLES = frozenset({"yamal", "lamine yamal"})   # = la_orden_del_gestor.INTOCABLES
@@ -294,6 +341,15 @@ _FORMACIONES = {
 def activa() -> bool:
     try:
         return str(os.environ.get(ENV, "")).strip().lower() in {"1", "true", "si", "yes"}
+    except Exception:                               # noqa: BLE001
+        return False
+
+
+def el_colchon_activo() -> bool:
+    """`BORDALAS_EL_CIERRE_DEJA_EL_COLCHON`, leido al llamarse, como
+    `activa`. Nunca lanza."""
+    try:
+        return str(os.environ.get(ENV_COLCHON, "")).strip().lower() in {"1", "true", "si", "yes"}
     except Exception:                               # noqa: BLE001
         return False
 
@@ -621,7 +677,7 @@ def decidir(
     especulativas=frozenset(), intocables=INTOCABLES, protegidos=frozenset(),
     no_vender=frozenset(), se_van=frozenset(), once_escrito=frozenset(),
     no_retirar=frozenset(), inventario=frozenset(), cartera=False,
-    relevos=frozenset(), sin_cobrar=0,
+    relevos=frozenset(), sin_cobrar=0, objetivo=0,
 ) -> dict:
     """
     Que hace el cierre en esta vuelta. Pura: ni red, ni disco, ni reloj.
@@ -677,6 +733,14 @@ def decidir(
                        cobrar. Vale para no vender, no para adoptar: la
                        adopcion pide la caja en >= 0 SIN contarlo. 0
                        (apagado), lo de siempre
+        objetivo       EL CIERRE DEJA EL COLCHON (12/12/2026): la caja a la
+                       que se apunta al empezar la ronda del plazo
+                       (`COLCHON_DEL_CIERRE` con el interruptor). Manda
+                       donde hoy manda el 0: retirar pujas, el deficit, la
+                       adopcion y el motivo (BAJO_EL_COLCHON entre 0 y el
+                       objetivo); a cualquier precio, solo lo que hace
+                       falta para llegar a 0. Con 0, lo de siempre letra a
+                       letra: ni la clave `objetivo` en la salida
     """
 
     salida = {
@@ -687,6 +751,10 @@ def decidir(
         "no_adoptados": [], "caja_proyectada": None, "titulares_que_no_se_venden": [],
     }
     try:
+        # EL CIERRE DEJA EL COLCHON: 0 (o basura, o negativo), lo de siempre.
+        objetivo = max(_int(objetivo, 0) or 0, 0)
+        if objetivo:
+            salida["objetivo"] = objetivo
         salida["horas"] = _num(horas)
         motivo = por_que_no(horas, en_curso, puede_escribir)
         if motivo:
@@ -753,29 +821,33 @@ def decidir(
         salida["caja"] = caja
 
         # 4. La palanca barata: retirar lo especulativo que ya no da tiempo.
+        # EL CIERRE DEJA EL COLCHON: hasta el objetivo, no hasta 0.
         acciones, cancelar, caja_tras = [], [], caja
-        if caja < 0 and horas < HORAS_SIN_TIEMPO:
+        if caja < objetivo and horas < HORAS_SIN_TIEMPO:
             vivas = sorted(
                 ((_importe(p), pid, _int(_dict(p).get("offer_id")))
                  for pid, p in pujas.items() if pid in especulativas),
                 key=lambda t: (-t[0], t[1]),
             )
             for importe, pid, offer_id in vivas:
-                if caja_tras >= 0:
+                if caja_tras >= objetivo:
                     break
                 if not offer_id or importe <= 0:
                     continue
                 cancelar.append(pid)
+                # Con 0, la caja antes de esta siempre esta en rojo.
+                donde = (f"en rojo a {horas:.1f} h" if caja_tras < 0 else
+                         f"bajo el colchon de {objetivo} a {horas:.1f} h")
                 caja_tras += importe
                 acciones.append({
                     "accion": "CANCELAR_PUJA", "player_id": pid, "offer_id": offer_id,
                     "importe": importe, "cierre": True,
-                    "motivo": (f"en rojo a {horas:.1f} h: se resolveria en el ultimo "
+                    "motivo": (f"{donde}: se resolveria en el ultimo "
                                "reset, sin tiempo de revenderlo"),
                 })
         salida["cancelar"] = cancelar
         salida["caja_tras_cancelar"] = caja_tras
-        deficit = max(0, -caja_tras)
+        deficit = max(0, objetivo - caja_tras)
         salida["deficit"] = deficit
 
         # LA CARTERA (16/10/2026). Sin ella, el de la ronda que entra en el
@@ -883,10 +955,17 @@ def decidir(
         # para adoptar (0 apagado: la caja de siempre).
         caja_cobrada = caja_tras - max(_int(sin_cobrar, 0) or 0, 0)
         for pid in sorted(xi & inventario):
+            # EL CIERRE DEJA EL COLCHON: se adopta con la caja YA en el
+            # objetivo (0 apagado: lo de siempre).
             if caja_cobrada < 0:
                 no_adoptados.append({"player_id": pid, "motivo": (
                     f"la caja al empezar la ronda esta en {caja_cobrada} sin contar lo que "
                     "aun no se ha cobrado: su libro lo sigue vendiendo")})
+            elif caja_cobrada < objetivo:
+                no_adoptados.append({"player_id": pid, "motivo": (
+                    f"la caja al empezar la ronda esta en {caja_cobrada} sin contar lo que "
+                    f"aun no se ha cobrado, por debajo del colchon de {objetivo}: su libro "
+                    "lo sigue vendiendo")})
             elif pid not in once_escrito:
                 no_adoptados.append({"player_id": pid, "motivo": (
                     "no esta en el once escrito: su libro lo sigue vendiendo")})
@@ -900,13 +979,32 @@ def decidir(
         # apartado: publicar no es vender, y asi tiene oferta si llega el
         # ultimo recurso).
         ventas = []
+        # EL CIERRE DEJA EL COLCHON: a menos de `HORAS_SOLVENCIA`, la oferta
+        # que haya solo mientras la caja siga por debajo de 0 contando lo que
+        # se cobra en esta vuelta desde el 90 %; nunca a cualquier precio
+        # solo para el colchon. Con 0 no se mira: lo de siempre.
+        caja_vendiendo = caja_tras
+        if objetivo:
+            for c in candidatos + aparte:
+                oferta = _dict(ofertas.get(c["id"]))
+                importe = _int(oferta.get("amount"), 0) or 0
+                if (c["id"] in vender and importe > 0 and importe >= int(c["valor"] * SUELO)
+                        and _int(oferta.get("offer_id"))):
+                    caja_vendiendo += importe
         for c in sorted(candidatos + aparte, key=lambda c: (c["id"] not in vender, c["id"])):
             pid, valor = c["id"], c["valor"]
             oferta = ofertas.get(pid)
             if pid in vender and oferta:
                 importe = _int(oferta.get("amount"), 0) or 0
-                suelo = 0 if horas < HORAS_SOLVENCIA else int(valor * SUELO)
+                if not objetivo:
+                    suelo = 0 if horas < HORAS_SOLVENCIA else int(valor * SUELO)
+                else:
+                    suelo = int(valor * SUELO)
+                    if horas < HORAS_SOLVENCIA and importe < suelo and caja_vendiendo < 0:
+                        suelo = 0
                 if importe > 0 and importe >= suelo and _int(oferta.get("offer_id")):
+                    if objetivo and importe < int(valor * SUELO):
+                        caja_vendiendo += importe
                     ventas.append({
                         "accion": "ACEPTAR_OFERTA_DEL_COMPUTER", "player_id": pid,
                         "nombre": c.get("name"), "offer_id": _int(oferta.get("offer_id")),
@@ -928,10 +1026,16 @@ def decidir(
         acciones.extend(ventas)
         salida["acciones"] = acciones
         salida["activo"] = True
-        if caja_tras >= 0:
+        # EL CIERRE DEJA EL COLCHON: EN_POSITIVO solo con la caja ya en el
+        # objetivo; FALTA, si ni todo llega a 0 (`falta` es lo que queda
+        # para el objetivo); BAJO_EL_COLCHON, entre 0 y el objetivo (ahora,
+        # o con todo lo que se puede vender). Con 0, los de siempre.
+        if caja_tras >= objetivo:
             salida["motivo"] = "EN_POSITIVO" if not cancelar else "EN_POSITIVO_RETIRANDO_PUJAS"
-        elif falta:
+        elif falta > objetivo:
             salida["motivo"] = "FALTA"
+        elif caja_tras >= 0 or falta:
+            salida["motivo"] = "BAJO_EL_COLCHON"
         else:
             salida["motivo"] = "EN_ROJO_SE_VENDE"
         return salida
@@ -1304,6 +1408,9 @@ def _el_plan(d, ventana, ahora, hechas=(), adoptados=(), mejora_descartada=None)
             "caja_proyectada": d.get("caja_proyectada"),
             "deficit": d.get("deficit") or 0,
             "falta": d.get("falta") or 0,
+            # EL CIERRE DEJA EL COLCHON: la caja a la que se apunta. Con 0,
+            # ni la clave.
+            **({"objetivo": d.get("objetivo")} if d.get("objetivo") else {}),
             "hechas": [{"accion": h.get("accion"), "player_id": h.get("player_id"),
                         "exito": h.get("exito")} for h in _lista(hechas)],
             "vuelta_mejora_descartada": mejora_descartada,
@@ -1347,6 +1454,10 @@ def correr(status=None, snapshot=None, v10=None, libros=None, calendario=None,
 
         salida["adoptados"] = []
         ahora = ahora or datetime.now(timezone.utc)
+        # EL CIERRE DEJA EL COLCHON (12/12/2026): con el interruptor, la caja
+        # se cuadra a `COLCHON_DEL_CIERRE`; quitado, ni el argumento (la
+        # llamada de siempre) ni la clave en el plan.
+        con_el_objetivo = {"objetivo": COLCHON_DEL_CIERRE} if el_colchon_activo() else {}
 
         from src.actions.la_orden_del_gestor import (
             _pid, ejecutar, leer_la_foto, leer_la_orden, leer_los_estados, protegidos,
@@ -1365,7 +1476,7 @@ def correr(status=None, snapshot=None, v10=None, libros=None, calendario=None,
         motivo = por_que_no(ventana["horas"], ventana["en_curso"], ventana["puede_escribir"])
         if motivo:
             salida["motivo"] = motivo
-            salida["plan"] = _el_plan({"motivo": motivo}, ventana, ahora)
+            salida["plan"] = _el_plan({"motivo": motivo, **con_el_objetivo}, ventana, ahora)
             publicar(salida["plan"], plan_ruta)
             return salida
 
@@ -1388,7 +1499,8 @@ def correr(status=None, snapshot=None, v10=None, libros=None, calendario=None,
         yo = _pid(_dict(_dict(snapshot).get("league")).get("user"))
         if yo is None:
             salida["motivo"] = "SIN_SABER_QUIEN_SOY"
-            salida["plan"] = _el_plan({"motivo": salida["motivo"]}, ventana, ahora)
+            salida["plan"] = _el_plan({"motivo": salida["motivo"], **con_el_objetivo},
+                                      ventana, ahora)
             publicar(salida["plan"], plan_ruta)
             return salida
         foto = leer_la_foto(snapshot, yo)
@@ -1542,7 +1654,7 @@ def correr(status=None, snapshot=None, v10=None, libros=None, calendario=None,
         # se puntua con el del 02/12) y el once es el de la J24. Apagada, la
         # llamada de siempre.
         ctx = contexto(status, calendario, ahora, RONDAS_A_MIRAR, **_la_fase())
-        d = decidir(
+        argumentos = dict(
             plantilla=las_fichas(status, plantilla, leer_los_estados(snapshot), foto["precios"]),
             ctx=ctx, horas=ventana["horas"], en_curso=ventana["en_curso"],
             puede_escribir=ventana["puede_escribir"], saldo=foto["saldo"],
@@ -1559,6 +1671,16 @@ def correr(status=None, snapshot=None, v10=None, libros=None, calendario=None,
             cartera=_la_cartera(), relevos=relevo["entran"],
             **con_lo_sin_cobrar,
         )
+        d = decidir(**argumentos, **con_el_objetivo)
+        # EL SEGURO DEL COLCHON (12/12/2026, revision): `decidir` convierte
+        # cualquier fallo en ERROR y no hace nada. Un fallo del camino nuevo
+        # no puede apagar el cierre de toda la ventana (la ronda empezaria en
+        # rojo: 0 puntos para el once entero). Con el objetivo y ERROR, se
+        # decide otra vez con 0, el de siempre, y el plan lo dice.
+        if con_el_objetivo and str(d.get("motivo") or "").startswith("ERROR"):
+            salida["objetivo_caido"] = True
+            salida["error_con_el_objetivo"] = d.get("motivo")
+            d = decidir(**argumentos)
         salida["decision"] = d
         if relevo["activo"] and d.get("ultimo_recurso_relevo"):
             salida["el_relevo"]["ultimo_recurso"] = list(d["ultimo_recurso_relevo"])
@@ -1598,6 +1720,11 @@ def correr(status=None, snapshot=None, v10=None, libros=None, calendario=None,
         # vender en esta vuelta. Apagado, ni la clave.
         if salida.get("modo_seguro_no_vender"):
             salida["plan"]["modo_seguro_no_vender"] = list(salida["modo_seguro_no_vender"])
+        # EL SEGURO DEL COLCHON: decidido con 0 porque el objetivo fallo.
+        # Sin el seguro, ni la clave.
+        if salida.get("objetivo_caido"):
+            salida["plan"]["objetivo_caido"] = True
+            salida["plan"]["error_con_el_objetivo"] = salida.get("error_con_el_objetivo")
         publicar(salida["plan"], plan_ruta)
         salida["motivo"] = d["motivo"]
 
@@ -1630,10 +1757,16 @@ def el_parte(r) -> list:
         ronda = _dict(plan.get("ronda") or d.get("ronda"))
         plazo = _dict(plan.get("plazo") or d.get("plazo"))
         horas = plan.get("horas")
+        # EL CIERRE DEJA EL COLCHON: la caja a la que se apunta (0 sin el).
+        objetivo = _int(d.get("objetivo") or plan.get("objetivo"), 0) or 0
         lineas.append(f"  {r.get('motivo')}  once para {ronda.get('label')} ({ronda.get('start')})"
-                      + (f"; caja en >= 0 para {plazo.get('label')} ({plazo.get('start')})"
+                      + (f"; caja en >= {_euros(objetivo) if objetivo else 0} para "
+                         f"{plazo.get('label')} ({plazo.get('start')})"
                          if plazo and plazo.get("label") != ronda.get("label") else "")
                       + (f", a {float(horas):.1f} h" if _num(horas) is not None else ""))
+        if r.get("objetivo_caido"):
+            lineas.append(f"  EL SEGURO DEL COLCHON: con el objetivo, {r.get('error_con_el_objetivo')}; "
+                          "decidido con la caja en >= 0, el cierre de siempre")
         if not d:
             return lineas
         once = _dict(d.get("once"))
@@ -1662,6 +1795,9 @@ def el_parte(r) -> list:
                               f"aun en rojo): {relevo.get('ultimo_recurso')} pasa a candidato")
         lineas.append(f"  Caja al empezar la ronda: {_euros(d.get('caja'))}"
                       f"  (saldo - pujas vivas enteras + cobrado en la vuelta)")
+        if objetivo:
+            lineas.append(f"  El colchon: la caja tiene que quedar en >= {_euros(objetivo)} "
+                          "al empezar la ronda, no en >= 0")
         for fid, menos in _dict(r.get("credito_de_sus_ventas")).items():
             lineas.append(f"  La puja por {fid} la pagan sus ventas (la orden): "
                           f"{_euros(menos)} fuera de la caja")
@@ -1680,9 +1816,17 @@ def el_parte(r) -> list:
             lineas.append(f"      {marca} {str(c.get('name'))[:24]:<24} valor "
                           f"{_euros(c.get('valor'))}  cobro {_euros(c.get('cobro'))}  "
                           f"xP {HORIZONTE_DE_QUEDARSE} rondas {c.get('quedarse')}")
+        falta = _int(d.get("falta"), 0) or 0
         if d.get("falta"):
-            lineas.append(f"  FALTA {_euros(d.get('falta'))}: ni todo el banquillo llega "
-                          "(los cambios del once son de la mejora o del dueño)")
+            if objetivo and falta <= objetivo:
+                # EL CIERRE DEJA EL COLCHON: llega a 0, no al colchon.
+                lineas.append(f"  FALTA {_euros(falta)} para el colchon de {_euros(objetivo)}: "
+                              "ni todo el banquillo llega, pero la caja queda en >= 0")
+            else:
+                lineas.append(f"  FALTA {_euros(d.get('falta'))}: ni todo el banquillo llega "
+                              "(los cambios del once son de la mejora o del dueño)"
+                              + (f"; {_euros(falta - objetivo)} para llegar a 0"
+                                 if objetivo else ""))
             if d.get("relevos_aparte"):
                 lineas.append(f"  Sin contar los relevos de la mejora {d.get('relevos_aparte')}: "
                               f"solo se venden a menos de {HORAS_SOLVENCIA} h si aun falta")
