@@ -52,6 +52,17 @@ LA REGLA (con el interruptor puesto)
        tomada despues de pujar y antes de su reset, ya no trae ninguna
        puja nuestra por ese jugador; y lo borra si la vuelve a ver viva.
        Con esa marca y sin veredicto del tablon: CANCELADA.
+
+       LA HORA DE LA FOTO ES LA LOCAL DEL PROCESO, NO UTC (revision
+       12/12). El colector sella la foto con `datetime.now()` sin zona y
+       el job de bordalas-live.yml corre con `TZ: Europe/Madrid`: el
+       sello es hora de Madrid. Leido como UTC, la foto del principio de
+       la vuelta parecia una o dos horas posterior a las pujas que el
+       ejecutor pone DESPUES en esa misma vuelta, y todas salian
+       «retiradas» al cerrar la vuelta (y la de la ultima vuelta antes
+       del reset ya no se desmarcaba: una derrota de verdad acababa
+       CANCELADA). Se lee con `el_once_que_jugo.la_hora_de_la_foto`, la
+       misma que ya arreglo esto para el once (05/12).
     4. Lo demas, como lo dice el libro.
 
     CANCELADA significa «no estaba viva en el reset». En este libro es lo
@@ -82,6 +93,27 @@ QUE NO HACE
     Nace APAGADO: `BORDALAS_EL_LIBRO_DE_PUJAS_LIMPIO`. Apagado, el
     resumen, la linea del log, el panel y el libro son los de siempre
     byte a byte. Nunca lanza.
+
+LIMITES CONOCIDOS
+
+    - EL IMPORTE DEL LIBRO PUEDE IR POR ENCIMA DE LA PUJA VIVA. La regla
+      del tablon «el ganador pago menos que nuestra puja» supone que el
+      importe del libro es el de la puja viva. No siempre: la orden del
+      gestor (y el dueño a mano) recoloca pujas (cancela y pone otra)
+      sin `record_bid`, y `recoger_pujas_vivas` no anota un jugador que
+      ya tiene fila PENDING. Una puja BAJADA asi se queda en el libro con
+      el importe viejo, mas alto (Diego Rico: libro 620.000, pagado
+      580.001; Sergio Herrera: libro 1.858.990, pagado 1.579.900). Si con ella
+      salimos terceros y el ganador pago menos que ese importe viejo, la
+      fila sale CANCELADA cuando fue PERDIDA. Por lo mismo, «la subida
+      sustituye a la anterior» solo vale si las dos se anotaron. Poco
+      frecuente, y solo toca la cuenta.
+    - X, Y, X. `record_bid` reutiliza la clave de una fila PENDING con el
+      mismo jugador e importe y le deja su primer `placed_at`: si se puja
+      X, luego Y y otra vez X, la ultima por fecha es Y. Raro.
+    - Lo que nadie compro en el reset (sin operacion del jugador en el
+      tablon) se queda como lo dice el libro: el tablon solo no prueba
+      que la nuestra no estuviera viva. Se prefiere no apartarla.
 """
 
 from __future__ import annotations
@@ -140,7 +172,13 @@ def _int(valor):
 
 
 def _instante(marca):
-    """Un `datetime` con zona (UTC si llega sin ella) o `None`."""
+    """
+    Un `datetime` con zona (UTC si llega sin ella) o `None`.
+
+    Solo para las marcas del LIBRO (`placed_at`), que se escriben con
+    zona y en UTC, igual que las lee `_reset_que_la_resuelve`. La hora
+    de la FOTO no pasa por aqui: ver `_hora_de_la_foto`.
+    """
 
     try:
         if marca is None or marca == "":
@@ -158,6 +196,30 @@ def _instante(marca):
         return cuando
 
     except (TypeError, ValueError):
+        return None
+
+
+def _hora_de_la_foto(snapshot, zona=None):
+    """
+    Cuando se tomo la foto, en UTC, o `None`. Nunca lanza.
+
+    El sello (`timestamp`) llega sin zona: el colector lo escribe con
+    `datetime.now()`, la hora LOCAL de su proceso, y el job corre con
+    `TZ: Europe/Madrid`. Se lee como hora local del proceso que lo lee
+    (el mismo job), no como UTC: es `el_once_que_jugo.la_hora_de_la_foto`,
+    que ya lo arreglo para el once (revision 05/12). Con zona, se
+    respeta.
+
+    `zona` fija la zona del sello a mano (las pruebas, que no pueden
+    depender del TZ de la maquina que corre la verja).
+    """
+
+    try:
+        from src.analysis.el_once_que_jugo import la_hora_de_la_foto
+
+        return la_hora_de_la_foto(snapshot, zona=zona)
+
+    except Exception:                               # noqa: BLE001
         return None
 
 
@@ -304,6 +366,11 @@ def _ops_del_reset(mercados, reset, jugador) -> list:
     """Las operaciones de ese jugador en el evento de ese reset."""
 
     salida = []
+
+    # Sin jugador no hay operacion suya: `None == None` casaria con las
+    # operaciones del tablon que no traen jugador.
+    if jugador is None:
+        return salida
 
     for fecha, evento, operaciones in mercados:
 
@@ -564,7 +631,7 @@ def _pujas_vivas_de_la_foto(snapshot, yo):
         return None
 
 
-def anotar_las_retiradas(libro, snapshot, yo) -> dict:
+def anotar_las_retiradas(libro, snapshot, yo, zona=None) -> dict:
     """
     Marca (o desmarca) en el libro las pujas PENDING que la foto ya no
     trae antes de su reset. Solo con el interruptor puesto.
@@ -573,6 +640,12 @@ def anotar_las_retiradas(libro, snapshot, yo) -> dict:
     foto se tomo DESPUES de pujar y ANTES de su reset, y la foto no trae
     ninguna puja nuestra viva por ese jugador. Si una vuelta despues la
     vuelve a ver viva (se repuso), la marca se borra.
+
+    La hora de la foto es la LOCAL del proceso si el sello llega sin
+    zona (`_hora_de_la_foto`): la foto se toma al principio de la vuelta
+    y las pujas que el ejecutor pone despues, en esa misma vuelta, no
+    salen en ella. Leida como UTC parecian retiradas. `zona` fija la
+    zona del sello a mano (las pruebas).
 
     Sin hora de la foto, sin lista de ofertas o sin saber quienes somos
     no se marca nada. Escribe en el `libro` que recibe (lo guarda quien
@@ -587,7 +660,7 @@ def anotar_las_retiradas(libro, snapshot, yo) -> dict:
         if not activa() or yo is None or not isinstance(libro, dict):
             return salida
 
-        foto = _instante((snapshot or {}).get("timestamp"))
+        foto = _hora_de_la_foto(snapshot, zona=zona)
 
         if foto is None:
             return salida
@@ -641,7 +714,8 @@ def filas_del_panel(limite: int = 8, ruta_libro=None, ruta_tablon=None):
     """
     Las ultimas pujas del libro limpio, con las claves de siempre de
     `dashboard_state._libro_de_pujas`. `None` con el interruptor
-    quitado (y el panel hace lo de siempre). Nunca lanza.
+    quitado o si algo falla (y el panel hace lo de siempre: mejor la
+    lista de antes que un libro vacio). Nunca lanza.
     """
 
     if not activa():
@@ -675,4 +749,4 @@ def filas_del_panel(limite: int = 8, ruta_libro=None, ruta_tablon=None):
         return filas[:limite]
 
     except Exception:                               # noqa: BLE001
-        return []
+        return None

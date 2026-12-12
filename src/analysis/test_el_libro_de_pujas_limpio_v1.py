@@ -31,6 +31,12 @@ QUE SE COMPRUEBA
     4. LA FOTO: marca la puja que ya no esta antes de su reset, la
        desmarca si vuelve, y no marca sin hora, sin lista de ofertas,
        despues del reset, antes de pujar, a otro manager ni apagada.
+       El sello de la foto llega SIN ZONA y es la hora local del proceso
+       (el job corre con `TZ: Europe/Madrid`), no UTC (revision 12/12):
+       la foto del principio de la vuelta no marca la puja que el
+       ejecutor pone despues en esa misma vuelta (invierno y verano), y
+       la ultima vuelta antes del reset no convierte una derrota de
+       verdad en CANCELADA.
     5. LA VUELTA DE PUNTA A PUNTA (`sync_bid_outcomes` con un libro, un
        tablon y una foto en carpetas temporales): puesta marca, cierra y
        cuenta limpio; quitada, lo de siempre.
@@ -46,14 +52,17 @@ solo el suyo.
 
 from __future__ import annotations
 
+import contextlib
 import copy
 import json
 import os
 import sys
 import tempfile
+import time
 
 from datetime import datetime, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 
 RAIZ = Path(__file__).resolve().parents[2]
@@ -94,6 +103,71 @@ class _Entorno:
 class _EntornoRoto(dict):
     def get(self, *_a, **_k):
         raise RuntimeError("entorno roto")
+
+
+# LA HORA DEL JOB. El colector sella la foto con `datetime.now()` sin zona y
+# bordalas-live.yml pone `TZ: Europe/Madrid` a todo el job. Las pruebas que
+# pasan por `sync_bid_outcomes` ponen esa zona al proceso; las que llaman al
+# modulo directamente se la dan con `zona=MADRID`.
+MADRID = ZoneInfo("Europe/Madrid")
+
+# Cambiar la zona del proceso necesita `time.tzset` (no esta en Windows).
+PUEDE_CAMBIAR_LA_ZONA = hasattr(time, "tzset")
+
+
+class _ZonaDelProceso:
+    """Pone `TZ` y llama a `time.tzset()`; al salir, deja la de antes."""
+
+    def __init__(self, zona):
+        self.zona = zona
+
+    def __enter__(self):
+        self.antes = os.environ.get("TZ")
+        os.environ["TZ"] = self.zona
+        time.tzset()
+        return self
+
+    def __exit__(self, *_):
+        if self.antes is None:
+            os.environ.pop("TZ", None)
+        else:
+            os.environ["TZ"] = self.antes
+        time.tzset()
+        return False
+
+
+def _en_el_job(zona="Europe/Madrid"):
+    """La zona del job, si se puede poner; si no, nada (y `_sello` pone la
+    zona en el propio sello)."""
+    if PUEDE_CAMBIAR_LA_ZONA:
+        return _ZonaDelProceso(zona)
+    return contextlib.nullcontext()
+
+
+def _sello(madrid):
+    """El sello de la foto como lo escribe el colector en el job: hora de
+    Madrid sin zona. Sin `time.tzset` (Windows), con la zona puesta."""
+    if PUEDE_CAMBIAR_LA_ZONA:
+        return madrid
+    return datetime.fromisoformat(madrid).replace(tzinfo=MADRID).isoformat()
+
+
+class _Reloj:
+    """El reloj del libro (`_ahora`) parado en `cuando`; al salir, el de
+    verdad. Para que una puja de la prueba siga PENDING o su reset ya haya
+    pasado venga el dia que venga la verja."""
+
+    def __init__(self, cuando):
+        self.cuando = cuando
+
+    def __enter__(self):
+        self.antes = libro_mod._ahora
+        libro_mod._ahora = lambda: self.cuando
+        return self
+
+    def __exit__(self, *_):
+        libro_mod._ahora = self.antes
+        return False
 
 
 # ------------------------------------------------------------------
@@ -436,6 +510,8 @@ def _pendiente(**mas):
 
 
 def _foto(ofertas, cuando="2026-12-05T01:10:00"):
+    # La vuelta de la 01:10 de Madrid (00:10 UTC), sin zona, como la sella
+    # el colector en el job.
     foto = {"timestamp": cuando, "league": {"user": {"id": YO}},
             "market": {"offers": ofertas}}
     if ofertas is None:
@@ -451,32 +527,47 @@ def _oferta(pid, de=YO, estado="waiting"):
 def test_la_foto_marca_y_desmarca():
     with _Entorno(**{ENV: "1"}):
         libro = _pendiente()
-        r = M.anotar_las_retiradas(libro, _foto([_oferta(BOYOMO)]), YO)
+        r = M.anotar_las_retiradas(libro, _foto([_oferta(BOYOMO)]), YO, zona=MADRID)
         assert r["available"] and r["marcadas"] == [TARREGA], r
-        assert libro["bids"]["t"][M.MARCA_RETIRADA] == "2026-12-05T01:10:00+00:00"
+        # La marca, en UTC: la 01:10 de Madrid son las 00:10 UTC.
+        assert libro["bids"]["t"][M.MARCA_RETIRADA] == "2026-12-05T00:10:00+00:00"
         # Una segunda foto no la mueve: la primera marca es la buena.
-        M.anotar_las_retiradas(libro, _foto([], "2026-12-05T02:10:00"), YO)
-        assert libro["bids"]["t"][M.MARCA_RETIRADA] == "2026-12-05T01:10:00+00:00"
+        M.anotar_las_retiradas(libro, _foto([], "2026-12-05T02:10:00"), YO, zona=MADRID)
+        assert libro["bids"]["t"][M.MARCA_RETIRADA] == "2026-12-05T00:10:00+00:00"
         # Si vuelve a estar viva (se repuso), se borra.
-        r = M.anotar_las_retiradas(libro, _foto([_oferta(TARREGA)], "2026-12-05T03:10:00"), YO)
+        r = M.anotar_las_retiradas(libro, _foto([_oferta(TARREGA)], "2026-12-05T03:10:00"), YO,
+                                   zona=MADRID)
         assert r["desmarcadas"] == [TARREGA] and M.MARCA_RETIRADA not in libro["bids"]["t"], r
         # La de otro usuario por el mismo jugador no es la nuestra.
         libro = _pendiente()
-        M.anotar_las_retiradas(libro, _foto([_oferta(TARREGA, de=POLLO)]), YO)
+        M.anotar_las_retiradas(libro, _foto([_oferta(TARREGA, de=POLLO)]), YO, zona=MADRID)
         assert M.MARCA_RETIRADA in libro["bids"]["t"]
         # Una puja nuestra rechazada o aceptada ya no esta viva.
         libro = _pendiente()
-        M.anotar_las_retiradas(libro, _foto([_oferta(TARREGA, estado="accepted")]), YO)
+        M.anotar_las_retiradas(libro, _foto([_oferta(TARREGA, estado="accepted")]), YO,
+                               zona=MADRID)
         assert M.MARCA_RETIRADA in libro["bids"]["t"]
+        # Un sello CON zona se respeta tal cual (sin mirar `zona`).
+        libro = _pendiente()
+        M.anotar_las_retiradas(libro, _foto([], "2026-12-05T01:10:00+00:00"), YO, zona=MADRID)
+        assert libro["bids"]["t"][M.MARCA_RETIRADA] == "2026-12-05T01:10:00+00:00"
 
 
 def test_la_foto_no_marca_lo_que_no_sabe():
+    # La puja, a las 06:20:53 UTC (07:20:53 de Madrid) del 04/12; su
+    # reset, las 07:00 de Madrid del 05/12 (06:00 UTC). Sellos de Madrid.
     casos = {
         "sin hora": (_pendiente(), {**_foto([]), "timestamp": None}, YO),
         "sin lista de ofertas": (_pendiente(), _foto(None), YO),
         "sin saber quienes somos": (_pendiente(), _foto([]), None),
-        "foto antes de pujar": (_pendiente(), _foto([], "2026-12-04T06:00:00"), YO),
-        "foto despues del reset": (_pendiente(), _foto([], "2026-12-05T06:10:00"), YO),
+        "foto antes de pujar": (_pendiente(), _foto([], "2026-12-04T07:00:00"), YO),
+        # La vuelta que la puso: la foto, del principio (07:20:00 de
+        # Madrid, 06:20 UTC), la puja, despues. Leida como UTC, la foto
+        # parecia una hora posterior a la puja y la marcaba.
+        "foto de la misma vuelta, antes de pujar": (
+            _pendiente(), _foto([], "2026-12-04T07:20:00"), YO),
+        # 07:10 de Madrid: ya paso el reset.
+        "foto despues del reset": (_pendiente(), _foto([], "2026-12-05T07:10:00"), YO),
         "puja a otro manager": (_pendiente(seller_user_id=POLLO), _foto([]), YO),
         "ya resuelta": ({"bids": {"t": _puja(TARREGA, "T", 1, "2026-12-04T06:20:53+00:00",
                                              "LOST")}}, _foto([]), YO),
@@ -484,7 +575,7 @@ def test_la_foto_no_marca_lo_que_no_sabe():
     with _Entorno(**{ENV: "1"}):
         for nombre, (libro, foto, yo) in casos.items():
             antes = copy.deepcopy(libro)
-            M.anotar_las_retiradas(libro, foto, yo)
+            M.anotar_las_retiradas(libro, foto, yo, zona=MADRID)
             assert libro == antes, nombre
     with _Entorno():
         libro = _pendiente()
@@ -514,9 +605,10 @@ def _tablon_de_la_vuelta():
 
 
 def _foto_sin_la_puja():
-    # La vuelta de la 01:10 de Madrid: la orden ya la retiro. Solo queda
-    # la puja de otro por otro jugador.
-    return {"timestamp": "2025-12-05T00:10:00", "league": {"user": {"id": YO}},
+    # La vuelta de la 01:10 de Madrid (00:10 UTC, despues de la puja de
+    # las 23:12 UTC): la orden ya la retiro. Solo queda la puja de otro
+    # por otro jugador. Sellada como en el job: hora de Madrid sin zona.
+    return {"timestamp": _sello("2025-12-05T01:10:00"), "league": {"user": {"id": YO}},
             "market": {"offers": [_oferta(BOYOMO, de=POLLO)]}, "my_team": [{"id": 1599}]}
 
 
@@ -529,7 +621,7 @@ def _escribir(d, libro, tablon):
 
 
 def test_la_vuelta_puesta_marca_cierra_y_cuenta_limpio():
-    with _Entorno(**{ENV: "1"}), tempfile.TemporaryDirectory() as d:
+    with _Entorno(**{ENV: "1"}), _en_el_job(), tempfile.TemporaryDirectory() as d:
         ruta, tablon = _escribir(d, _libro_de_la_vuelta(), _tablon_de_la_vuelta())
         r = libro_mod.sync_bid_outcomes(YO, board_path=tablon, path=ruta,
                                         roster=[{"id": 1599}], snapshot=_foto_sin_la_puja())
@@ -537,7 +629,7 @@ def test_la_vuelta_puesta_marca_cierra_y_cuenta_limpio():
         entrada = guardado["bids"]["26592:x"]
         # El libro de siempre la cierra como siempre (LOST con margen)...
         assert entrada["outcome"] == "LOST" and entrada["margin"] == 189_717, entrada
-        # ... con la marca de la foto guardada en el mismo libro.
+        # ... con la marca de la foto guardada en el mismo libro (en UTC).
         assert entrada[M.MARCA_RETIRADA] == "2025-12-05T00:10:00+00:00", entrada
         # Y el resumen la cuenta como cancelada.
         assert (r["placed"], r["won"], r["lost"], r["cancelled"]) == (1, 0, 0, 1), r
@@ -547,6 +639,125 @@ def test_la_vuelta_puesta_marca_cierra_y_cuenta_limpio():
         ruta, tablon = _escribir(d, _libro_de_la_vuelta(), _tablon_de_la_vuelta())
         r = libro_mod.sync_bid_outcomes(YO, board_path=tablon, path=ruta, roster=[{"id": 1599}])
         assert (r["lost"], r["cancelled"]) == (1, 0), r
+
+
+# ------------------------------------------------------------------
+# 5b. LA HORA DE LA FOTO ES LA DEL JOB (revision 12/12)
+# ------------------------------------------------------------------
+
+def _foto_de_la_vuelta(sello, ofertas=()):
+    return {"timestamp": _sello(sello), "league": {"user": {"id": YO}},
+            "market": {"offers": list(ofertas)}, "my_team": [{"id": 1599}]}
+
+
+def _cartera(puesta, importe=2_210_283):
+    return {"version": "V1.0", "bids": {
+        "26592:c": _puja(TARREGA, "Tárrega", importe, puesta, "PENDING",
+                         target_source="SUBASTA_CARTERA")}}
+
+
+def test_la_puja_de_la_misma_vuelta_no_sale_cancelada():
+    """
+    run_cycle toma la foto al empezar la vuelta y el ejecutor puja
+    despues, en la misma vuelta; `sync_bid_outcomes` corre al final con
+    esa foto. La puja no sale en ella porque aun no existia: no esta
+    retirada. Con el sello leido como UTC, la foto parecia una hora
+    (invierno) o dos (verano) posterior y la puja salia CANCELADA en el
+    log, el status.json y el panel hasta la vuelta siguiente.
+    """
+    with _Entorno(**{ENV: "1"}), _en_el_job(), tempfile.TemporaryDirectory() as d:
+        # Invierno: foto de las 11:00:05 de Madrid (10:00:05 UTC); puja a
+        # las 10:02 UTC; la vuelta acaba a las 10:03 UTC.
+        ruta, tablon = _escribir(d, _cartera("2026-12-12T10:02:00+00:00"), [])
+        with _Reloj("2026-12-12T10:03:00+00:00"):
+            r = libro_mod.sync_bid_outcomes(
+                YO, board_path=tablon, path=ruta, roster=[{"id": 1599}],
+                snapshot=_foto_de_la_vuelta("2026-12-12T11:00:05",
+                                            [_oferta(BOYOMO, de=POLLO)]))
+        guardado = json.loads(ruta.read_text(encoding="utf-8"))
+        assert all(M.MARCA_RETIRADA not in e for e in guardado["bids"].values()), guardado
+        assert (r["placed"], r["pending"], r["cancelled"]) == (1, 1, 0), r
+        r = libro_mod.summary(guardado, board=[], yo=YO, target_source="SUBASTA_CARTERA")
+        assert (r["pending"], r["cancelled"]) == (1, 0), r
+
+        # Verano (dos horas): la foto guardada del 18/09 se sello a las
+        # 16:16:38 de Madrid, 14:16:38 UTC. Una puja de las 14:17 UTC de
+        # esa vuelta no se marca.
+        libro = _cartera("2026-09-18T14:17:00+00:00")
+        r = M.anotar_las_retiradas(libro, _foto_de_la_vuelta("2026-09-18T16:16:38"), YO)
+        assert r["available"] and r["marcadas"] == [], r
+        assert M.MARCA_RETIRADA not in libro["bids"]["26592:c"]
+
+        # Y una foto de verdad posterior a la puja (y antes del reset) si
+        # la marca, con la hora en UTC.
+        libro = _cartera("2026-12-12T10:02:00+00:00")
+        r = M.anotar_las_retiradas(libro, _foto_de_la_vuelta("2026-12-12T12:00:00"), YO)
+        assert r["marcadas"] == [TARREGA], r
+        assert libro["bids"]["26592:c"][M.MARCA_RETIRADA] == "2026-12-12T11:00:00+00:00"
+
+    # Con el proceso en UTC (el job sin `TZ`), el sello es hora UTC y se
+    # lee como tal: la misma vuelta tampoco marca nada.
+    if PUEDE_CAMBIAR_LA_ZONA:
+        with _Entorno(**{ENV: "1"}), _ZonaDelProceso("UTC"):
+            libro = _cartera("2026-12-12T10:02:00+00:00")
+            r = M.anotar_las_retiradas(libro, _foto_de_la_vuelta("2026-12-12T10:00:05"), YO)
+            assert r["available"] and r["marcadas"] == [], r
+
+
+def _tablon_del_reset_de_la_cartera():
+    # El reset del dom 13/12: las 07:00 de Madrid, 06:00 UTC. Se lo lleva
+    # Pollo y el tablon publica dos pujas perdedoras por encima de la
+    # nuestra: fuimos terceros. Una derrota de verdad.
+    cuando = int(datetime(2026, 12, 13, 6, 5, tzinfo=timezone.utc).timestamp())
+    return [{"event_id": "ev-1312", "date": cuando, "type": "market",
+             "content": [_op(TARREGA, POLLO, 2_400_000,
+                             (LUISMI, 2_300_000), (OTRO, 2_250_000))]}]
+
+
+def test_la_ultima_vuelta_antes_del_reset_no_convierte_una_derrota_en_cancelada():
+    """
+    Las vueltas de la madrugada (cron-job.org): 04:45 y 04:50 de Madrid, y
+    la siguiente ya a las 07:15, despues del reset. En la de las 04:50 la
+    foto se sella «04:50» y la cartera puja a las 03:51 UTC. Leida como
+    UTC, la foto parecia de despues de la puja y la marcaba; la vuelta de
+    las 07:15 ya es posterior al reset y no la desmarcaba. En el reset
+    fuimos terceros: el libro limpio decia CANCELADA (por la FOTO) en vez
+    de PERDIDA, y la derrota salia de la cuenta y de la mediana.
+    """
+    with _Entorno(**{ENV: "1"}), _en_el_job(), tempfile.TemporaryDirectory() as d:
+        ruta, tablon = _escribir(d, _cartera("2026-12-13T03:51:00+00:00"), [])
+
+        # La vuelta de las 04:50 de Madrid: la foto, del principio; la
+        # puja, despues.
+        with _Reloj("2026-12-13T03:52:00+00:00"):
+            r = libro_mod.sync_bid_outcomes(
+                YO, board_path=tablon, path=ruta, roster=[{"id": 1599}],
+                snapshot=_foto_de_la_vuelta("2026-12-13T04:50:00"))
+        guardado = json.loads(ruta.read_text(encoding="utf-8"))
+        assert M.MARCA_RETIRADA not in guardado["bids"]["26592:c"], guardado
+        assert (r["pending"], r["cancelled"]) == (1, 0), r
+
+        # La vuelta de las 07:15 de Madrid, con el tablon del reset.
+        tablon.write_text(json.dumps(_tablon_del_reset_de_la_cartera()), encoding="utf-8")
+        with _Reloj("2026-12-13T06:16:00+00:00"):
+            r = libro_mod.sync_bid_outcomes(
+                YO, board_path=tablon, path=ruta, roster=[{"id": 1599}],
+                snapshot=_foto_de_la_vuelta("2026-12-13T07:15:00"))
+        guardado = json.loads(ruta.read_text(encoding="utf-8"))
+        entrada = guardado["bids"]["26592:c"]
+        assert M.MARCA_RETIRADA not in entrada, entrada
+        assert entrada["outcome"] == "LOST" and entrada["margin"] == 189_717, entrada
+        assert (r["won"], r["lost"], r["cancelled"], r["pending"]) == (0, 1, 0, 0), r
+        assert (r["lost_with_margin"], r["median_lost_margin"]) == (1, 189_717), r
+        r = libro_mod.summary(guardado, board=_tablon_del_reset_de_la_cartera(), yo=YO,
+                              target_source="SUBASTA_CARTERA")
+        assert (r["lost"], r["cancelled"]) == (1, 0), r
+
+        # La misma madrugada con otra hora (REPRO B): puja a las 04:10 UTC
+        # y foto sellada «05:08» (04:08 UTC, de antes de la puja).
+        libro = _cartera("2026-12-13T04:10:00+00:00")
+        r = M.anotar_las_retiradas(libro, _foto_de_la_vuelta("2026-12-13T05:08:00"), YO)
+        assert r["available"] and r["marcadas"] == [], r
 
 
 # ------------------------------------------------------------------
@@ -586,6 +797,20 @@ def test_el_disco_y_el_panel_salen_limpios():
         # Con una ruta propia y sin tablon, solo se junta (no lee el de produccion).
         r = libro_mod.summary(path=ruta)
         assert (r["placed"], r["cancelled"]) == (6, 0), r
+        # Si el libro limpio falla, `None` y el panel lista lo de siempre
+        # (mejor eso que un libro vacio).
+        original = M.limpiar
+
+        def _rota(*_a, **_k):
+            raise RuntimeError("roto")
+
+        M.limpiar = _rota
+        try:
+            assert M.filas_del_panel() is None
+            filas = _panel_con(d, _libro(), _tablon())
+        finally:
+            M.limpiar = original
+        assert len(filas) == 8 and sum(f["name"] == "Tárrega" for f in filas) == 2, filas
 
 
 def test_la_linea_del_log_nombra_las_canceladas_solo_con_el_interruptor():
@@ -598,8 +823,10 @@ def test_la_linea_del_log_nombra_las_canceladas_solo_con_el_interruptor():
         '            .replace(",", ".")'
     ) in fuente
     # Y la de las canceladas, solo si el resumen trae `cancelled`, que
-    # solo trae con el interruptor puesto.
-    assert 'if bid_outcomes.get("cancelled"):' in fuente
+    # solo trae con el interruptor puesto. Fuera del `if` de la mediana:
+    # si todas las derrotas eran canceladas, tambien se dice.
+    assert '\n    if bid_outcomes.get("cancelled"):\n' in fuente
+    assert "canceladas por nosotros" not in fuente, "no siempre las retiramos nosotros"
     with _Entorno():
         assert "cancelled" not in libro_mod.summary(_libro(), board=_tablon(), yo=YO)
     with _Entorno(**{ENV: "1"}):
@@ -628,6 +855,12 @@ def test_con_basura_no_lanza():
             if isinstance(libro, dict) and isinstance(libro.get("bids"), dict):
                 assert isinstance(libro_mod.summary(libro, board=tablones[-1], yo="x"), dict)
         assert M.lo_que_dice_el_tablon(None, YO, 1) is None
+        # Sin jugador no casa con las operaciones sin jugador del tablon.
+        sin_jugador = [{"type": "market", "date": 1796450797,
+                        "content": [{"to": {"id": POLLO}, "amount": 1}]}]
+        reset = datetime(2026, 12, 5, 6, 0, tzinfo=timezone.utc)
+        assert M._ops_del_reset(M._mercados(sin_jugador), reset, None) == []
+        assert M._ops_del_reset(M._mercados(sin_jugador), reset, TARREGA) == []
         assert M.lo_que_dice_el_tablon([("e", {"to": None, "bids": "x"})], YO, None) is not None
         assert M.leer_el_tablon("/no/existe.json") == []
         with tempfile.TemporaryDirectory() as d:
@@ -647,6 +880,8 @@ TESTS = [
     test_la_foto_marca_y_desmarca,
     test_la_foto_no_marca_lo_que_no_sabe,
     test_la_vuelta_puesta_marca_cierra_y_cuenta_limpio,
+    test_la_puja_de_la_misma_vuelta_no_sale_cancelada,
+    test_la_ultima_vuelta_antes_del_reset_no_convierte_una_derrota_en_cancelada,
     test_el_disco_y_el_panel_salen_limpios,
     test_la_linea_del_log_nombra_las_canceladas_solo_con_el_interruptor,
     test_con_basura_no_lanza,

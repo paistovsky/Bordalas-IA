@@ -1657,6 +1657,13 @@ def _momento_de_la_foto(snapshot) -> datetime | None:
         igual que el resto de marcas de esta casa, y queda dicho
         aqui porque es una SUPOSICION y no una medicion.
 
+        OJO (12/12/2026): la suposicion ya no vale para el job. El
+        de bordalas-live.yml corre con `TZ: Europe/Madrid`, asi que
+        el sello es hora de Madrid tambien en el runner. Quien
+        compare la foto con una marca UTC (una puja, un reset) que
+        no se fie de esta: `el_once_que_jugo.la_hora_de_la_foto` la
+        lee como hora local del proceso.
+
         Sin sello se devuelve `None`, y quien lo reciba dira la
         fecha entera en vez de "hoy": inventarse la referencia
         seria peor que no tenerla.
@@ -3415,7 +3422,8 @@ def _libro_de_pujas(limite: int = 8) -> list:
 
     # EL LIBRO LIMPIO (12/12/2026, V3.1): con su interruptor puesto, una
     # fila por puja y las que retiramos nosotros como canceladas.
-    # Quitado, `filas_del_panel` da `None` y la lista es la de siempre.
+    # Quitado (o si el libro limpio falla), `filas_del_panel` da `None`
+    # y la lista es la de siempre.
     try:
         from src.intelligence.el_libro_de_pujas_limpio import (
             filas_del_panel,
