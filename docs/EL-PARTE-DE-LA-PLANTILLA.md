@@ -45,6 +45,26 @@ Ventanas de la J12 (vie 06/11 21:00): la mejora y la orden con venta
 emparejada pujan hasta la vuelta del jue 05/11 04:50 (40 h). Despues, solo
 lo que pague la caja entera.
 
+## 12/12/2026, 18:37 de Madrid (J16 en juego hasta el lun 14/12 21:00; J17 sáb 19/12 14:00)
+
+Datos de Pepe (vuelta de las 18:07) y FF (18:40). Saldo -2.227.551 con la puja
+por Belocian viva (2.729.900, se resuelve el dom 07:00); la deuda la paga el
+cierre desde el mié 22:07 vendiendo lo de la ronda (los 12 de conservar,
+protegidos). Veredicto para la J17:
+- POR: David Soria TITULAR 95 (Getafe-Levante, dom 20/12 18:30); Herrera
+  TITULAR 95 (Osasuna-Villarreal, sáb 19/12 18:30).
+- DEF: Kike 95 e Iglesias 95 TITULARES (Sevilla-Racing, sáb 14:00; Iglesias
+  sigue apercibido, no vio tarjeta en Elche); Cabrera TITULAR 80; Marc Santos
+  TITULAR 100; **Javi Rodríguez DUDA 60** (FF; Cáceres, baja hasta fin de
+  año, le abre sitio; antes juega el Espanyol-Celta del lun 21:00).
+- MED: Fofana TITULAR 95; Olasagasti TITULAR 100; Iván TITULAR 80; Guido
+  TITULAR 80; Ramón (Málaga) SUPLENTE 0 (FF: rotación).
+- DEL: Roberto TITULAR 90; Isi TITULAR 100; **Abde DUDA** (apercibido, no
+  sancionado: suplente en el Levante 3-3 Alavés de hoy, jugó 45'; FF 0 % era
+  para la J16); Yamal LESIONADO (enero).
+**Hecho: nada** (J16 en juego; el once de la J17 se rehace al acabar la J16 y
+lo mira el guardián del once).
+
 ## 11/12/2026, 18:37 de Madrid (J16 HOY 21:00, Elche-Sevilla)
 
 Datos de Pepe (vuelta de las 18:07) y FF (18:40). Saldo 4.832.149; puja viva
@@ -348,25 +368,3 @@ mar los rivales tienen que vender (Luismi -6,19 M, Manzagool -3,09 M, Pollo
 -2,39 M): se mira el mercado del mar 01/12. La mejora del once abre su
 ventana de 40 h el mie 05:00.
 
-## 28/11/2026, 18:45 de Madrid (J14 en juego hasta el lun 30/11; J23 adelantada: mie 02/12 19:00)
-
-Datos de Pepe (vuelta de las 18:13) y FF (once confirmado del Malaga-Athletic,
-3-4). 13 en plantilla: entra Javi Rodriguez (ganado hoy, 2.369.475). Saldo
-2.978.149; puja viva de la cartera por Mamadou Sarr (DEF, 2.519.900; se
-resuelve el dom 07:00): +458 k neto aunque se gane, la J23 del miercoles
-puntua.
-- MED **Ramon Enriquez: SUPLENTE (perdio el puesto).** Segunda suplencia
-  seguida estando sano (dom 22/11 en Osasuna y hoy con el Athletic; FF 0 % en
-  los dos onces). Funes juega con Merino y Cajuste.
-- MED Dani Lorenzo: TITULAR (hoy de inicio).
-- El resto, como ayer: Remiro, Kike, Cabrera, Iglesias (apercibido),
-  Olasagasti, Ivan, Yamal, Roberto y Boye TITULARES; Javi Rodriguez y
-  Zubeldia, banquillo.
-Quedan en la J14: Boye (hoy 21:00, en el Bernabeu), Yamal (dom 16:15, en
-Riazor), Remiro, Kike e Iglesias (dom 21:00, con el Sevilla), Cabrera y
-Roberto (lun 21:00, Espanyol-Getafe). El once de la J14 sigue congelado
-(Ramon dentro: no se toca).
-**Hecho:** Ramon baja a Revulsivo en `config/correcciones_jerarquia.json`
-hasta el 19/12, para que Pepe deje de ponerlo en el once. Quedan cinco
-defensas (seis si entra Sarr) y cuatro medios, uno suplente: falta un medio
-titular de ~2,5 M como mucho. Se busca desde el mar 01/12. No mas defensas.
