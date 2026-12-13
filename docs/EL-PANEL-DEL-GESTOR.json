@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-13T08:23+01:00",
+   "tipo": "mercado",
+   "titulo": "Mañana 13/12: Belocian para Pollo; portero/medio: no salió ninguno",
+   "texto": "Pollo se llevó a Belocian (2.817.000 frente a nuestros 2.729.900): la caja sigue en -2,23 M sin pujas vivas y la ronda tiene a Isi y Guido a la venta. El cierre la salda desde el mié 22:07 (premio de la J16 y racha el mar). Portero/medio: no salió ninguno que mejore el once (Leo Román, portero del Dépor, no mejora a Soria en la temporada; Pablo Ibáñez, FF 60 %)."
+  },
+  {
    "fecha": "2026-12-12T20:48+01:00",
    "tipo": "lab",
    "titulo": "Rivales 12/12: les ganamos a Isi, Guido y Herrera por poco",
@@ -233,12 +239,6 @@
    "tipo": "lab",
    "titulo": "Rivales, 07/12",
    "texto": "Pollo se llevó a Logan Costa por 917.000 (+9,2 %); Luismi pujó +8,7 % y nosotros +7,1 % (la ronda). Luismi fichó a Brahim y a Lunin, un portero suplente de 442 mil, y vendió a Boselli, que fue expulsado y se pierde la J16. Valor de las plantillas: Pollo 142,7 M, Luismi 129,1 M, nosotros 66,6 M. Ninguna encuesta ni cambio de reglas."
-  },
-  {
-   "fecha": "2026-12-07T18:38+01:00",
-   "tipo": "once",
-   "titulo": "Parte del 07/12",
-   "texto": "En riesgo para la J16: Boyé (lesión en el aductor, 50 %, pendiente de pruebas). Roberto (90 %) y Abde (80 %) cubren la delantera. Esta noche, Dani está en duda y Ramón apunta a suplente, los dos convocados. No se ha tocado nada: la ronda está en juego y además está activa la veda."
   }
  ]
 }
