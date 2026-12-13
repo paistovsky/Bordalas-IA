@@ -45,6 +45,24 @@ Ventanas de la J12 (vie 06/11 21:00): la mejora y la orden con venta
 emparejada pujan hasta la vuelta del jue 05/11 04:50 (40 h). Despues, solo
 lo que pague la caja entera.
 
+## 13/12/2026, 18:37 de Madrid (J16 en juego hasta el lun 14/12 21:00; J17 sáb 19/12 14:00)
+
+Datos de Pepe (vuelta de las 18:07) y FF (18:40). Saldo -2.227.551 sin pujas
+vivas (Belocian se lo llevó Pollo); la ronda tiene a Isi y Guido a la venta y
+el cierre salda desde el mié 22:07. Veredicto para la J17:
+- POR: David Soria TITULAR 95 (hoy 18:30 en Anoeta); Herrera TITULAR 95 (hoy
+  21:00 en el Bernabéu).
+- DEF: Kike 95 e Iglesias 95 (apercibido) TITULARES (Sevilla-Racing, sáb
+  14:00); Cabrera TITULAR 80; Marc Santos TITULAR 80; **Javi Rodríguez DUDA
+  60** (Espanyol-Celta, lun 21:00).
+- MED: Fofana TITULAR 95; Olasagasti TITULAR 90; Guido TITULAR 100; **Iván
+  DUDA 50** (FF; José Alberto cambió el once en el Betis 1-1 Racing); Ramón
+  SUPLENTE 40.
+- DEL: Roberto TITULAR 90 (golpe, disponible; el rumor del Manchester United
+  lo enfría Fabrizio Romano); Isi TITULAR 70; **Abde DUDA 60** (apercibido;
+  FF: Biwenger lo pasa a DEFENSA el 23/12, tras la J17); Yamal LESIONADO.
+**Hecho: nada** (J16 en juego). Ojo para la J18: Abde cuenta como defensa.
+
 ## 12/12/2026, 18:37 de Madrid (J16 en juego hasta el lun 14/12 21:00; J17 sáb 19/12 14:00)
 
 Datos de Pepe (vuelta de las 18:07) y FF (18:40). Saldo -2.227.551 con la puja
@@ -337,34 +355,4 @@ racha de 250.000). J14: 40 pts con Cabrera y Roberto por jugar.
 y el cierre de la J23 (10:45): si Zubeldia no se recupera, no debe estar en
 el once del miercoles. El medio de la J15 sigue flojo (Dani 50, Ramon 40):
 se mira el mercado del mar 01/12.
-
-## 29/11/2026, 18:45 de Madrid (J14 acaba el lun 30/11; J23 adelantada mie 02/12 19:00; J15 vie 04/12 21:00)
-
-Datos de Pepe (vuelta de las 18:07) y FF (paginas de hoy, 18:40). 13 en
-plantilla. Puja viva por Marc Santos (Levante, DEF, 309.900; lun 07:00): FF
-90 %, sano, debuto de titular con 16 anos. Saldo 2.978.149: +2.668.249 para
-el adelantado. J14: 17 pts y Yamal aun sin puntuar en Biwenger (1-5 en
-Riazor). Semana de Copa (mar-jue): ojo a rotaciones en la J15.
-- **Adelantado (mie 02/12):** Remiro TITULAR 80 (hoy 21:00 con el Sevilla;
-  mie 19:00 con el Madrid); Zubeldia DUDA 50 (mie 19:00); Yamal TITULAR 100
-  (mie 21:30 con el Atletico).
-- DEF: Kike 95 y Iglesias 95 (apercibido) TITULARES (hoy 21:00 en Anoeta);
-  Cabrera 90 TITULAR (lun 21:00 con el Getafe); **Javi Rodriguez DUDA: 0 %
-  en el once confirmado del Celta-Villarreal de hoy** (primera suplencia;
-  venia de 70 %).
-- MED: Olasagasti 90 e Ivan 80 TITULARES (J15: sab 05/12 en Vallecas y con
-  el Depor); **Dani DUDA 50** (-1 en la J14; J15: lun 07/12 en Sevilla);
-  Ramon SUPLENTE 40 (Revulsivo desde ayer). **El Malaga ficha a Corona de
-  director deportivo y deja en sus manos el futuro de Funes:** si cambia el
-  entrenador, se revisa la correccion de Ramon.
-- DEL: Roberto 90 TITULAR (lun 21:00); **Boye DUDA 50: no jugo en el 1-2 del
-  Bernabeu** (jugo Mariano; «Mariano reabre el debate en la delantera»).
-  Primera suplencia: sin correccion todavia. J15: vie 04/12 21:00 con el
-  Espanyol.
-**Hecho: nada.** En riesgo para la J15: el medio (Dani 50, Ramon 40) y Boye
-(50), sin recambio en la plantilla. Hoy en el Computer no hay un medio que
-sirva (Moncayola apercibido y bajando; Bernal y Saliba lesionados). Lun y
-mar los rivales tienen que vender (Luismi -6,19 M, Manzagool -3,09 M, Pollo
--2,39 M): se mira el mercado del mar 01/12. La mejora del once abre su
-ventana de 40 h el mie 05:00.
 

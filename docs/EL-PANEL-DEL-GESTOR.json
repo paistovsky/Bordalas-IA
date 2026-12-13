@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-13T18:39+01:00",
+   "tipo": "once",
+   "titulo": "Parte 13/12: tres dudas para la J17",
+   "texto": "Iván (50 %, el Racing cambió el once en el Betis), Abde (60 %, apercibido) y Javi Rodríguez (60 %); Yamal lesionado. Nada que tocar: la J16 sigue en juego y Pepe rehace el once de la J17 al acabarla. Ojo: Biwenger pasa a Abde a defensa el 23/12 (FF 13:20)."
+  },
+  {
    "fecha": "2026-12-13T08:23+01:00",
    "tipo": "mercado",
    "titulo": "Mañana 13/12: Belocian para Pollo; portero/medio: no salió ninguno",
@@ -233,12 +239,6 @@
    "tipo": "once",
    "titulo": "Sevilla 6-1 Málaga; Boyé no entrena",
    "texto": "Cerró la J15: Iglesias 10 puntos y sin amarilla (sigue apercibido y juega la J16), Kike 4, Dani 4 y Ramón -6 (fuentes: Biwenger y FutbolFantasy, 23:09). Boyé no entrenó hoy con el grupo (FF, 23:24); si no llega al sábado, en el Alavés juegan Toni Martínez o Mariano. Para la J16 tenemos a Roberto y a Abde."
-  },
-  {
-   "fecha": "2026-12-07T20:47+01:00",
-   "tipo": "lab",
-   "titulo": "Rivales, 07/12",
-   "texto": "Pollo se llevó a Logan Costa por 917.000 (+9,2 %); Luismi pujó +8,7 % y nosotros +7,1 % (la ronda). Luismi fichó a Brahim y a Lunin, un portero suplente de 442 mil, y vendió a Boselli, que fue expulsado y se pierde la J16. Valor de las plantillas: Pollo 142,7 M, Luismi 129,1 M, nosotros 66,6 M. Ninguna encuesta ni cambio de reglas."
   }
  ]
 }
