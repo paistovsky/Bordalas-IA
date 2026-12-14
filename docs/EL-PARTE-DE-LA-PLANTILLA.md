@@ -45,6 +45,22 @@ Ventanas de la J12 (vie 06/11 21:00): la mejora y la orden con venta
 emparejada pujan hasta la vuelta del jue 05/11 04:50 (40 h). Despues, solo
 lo que pague la caja entera.
 
+## 14/12/2026, 18:37 de Madrid (J16 acaba HOY 21:00, Espanyol-Celta; J17 sáb 19/12 14:00)
+
+Datos de Pepe (vuelta de las 18:07) y FF (18:40). Saldo -2.227.551; puja viva
+de la ronda por Pathé Ciss (2.819.900, se resuelve el mar 07:00). Veredicto
+para la J17:
+- POR: David Soria TITULAR 95; Herrera TITULAR 95.
+- DEF: Kike 95 (descansa en la Copa) e Iglesias 95 (apercibido) TITULARES;
+  Cabrera TITULAR 80 y Javi Rodríguez **DUDA 60** (hoy 21:00 Espanyol-Celta);
+  Marc Santos TITULAR 80.
+- MED: Fofana TITULAR 95; Olasagasti TITULAR 90; Guido TITULAR 80; **Iván
+  DUDA 50** (FF); Ramón **DUDA 50** (suplente habitual).
+- DEL: Roberto TITULAR 90 (golpe, disponible); Isi TITULAR 70; **Abde DUDA 60**
+  (apercibido; pasa a DEF el 23/12); Yamal LESIONADO (vuelve en 2027).
+**Hecho: nada** (J16 en juego hasta hoy 21:00; el once de la J17 lo rehace
+Pepe al acabar).
+
 ## 13/12/2026, 18:37 de Madrid (J16 en juego hasta el lun 14/12 21:00; J17 sáb 19/12 14:00)
 
 Datos de Pepe (vuelta de las 18:07) y FF (18:40). Saldo -2.227.551 sin pujas
@@ -330,29 +346,4 @@ J14). Pollo aun en -65.863 para el control de manana a las 19:00.
 **Hecho: nada.** Mercado del Computer de hoy sin un medio que sirva (Gavi
 30 % en el Barca, Oscar Valentin bajando). El medio de la J15 lo mira la
 mejora del once (ventana de 40 h desde el mie 05:00); caja de sobra (5,4 M).
-
-## 30/11/2026, 18:45 de Madrid (J14 acaba HOY 21:00; J23 adelantada mie 02/12 19:00; J15 vie 04/12 21:00)
-
-Datos de Pepe (vuelta de las 18:07) y FF (paginas de hoy, 18:40). 14 en
-plantilla: entra **Marc Santos** (ganado hoy, 309.900; FF 90 %, vale
-310.000, +40 k/dia). Saldo 2.918.249 sin pujas vivas (incluye el premio de
-racha de 250.000). J14: 40 pts con Cabrera y Roberto por jugar.
-- **Adelantado (mie 02/12, Real Sociedad-Real Madrid 19:00 y Barca-Atletico
-  21:30):** Remiro TITULAR 70 (-4 en el 2-4 con el Sevilla; «Remiro encuentra
-  en Matarazzo su ultimo defensor»; Aramburu sancionado para el miercoles);
-  **Zubeldia DUDA 50: enfermo el dom, «al margen» hoy, Biwenger lo marca
-  lesionado**; Yamal TITULAR 95 (16 pts en Riazor).
-- DEF: Kike 95 y Iglesias 95 (apercibido) TITULARES (J15: lun 07/12 con el
-  Malaga); Cabrera 90 TITULAR (HOY 21:00); Javi Rodriguez TITULAR 70 (vuelve
-  a 70 tras el 0 % del dom); Marc Santos 90 (J15: sab 05/12 en Vallecas).
-- MED: Olasagasti 90 e Ivan 80 TITULARES; **Dani DUDA 50**; Ramon SUPLENTE 40
-  (Revulsivo). **Corona ratifica a Funes:** sigue el entrenador, sigue la
-  correccion de Ramon.
-- DEL: Roberto 90 TITULAR (HOY 21:00); **Boye: no jugo en el Bernabeu por un
-  virus** (Alaves, hoy 14:07), no por perder el puesto: DUDA 50 hasta que
-  entrene; J15 vie 04/12 21:00 con el Espanyol.
-**Hecho: nada.** El adelantado lo lleva el turno del gestor del mie (10:52)
-y el cierre de la J23 (10:45): si Zubeldia no se recupera, no debe estar en
-el once del miercoles. El medio de la J15 sigue flojo (Dani 50, Ramon 40):
-se mira el mercado del mar 01/12.
 
