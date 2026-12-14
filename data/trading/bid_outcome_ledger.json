@@ -2714,6 +2714,28 @@
    "margin": 87100,
    "event_id": "e7677fcca276013981b6887a",
    "recorded_by": "TABLON"
+  },
+  "24326:2026-12-14T06:20:26+00:00": {
+   "player_id": 24326,
+   "player_name": "Pathé Ciss",
+   "amount": 2819900,
+   "our_value": null,
+   "win_probability": null,
+   "market_price": 2790000,
+   "recommended_bid": null,
+   "intent": null,
+   "target_source": "DESCONOCIDO",
+   "market_rate_percent_per_day": null,
+   "market_gate": null,
+   "trend_days": null,
+   "seller_user_id": null,
+   "placed_at": "2026-12-14T06:20:26+00:00",
+   "outcome": "PENDING",
+   "resolved_at": null,
+   "winning_amount": null,
+   "margin": null,
+   "event_id": null,
+   "recorded_by": "TABLON"
   }
  }
 }
