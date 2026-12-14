@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-14T08:23+01:00",
+   "tipo": "mercado",
+   "titulo": "Mañana 14/12: la ronda puja por Pathé Ciss",
+   "texto": "La ronda puja 2.819.900 por Pathé Ciss (medio del Rayo, 5,0 pts en sus últimos 4, FF 90 %) para revender; se resuelve el mar 07:00. Si llega, la caja baja a unos -3,5 M el mié tras el premio de la J16; el cierre la salda desde el mié 22:07 vendiendo lo de la ronda (Isi, Guido y él: ~8 M en ofertas). Portero/medio para quedárselo: Ciss cumple, pero la caja no lo paga."
+  },
+  {
    "fecha": "2026-12-13T20:48+01:00",
    "tipo": "lab",
    "titulo": "Rivales 13/12: Pollo se lleva a Belocian",
@@ -233,12 +239,6 @@
    "tipo": "hecho",
    "titulo": "Encendido: el que se queda sin dato",
    "texto": "Desde hoy, si FutbolFantasy confirma la alineación y uno de los nuestros es suplente, Pepe lo trata como 0 % y no lo alinea (el caso Cabrera de la J15). Y si a un titular nuestro le falta el dato, conserva el último del día. Revisado por dos escépticos; la primera vuelta ha salido en verde. Se notará el viernes antes del Elche-Sevilla."
-  },
-  {
-   "fecha": "2026-12-08T08:23+01:00",
-   "tipo": "mercado",
-   "titulo": "David Soria fichado",
-   "texto": "David Soria es nuestro desde las 07:00 (4.499.900, sin rival) y pasa a «conservar». Remiro se vende con la oferta del Computer del jueves o del viernes (mínimo 2,35 M) para tener el colchón de 1 M del viernes. Caja hoy: +308 mil, así que el miércoles a las 19:59 estamos en verde. Medio: no salió ninguno. El portero suplente barato se ficha cuando se venda Remiro."
   }
  ]
 }
