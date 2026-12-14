@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-14T20:48+01:00",
+   "tipo": "lab",
+   "titulo": "Rivales 14/12: Pollo se lleva a Leo Román",
+   "texto": "Pollo ganó al portero Leo Román (2.877.000, +0,2 %) a Luismi por 5.000 € y vendió dos jugadores (9,4 M); Luismi se llevó a Jesús Vázquez (340.001, lesionado). Patrimonio: Pollo 152 M, Luismi 126 M, Pepe 73 M. Ni encuestas ni cambios de reglas."
+  },
+  {
    "fecha": "2026-12-14T18:38+01:00",
    "tipo": "once",
    "titulo": "Parte 14/12: las mismas tres dudas para la J17",
@@ -233,12 +239,6 @@
    "tipo": "once",
    "titulo": "Boyé, baja para la J16",
    "texto": "Boyé tiene una lesión miofascial en el grácil, sin rotura. FutbolFantasy lo da de baja para el sábado (0 %, 11:57). Noticias de Álava dice que puede no volver hasta enero y Jornada Perfecta cree que podría llegar a la J17 y aconseja mantenerlo. Se queda: en la J16 juegan Roberto y Abde. Si sale en el mercado un delantero que cumpla el criterio, lo cambiamos."
-  },
-  {
-   "fecha": "2026-12-08T13:14+01:00",
-   "tipo": "hecho",
-   "titulo": "Versión 1 publicada",
-   "texto": "La versión 1 de Pepe ya está en marcha, con todo lo nuevo apagado. Nada cambia en lo que hace hoy. Lo que trae, para irlo encendiendo poco a poco: no alinear a quien FutbolFantasy da al 0 % en la jornada, un modo seguro, menos piezas comprando cada una por su lado y una sola cuenta de la caja. El primero se enciende mañana miércoles. Además, la vuelta ya no se para si falla el panel de Cloudflare."
   }
  ]
 }
