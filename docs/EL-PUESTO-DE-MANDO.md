@@ -352,6 +352,27 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
 
 ## Bitacora de despertares
 
+- **15/12 13:30 VERSION 3.1 EN MAIN Y RAFAGA 4: BORDALAS_SIN_CARRIL
+  ENCENDIDO Y BORDALAS_LA_ROTACION FUERA.** La version del 15/12 (V2 + V3 +
+  V3.1 + el colchon del cierre, todo apagado) entro en main a las 12:58
+  (f1b50652; cuatro verjas en verde, con los 97 solo la roja conocida de
+  BORDALAS_ENSAYO); la primera vuelta (13:07) salio verde e igual que antes.
+  Rafaga 4 (cola del plan): el carril de la rendija deja de pujar (puja con
+  toda la caja y sin colchon: con la caja en positivo antes de la J17 se
+  podia comer el 1 M; el 11/12 repujo 15 veces por Herrera encima de la
+  orden) y la rotacion se apaga (una pareja en dos meses; tercer escritor
+  del once). Nada abierto: 0 parejas, 0 pujas RENDIJA vivas. Revision
+  adversarial (2 y un verificador): GO; verja 264/264 con 36; paso 0 en el
+  arbol final; ensayo #49538946018. Vigilar en la primera vuelta:
+  carril.blocked_by = SIN_CARRIL (que no haya pujas no prueba nada: con
+  -4,8 M el tope ya era 0) y la rotacion APAGADA. Hallazgo de la revision:
+  V10.6 intenta publicar a Roberto (CUT_LOSS, 7,48 M) en cada vuelta y solo
+  lo frena «proteger» (la guarda de publicar no mira «conservar»):
+  BORDALAS_SIN_COMPRA_V10 va el mar 22/12 en su propia rafaga y los 12 no
+  salen de «proteger» hasta despues. La orden caduca el lun 21/12 23:59 con
+  la J17 acabando: se alarga antes del sab 14:00. Marcha atras: volver a
+  poner BORDALAS_LA_ROTACION y quitar BORDALAS_SIN_CARRIL.
+
 - **11/12 12:45 CIERRE DE LA J16 (primer partido hoy 21:00, Elche-Sevilla;
   first_kickoff confirmado).** Caja: saldo 4.832.149 - puja viva Sergio
   Herrera 1.579.900 = 3,25 M (>= 1 M). Once 5-3-2 guardado y recomendado, 11

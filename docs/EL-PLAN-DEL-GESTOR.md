@@ -373,24 +373,35 @@ Cola de encendidos (uno por ráfaga, en este orden; se tacha al hacerlo):
    BORDALAS_LA_JORNADA_DE_CADA_PAGINA (encendido en producción). Antes de
    encender: mirar cómo marca FF la jornada en una página de Copa (no se ha
    comprobado; si pone un número de LaLiga, no se enciende).
-4. mar 15/12 BORDALAS_SIN_CARRIL y BORDALAS_LA_ROTACION fuera.
+4. HECHO mar 15/12 BORDALAS_SIN_CARRIL encendido y BORDALAS_LA_ROTACION
+   fuera (revisión de 2 y un verificador: GO; ensayo #49538946018; nada
+   abierto: 0 parejas, 0 pujas RENDIJA vivas). Primera vuelta: mirar
+   carril.blocked_by = SIN_CARRIL, no la falta de pujas (con -4,8 M el
+   tope ya era 0).
 4b. mar 29 o mié 30/12 BORDALAS_EL_CALENDARIO_EN_EL_ONCE (top-3, V4),
    antes de la J18 (sáb 02/01 14:00). Antes: la V4 en main, ensayo con
    él, tabla de LaLiga de menos de 7 días, y el once de la J18 mirado con
    Abde ya defensa. Primera vuelta: lineup.players[].fixture_multiplier.
 5. mié 16/12 10:47 BORDALAS_EL_CIERRE_DEJA_EL_COLCHON (remedio de caja de
    la J17; ver «Medida del 12/12»). Decisión final mié 16:00.
+5c. mar 22/12 10:47 BORDALAS_SIN_COMPRA_V10, primera ráfaga del día (sale
+   del 9). V10.6 intenta publicar a Roberto (CUT_LOSS, 7,48 M) en cada
+   vuelta y solo lo frena «proteger»: la guarda de publicar no mira
+   «conservar». Ensayo en una rama con la orden SIN los 12: que no salga
+   LIST_FOR_SALE de 35678. Primera vuelta: sin «Verificando EXIT_LISTING»,
+   write_used NO, bloque sin_compra_v10 presente. Solo DESPUÉS salen los
+   12 de «proteger» (ver abajo).
 5b. BORDALAS_LA_FOTO_CON_LA_JORNADA (V3, con el arreglo del sáb): cede su
    hueco del mié 16/12 y entra en el primer hueco libre del parón; la
    medida de EL_CERO_DE_FF pasa a J18-J20. A la mañana siguiente: páginas
    de los 20 equipos y de toda la plantilla, y ff igual.
-6. mar 22/12 (parón) BORDALAS_LA_CAJA_DE_LA_VUELTA +
+6. mar 22/12 por la tarde o mié 23/12 (parón) BORDALAS_LA_CAJA_DE_LA_VUELTA +
    BORDALAS_LA_VUELTA_CON_TURNO (sombra).
 7. mié 23/12 BORDALAS_EL_ADELANTO_JP (sombra), tras la corrida a mano.
 8. sáb 26/12 BORDALAS_LAS_ALARMAS (después del adelanto: sin él avisan en
    cada vuelta de que no pudieron mirar JP), si la repetición hacia atrás
    con J16-J17 da 0 peticiones de tocar el once con la ronda en juego.
-9. Después: BORDALAS_SIN_COMPRA_V10, BORDALAS_EL_ONCE_SE_APUNTA_DESPUES,
+9. Después: BORDALAS_EL_ONCE_SE_APUNTA_DESPUES,
    BORDALAS_LA_VERJA_MANDA (con LA_VERJA_EN_CI).
 10. BORDALAS_LA_CAJA_VE_LA_ORDEN cuando la repetición de cada vuelta con un
    «fichar» vivo (22/10-15/12, con Pepelu) cumpla: 0 rondas en rojo de
@@ -407,8 +418,12 @@ Cola de encendidos (uno por ráfaga, en este orden; se tacha al hacerlo):
    (provisional 31/01/2027), si la API sigue dando la J23 partida (4920 ->
    5203 aplazada -> 4922) y la repetición hora a hora da 0 diferencias en
    lo ya jugado.
-Renovar la orden antes del lun 21/12 23:59 (si caduca, nadie queda
-protegido, ni Yamal) y quitar entonces de «proteger» a los 12 de la J17.
+Alargar la caducidad de la orden ANTES del sáb 19/12 14:00, con las 14
+protecciones dentro (la J17 acaba el lun ~23:00 y la orden caduca a las
+23:59: si caduca, nadie queda protegido, ni Yamal, y V10 publica a
+Roberto). Los 12 de la J17 salen de «proteger» solo después de
+SIN_COMPRA_V10 (5c), y los de «conservar» con aviso al dueño 6 h antes:
+el cierre no mira «conservar» y su ventana de la J18 abre ~mié 30/12 22:00.
 No se enciende: BORDALAS_EL_ONCE_SIN_FACTOR_DE_LINEA (empeora 5 pts en
 J10-J14).
 

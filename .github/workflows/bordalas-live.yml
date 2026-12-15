@@ -285,17 +285,17 @@ jobs:
       #   Si la vuelta siguiente sale roja, se quita esta linea y ya.
       BORDALAS_UN_SOLO_COLCHON: "1"
 
-      # Encendido 17/10 de Madrid (noche). LA ROTACION (laboratorio de
-      #   rivales): cambia al que lleva 2 dias sin subir por uno de su
-      #   posicion que sube y puntua igual o mas; 2 por ventana y semana,
-      #   caja de todos los motores, vende al que sale cuando el otro ya
-      #   llego, sin hueco en el once ni con la ronda jugandose. Revision
-      #   adversarial (22 hallazgos arreglados); verja 217/217 con los de
-      #   produccion y con el nuevo; paso 0 con 51; ensayo #39032541463
-      #   verde (5 que caen, NADA con la J9 jugandose). No puede pujar
-      #   antes del lun 19/10 07:15.
-      #   Si la vuelta siguiente sale roja, se quita esta linea y ya.
-      BORDALAS_LA_ROTACION: "1"
+      # APAGADA 15/12 — BORDALAS_LA_ROTACION (encendida el 17/10). Plan del
+      # gestor, cola de encendidos 4 (mar 15/12), en la misma rafaga que
+      # encender BORDALAS_SIN_CARRIL (hito 4, docs/LOS-ESCRITORES.md). Una sola
+      # pareja completada en dos meses (30493>8376, VENDIDA el 15/11; -0,30 M
+      # atribuidos) y es el tercer escritor del once (save_lineup). Se apaga
+      # sin nada abierto: la_rotacion.json de la vuelta de las 12:11 (run
+      # 49525831937) con `parejas: []` y NADA_QUE_HACER (todos PROTEGIDO).
+      # Apagada, `las_parejas_abiertas` y `los_que_rota` dan vacio, como hoy.
+      # El paso «La rotacion» se queda y dice APAGADA (el informe de la
+      # manana mira que siga antes que el). Marcha atras: volver a poner
+      # `BORDALAS_LA_ROTACION: "1"`.
 
       # Encendido 18/10 de Madrid. EL MOTOR VIEJO, SOLO SI SUBE (laboratorio
       #   de rivales): lo que esa rama pujo desde el 21/08 por jugadores que
@@ -684,6 +684,25 @@ jobs:
       # 3.13 con el calendario real; ensayo #50; paso 0 en el arbol final.
       # Marcha atras: quitar esta linea.
       BORDALAS_EL_LIBRO_DE_LA_RONDA: "1"
+
+      # ENCENDIDO 15/12 — BORDALAS_SIN_CARRIL (plan del gestor, cola de
+      # encendidos 4, mar 15/12; hito 4 «menos escritores»,
+      # docs/LOS-ESCRITORES.md), en la misma rafaga que apagar
+      # BORDALAS_LA_ROTACION. El carril de la rendija no corre
+      # (`v10._correr_el_carril`): ni pujas RENDIJA ni libros del carril.
+      # POR QUE. Puja con la caja entera, sin colchon (tope = saldo menos pujas
+      # vivas, hasta 3 M): en cuanto el saldo vuelva a positivo antes de la J17
+      # (sab 19/12 14:00) se podia comer el 1 M de la casa. Y pisa a los demas:
+      # el vie 11/12 repujo 15 veces (cada hora) 1.545.897 por Sergio Herrera
+      # encima del 1.579.900 de la orden (fichar) y del 1.858.990 del motor
+      # viejo. Mapa del 05/12: 23 pujas y 18 ganadas desde septiembre, -0,64 M
+      # atribuidos. Sin nada vivo: 0 comprometidos (pujas_del_dueno, run
+      # 49525831937) y el unico viaje «abierto» es el fantasma de Trent. Las
+      # pujas ya puestas y los viajes no se tocan; el escaparate y la
+      # renovacion siguen. Revision adversarial (2 y un verificador); ensayo
+      # #49538946018; verja 264/264; paso 0 en el arbol final. Marcha atras:
+      # quitar esta linea.
+      BORDALAS_SIN_CARRIL: "1"
 
     steps:
       - name: Checkout

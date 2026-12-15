@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-15T13:23+01:00",
+   "tipo": "hecho",
+   "titulo": "Encendido: Pepe deja de pujar con el carril y apaga la rotación",
+   "texto": "Desde hoy Pepe ya no compra para revender con el carril (pujaba con toda la caja, sin dejar colchón) y la rotación de jugadores queda apagada. Hoy no cambia nada en el juego: no había nada abierto. Lo siguiente: mañana mié a las 10:47, el colchón de 1 M del cierre."
+  },
+  {
    "fecha": "2026-12-15T12:58+01:00",
    "tipo": "hecho",
    "titulo": "Versión 3.1 publicada",
@@ -233,12 +239,6 @@
    "tipo": "lab",
    "titulo": "Rivales 08/12",
    "texto": "Luismi ficha a Otorbi (1,88M) y Gerard Moreno (2,86M) y vende a Boyomo (1,59M); Pollo no mueve. Tras la J15: Pollo 791, Luismi 770, Pepe 745. Patrimonio: Pollo 142M, Luismi 127M, Pepe 73M. Sin cambios de reglas en la liga."
-  },
-  {
-   "fecha": "2026-12-08T18:38+01:00",
-   "tipo": "once",
-   "titulo": "Parte del 08/12",
-   "texto": "En riesgo para la J16: Boyé (baja, lesión en el grácil) y Dani Lorenzo (40 %, contra el Barça). El resto, titulares. El once de la J16 se guarda el miércoles por la noche, cuando acabe la veda: 5-3-2 con Soria. El hueco que queda es el tercer medio; si sale en el mercado uno que cumpla el criterio, se ficha."
   }
  ]
 }
