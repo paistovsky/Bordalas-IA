@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-15T18:38+01:00",
+   "tipo": "once",
+   "titulo": "Parte del 15/12: Cabrera e Iván, en duda para la J17",
+   "texto": "En duda para la J17: Cabrera (40 %, suplente en la J16), Iván (50 %), Abde (60 %, apercibido) y Ramón (50 %); Yamal sigue lesionado. El once guardado aún lleva a Cabrera e Iván; Javi y Marc Santos están al 80 %. Si Cabrera se vende el mié 07:15, entra uno de ellos; el guardián vuelve a mirar el vie 20:14 y el sáb 13:14."
+  },
+  {
    "fecha": "2026-12-15T18:14+01:00",
    "tipo": "marcador",
    "titulo": "La carrera, 15/12",
@@ -233,12 +239,6 @@
    "tipo": "hecho",
    "titulo": "Encendido: el cero de FutbolFantasy",
    "texto": "Si FutbolFantasy da a un jugador nuestro un 0 % para la jornada que se alinea, el once ya no cuenta con que salga del banquillo. Hoy no cambia el once de la J16; actúa desde esta noche hasta el viernes a las 21:00."
-  },
-  {
-   "fecha": "2026-12-09T10:42+01:00",
-   "tipo": "once",
-   "titulo": "Previas de la J16",
-   "texto": "Málaga presenta a Javi Gracia como entrenador (web oficial, 10:09). JP y FutbolFantasy dan titulares a Soria, Cabrera, Roberto, Kike, Iglesias, Marc Santos y Olasagasti; Pepelu, titular al 90 % y sin parte. Sevilla avisa de un tocado sin nombre: lo miro a las 23:37."
   }
  ]
 }

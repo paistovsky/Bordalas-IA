@@ -45,6 +45,26 @@ Ventanas de la J12 (vie 06/11 21:00): la mejora y la orden con venta
 emparejada pujan hasta la vuelta del jue 05/11 04:50 (40 h). Despues, solo
 lo que pague la caja entera.
 
+## 15/12/2026, 18:37 de Madrid (J16 pagada: 45; J17 sáb 19/12 14:00)
+
+Datos de Pepe (vuelta de las 18:07, tablero de FF de la J17 de las 18:13) y FF
+(18:40). Saldo -3.347.451 (con el premio de la J16). Veredicto para la J17:
+- POR: David Soria TITULAR 95; Herrera TITULAR 95 (suplente nuestro).
+- DEF: Kike 95 e Iglesias 95 (apercibido) TITULARES; **Cabrera DUDA 40**
+  (suplente en la J16; el analista de JP: «parece decisión técnica, vende»);
+  Javi Rodríguez TITULAR 80 (vs Atlético); Marc Santos TITULAR 80.
+- MED: Fofana TITULAR 95; Olasagasti TITULAR 90; Ciss TITULAR 90; Guido
+  TITULAR 80; **Iván DUDA 50** (FF); Ramón **DUDA 50** (Málaga cambia de
+  entrenador hoy: Paco López).
+- DEL: Roberto TITULAR 90; Isi TITULAR 70 (FF: rotación); **Abde DUDA 60**
+  (apercibido; pasa a DEF el 23/12); Yamal LESIONADO (vuelve en 2027).
+El once guardado (3-5-2) lleva a Cabrera (40) e Iván (50): Pepe los pone
+por delante de Javi y Marc Santos (80) por su puntuación (465.741 frente a
+444.675). **Hecho:** aviso al dueño a las 15:00 para vender a Cabrera (plazo
+21:15); si se vende el mié 07:15, entra Javi o Marc Santos. Sin corrección
+de jerarquía: una sola suplencia no es «perdió el puesto». El guardián mira
+el once el vie 20:14 y el sáb 13:14.
+
 ## 14/12/2026, 18:37 de Madrid (J16 acaba HOY 21:00, Espanyol-Celta; J17 sáb 19/12 14:00)
 
 Datos de Pepe (vuelta de las 18:07) y FF (18:40). Saldo -2.227.551; puja viva
@@ -325,25 +345,3 @@ Marc por Javi si FF baja a Javi; si Boye sale suplente (once del Alaves,
 vie ~20:00), 5-3-2 o 4-4-2. Sin Zabiri, buscar un medio titular en el
 mercado del jue con la caja. Cobro de Roberto, Javi y Ramon: **jue 07:15**
 (ya estan publicados), no el viernes.
-
-## 01/12/2026, 18:45 de Madrid (J23 adelantada MANANA mie 02/12 19:00; J15 vie 04/12 21:00)
-
-Datos de Pepe (vuelta de las 18:07) y FF (paginas de hoy, 18:40). 13 en
-plantilla (Zubeldia vendido por el parte, lun 00:12, 890.000). Saldo
-**5.398.249** sin pujas vivas (+1,59 M desde la manana: el premio de la
-J14). Pollo aun en -65.863 para el control de manana a las 19:00.
-- **Adelantado (mie 02/12):** Remiro TITULAR 99 (previa de FF; Real
-  Sociedad-Real Madrid 19:00; Aramburu fuera); Yamal TITULAR 95 (Barca-
-  Atletico 21:30; Flick solo cambia a Rodri). Los dos en el once guardado.
-- DEF: Kike 95 e Iglesias 95 (apercibido) TITULARES (lun 07/12 con el
-  Malaga); Cabrera 90 TITULAR (vie 04/12 21:00 en Vitoria); Javi Rodriguez
-  70 (J15 en el Camp Nou; baja 100 k hoy); Marc Santos 90 (sab 05/12 en
-  Vallecas; +50 k).
-- MED: Olasagasti 90 e Ivan 80 TITULARES; **Dani DUDA 50**; Ramon SUPLENTE 40.
-- DEL: Roberto 80 TITULAR (0-0 con el Getafe; Sarabia «anuncia cambios»
-  para la Copa); **Boye 50: recuperado del virus y convocado para la Copa**
-  (vuelve a contar para la J15 contra el Espanyol).
-**Hecho: nada.** Mercado del Computer de hoy sin un medio que sirva (Gavi
-30 % en el Barca, Oscar Valentin bajando). El medio de la J15 lo mira la
-mejora del once (ventana de 40 h desde el mie 05:00); caja de sobra (5,4 M).
-
