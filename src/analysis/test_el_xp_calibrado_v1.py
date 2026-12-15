@@ -101,7 +101,10 @@ def test_nace_apagado_un_lector_y_su_frase():
 
 def test_nadie_lo_usa_todavia():
     """Apagado = produccion de hoy: ningun modulo de la vuelta lo importa
-    (solo el guion de medida), y el workflow no lo enciende."""
+    (solo el guion de medida y el xP del gestor, `src/gestor/xp.py`, que
+    solo corre con la mejora nueva en sombra encendida y no escribe nada:
+    que apagada ni se importe lo vigila `test_la_mejora_nueva_en_sombra_v1`),
+    y el workflow no lo enciende."""
     import re
 
     # El nombre del modulo, no el de esta guardia (la verja la nombra).
@@ -112,7 +115,7 @@ def test_nadie_lo_usa_todavia():
             continue
         if nombre.search(camino.read_text(encoding="utf-8", errors="ignore")):
             usan.append(camino.relative_to(RAIZ).as_posix())
-    assert usan == ["scripts/calibrar_xp.py"], usan
+    assert sorted(usan) == ["scripts/calibrar_xp.py", "src/gestor/xp.py"], usan
 
     for flujo in (RAIZ / ".github" / "workflows").glob("*.yml"):
         assert ENV not in flujo.read_text(encoding="utf-8", errors="ignore"), flujo.name

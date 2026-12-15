@@ -138,6 +138,10 @@ export default function VentanaPanel({ data }) {
                       ? "perdida"
                       : b.outcome === "PENDING"
                       ? "se resuelve en el reset"
+                      : b.outcome === "CANCELLED"
+                      ? /* El libro limpio (12/12/2026): no seguia
+                           viva en el reset. Ni ganada ni perdida. */
+                        "cancelada"
                       : "sin resolver"}
                   </span>
                 </td>

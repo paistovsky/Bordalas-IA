@@ -265,6 +265,16 @@ QUE_HACE = {
         "y, si la caja no llega a 0, vende a los que sobran (nunca a un titular "
         "del once escrito) hasta quedar en positivo; publica a los que se pueden "
         "vender para que llegue la oferta del Computer.",
+    "BORDALAS_EL_CIERRE_DEJA_EL_COLCHON":
+        "El cierre de la jornada deja la caja en 1.000.000 o más al empezar la "
+        "jornada, no solo en positivo (la regla de la casa): a menos de 40 h retira "
+        "las pujas de la ronda y de los chollos y vende lo que falte hasta ese millón, "
+        "también (con la cartera) a los de la ronda que estén en el once escrito si "
+        "el banquillo no llega. Primero vende lo de siempre para llegar a 0 y el "
+        "colchón se añade encima, sin quitar nunca esa venta. Malvender (aceptar "
+        "menos del 90 % en las últimas 20 h) solo a los que hacen falta para no "
+        "empezar en negativo, nunca solo por el colchón. Si algo falla con el "
+        "colchón, el cierre de siempre (llegar a 0) sigue funcionando.",
     "BORDALAS_EL_MOTOR_VIEJO_SOLO_SI_SUBE":
         "El motor viejo (mejoras del once y especulación del tablero) solo puja por el que sube "
         "de verdad hoy, con la misma vara que la mejora: lo que bajaba el día de "
@@ -400,6 +410,13 @@ QUE_HACE = {
         "de otra jornada (la confirmada de la anterior, un aplazado, la Copa) o "
         "sin jornada legible sigue como estaba. Ventas, valoracion y cierre "
         "siguen como estaban.",
+    "BORDALAS_LA_FOTO_CON_LA_JORNADA":
+        "La foto de FutbolFantasy de cada mañana guarda tambien de que jornada era "
+        "la pagina de cada equipo (y si era la alineacion confirmada o la posible, "
+        "y lo que leia el once cuando su ficha no dice lo mismo), "
+        "para poder medir en puntos lo que cambia en el once el 0 % de FF (solo "
+        "cuenta el de una pagina de la jornada que se alinea). Solo apunta: no toca "
+        "el once, ni puja, ni vende.",
     "BORDALAS_EL_ONCE_SIN_FACTOR_DE_LINEA":
         "En el once que se escribe, la vara va sin el factor de linea (defensas "
         "x0,79, medios x1,15), que contaba la posicion dos veces: los puntos por "
@@ -421,12 +438,59 @@ QUE_HACE = {
         "a Biwenger queda apuntada con el motor que la mando y su resultado. En una "
         "puja se apunta ademas si dejaria la caja del proximo plazo por debajo de 1 M "
         "(lo que bloquearia), pero no se frena nada: es la semana en sombra.",
+    "BORDALAS_LAS_ALARMAS":
+        "El panel pone arriba del todo, en INICIO, lo que pide criterio: uno del once "
+        "guardado que no va a jugar o que esta en duda o por debajo del 50 % de titular, "
+        "uno de la plantilla lesionado, en duda o sancionado, una puja viva por uno que "
+        "no esta ok, la caja peor por debajo de 1 M a menos de 64 h del proximo plazo "
+        "(el primer partido de cada ronda y cada fase de una ronda partida), un portero o "
+        "medio del Computer que cumple el criterio del hito 2 y una plantilla de menos de "
+        "14 sanos o sin recambio. Con una ronda en juego no pide cambiar el once: lo "
+        "dice como informacion («el once no se toca»). Avisa tambien cuando Jornada "
+        "Perfecta da en duda, lesionado o sancionado a uno nuestro, a uno de «fichar» o "
+        "a uno con puja viva y Biwenger aun no; si algo no se puede mirar, lo dice; y "
+        "guarda desde cuando esta cada alarma. Lo de Jornada Perfecta solo funciona con "
+        "EL ADELANTO DE JP encendido a la vez, que es quien lee su pagina: sin el, sale "
+        "en cada vuelta un aviso de que no se pudo mirar. Solo avisa: no puja, no vende "
+        "y no toca el once.",
     "BORDALAS_EL_XP_CALIBRADO":
         "Todavia nada: es el xP medido con puntos reales (puntos por partido "
         "encogidos hacia su posicion, por la probabilidad medida de jugar segun el "
         "% de FF, menos contra los cuatro grandes y con el nivel al 100 % de lo "
         "real). Aun no lo usa ni la mejora ni el once; cuando se cablee, la mejora "
         "valorara los cambios con el.",
+    "BORDALAS_EL_ADELANTO_JP":
+        "Una vez por vuelta Pepe lee la pagina de mercado de Jornada Perfecta, que "
+        "da el estado medico antes que Biwenger (el 05/12 tenia a Boye en duda con "
+        "Biwenger en ok), y apunta cada jugador nuestro, objetivo o del mercado en "
+        "el que no coinciden, y cuando Biwenger lo alcanza, para medir cuantas horas "
+        "se adelanta. Las divergencias van en el status.json (adelanto_jp) para las "
+        "alarmas y los agentes. Solo observa: no toca el once, ni puja, ni vende.",
+    "BORDALAS_LA_CAJA_VE_LA_ORDEN":
+        "Cuando la orden del gestor puja por un fichaje que pagan sus propias "
+        "ventas (las que hara antes de la jornada, con la oferta del Computer que "
+        "llega a su suelo), el cierre de la jornada ya no cuenta esa puja como un "
+        "agujero y no vende a otros jugadores para pagarla (el 09/12 iba a vender a "
+        "Boye para pagar a Pepelu, que ya pagaban Remiro y Dani Lorenzo). Y la ronda "
+        "de la mañana ve la puja que la orden acaba de poner en la misma vuelta, "
+        "asi que no puja por otro con ese dinero.",
+    "BORDALAS_EL_LIBRO_DE_PUJAS_LIMPIO":
+        "El libro de pujas cuenta una sola vez cada puja (si se vuelve a pujar "
+        "por el mismo jugador en el mismo mercado, cuenta la ultima) y aparta "
+        "como canceladas las que retiramos nosotros antes del reset (la orden, la "
+        "revision de pujas, la ronda o a mano, como Tarrega, Fortuño u Otorbi): ya "
+        "no salen como perdidas ni entran en el «nos ganan por». Lo dice el tablon "
+        "del reset cuando lo sabe y, si no, la vuelta que ya no ve la puja viva. "
+        "Solo cambia lo que cuentan el panel, el log y el status.json: no puja ni "
+        "vende.",
+    "BORDALAS_LA_MEJORA_NUEVA_EN_SOMBRA":
+        "En cada vuelta, la mejora nueva mira el mercado del Computer y apunta que "
+        "cambios haria (comprar a quien cumpla el criterio del plan, sobre todo "
+        "porteros y medios, y vender al titular que sustituye), cuanto pujaria y con que "
+        "probabilidad de ganar, sin dejar la caja en rojo al empezar ninguna ronda "
+        "ni fase (como el aplazado de un miercoles) ni por debajo de 1 M al primer "
+        "partido, y contando la venta del sustituido solo desde que el Computer la "
+        "paga a las 07:00. Solo apunta: no puja ni vende nada en Biwenger.",
     "BORDALAS_EL_LIBRO_DE_LA_RONDA":
         "La cartera apunta, una vez al dia y cada vez que puja, que freno dejo "
         "fuera a cada jugador del mercado (o cuanto se pujo). Solo anota: sirve "
@@ -506,6 +570,15 @@ QUE_HACE = {
         "pone a nadie a la venta. Sigue retirando nuestras contraofertas vivas "
         "sobre los jugadores que no se venden (CANCEL_COUNTER), y la subida de "
         "una contraoferta (RAISE_COUNTER) no cambia.",
+    "BORDALAS_LA_FASE_DE_LA_J23":
+        "La J23 se jugo en parte el 02/12 y los otros ocho partidos (febrero) son "
+        "una fase aparte que Biwenger puntua con nuestro once del 02/12, como el "
+        "Rayo-Athletic de la J8 (los vendidos puntuan). Pepe la trata como el "
+        "aplazado de la J8: la caja tiene que estar en positivo a su primer "
+        "partido, no guarda el once en la semana antes de la fase, y el once y "
+        "las ventas del cierre se piensan para la J24, no para esos ocho "
+        "partidos. Igual con cualquier jornada que la liga parta asi desde el "
+        "01/12, pero solo una vez jugada su primera parte: antes, nada cambia.",
 }
 
 

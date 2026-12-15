@@ -1,4 +1,5 @@
 import PitchXI from "../components/PitchXI";
+import AlarmasPanel from "../components/AlarmasPanel";
 import ElGestorPanel from "../components/ElGestorPanel";
 import PujasVivasPanel from "../components/PujasVivasPanel";
 import TablonPanel from "../components/TablonPanel";
@@ -57,6 +58,11 @@ export default function HomePage({ data }) {
 
   return (
     <>
+      {/* 000. LAS ALARMAS (05/12/2026, V2): lo que pide criterio, arriba
+          del todo. Sin alarmas (o sin BORDALAS_LAS_ALARMAS) no pinta
+          nada. */}
+      <AlarmasPanel data={data} />
+
       {/* 00. EL GESTOR (04/12/2026, «todo al panel web»): lo que
           hacen y ven los agentes, lo más reciente arriba. */}
       <ElGestorPanel data={data} />

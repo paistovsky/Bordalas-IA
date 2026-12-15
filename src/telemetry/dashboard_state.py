@@ -1657,6 +1657,13 @@ def _momento_de_la_foto(snapshot) -> datetime | None:
         igual que el resto de marcas de esta casa, y queda dicho
         aqui porque es una SUPOSICION y no una medicion.
 
+        OJO (12/12/2026): la suposicion ya no vale para el job. El
+        de bordalas-live.yml corre con `TZ: Europe/Madrid`, asi que
+        el sello es hora de Madrid tambien en el runner. Quien
+        compare la foto con una marca UTC (una puja, un reset) que
+        no se fie de esta: `el_once_que_jugo.la_hora_de_la_foto` la
+        lee como hora local del proceso.
+
         Sin sello se devuelve `None`, y quien lo reciba dira la
         fecha entera en vez de "hoy": inventarse la referencia
         seria peor que no tenerla.
@@ -3413,6 +3420,23 @@ def _libro_de_pujas(limite: int = 8) -> list:
     Observador puro: lee el libro ya escrito. Nunca lanza.
     """
 
+    # EL LIBRO LIMPIO (12/12/2026, V3.1): con su interruptor puesto, una
+    # fila por puja y las que retiramos nosotros como canceladas.
+    # Quitado (o si el libro limpio falla), `filas_del_panel` da `None`
+    # y la lista es la de siempre.
+    try:
+        from src.intelligence.el_libro_de_pujas_limpio import (
+            filas_del_panel,
+        )
+
+        limpias = filas_del_panel(limite)
+
+        if limpias is not None:
+            return limpias
+
+    except Exception:                               # noqa: BLE001
+        pass
+
     try:
         from src.intelligence.bid_outcome_ledger import load_ledger
 
@@ -3710,6 +3734,210 @@ def _el_parte_del_gestor() -> dict:
     except Exception as error:                      # noqa: BLE001
         return {"ok": False, "entradas": [], "n": 0,
                 "error": f"{type(error).__name__}: {error}"}
+
+
+def _publicar_el_adelanto_jp(dashboard: dict, snapshot) -> dict:
+    """
+    EL ADELANTO DE JORNADA PERFECTA (05/12/2026, V2, en sombra).
+
+    Con `BORDALAS_EL_ADELANTO_JP` puesto, `dashboard["adelanto_jp"]` lleva
+    las divergencias entre el estado de JP (su pagina de mercado, como mucho
+    una peticion por vuelta) y el de Biwenger de nuestros jugadores,
+    objetivos y los del mercado, y lo apunta en
+    `data/intelligence/el_adelanto_jp.jsonl` para medir cuanto se adelanta
+    JP. Ver `src/intelligence/el_adelanto_jp.py`. No lo lee ningun motor:
+    ni el once ni las compras o ventas.
+
+    Apagado no importa nada mas, no lee JP ni escribe nada: el status.json
+    es identico. Nunca lanza.
+    """
+
+    try:
+        from src.intelligence import el_adelanto_jp as _adelanto
+
+        if not _adelanto.activo():
+            return dashboard
+    except Exception:                               # noqa: BLE001
+        return dashboard
+
+    try:
+        dashboard["adelanto_jp"] = _adelanto.la_vuelta(snapshot)
+    except Exception as error:                      # noqa: BLE001
+        dashboard["adelanto_jp"] = {
+            "ok": False, "n": 0, "urgentes": 0, "avisos": 0, "altas": 0,
+            "divergencias": [],
+            "sin_mirar": [f"{type(error).__name__}: {error}"],
+        }
+
+    return dashboard
+
+
+def _publicar_las_alarmas(
+    dashboard: dict,
+    snapshot,
+    generado_en,
+    *,
+    previa: Path = DASHBOARD_STATUS,
+    calendario_ruta: Path | None = None,
+    libro_desde: Path | None = None,
+    jp_ruta: Path | None = None,
+    orden_ruta: Path | None = None,
+) -> dict:
+    """
+    LAS ALARMAS (05/12/2026, V2; arreglos de la V3 del 09/12): Pepe marca
+    lo que pide criterio.
+
+    Con `BORDALAS_LAS_ALARMAS` puesto, `dashboard["alarmas"]` lleva el
+    parte de `src/telemetry/las_alarmas.py` CON LOS ARREGLOS DE LA V3
+    (`arreglos=True`) sobre el payload ya montado: el once guardado, la
+    plantilla, las pujas vivas, el reloj de la caja y el mercado del
+    Computer, con `fitness` del catalogo de la foto, y ademas:
+
+        el calendario de LaLiga (`calendario_ruta`; por defecto el de
+            `matchday_calendar_engine`): los plazos de la caja y si hay
+            ronda en juego (entonces el once no se toca: arreglo a);
+        la ultima lectura de Jornada Perfecta, SOLO DE SU CACHE (`jp_ruta`;
+            por defecto la de `jornada_perfecta_mercado`, que llena EL
+            ADELANTO DE JP): nunca sale a la red (arreglo b);
+        la orden del gestor (`orden_ruta`), por sus `fichar` (arreglo b);
+        el libro del `desde` (`libro_desde`; por defecto
+            data/telemetry/las_alarmas_desde.json) y, si aun no existe, la
+            foto anterior (`previa`), para `desde` (arreglo d).
+
+    Lo que no se pueda leer sale como alarma «No se pudo mirar ...»
+    (arreglo c), y si todo falla, el parte trae esa alarma URGENTE: nunca
+    una lista vacia por un fallo. Despues escribe el libro del `desde`,
+    solo si cambia.
+
+    Apagado no toca nada -ni lee el calendario, ni JP, ni la orden, ni el
+    libro, ni la foto anterior, ni escribe nada-, asi que el status.json es
+    identico. Nunca lanza.
+    """
+
+    try:
+        from src.telemetry import las_alarmas as _alarmas
+
+        if not _alarmas.activa():
+            return dashboard
+    except Exception:                               # noqa: BLE001
+        return dashboard
+
+    try:
+        motivos = {}
+
+        # Una foto que no es un dict (o un catalogo con otra forma) solo
+        # deja sin catalogo: no tumba el parte entero (revision del 09/12).
+        catalogo = None
+        try:
+            if isinstance(snapshot, dict):
+                catalogo = (
+                    ((snapshot.get("catalog") or {}).get("data") or {})
+                ).get("players")
+        except Exception:                           # noqa: BLE001
+            catalogo = None
+
+        calendario = None
+        try:
+            if calendario_ruta is None:
+                from src.analysis.matchday_calendar_engine import (
+                    CACHE_FILE as _CALENDARIO_DE_LAS_ALARMAS,
+                )
+
+                calendario_ruta = _CALENDARIO_DE_LAS_ALARMAS
+
+            if Path(calendario_ruta).exists():
+                calendario = json.loads(
+                    Path(calendario_ruta).read_text(encoding="utf-8")
+                )
+                if not isinstance(calendario, dict):
+                    calendario = None
+                    motivos["calendario"] = "el fichero no es un calendario"
+            else:
+                motivos["calendario"] = f"no existe {Path(calendario_ruta).as_posix()}"
+        except Exception as error:                  # noqa: BLE001
+            calendario = None
+            motivos["calendario"] = f"{type(error).__name__}: {error}"[:200]
+
+        # La hora de la foto CON ZONA (revision del 12/12, V3.1):
+        # `generado_en` sale de `datetime.now()` sin zona en este mismo
+        # proceso, asi que es hora local (la del `TZ` del job), no Madrid
+        # fija. Con el job en Madrid sale lo mismo que antes; con TZ=UTC,
+        # la lectura de JP de esta vuelta ya no sale una hora «posterior».
+        hora_de_la_foto = _alarmas.la_hora_local(generado_en) or generado_en
+        momento = _alarmas.la_hora_de_la_foto(dashboard, hora_de_la_foto)
+
+        # (b) JP, de su cache y nada mas: `refrescar=False` no pide nunca.
+        # La que deja EL ADELANTO DE JP en esta misma vuelta es posterior a
+        # `generado_en` (la lee despues, con su reloj): las alarmas la dan
+        # por buena hasta `MINUTOS_JP_POR_DELANTE` (revision del 09/12).
+        jp, error_jp = _alarmas.la_lectura_de_jp(momento, jp_ruta)
+        if error_jp:
+            motivos["jp"] = error_jp
+
+        orden = None
+        try:
+            orden = json.loads(
+                Path(orden_ruta or _alarmas.ORDEN_DEL_GESTOR).read_text(encoding="utf-8")
+            )
+            if not isinstance(orden, dict):
+                orden = None
+                motivos["orden"] = "el fichero no es una orden"
+        except Exception as error:                  # noqa: BLE001
+            motivos["orden"] = f"{type(error).__name__}: {error}"[:200]
+
+        # (d) El libro del `desde`; sin el (la primera vuelta), la foto
+        # anterior, como en la V2.
+        libro, error_libro = _alarmas.leer_el_libro_del_desde(libro_desde)
+        if error_libro:
+            motivos["libro_del_desde"] = error_libro
+        previas = _alarmas.las_previas_del_libro(libro) if libro is not None else None
+        if previas is None:
+            try:
+                if previa is not None and Path(previa).exists():
+                    previas = (
+                        json.loads(Path(previa).read_text(encoding="utf-8")).get("alarmas")
+                        or {}
+                    ).get("alarmas")
+            except Exception:                       # noqa: BLE001
+                previas = None
+
+        parte = _alarmas.el_parte(
+            dashboard,
+            catalogo=catalogo if isinstance(catalogo, dict) else None,
+            calendario=calendario,
+            ahora=hora_de_la_foto,
+            previas=previas,
+            arreglos=True,
+            jp=jp,
+            orden=orden,
+            motivos=motivos,
+        )
+
+        # (d) Solo si cambia. Un libro roto (que no se pudo leer) se
+        # rehace con esta vuelta: lo que tenia ya no se podia usar.
+        _, error = _alarmas.guardar_el_libro_del_desde(
+            _alarmas.el_libro_del_desde(libro, parte), libro_desde, anterior=libro,
+        )
+        if error:
+            parte = _alarmas.con_una_alarma_mas(
+                parte, _alarmas.no_mirado("libro_del_desde", f"no se pudo guardar: {error}"),
+            )
+        dashboard["alarmas"] = parte
+    except Exception as error:                      # noqa: BLE001
+        try:
+            dashboard["alarmas"] = _alarmas.el_parte_que_no_se_pudo_mirar(
+                f"{type(error).__name__}: {error}"
+            )
+        except Exception:                           # noqa: BLE001
+            dashboard["alarmas"] = {
+                "ok": False, "n": 1, "urgentes": 1, "avisos": 0, "infos": 0,
+                "alarmas": [{"tipo": "no_se_pudo_mirar", "gravedad": "urgente",
+                             "clave": "no_se_pudo_mirar:todo",
+                             "texto": "No se pudo mirar las alarmas.", "desde": None}],
+                "sin_mirar": [f"{type(error).__name__}: {error}"],
+            }
+
+    return dashboard
 
 
 def _las_reglas_encendidas() -> dict:
@@ -7084,6 +7312,15 @@ def build_dashboard_state() -> dict:
         snapshot,
         current_user_id=board.get("current_user_id"),
     )
+
+    # EL ADELANTO DE JP (05/12/2026, V2): sobre el payload ya montado. Con
+    # `BORDALAS_EL_ADELANTO_JP` apagado no añade nada ni sale a la red. Va
+    # antes que las alarmas (rama v2-alarmas) para que puedan leerlo.
+    dashboard = _publicar_el_adelanto_jp(dashboard, snapshot)
+
+    # LAS ALARMAS (05/12/2026, V2): sobre el payload ya montado y
+    # auditado. Con `BORDALAS_LAS_ALARMAS` apagado no añade nada.
+    dashboard = _publicar_las_alarmas(dashboard, snapshot, generado_en)
 
     return dashboard
 

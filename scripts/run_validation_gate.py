@@ -231,6 +231,12 @@ TESTS = [
     # sin once sano, el que lleva menos dudosos. Apagado.
     "src.analysis.test_el_once_que_se_puede_escribir_v1",
     "src.analysis.test_el_cierre_de_la_jornada_v1",
+    # El cierre deja el colchon (12/12/2026, la caja de la J17): con el
+    # interruptor, el cierre cuadra la caja a >= 1.000.000 al empezar la
+    # ronda, no a >= 0; malvende solo para llegar a 0 y, si el camino nuevo
+    # falla (ERROR), decide con 0. Apagado, el cierre de siempre letra a
+    # letra (huella por version de Python).
+    "src.analysis.test_el_cierre_deja_el_colchon_v1",
     "src.analysis.test_el_reroll_respeta_a_los_demas_v1",
     "src.analysis.test_la_puerta_a_precio_de_mercado_v1",
     "src.analysis.test_la_cartera_v1",
@@ -704,6 +710,12 @@ TESTS = [
     # once (la J8: Unai Lopez, vendido, aun puntua). Apagada.
     "src.analysis.test_la_veda_del_aplazado_v1",
 
+    # La fase de la J23 (12/12/2026, V3.1, hito 13): la parte 2 de la J23
+    # (febrero) es una fase aparte puntuada con el once del 02/12, como el
+    # Rayo-Athletic de la J8: plazo de caja a su primer partido, veda del
+    # once la semana antes y el once del cierre para la J24. Apagada.
+    "src.analysis.test_la_fase_de_la_j23_v1",
+
     # El que se queda sin dato (04/12/2026, Cabrera en la J15): quien no
     # sale en la confirmada de FF queda al 0 % (no sin dato) y en el once
     # que se escribe no sale del banquillo; el titular nuestro del once
@@ -732,6 +744,23 @@ TESTS = [
     # reales; y su prueba hacia atras, sin fuga de futuro. No lo usa nadie
     # todavia. Apagado.
     "src.analysis.test_el_xp_calibrado_v1",
+
+    # La mejora nueva en sombra (05/12/2026, hito 7): el paquete del
+    # cerebro unico (src/gestor/) con el xP a 3 rondas, la puja medida con
+    # el tablon y el escaparate (P(ganar) por prima, si sube, si da puntos
+    # y quien puja; sin rival +2-3 %, disputado hasta P >= 0,6 con tope
+    # +25 %), el criterio unico del hito 2 y la caja del plan. Solo apunta
+    # en su libro; nunca escribe en Biwenger. Apagada.
+    "src.analysis.test_la_puja_del_gestor_v1",
+    "src.analysis.test_la_mejora_nueva_en_sombra_v1",
+
+    # La caja de la casa en la mejora nueva (09/12/2026, V3, arreglos de la
+    # revision de la V2): la comprobacion de caja puede fallar (saldo -
+    # pujas >= 0 al empezar cada ronda y cada fase del calendario, colchon
+    # de 1 M en la ronda que abre su jornada, la venta del sustituido solo
+    # desde la oferta del Computer de las 07:00) y la prueba hacia atras
+    # compara puntos por M con lo viejo en el MISMO horizonte. Apagada.
+    "src.analysis.test_la_caja_de_la_casa_v3",
 
     # El panel del gestor (04/12/2026, «todo al panel web»): los agentes
     # apuntan en docs/EL-PANEL-DEL-GESTOR.json y el panel lo pinta arriba.
@@ -765,6 +794,53 @@ TESTS = [
     # puja que frena el modo seguro queda en el embudo como NO hecha y no
     # reserva caja; con todo apagado, el escritor es el de main.
     "src.analysis.test_el_modo_seguro_en_el_embudo_v1",
+
+    # Las alarmas (05/12/2026, V2): Pepe marca en status.json lo que pide
+    # criterio (hueco o tocado en el once, puja por un tocado, caja justa a
+    # menos de 64 h, candidato del criterio del hito 2, plantilla corta) y
+    # el panel lo pinta arriba en INICIO. Con la foto real del 05/12.
+    # BORDALAS_LAS_ALARMAS, apagado.
+    "src.telemetry.test_las_alarmas_v1",
+
+    # Las alarmas, los arreglos de la V3 (09/12/2026): con la ronda en juego
+    # el once no se toca (INFO), lo que JP da tocado antes que Biwenger, «No
+    # se pudo mirar ...» en vez de callarse, y el libro del `desde`
+    # (data/telemetry/las_alarmas_desde.json). BORDALAS_LAS_ALARMAS, apagado.
+    "src.telemetry.test_las_alarmas_v3",
+
+    # El adelanto de Jornada Perfecta (05/12/2026, V2, en sombra): una lectura
+    # de su pagina de mercado por vuelta como mucho, y cada divergencia con el
+    # estado de Biwenger de nuestros jugadores, objetivos y los del mercado
+    # (Boye en duda en JP y ok en Biwenger) en su libro, hasta que Biwenger
+    # alcanza a JP; se publica en status["adelanto_jp"]. Con un trozo del
+    # HTML de verdad y sin red. BORDALAS_EL_ADELANTO_JP, apagado.
+    "src.analysis.test_el_adelanto_jp_v1",
+
+    # La foto con la jornada (09/12/2026, V3): la foto de FF de la mañana
+    # (la titularidad del dia) guarda tambien de que jornada era la pagina
+    # de cada equipo, sin cambiar ni una clave de las de siempre, y la
+    # prueba del once mide con ella EL CERO DE FF en puntos
+    # (`--paginas de_la_foto`; con una foto de antes, o sin ninguna
+    # pagina, estimado por el calendario; con la ficha del tablero que
+    # dice otra cosa que la foto, manda la ficha, lo que vio el once).
+    # BORDALAS_LA_FOTO_CON_LA_JORNADA, apagado.
+    "src.analysis.test_la_foto_con_la_jornada_v1",
+
+    # La caja ve la orden (09/12/2026, V3): el cierre resta de la puja de un
+    # `fichar` lo que pagan las ventas de `vender_si_ficha` que la orden hara
+    # antes de la ronda (tambien con un `si_esta` por jugador: la orden de
+    # Pepelu, con Remiro y Dani Lorenzo, ya no vende a Boye), y la ronda
+    # cuenta como viva la puja que la orden puso en la misma vuelta.
+    # BORDALAS_LA_CAJA_VE_LA_ORDEN, apagado.
+    "src.analysis.test_la_caja_ve_la_orden_v1",
+
+    # El libro de pujas limpio (12/12/2026, V3.1): una puja, una fila (las
+    # repetidas del mismo jugador en el mismo reset se juntan y manda la
+    # ultima) y las que retiramos nosotros antes del reset (Tarrega,
+    # Otorbi) salen como canceladas, no como perdidas, ni en la mediana
+    # de «nos ganan por». Lo decide el tablon del reset y, si no lo sabe,
+    # la foto de la vuelta. BORDALAS_EL_LIBRO_DE_PUJAS_LIMPIO, apagado.
+    "src.analysis.test_el_libro_de_pujas_limpio_v1",
 ]
 
 

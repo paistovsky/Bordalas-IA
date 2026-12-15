@@ -649,7 +649,33 @@ def _inicio(ronda):
         return None
 
 
-def las_rondas(calendario) -> list:
+def _con_la_fase(suyas, nombre, ahora) -> list:
+    """
+    LA FASE DE LA J23 (12/12/2026). Las rondas de UNA jornada con
+    `rollingLockout`: si la parte que fija el once (la primera) es una
+    "(adelantada)" y YA empezo a `ahora`
+    (`la_fase_de_la_jornada.la_parte_que_ya_fijo_el_once`, pura), la
+    ventana principal pasa a "(aplazada)" y deja de ser principal: es una
+    fase que se puntua con el once de la parte 1. Antes de que empiece la
+    parte 1, tal cual: el once que se guarde aun es el de toda la jornada.
+    La parte 1 se queda como estaba. Si no aplica, tal cual. Nunca lanza.
+    """
+    try:
+        from src.analysis.la_fase_de_la_jornada import la_parte_que_ya_fijo_el_once
+
+        primera = la_parte_que_ya_fijo_el_once([_inicio(r) for r in suyas], ahora)
+        if primera is None or suyas[primera].get("principal"):
+            return suyas
+        return [
+            {**r, "principal": False, "label": f"{nombre} (aplazada)"} if r.get("principal")
+            else r
+            for r in suyas
+        ]
+    except Exception:                               # noqa: BLE001
+        return suyas
+
+
+def las_rondas(calendario, *, fase=False, ahora=None) -> list:
     """
     Las rondas a la Biwenger, ordenadas por su primer partido.
 
@@ -663,8 +689,21 @@ def las_rondas(calendario) -> list:
     Cada ronda: `label`, `matchday`, `principal`, `start` y `end`
     (las horas del primer y ultimo partido, tal cual vienen: texto,
     para que se pueda publicar en JSON) y `matches`.
+
+    `fase` (LA FASE DE LA J23, 12/12/2026; lo pasa quien llama con
+    `la_fase_de_la_jornada.argumentos()`, aqui no se lee el entorno): en
+    una jornada cuya primera parte empieza el 01/12/2026 o despues
+    (`rollingLockout`), es una "(adelantada)" y YA ha empezado a `ahora`
+    (sin `ahora`, la hora del reloj), la ventana de la mediana pasa a
+    "(aplazada)", no principal: la J23 de febrero se puntua con el once
+    del 02/12 (en Biwenger, 5203 "Jornada 23 (aplazada)"). Antes del
+    primer partido de esa parte 1, nada cambia. Sin `fase`, como antes (y
+    `ahora` no se mira).
     """
     try:
+        momento = None
+        if fase:
+            momento = _cuando(ahora) if ahora is not None else datetime.now(timezone.utc)
         por_jornada = {}
         for m in _partidos_del_calendario(calendario):
             if _cuando(m.get("kickoff")) is None:
@@ -686,19 +725,24 @@ def las_rondas(calendario) -> list:
             antes = [m for m, h in zip(partidos, horas) if h < mediana - ventana]
             despues = [m for m, h in zip(partidos, horas) if h > mediana + ventana]
 
+            suyas = []
             if dentro:
-                rondas.append(_ronda(numero, dentro, nombre, True))
+                suyas.append(_ronda(numero, dentro, nombre, True))
 
             for lado, sufijo in ((antes, "adelantada"), (despues, "aplazada")):
                 grupo = []
                 for m in lado:
                     hora = _cuando(m.get("kickoff"))
                     if grupo and hora - _cuando(grupo[0].get("kickoff")) > ventana:
-                        rondas.append(_ronda(numero, grupo, f"{nombre} ({sufijo})", False))
+                        suyas.append(_ronda(numero, grupo, f"{nombre} ({sufijo})", False))
                         grupo = []
                     grupo.append(m)
                 if grupo:
-                    rondas.append(_ronda(numero, grupo, f"{nombre} ({sufijo})", False))
+                    suyas.append(_ronda(numero, grupo, f"{nombre} ({sufijo})", False))
+
+            # LA FASE DE LA J23: con `rollingLockout`, la primera parte fija
+            # el once y lo que viene despues va aparte.
+            rondas.extend(_con_la_fase(suyas, nombre, momento) if fase else suyas)
 
         rondas.sort(key=lambda r: (_inicio(r), r["matchday"] or 0, not r["principal"]))
         return rondas
@@ -706,7 +750,8 @@ def las_rondas(calendario) -> list:
         return []
 
 
-def proximas_rondas(calendario, ahora=None, n=HORIZONTE, *, solo_principales=False) -> list:
+def proximas_rondas(calendario, ahora=None, n=HORIZONTE, *, solo_principales=False,
+                    fase=False) -> list:
     """
     Las `n` siguientes rondas que NO han empezado (primer partido
     despues de `ahora`), por hora. La que esta en curso no cuenta:
@@ -720,6 +765,9 @@ def proximas_rondas(calendario, ahora=None, n=HORIZONTE, *, solo_principales=Fal
     que se pueda alinear a nadie, asi que no cuenta para valorar
     jugadores ni para el once que se busca. Las `n` son entonces
     `n` principales. Sin pasarlo, todas, como antes.
+
+    `fase`: el de `las_rondas` (LA FASE DE LA J23, 12/12/2026), mirado
+    a la misma hora que las rondas que no han empezado.
     """
     try:
         cuando = _cuando(ahora) if ahora is not None else datetime.now(timezone.utc)
@@ -727,7 +775,7 @@ def proximas_rondas(calendario, ahora=None, n=HORIZONTE, *, solo_principales=Fal
             return []
         cuantas = max(_int(n, HORIZONTE) or 0, 0)
         futuras = [
-            r for r in las_rondas(calendario)
+            r for r in las_rondas(calendario, fase=fase, ahora=cuando)
             if _inicio(r) is not None and _inicio(r) > cuando
             and (not solo_principales or r.get("principal"))
         ]
@@ -917,12 +965,13 @@ def tasa_encogida(points, played, tier, pos, k=K_ENCOGIMIENTO):
 # 7. EL CONTEXTO: una vez por vuelta
 # ============================================================
 
-def contexto(status, calendario, ahora=None, n=HORIZONTE, *, solo_principales=False) -> dict:
+def contexto(status, calendario, ahora=None, n=HORIZONTE, *, solo_principales=False,
+             fase=False) -> dict:
     """
     Todo lo que no depende del jugador, montado UNA vez por vuelta:
     el mapa de ids, los duros, los tramos y las `n` proximas rondas
     (con `solo_principales`, las `n` proximas PRINCIPALES: ver
-    `proximas_rondas`).
+    `proximas_rondas`; con `fase`, LA FASE DE LA J23: ver `las_rondas`).
 
     `status` es el de dashboard/data/status.json (o cualquier dict
     con `league_center.laliga.standings` y `todaLaLiga.players`).
@@ -950,7 +999,8 @@ def contexto(status, calendario, ahora=None, n=HORIZONTE, *, solo_principales=Fa
         valores = valor_de_plantilla(jugadores)
         duros = los_duros(clasificacion, valores)
         ids = los_ids(clasificacion, calendario)
-        rondas = proximas_rondas(calendario, ahora, n, solo_principales=solo_principales)
+        rondas = proximas_rondas(calendario, ahora, n, solo_principales=solo_principales,
+                                 fase=fase)
         tramos = {}
         for fila in clasificacion:
             equipo = _int(fila.get("biwenger_team_id"))

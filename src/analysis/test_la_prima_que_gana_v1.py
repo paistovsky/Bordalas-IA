@@ -1061,9 +1061,13 @@ def test_quieta_lo_dice():
         "prima_que_gana_quieta"] == "el dia del jugador de la hucha"
 
     # Lo que escribe `main` (con un `correr` de mentira: ni data/ ni red).
+    # Doctrina 104: la mejora nueva en sombra (hito 7) corre al final de
+    # `main` si su interruptor esta puesto, y lee y apunta de produccion;
+    # es ajena a esta guardia y se quita aqui (y se repone al salir).
     def _main(plan):
         de_verdad = mejora.correr
         mejora.correr = lambda: {"motivo": "NADA_QUE_HACER", "plan": plan}
+        sombra = os.environ.pop("BORDALAS_LA_MEJORA_NUEVA_EN_SOMBRA", None)
         try:
             salida = io.StringIO()
             with contextlib.redirect_stdout(salida):
@@ -1071,6 +1075,8 @@ def test_quieta_lo_dice():
             return salida.getvalue()
         finally:
             mejora.correr = de_verdad
+            if sombra is not None:
+                os.environ["BORDALAS_LA_MEJORA_NUEVA_EN_SOMBRA"] = sombra
 
     texto = _main({"caja": 0, "cambios": [],
                    "prima_que_gana_quieta": "no se escribe en esta vuelta (zona de silencio)"})

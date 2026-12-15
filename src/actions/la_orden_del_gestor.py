@@ -1076,6 +1076,10 @@ def correr(
     la que pasa la vuelta de v10 (`hucha`, con lo ya pujado en ella) o,
     sin pasarla, la de la foto. Lo que vio queda en `salida["hucha"]`.
     Apagada no se lee nada y la salida es la de siempre.
+
+    LA CAJA VE LA ORDEN (12/12/2026): con su interruptor puesto,
+    `salida["corrio"]` es la hora con que la orden miro cada `desde`
+    (`la_caja_ve_la_orden.la_vuelta_de_la_orden`). Quitado, no esta.
     """
 
     salida = {"activa": activa(), "motivo": None, "acciones": [], "hechas": []}
@@ -1087,6 +1091,18 @@ def correr(
 
         orden = leer_la_orden(ruta)
         ahora = ahora or datetime.now(timezone.utc)
+        # LA CAJA VE LA ORDEN (revision del 12/12): con su interruptor, la
+        # hora con que esta orden mira cada `desde` (`corrio`). El cierre de
+        # la misma vuelta la usa para saber si la orden ya pudo cobrar una
+        # venta; el sello del estado de v10 es del final de la vuelta,
+        # despues de los chollos y la ronda. Quitado, ni la clave.
+        try:
+            from src.actions import la_caja_ve_la_orden as _caja_ve
+
+            if _caja_ve.activa():
+                salida["corrio"] = ahora.isoformat()
+        except Exception:                           # noqa: BLE001
+            pass
         invalida = validar(orden, ahora)
 
         if invalida:

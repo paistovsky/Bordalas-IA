@@ -1416,6 +1416,15 @@ def summary(
     #
     # None = todas, que es lo que hacia antes.
     target_source: str | None = None,
+
+    # EL LIBRO LIMPIO (12/12/2026, V3.1)
+    #
+    # El tablon y nuestro id, para contar una fila por puja y apartar
+    # las que retiramos nosotros antes del reset. Solo con
+    # `BORDALAS_EL_LIBRO_DE_PUJAS_LIMPIO` puesto: quitado, no se miran
+    # y el resumen es el de siempre.
+    board=None,
+    yo=None,
 ) -> dict:
     """
     El resumen que va al dashboard. Sin datos, dice que no los hay:
@@ -1424,6 +1433,14 @@ def summary(
 
     libro = ledger if ledger is not None else load_ledger(path)
     entradas = list(libro.get("bids", {}).values())
+
+    limpias = _las_filas_limpias(
+        libro, board, yo, del_disco=ledger is None and path is None
+    )
+
+    if limpias is not None:
+        anotaciones = entradas
+        entradas = limpias
 
     if target_source is not None:
         entradas = [
@@ -1442,7 +1459,7 @@ def summary(
 
     resueltas = len(ganadas) + len(perdidas)
 
-    return {
+    resumen = {
         "available": bool(entradas),
         "target_source": target_source,
         "placed": len(entradas),
@@ -1460,6 +1477,70 @@ def summary(
         ),
         "worst_lost_margin": (margenes[-1] if margenes else None),
     }
+
+    if limpias is not None:
+        # Las canceladas, aparte: ni ganadas ni perdidas ni mediana.
+        # `book_entries`, las anotaciones del libro antes de juntar.
+        resumen["cancelled"] = sum(
+            1 for e in entradas if e.get("outcome") == "CANCELLED"
+        )
+        resumen["book_entries"] = sum(
+            1 for e in anotaciones
+            if isinstance(e, dict)
+            and (
+                target_source is None
+                or e.get("target_source") == target_source
+            )
+        )
+        resumen["clean_book"] = True
+
+    return resumen
+
+
+def _las_filas_limpias(libro, board, yo, *, del_disco: bool):
+    """
+    EL LIBRO LIMPIO (12/12/2026, V3.1). Con
+    `BORDALAS_EL_LIBRO_DE_PUJAS_LIMPIO` puesto, las filas de
+    `el_libro_de_pujas_limpio.limpiar`: una por puja, y las retiradas
+    como canceladas. Quitado, `None`, y el resumen cuenta las
+    anotaciones como siempre.
+
+    Sin tablon, solo lee el de produccion si el libro tambien es el del
+    disco: a un libro de otra ruta no se le cruza el tablon de verdad.
+    Nunca lanza.
+    """
+
+    try:
+        from src.intelligence import el_libro_de_pujas_limpio as limpio
+
+        if not limpio.activa():
+            return None
+
+        if board is None and del_disco:
+            board = limpio.leer_el_tablon(BOARD_EVENTS_PATH)
+
+        return limpio.limpiar(libro, board, yo)
+
+    except Exception:                               # noqa: BLE001
+        return None
+
+
+def _marcar_las_retiradas(libro, snapshot, our_user_id) -> None:
+    """
+    EL LIBRO LIMPIO (12/12/2026, V3.1). Con el interruptor puesto, la
+    puja nuestra PENDING que la foto ya no trae antes de su reset queda
+    marcada (`retirada_vista_en`) en el libro que se guarda despues.
+    Quitado, no hace nada. Nunca lanza.
+    """
+
+    try:
+        from src.intelligence import el_libro_de_pujas_limpio as limpio
+
+        if limpio.activa():
+            limpio.anotar_las_retiradas(libro, snapshot, our_user_id)
+
+    except Exception:                               # noqa: BLE001
+        pass
 
 
 def pujados_desde(
@@ -1582,6 +1663,14 @@ def sync_bid_outcomes(
             snapshot, eventos, our_user_id, ledger=libro
         )
 
+        # LA PUJA QUE LA FOTO YA NO TRAE (12/12/2026, V3.1).
+        #
+        #     Con el libro limpio puesto, la nuestra que falta en la
+        #     foto antes de su reset queda marcada como retirada, y se
+        #     guarda con el libro en el `reconcile` de abajo. Quitado,
+        #     no hace nada.
+        _marcar_las_retiradas(libro, snapshot, our_user_id)
+
         libro = reconcile(
             eventos,
             our_user_id,
@@ -1590,7 +1679,9 @@ def sync_bid_outcomes(
             roster=roster,
         )
 
-        resumen = summary(libro)
+        # El tablon y quienes somos, para el libro limpio; quitado,
+        # el resumen no los mira.
+        resumen = summary(libro, board=eventos, yo=our_user_id)
 
         resumen["recogidas_del_tablon"] = recogidas
 

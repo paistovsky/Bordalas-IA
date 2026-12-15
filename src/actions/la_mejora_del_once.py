@@ -2407,8 +2407,13 @@ def el_contexto(status, calendario, ahora) -> dict:
             from src.actions.los_chollos import CALENDARIO
 
             calendario = _leer(CALENDARIO if calendario is None else calendario, {})
+        # LA FASE DE LA J23 (12/12/2026, `la_fase_de_la_jornada`): encendida,
+        # la parte 2 de la J23 no es principal (se puntua con el once del
+        # 02/12) y no se planea. Apagada, la llamada de siempre.
+        from src.analysis.la_fase_de_la_jornada import argumentos
+
         return contexto(status, calendario, ahora, n=RONDAS_DEL_CALENDARIO,
-                        solo_principales=True)
+                        solo_principales=True, **argumentos())
     except Exception as error:                      # noqa: BLE001
         return {"available": False, "reason": f"{type(error).__name__}: {error}"}
 
@@ -2799,6 +2804,15 @@ def main() -> int:
     for h in r.get("hechas") or []:
         print(f"  hecha {h.get('accion')} {h.get('player_id')} exito={h.get('exito')} "
               f"http={h.get('http_status')} {h.get('error') or ''}")
+    # LA MEJORA NUEVA EN SOMBRA (05/12/2026, hito 7): despues de la de
+    # siempre, propone sus cambios y los apunta en su libro; NUNCA escribe
+    # en Biwenger. Apagada, vuelve sin leer nada (`src/gestor/mejora_sombra.py`).
+    try:
+        from src.gestor.mejora_sombra import en_la_vuelta
+
+        en_la_vuelta()
+    except Exception:                               # noqa: BLE001
+        pass
     return 0
 
 

@@ -64,8 +64,9 @@ if str(RAIZ) not in sys.path:
 import src.intelligence.futbolfantasy_provider as ff     # noqa: E402
 
 from src.intelligence.archivo_diario import (            # noqa: E402
-    DIAS_QUE_SE_GUARDAN, DISABLE_ENV, LIBRO_DE_LA_TITULARIDAD,
-    archivar_la_titularidad, el_dia_de_madrid, la_titularidad_de_hoy,
+    DIAS_QUE_SE_GUARDAN, DISABLE_ENV, ENV_LA_FOTO_CON_LA_JORNADA,
+    LIBRO_DE_LA_TITULARIDAD, archivar_la_titularidad, el_dia_de_madrid,
+    la_titularidad_de_hoy,
 )
 
 
@@ -74,13 +75,20 @@ AHORA = datetime(2026, 10, 19, 10, 0, tzinfo=timezone.utc)   # 12:00 de Madrid
 
 def _archivar(*args, **kwargs):
     """`archivar_la_titularidad` con el archivo encendido: si el `env` de
-    quien corre la verja trae `BORDALAS_SIN_ARCHIVO`, aqui no cuenta."""
-    apagado = os.environ.pop(DISABLE_ENV, None)
+    quien corre la verja trae `BORDALAS_SIN_ARCHIVO`, aqui no cuenta. Ni
+    LA FOTO CON LA JORNADA (09/12/2026), que añade claves a la linea: estas
+    guardias miden la linea de siempre (doctrina 104; la suya es
+    `test_la_foto_con_la_jornada_v1`)."""
+    apagados = {
+        clave: os.environ.pop(clave, None)
+        for clave in (DISABLE_ENV, ENV_LA_FOTO_CON_LA_JORNADA)
+    }
     try:
         return archivar_la_titularidad(*args, **kwargs)
     finally:
-        if apagado is not None:
-            os.environ[DISABLE_ENV] = apagado
+        for clave, valor in apagados.items():
+            if valor is not None:
+                os.environ[clave] = valor
 
 
 def _pagina(*filas) -> str:

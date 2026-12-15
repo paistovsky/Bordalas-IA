@@ -8,7 +8,7 @@ POR QUE EXISTE
     mejora del once, el cierre, el parte, la rotacion) y cada uno cuenta la
     caja a su manera. Son ocho maneras (mapa 1 de la revision):
 
-        el cierre     saldo - pujas al 100 % + lo cobrado (el_cierre:441)
+        el cierre     saldo - pujas al 100 % + lo cobrado (el_cierre:457)
         la mejora     + ventas pendientes, inventario al 95 %, pujas de la
                       ronda y los chollos al 7 %, deuda de 1 M a 64 h
                       (la_mejora_del_once:1972, 2175)

@@ -4472,6 +4472,27 @@ def run_cycle(
             .replace(",", ".")
         )
 
+    # EL LIBRO LIMPIO (12/12/2026, V3.1): las que ya no estaban vivas en
+    # el reset (casi siempre, retiradas por nosotros antes), aparte. Solo
+    # el resumen del libro limpio trae `cancelled`: con el interruptor
+    # quitado esto no imprime nada. Fuera del `if` de arriba: si todas
+    # las derrotas eran canceladas, tambien se dice.
+    if bid_outcomes.get("cancelled"):
+        cancelada = (
+            f"{bid_outcomes['cancelled']} canceladas: no seguian vivas "
+            f"en el reset; ni ganadas ni perdidas."
+        )
+
+        if bid_outcomes.get("lost_with_margin"):
+            print(f"  ({cancelada})")
+
+        else:
+            print()
+            print(
+                f"Libro de pujas: {bid_outcomes.get('won', 0)} ganadas y "
+                f"{bid_outcomes.get('lost', 0)} perdidas; {cancelada}"
+            )
+
     negotiation_persistence = (
         confirm_negotiation_transitions(
             competitive_observer,
