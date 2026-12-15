@@ -418,7 +418,15 @@ Cola de encendidos (uno por ráfaga, en este orden; se tacha al hacerlo):
    (provisional 31/01/2027), si la API sigue dando la J23 partida (4920 ->
    5203 aplazada -> 4922) y la repetición hora a hora da 0 diferencias en
    lo ya jugado.
-Alargar la caducidad de la orden ANTES del sáb 19/12 14:00, con las 14
+HECHO mar 15/12 21:20 (aviso al dueño a las 15:00, sin respuesta en 6 h):
+Cabrera a la venta al Computer por la orden (viaje, suelo 4.655.000). Sale
+de «proteger» y sigue en «conservar» (así ningún otro vendedor sin suelo
+puede aceptar su oferta). FF le da un 40 % para la J17 y el analista de JP
+dice vender; con él vendido la caja de la J17 llega sin vender a Guido ni
+a Isi (revisión de 2 y un verificador). Se mira: mar 22:07 (a la venta),
+mié 07:15 (oferta aceptada), mié 08:07 (once 11/11); plan B mié 21:00.
+Tras la venta: candidatos [] y tope_por_viaje 3.500.000.
+HECHO mar 15/12: alargar la caducidad de la orden ANTES del sáb 19/12 14:00, con las 14
 protecciones dentro (la J17 acaba el lun ~23:00 y la orden caduca a las
 23:59: si caduca, nadie queda protegido, ni Yamal, y V10 publica a
 Roberto). Los 12 de la J17 salen de «proteger» solo después de
