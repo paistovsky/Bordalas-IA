@@ -1,6 +1,6 @@
 {
   "version": "V10.5",
-  "updated_at": "2026-12-15T09:13:52.786769+00:00",
+  "updated_at": "2026-12-15T10:11:38.827510+00:00",
   "positions": [
     {
       "position_id": "BID-4138078754",
@@ -199,7 +199,7 @@
       "realized_roi_percent": null,
       "thesis_source": "CURRENT_RECONSTRUCTION",
       "created_at": "2026-08-16T18:44:52.454534+00:00",
-      "updated_at": "2026-12-15T09:13:52.516933+00:00",
+      "updated_at": "2026-12-15T10:11:38.644185+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -444,7 +444,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-08-17T19:57:28.828214+00:00",
-      "updated_at": "2026-12-15T09:13:52.516947+00:00",
+      "updated_at": "2026-12-15T10:11:38.644196+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -579,7 +579,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-08-18T11:40:21.466744+00:00",
-      "updated_at": "2026-12-15T09:13:52.516950+00:00",
+      "updated_at": "2026-12-15T10:11:38.644198+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -824,7 +824,7 @@
       "realized_roi_percent": null,
       "thesis_source": "LIVE_DECISION_EXACT",
       "created_at": "2026-08-18T12:01:03.975162+00:00",
-      "updated_at": "2026-12-15T09:13:52.516953+00:00",
+      "updated_at": "2026-12-15T10:11:38.644200+00:00",
       "events": [
         {
           "type": "BID_SENT",
@@ -1183,7 +1183,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-08-19T10:49:10.880549+00:00",
-      "updated_at": "2026-12-15T09:13:52.516955+00:00",
+      "updated_at": "2026-12-15T10:11:38.644202+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -1308,7 +1308,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-08-19T13:11:38.127443+00:00",
-      "updated_at": "2026-12-15T09:13:52.516957+00:00",
+      "updated_at": "2026-12-15T10:11:38.644203+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -1733,7 +1733,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-08-21T23:12:10.013730+00:00",
-      "updated_at": "2026-12-15T09:13:52.516960+00:00",
+      "updated_at": "2026-12-15T10:11:38.644204+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -2072,7 +2072,7 @@
       "realized_roi_percent": null,
       "thesis_source": "CURRENT_RECONSTRUCTION",
       "created_at": "2026-08-22T12:58:05.170012+00:00",
-      "updated_at": "2026-12-15T09:13:52.516962+00:00",
+      "updated_at": "2026-12-15T10:11:38.644206+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -2461,7 +2461,7 @@
       "realized_roi_percent": null,
       "thesis_source": "CURRENT_RECONSTRUCTION",
       "created_at": "2026-08-26T22:28:55.623930+00:00",
-      "updated_at": "2026-12-15T09:13:52.516964+00:00",
+      "updated_at": "2026-12-15T10:11:38.644208+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -2867,7 +2867,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-08-29T00:02:10.740691+00:00",
-      "updated_at": "2026-12-15T09:13:52.516967+00:00",
+      "updated_at": "2026-12-15T10:11:38.644209+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -3589,7 +3589,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-09-12T02:52:15.764569+00:00",
-      "updated_at": "2026-12-15T09:13:52.516970+00:00",
+      "updated_at": "2026-12-15T10:11:38.644212+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -3678,7 +3678,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-09-12T02:52:15.764612+00:00",
-      "updated_at": "2026-12-15T09:13:52.516972+00:00",
+      "updated_at": "2026-12-15T10:11:38.644213+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -3767,7 +3767,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-09-12T14:50:32.666545+00:00",
-      "updated_at": "2026-12-15T09:13:52.516974+00:00",
+      "updated_at": "2026-12-15T10:11:38.644215+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -3856,7 +3856,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-09-12T20:09:49.948144+00:00",
-      "updated_at": "2026-12-15T09:13:52.516976+00:00",
+      "updated_at": "2026-12-15T10:11:38.644216+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -4054,7 +4054,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-09-14T20:11:05.102108+00:00",
-      "updated_at": "2026-12-15T09:13:52.516979+00:00",
+      "updated_at": "2026-12-15T10:11:38.644217+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -4144,7 +4144,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-09-15T02:54:37.362776+00:00",
-      "updated_at": "2026-12-15T09:13:52.516981+00:00",
+      "updated_at": "2026-12-15T10:11:38.644219+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -4233,7 +4233,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-09-15T12:02:13.172318+00:00",
-      "updated_at": "2026-12-15T09:13:52.516983+00:00",
+      "updated_at": "2026-12-15T10:11:38.644220+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -4373,7 +4373,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-09-17T03:03:05.858859+00:00",
-      "updated_at": "2026-12-15T09:13:52.516985+00:00",
+      "updated_at": "2026-12-15T10:11:38.644221+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -4462,7 +4462,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-09-18T00:12:39.103782+00:00",
-      "updated_at": "2026-12-15T09:13:52.516987+00:00",
+      "updated_at": "2026-12-15T10:11:38.644222+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -4551,7 +4551,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-09-18T02:53:29.510843+00:00",
-      "updated_at": "2026-12-15T09:13:52.516989+00:00",
+      "updated_at": "2026-12-15T10:11:38.644224+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -4640,7 +4640,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-09-18T02:53:29.510907+00:00",
-      "updated_at": "2026-12-15T09:13:52.516990+00:00",
+      "updated_at": "2026-12-15T10:11:38.644225+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -4729,7 +4729,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-09-18T02:53:29.510947+00:00",
-      "updated_at": "2026-12-15T09:13:52.516992+00:00",
+      "updated_at": "2026-12-15T10:11:38.644226+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -4818,7 +4818,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-09-18T06:18:56.178648+00:00",
-      "updated_at": "2026-12-15T09:13:52.516994+00:00",
+      "updated_at": "2026-12-15T10:11:38.644228+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -4907,7 +4907,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-09-19T02:53:28.328041+00:00",
-      "updated_at": "2026-12-15T09:13:52.517001+00:00",
+      "updated_at": "2026-12-15T10:11:38.644233+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -5069,7 +5069,7 @@
       "management_v106": {
         "version": "V10.6",
         "mode": "SHADOW",
-        "last_evaluated_at": "2026-12-15T09:13:52.781112+00:00",
+        "last_evaluated_at": "2026-12-15T10:11:38.823831+00:00",
         "action": "TAKE_PROFIT",
         "priority": 85,
         "decision_basis": "PROFIT_HARVEST",
@@ -5123,7 +5123,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-09-19T12:14:41.399274+00:00",
-      "updated_at": "2026-12-15T09:13:52.517004+00:00",
+      "updated_at": "2026-12-15T10:11:38.644235+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -5339,7 +5339,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-09-19T12:14:41.399314+00:00",
-      "updated_at": "2026-12-15T09:13:52.517006+00:00",
+      "updated_at": "2026-12-15T10:11:38.644236+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -5437,7 +5437,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-09-23T03:19:41.972654+00:00",
-      "updated_at": "2026-12-15T09:13:52.517008+00:00",
+      "updated_at": "2026-12-15T10:11:38.644238+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -5599,7 +5599,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-09-23T09:39:39.218808+00:00",
-      "updated_at": "2026-12-15T09:13:52.517010+00:00",
+      "updated_at": "2026-12-15T10:11:38.644239+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -5745,7 +5745,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-09-25T13:12:49.500390+00:00",
-      "updated_at": "2026-12-15T09:13:52.517012+00:00",
+      "updated_at": "2026-12-15T10:11:38.644241+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -5886,7 +5886,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-09-29T10:09:50.607785+00:00",
-      "updated_at": "2026-12-15T09:13:52.517016+00:00",
+      "updated_at": "2026-12-15T10:11:38.644243+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -6096,7 +6096,7 @@
       "management_v106": {
         "version": "V10.6",
         "mode": "SHADOW",
-        "last_evaluated_at": "2026-12-15T09:13:52.781123+00:00",
+        "last_evaluated_at": "2026-12-15T10:11:38.823841+00:00",
         "action": "CUT_LOSS",
         "priority": 90,
         "decision_basis": "LOSS_AND_DETERIORATION",
@@ -6150,7 +6150,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-09-30T13:09:25.340152+00:00",
-      "updated_at": "2026-12-15T09:13:52.517018+00:00",
+      "updated_at": "2026-12-15T10:11:38.644245+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -6386,7 +6386,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-10-01T08:09:46.935683+00:00",
-      "updated_at": "2026-12-15T09:13:52.517020+00:00",
+      "updated_at": "2026-12-15T10:11:38.644246+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -6797,7 +6797,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-10-13T06:08:55.215310+00:00",
-      "updated_at": "2026-12-15T09:13:52.517023+00:00",
+      "updated_at": "2026-12-15T10:11:38.644248+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -7012,7 +7012,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-10-16T20:10:22.110075+00:00",
-      "updated_at": "2026-12-15T09:13:52.517025+00:00",
+      "updated_at": "2026-12-15T10:11:38.644249+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -7320,7 +7320,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-10-21T06:09:58.784912+00:00",
-      "updated_at": "2026-12-15T09:13:52.517027+00:00",
+      "updated_at": "2026-12-15T10:11:38.644251+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -7446,7 +7446,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-10-22T10:10:19.954246+00:00",
-      "updated_at": "2026-12-15T09:13:52.517029+00:00",
+      "updated_at": "2026-12-15T10:11:38.644252+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -7791,7 +7791,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-10-24T12:10:27.240680+00:00",
-      "updated_at": "2026-12-15T09:13:52.517033+00:00",
+      "updated_at": "2026-12-15T10:11:38.644254+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -7983,7 +7983,7 @@
       "management_v106": {
         "version": "V10.6",
         "mode": "SHADOW",
-        "last_evaluated_at": "2026-12-15T09:13:52.781131+00:00",
+        "last_evaluated_at": "2026-12-15T10:11:38.823846+00:00",
         "action": "TAKE_PROFIT",
         "priority": 85,
         "decision_basis": "PROFIT_HARVEST",
@@ -8088,7 +8088,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-10-30T21:11:24.514197+00:00",
-      "updated_at": "2026-12-15T09:13:52.517035+00:00",
+      "updated_at": "2026-12-15T10:11:38.644255+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -8228,7 +8228,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-10-31T03:52:42.227884+00:00",
-      "updated_at": "2026-12-15T09:13:52.517038+00:00",
+      "updated_at": "2026-12-15T10:11:38.644257+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -8407,7 +8407,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-10-31T07:10:34.377162+00:00",
-      "updated_at": "2026-12-15T09:13:52.517041+00:00",
+      "updated_at": "2026-12-15T10:11:38.644259+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -8527,7 +8527,7 @@
       "management_v106": {
         "version": "V10.6",
         "mode": "SHADOW",
-        "last_evaluated_at": "2026-12-15T09:13:52.781136+00:00",
+        "last_evaluated_at": "2026-12-15T10:11:38.823850+00:00",
         "action": "HOLD",
         "priority": 20,
         "decision_basis": "NO_EXIT_EDGE",
@@ -8581,7 +8581,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-11-01T09:11:44.026347+00:00",
-      "updated_at": "2026-12-15T09:13:52.517044+00:00",
+      "updated_at": "2026-12-15T10:11:38.644261+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -8737,7 +8737,7 @@
       "management_v106": {
         "version": "V10.6",
         "mode": "SHADOW",
-        "last_evaluated_at": "2026-12-15T09:13:52.781140+00:00",
+        "last_evaluated_at": "2026-12-15T10:11:38.823853+00:00",
         "action": "CUT_LOSS",
         "priority": 90,
         "decision_basis": "LOSS_AND_DETERIORATION",
@@ -9052,7 +9052,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-11-16T19:13:50.617498+00:00",
-      "updated_at": "2026-12-15T09:13:52.517047+00:00",
+      "updated_at": "2026-12-15T10:11:38.644263+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -9159,7 +9159,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-11-20T09:13:36.900945+00:00",
-      "updated_at": "2026-12-15T09:13:52.517049+00:00",
+      "updated_at": "2026-12-15T10:11:38.644264+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -9344,7 +9344,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-11-24T07:11:35.938602+00:00",
-      "updated_at": "2026-12-15T09:13:52.517051+00:00",
+      "updated_at": "2026-12-15T10:11:38.644266+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -9484,7 +9484,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-11-27T07:11:12.510467+00:00",
-      "updated_at": "2026-12-15T09:13:52.517055+00:00",
+      "updated_at": "2026-12-15T10:11:38.644268+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -9568,7 +9568,7 @@
       "management_v106": {
         "version": "V10.6",
         "mode": "SHADOW",
-        "last_evaluated_at": "2026-12-15T09:13:52.781145+00:00",
+        "last_evaluated_at": "2026-12-15T10:11:38.823856+00:00",
         "action": "CUT_LOSS",
         "priority": 90,
         "decision_basis": "LOSS_AND_DETERIORATION",
@@ -9672,7 +9672,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-11-29T07:12:41.536703+00:00",
-      "updated_at": "2026-12-15T09:13:52.517058+00:00",
+      "updated_at": "2026-12-15T10:11:38.644270+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -9783,7 +9783,7 @@
       "management_v106": {
         "version": "V10.6",
         "mode": "SHADOW",
-        "last_evaluated_at": "2026-12-15T09:13:52.781148+00:00",
+        "last_evaluated_at": "2026-12-15T10:11:38.823858+00:00",
         "action": "TAKE_PROFIT",
         "priority": 85,
         "decision_basis": "PROFIT_HARVEST",
@@ -10001,7 +10001,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-12-05T10:12:36.500586+00:00",
-      "updated_at": "2026-12-15T09:13:52.517061+00:00",
+      "updated_at": "2026-12-15T10:11:38.644273+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -10049,7 +10049,7 @@
       "management_v106": {
         "version": "V10.6",
         "mode": "SHADOW",
-        "last_evaluated_at": "2026-12-15T09:13:52.781151+00:00",
+        "last_evaluated_at": "2026-12-15T10:11:38.823861+00:00",
         "action": "HOLD",
         "priority": 20,
         "decision_basis": "NO_EXIT_EDGE",
@@ -10159,7 +10159,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-12-07T10:10:55.310744+00:00",
-      "updated_at": "2026-12-15T09:13:52.517065+00:00",
+      "updated_at": "2026-12-15T10:11:38.644275+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -10207,7 +10207,7 @@
       "management_v106": {
         "version": "V10.6",
         "mode": "SHADOW",
-        "last_evaluated_at": "2026-12-15T09:13:52.781155+00:00",
+        "last_evaluated_at": "2026-12-15T10:11:38.823863+00:00",
         "action": "HOLD",
         "priority": 20,
         "decision_basis": "HOLD_SPORTING_VALUE",
@@ -10261,7 +10261,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-12-09T20:14:24.662230+00:00",
-      "updated_at": "2026-12-15T09:13:52.517068+00:00",
+      "updated_at": "2026-12-15T10:11:38.644277+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -10318,7 +10318,7 @@
       "management_v106": {
         "version": "V10.6",
         "mode": "SHADOW",
-        "last_evaluated_at": "2026-12-15T09:13:52.781159+00:00",
+        "last_evaluated_at": "2026-12-15T10:11:38.823865+00:00",
         "action": "HOLD",
         "priority": 20,
         "decision_basis": "HOLD_SPORTING_VALUE",
@@ -10372,7 +10372,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-12-11T06:21:35.370148+00:00",
-      "updated_at": "2026-12-15T09:13:52.517071+00:00",
+      "updated_at": "2026-12-15T10:11:38.644279+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -10402,7 +10402,7 @@
       "management_v106": {
         "version": "V10.6",
         "mode": "SHADOW",
-        "last_evaluated_at": "2026-12-15T09:13:52.781162+00:00",
+        "last_evaluated_at": "2026-12-15T10:11:38.823867+00:00",
         "action": "HOLD",
         "priority": 20,
         "decision_basis": "NO_EXIT_EDGE",
@@ -10455,7 +10455,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-12-11T21:12:19.669074+00:00",
-      "updated_at": "2026-12-15T09:13:52.517074+00:00",
+      "updated_at": "2026-12-15T10:11:38.644282+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -10485,7 +10485,7 @@
       "management_v106": {
         "version": "V10.6",
         "mode": "SHADOW",
-        "last_evaluated_at": "2026-12-15T09:13:52.781166+00:00",
+        "last_evaluated_at": "2026-12-15T10:11:38.823870+00:00",
         "action": "HOLD",
         "priority": 20,
         "decision_basis": "HOLD_SPORTING_VALUE",
@@ -10539,7 +10539,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-12-11T21:12:19.669118+00:00",
-      "updated_at": "2026-12-15T09:13:52.517078+00:00",
+      "updated_at": "2026-12-15T10:11:38.644284+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -10569,7 +10569,7 @@
       "management_v106": {
         "version": "V10.6",
         "mode": "SHADOW",
-        "last_evaluated_at": "2026-12-15T09:13:52.781169+00:00",
+        "last_evaluated_at": "2026-12-15T10:11:38.823872+00:00",
         "action": "HOLD",
         "priority": 20,
         "decision_basis": "HOLD_SPORTING_VALUE",
@@ -10674,7 +10674,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-12-14T07:13:52.840302+00:00",
-      "updated_at": "2026-12-15T09:13:52.517081+00:00",
+      "updated_at": "2026-12-15T10:11:38.644286+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -10704,7 +10704,7 @@
       "management_v106": {
         "version": "V10.6",
         "mode": "SHADOW",
-        "last_evaluated_at": "2026-12-15T09:13:52.781172+00:00",
+        "last_evaluated_at": "2026-12-15T10:11:38.823874+00:00",
         "action": "HOLD",
         "priority": 20,
         "decision_basis": "HOLD_SPORTING_VALUE",
