@@ -1389,7 +1389,8 @@ def prepare_players(
                     calendario_aplicado = True
 
                     # Con vara negativa el partido no puede darle
-                    # la vuelta: x0,846 no la acerca a cero.
+                    # la vuelta: x0,65 (un defensa contra un top-3)
+                    # no la acerca a cero.
                     vara_del_once = _vara_del_once(
                         expected_value,
                         multiplicador_aplicado,
