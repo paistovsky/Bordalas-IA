@@ -288041,5 +288041,34 @@
         "reason": "dailyStreak"
       }
     ]
+  },
+  {
+    "event_id": "98a37c176c6c8dc5b6bf0c88",
+    "date": 1797314760,
+    "type": "market",
+    "fixed": false,
+    "title": "",
+    "author": null,
+    "content": [
+      {
+        "player": 24326,
+        "to": {
+          "id": 14175949,
+          "name": "Pepe Bordalás",
+          "icon": "i/u/14175949.png"
+        },
+        "amount": 2819900,
+        "bids": [
+          {
+            "user": {
+              "id": 14145555,
+              "name": "Pollo17",
+              "icon": "icons/13.png"
+            },
+            "amount": 2817000
+          }
+        ]
+      }
+    ]
   }
 ]
