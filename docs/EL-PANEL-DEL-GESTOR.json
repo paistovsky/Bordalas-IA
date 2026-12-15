@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-15T12:58+01:00",
+   "tipo": "hecho",
+   "titulo": "Versión 3.1 publicada",
+   "texto": "Ya está en marcha la versión del 15/12, con todo apagado: hoy no cambia nada en el juego. Trae el colchón del cierre (antes de cada jornada deja al menos 1 M en caja; se enciende mañana mié a las 10:47), las alarmas del panel, la lectura adelantada de Jornada Perfecta, el libro de pujas limpio y la J23 de febrero como fase aparte. Se irán encendiendo de uno en uno."
+  },
+  {
    "fecha": "2026-12-15T08:23+01:00",
    "tipo": "mercado",
    "titulo": "Mañana 15/12: ganamos a Pathé Ciss",
@@ -233,12 +239,6 @@
    "tipo": "once",
    "titulo": "Parte del 08/12",
    "texto": "En riesgo para la J16: Boyé (baja, lesión en el grácil) y Dani Lorenzo (40 %, contra el Barça). El resto, titulares. El once de la J16 se guarda el miércoles por la noche, cuando acabe la veda: 5-3-2 con Soria. El hueco que queda es el tercer medio; si sale en el mercado uno que cumpla el criterio, se ficha."
-  },
-  {
-   "fecha": "2026-12-08T18:21+01:00",
-   "tipo": "marcador",
-   "titulo": "Clasificación tras la J15",
-   "texto": "Pollo 791, Luismi 770 y nosotros 745 (falta la J8 del miércoles). Medido con el pago: quedarse en rojo a mitad de ronda no quita los puntos (Pollo y Luismi cobraron la J15 en rojo); lo que cuenta es la caja al empezar cada ronda."
   }
  ]
 }

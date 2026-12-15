@@ -256,7 +256,7 @@ Versiones:
   bloqueantes; 7 fallos medios confirmados, todos en código apagado
   (libro «desde» de JP, prueba de la mejora, «TOTAL +0» sin medir en la
   prueba del once, holgura de la caja que ve la orden).
-  Publicar: mar 15/12 junto con la V2 y la V3.1 (todo apagado).
+  PUBLICADA mar 15/12 12:58 con la V2 y la V3.1 (f1b50652, todo apagado).
 - V3.1 CONSTRUIDA sáb 12/12 (rama local version-2212 = 2a3c6fd7, V3 + main
   del 12/12 + 4 piezas; subida a origin claude/ecstatic-turing-j6tgw6;
   cuatro verjas en verde, 263/263, también con los 90 interruptores; 2
@@ -294,7 +294,31 @@ Versiones:
     mira).
     Ensayo en verde sáb 12/12 17:39, run 48998131184, con él encendido:
     264/264, ninguna escritura, el cierre dice JORNADA_EN_CURSO (J16).
-  Publicar: mar 15/12 junto con la V2 y la V3 (todo apagado).
+  PUBLICADA mar 15/12 12:58 con la V2 y la V3 (f1b50652, todo apagado;
+  cuatro verjas en verde: 264/264 normal y con los 8 nuevos, con los 97
+  solo la roja conocida de BORDALAS_ENSAYO, --humo 22/22).
+- V4 (en construcción; sale el mar 22/12, todo apagado):
+  - EL CALENDARIO EN EL ONCE, SOLO EL TOP-3 (BORDALAS_EL_CALENDARIO_EN_EL_ONCE,
+    ya existía; mar 15/12, rama cal-top3 = c6a08ed0, subida a origin
+    claude/ecstatic-turing-j6tgw6): el once solo baja a quien juega contra
+    uno de los 3 primeros (por puntos por partido): defensa x0,65, medio
+    x0,85, delantero x0,75, portero igual. Casa/fuera y los demás rivales
+    ya no cuentan. Con puntos reales J1-J16: +0,93 pts por decisión
+    cambiada [+0,36, +1,47] (J8-J16: +1,10), frente a +0,42 de la regla
+    vieja (casa/fuera x top-6). Hacia atrás J10-J16: 0 onces cambiados.
+    J17: igual (solo Javi, suplente, x0,65). J18: 4 de los nuestros contra
+    Barça o Atlético (Cabrera, Roberto, Ciss, Isi); cambiaría 2. Tabla de
+    más de 7 días = neutro. 2 revisores: OK (solo menores; el comentario
+    viejo, arreglado). Verjas: 264/264 normal y con él (3.11 y 3.13), con
+    los 97 solo la roja conocida de BORDALAS_ENSAYO, --humo 22/22. Apagado
+    = igual byte a byte. La mejora y el cierre siguen con su factor viejo:
+    unificarlo después, sin prisa.
+    Ensayo en verde mar 15/12 12:32, run 49530352827, con él encendido:
+    Javi x0,65 (Atlético, top-3), los demás x1,0. La única escritura
+    (publicar a Roberto) es de la V10 con la orden vieja de la rama; en
+    main Roberto está protegido.
+    Pendientes menores (antes de agosto): tabla con pocos partidos =
+    neutro; el aplazado contra un grande cuenta x1,0.
 - Medida del 12/12 (puntos reales): J8 cerrada 47 (los vendidos SÍ
   puntúan en la fase aplazada: Unai sumó 3); general Pollo 865, Luismi
   799, Pepe 792. J16: 14 puntos en 3 partidos. Interruptores: APAGAR la
@@ -350,6 +374,10 @@ Cola de encendidos (uno por ráfaga, en este orden; se tacha al hacerlo):
    encender: mirar cómo marca FF la jornada en una página de Copa (no se ha
    comprobado; si pone un número de LaLiga, no se enciende).
 4. mar 15/12 BORDALAS_SIN_CARRIL y BORDALAS_LA_ROTACION fuera.
+4b. mar 29 o mié 30/12 BORDALAS_EL_CALENDARIO_EN_EL_ONCE (top-3, V4),
+   antes de la J18 (sáb 02/01 14:00). Antes: la V4 en main, ensayo con
+   él, tabla de LaLiga de menos de 7 días, y el once de la J18 mirado con
+   Abde ya defensa. Primera vuelta: lineup.players[].fixture_multiplier.
 5. mié 16/12 10:47 BORDALAS_EL_CIERRE_DEJA_EL_COLCHON (remedio de caja de
    la J17; ver «Medida del 12/12»). Decisión final mié 16:00.
 5b. BORDALAS_LA_FOTO_CON_LA_JORNADA (V3, con el arreglo del sáb): cede su
