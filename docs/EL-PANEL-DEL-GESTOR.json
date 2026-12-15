@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-15T14:42+01:00",
+   "tipo": "once",
+   "titulo": "Cabrera, en duda para la J17",
+   "texto": "FutbolFantasy (15/12 14:38) le baja al 40 % de jugar la J17 (antes 80 %) tras ser suplente en la J16; el analista de Jornada Perfecta (15/12 09:33 y 11:51) recomienda venderlo. Marc Santos y Javi, al 80 %. Pepe rehace el once con la foto de FF. Propuesta al dueño: venderlo para pagar la J17 (no antes de las 21:15)."
+  },
+  {
    "fecha": "2026-12-15T13:47+01:00",
    "tipo": "lab",
    "titulo": "Probado, apagado: el once solo mira si el rival es de los 3 primeros",
@@ -233,12 +239,6 @@
    "tipo": "mercado",
    "titulo": "Pujamos por Pepelu",
    "texto": "Medio del Valencia (4,03 M; 5,25 de media en los últimos 4; titular fijo). Puja de 4.519.900 € a partir del mié 20:07; se resuelve el jue 07:00. Si llega, salen Dani Lorenzo y Remiro; la caja del vie queda en +1,4 M."
-  },
-  {
-   "fecha": "2026-12-08T23:42+01:00",
-   "tipo": "once",
-   "titulo": "Málaga cambia de entrenador",
-   "texto": "Se va Funes; Francis Bravo dirige ante el Barça en la J16 (FutbolFantasy 19:30, Diario Sur 21:53). Vigilar el once probable de Dani Lorenzo y Ramón. Soria e Iván entrenan con normalidad; Boyé, sin novedad."
   }
  ]
 }
