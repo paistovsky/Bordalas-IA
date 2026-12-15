@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-15T20:48+01:00",
+   "tipo": "lab",
+   "titulo": "Rivales, 15/12",
+   "texto": "Hoy ni Pollo ni Luismi compraron ni vendieron en el mercado del Computer. Pollo perdió con nosotros a Pathé Ciss (2.817.000 frente a nuestros 2.819.900, +1 %). Patrimonio: Pollo 154,7 M, Luismi 128,7 M, Pepe 74,4 M. Sin encuestas ni cambios de reglas en la liga."
+  },
+  {
    "fecha": "2026-12-15T18:38+01:00",
    "tipo": "once",
    "titulo": "Parte del 15/12: Cabrera e Iván, en duda para la J17",
@@ -233,12 +239,6 @@
    "tipo": "hecho",
    "titulo": "Aplazado de la J8, listo",
    "texto": "Hoy a las 20:00 se juega el Rayo-Athletic de la J8. No tenemos a nadie de esos dos equipos, la caja está en positivo (1,85 M, sin pujas vivas) y el once no se toca hasta que acabe el partido."
-  },
-  {
-   "fecha": "2026-12-09T11:18+01:00",
-   "tipo": "hecho",
-   "titulo": "Encendido: el cero de FutbolFantasy",
-   "texto": "Si FutbolFantasy da a un jugador nuestro un 0 % para la jornada que se alinea, el once ya no cuenta con que salga del banquillo. Hoy no cambia el once de la J16; actúa desde esta noche hasta el viernes a las 21:00."
   }
  ]
 }
