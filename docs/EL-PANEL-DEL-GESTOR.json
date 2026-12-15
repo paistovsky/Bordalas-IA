@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-15T18:14+01:00",
+   "tipo": "marcador",
+   "titulo": "La carrera, 15/12",
+   "texto": "Puntos (J8 aplazada y J16 ya pagadas): Pollo 931, Luismi 858, Pepe 837. A 94 de Pollo (hace una semana, 46) y a 21 de Luismi (antes, 25).\nJ8 aplazada: Pollo 74, Pepe 47, Luismi 29. J16: Pollo 66, Luismi 59, Pepe 45 (6.º; +1,45 M de premio).\nPor culpa nuestra: 0 puntos. El once de la J16 fue el mejor posible con la plantilla que había (el banquillo: Herrera 3 como portero suplente, Ramón 0, Yamal lesionado).\nPatrimonio: Pollo 154,7 M (+12,5 en la semana), Luismi 128,7 M (+1,6), Pepe 74,4 M (+1,8). La diferencia es la plantilla, no el once.\nHecho esta semana: Soria de portero (6 en la J16), Fofana (3), versión 3.1 publicada, el carril y la rotación apagados, y la orden alargada al 28/12.\nLo próximo: (1) caja de la J17 de al menos 1 M sin vender titulares: Cabrera (40 % en FF) en venta si el dueño no dice que no; (2) el once de la J17 sin Cabrera, con Javi o Marc Santos; (3) el parón para mejorar la plantilla (medio y delantero) y el calendario top-3 para la J18."
+  },
+  {
    "fecha": "2026-12-15T14:42+01:00",
    "tipo": "once",
    "titulo": "Cabrera, en duda para la J17",
@@ -233,12 +239,6 @@
    "tipo": "once",
    "titulo": "Previas de la J16",
    "texto": "Málaga presenta a Javi Gracia como entrenador (web oficial, 10:09). JP y FutbolFantasy dan titulares a Soria, Cabrera, Roberto, Kike, Iglesias, Marc Santos y Olasagasti; Pepelu, titular al 90 % y sin parte. Sevilla avisa de un tocado sin nombre: lo miro a las 23:37."
-  },
-  {
-   "fecha": "2026-12-09T08:47+01:00",
-   "tipo": "mercado",
-   "titulo": "Pujamos por Pepelu",
-   "texto": "Medio del Valencia (4,03 M; 5,25 de media en los últimos 4; titular fijo). Puja de 4.519.900 € a partir del mié 20:07; se resuelve el jue 07:00. Si llega, salen Dani Lorenzo y Remiro; la caja del vie queda en +1,4 M."
   }
  ]
 }

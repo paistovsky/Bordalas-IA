@@ -352,6 +352,19 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
 
 ## Bitacora de despertares
 
+- **15/12 18:20 EL MARCADOR (J16 pagada a las 17:09).** J8 aplazada: Pollo 74,
+  Pepe 47, Luismi 29. J16: Pollo 66, Luismi 59, Manzagool 59, Mex 57, ...
+  nosotros 45 (6.º; +1,45 M con 100 k de puesto). Total Biwenger: Pollo 931,
+  Luismi 858, Pepe 837 (el 08/12: 791, 770, 745). Semana: -48 frente a Pollo,
+  +4 frente a Luismi. El once de la J16 fue el mejor posible con la plantilla
+  que habia (banquillo: Herrera 3 como portero suplente, Ramon 0, Yamal
+  lesionado): 0 puntos perdidos por el once. Patrimonio: Pollo 154,7 M, Luismi
+  128,7 M, Pepe 74,4 M (+12,5 / +1,6 / +1,8 en la semana). Caja: -3.347.451
+  (con el premio). Hecho: Soria (6 en la J16), Fofana (3), version 3.1,
+  carril y rotacion fuera, orden al 28/12. Lo proximo: caja de la J17 >= 1 M
+  sin vender titulares (Cabrera, 40 % en FF, en venta si el dueno no dice que
+  no), el once de la J17 sin Cabrera y el paron para la plantilla.
+
 - **15/12 13:30 VERSION 3.1 EN MAIN Y RAFAGA 4: BORDALAS_SIN_CARRIL
   ENCENDIDO Y BORDALAS_LA_ROTACION FUERA.** La version del 15/12 (V2 + V3 +
   V3.1 + el colchon del cierre, todo apagado) entro en main a las 12:58
