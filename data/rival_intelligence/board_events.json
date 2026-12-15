@@ -288438,5 +288438,33 @@
         "comments": 0
       }
     }
+  },
+  {
+    "event_id": "e92c41e2f8ea07c3123f1ae9",
+    "date": 1797372555,
+    "type": "playerMovements",
+    "fixed": false,
+    "title": "",
+    "author": null,
+    "content": [
+      {
+        "type": "leave",
+        "player": 43482,
+        "from": {
+          "id": 65,
+          "name": "Málaga",
+          "slug": "malaga"
+        }
+      },
+      {
+        "type": "join",
+        "player": 19510,
+        "team": {
+          "id": 65,
+          "name": "Málaga",
+          "slug": "malaga"
+        }
+      }
+    ]
   }
 ]
