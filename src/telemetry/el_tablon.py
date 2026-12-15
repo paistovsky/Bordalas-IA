@@ -342,10 +342,11 @@ QUE_HACE = {
         "y lo deja en los datos del panel, que todavía no lo pinta: todavía no "
         "decide ninguna puja.",
     "BORDALAS_EL_CALENDARIO_EN_EL_ONCE":
-        "Al elegir el once mira el partido de la próxima ronda: en casa contra "
-        "uno que no es de los de arriba suma; fuera, o contra uno de arriba, "
-        "resta un poco (desempata entre parecidos; si su equipo no juega esa "
-        "ronda, ni suma ni resta).",
+        "Al elegir el once mira el partido de la próxima ronda: si el rival es "
+        "uno de los tres primeros de la tabla, le baja la nota (al defensa al "
+        "65 %, al medio al 85 % y al delantero al 75 %; al portero no). Jugar en "
+        "casa o fuera ya no cuenta, y contra los demás, o si su equipo no juega "
+        "esa ronda, ni sube ni baja.",
     "BORDALAS_EL_ONCE_SIN_LOS_QUE_SE_VAN":
         "El once que se escribe no alinea a quien se vende antes del cierre (la "
         "orden, la mejora o la rotación, con su relevo ya dentro) si hay "
