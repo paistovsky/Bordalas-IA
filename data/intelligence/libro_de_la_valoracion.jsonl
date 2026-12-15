@@ -4961,3 +4961,5 @@
 {"dia":"2026-12-15","id":34557,"name":"Julián Alvarez","value":0,"price":12380000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":null,"seller":"MANAGER"}
 {"dia":"2026-12-15","id":37724,"name":"Mendoza","value":0,"price":340000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":null,"seller":"MANAGER"}
 {"dia":"2026-12-15","id":41087,"name":"Konaté","value":0,"price":5430000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":null,"seller":"MANAGER"}
+{"dia":"2026-12-15","id":14630,"name":"Leo Román","value":3947535,"price":2960000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":"XI_UPGRADE","seller":"MANAGER"}
+{"dia":"2026-12-15","id":43259,"name":"Belocian","value":2797436,"price":2750000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":"SPECULATION","seller":"MANAGER"}
