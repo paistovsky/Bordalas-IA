@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-15T13:47+01:00",
+   "tipo": "lab",
+   "titulo": "Probado, apagado: el once solo mira si el rival es de los 3 primeros",
+   "texto": "Con los puntos reales de toda la liga, bajar a quien juega contra uno de los 3 primeros (defensas al 65 %, medios al 85 %, delanteros al 75 %) acierta más que la regla de casa/fuera: +0,93 puntos por cada decisión que cambia. En la J17 no cambia nuestro once; en la J18 sí (Cabrera, Roberto, Ciss e Isi juegan contra Barça o Atlético). Va en la versión del 22/12 y se enciende el 29 o 30/12."
+  },
+  {
    "fecha": "2026-12-15T13:23+01:00",
    "tipo": "hecho",
    "titulo": "Encendido: Pepe deja de pujar con el carril y apaga la rotación",
@@ -233,12 +239,6 @@
    "tipo": "once",
    "titulo": "Málaga cambia de entrenador",
    "texto": "Se va Funes; Francis Bravo dirige ante el Barça en la J16 (FutbolFantasy 19:30, Diario Sur 21:53). Vigilar el once probable de Dani Lorenzo y Ramón. Soria e Iván entrenan con normalidad; Boyé, sin novedad."
-  },
-  {
-   "fecha": "2026-12-08T20:49+01:00",
-   "tipo": "lab",
-   "titulo": "Rivales 08/12",
-   "texto": "Luismi ficha a Otorbi (1,88M) y Gerard Moreno (2,86M) y vende a Boyomo (1,59M); Pollo no mueve. Tras la J15: Pollo 791, Luismi 770, Pepe 745. Patrimonio: Pollo 142M, Luismi 127M, Pepe 73M. Sin cambios de reglas en la liga."
   }
  ]
 }
