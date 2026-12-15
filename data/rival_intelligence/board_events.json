@@ -284603,6 +284603,238 @@
     }
   },
   {
+    "event_id": "8f61c674aa2bac0c4c8c0bd6",
+    "date": 1796839224,
+    "type": "bettingPool",
+    "fixed": false,
+    "title": "",
+    "author": null,
+    "content": {
+      "pool": {
+        "id": 648176,
+        "until": 1797019200,
+        "expired": true,
+        "mode": "1x2",
+        "games": [
+          {
+            "id": 50862,
+            "date": 1797019200,
+            "status": "finished",
+            "home": {
+              "id": 75,
+              "name": "Elche",
+              "slug": "elche",
+              "score": 0
+            },
+            "away": {
+              "id": 17,
+              "name": "Sevilla",
+              "slug": "sevilla",
+              "score": 0
+            }
+          },
+          {
+            "id": 50864,
+            "date": 1797080400,
+            "status": "finished",
+            "home": {
+              "id": 10,
+              "name": "Levante",
+              "slug": "levante",
+              "score": 3
+            },
+            "away": {
+              "id": 91,
+              "name": "Alavés",
+              "slug": "alaves",
+              "score": 3
+            }
+          },
+          {
+            "id": 50868,
+            "date": 1797088500,
+            "status": "finished",
+            "home": {
+              "id": 19,
+              "name": "Villarreal",
+              "slug": "villarreal",
+              "score": 2
+            },
+            "away": {
+              "id": 70,
+              "name": "Rayo Vallecano",
+              "slug": "rayo-vallecano",
+              "score": 0
+            }
+          },
+          {
+            "id": 50865,
+            "date": 1797096600,
+            "status": "finished",
+            "home": {
+              "id": 65,
+              "name": "Málaga",
+              "slug": "malaga",
+              "score": 0
+            },
+            "away": {
+              "id": 3,
+              "name": "Barcelona",
+              "slug": "barcelona",
+              "score": 6
+            }
+          },
+          {
+            "id": 50860,
+            "date": 1797105600,
+            "status": "finished",
+            "home": {
+              "id": 87,
+              "name": "Betis",
+              "slug": "betis",
+              "score": 1
+            },
+            "away": {
+              "id": 812,
+              "name": "Racing",
+              "slug": "racing",
+              "score": 1
+            }
+          },
+          {
+            "id": 50859,
+            "date": 1797166800,
+            "status": "finished",
+            "home": {
+              "id": 2,
+              "name": "Atlético",
+              "slug": "atletico",
+              "score": 2
+            },
+            "away": {
+              "id": 18,
+              "name": "Valencia",
+              "slug": "valencia",
+              "score": 2
+            }
+          },
+          {
+            "id": 50861,
+            "date": 1797174900,
+            "status": "finished",
+            "home": {
+              "id": 6,
+              "name": "Deportivo",
+              "slug": "deportivo",
+              "score": 1
+            },
+            "away": {
+              "id": 1,
+              "name": "Athletic",
+              "slug": "athletic",
+              "score": 1
+            }
+          },
+          {
+            "id": 50867,
+            "date": 1797183000,
+            "status": "finished",
+            "home": {
+              "id": 13,
+              "name": "Real Sociedad",
+              "slug": "real-sociedad",
+              "score": 2
+            },
+            "away": {
+              "id": 8,
+              "name": "Getafe",
+              "slug": "getafe",
+              "score": 0
+            }
+          },
+          {
+            "id": 50866,
+            "date": 1797192000,
+            "status": "finished",
+            "home": {
+              "id": 15,
+              "name": "Real Madrid",
+              "slug": "real-madrid",
+              "score": 5
+            },
+            "away": {
+              "id": 93,
+              "name": "Osasuna",
+              "slug": "osasuna",
+              "score": 0
+            }
+          },
+          {
+            "id": 50863,
+            "date": 1797278400,
+            "status": "finished",
+            "home": {
+              "id": 7,
+              "name": "Espanyol",
+              "slug": "espanyol",
+              "score": 1
+            },
+            "away": {
+              "id": 5,
+              "name": "Celta",
+              "slug": "celta",
+              "score": 1
+            }
+          }
+        ],
+        "prizes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          3,
+          11,
+          18,
+          0
+        ],
+        "competition": "la-liga",
+        "round": {
+          "id": 4914,
+          "name": "Jornada 16",
+          "short": "J16",
+          "season": {
+            "id": "2027",
+            "name": "Temporada 2026/2027",
+            "slug": "2026-2027"
+          }
+        },
+        "global": true,
+        "winners": [
+          "-",
+          16,
+          129,
+          599,
+          1783,
+          2151,
+          1858,
+          836,
+          157,
+          11,
+          0
+        ],
+        "credits": {
+          "required": 1,
+          "prizes": true
+        },
+        "description": "<p style='text-align: center'>Envíanos tu <strong>pronóstico</strong> para los partidos de la jornada y podrás <strong>ganar créditos</strong></p>",
+        "responses": []
+      }
+    }
+  },
+  {
     "event_id": "922a532d4e142068d59d76c0",
     "date": 1796839224,
     "type": "bettingPool",
@@ -288098,5 +288330,113 @@
         "reason": "dailyStreak"
       }
     ]
+  },
+  {
+    "event_id": "35f3bb344d2c3da21fa162a7",
+    "date": 1797350984,
+    "type": "roundFinished",
+    "fixed": false,
+    "title": "",
+    "author": null,
+    "content": {
+      "round": {
+        "id": 4914,
+        "name": "Jornada 16"
+      },
+      "scoreID": 5,
+      "results": [
+        {
+          "user": {
+            "id": 14145555,
+            "name": "Pollo17",
+            "icon": "icons/13.png"
+          },
+          "points": 66,
+          "bonus": 1980000
+        },
+        {
+          "user": {
+            "id": 14156489,
+            "name": "Luismi_Haz",
+            "icon": "icons/11.png"
+          },
+          "points": 59,
+          "bonus": 1770000
+        },
+        {
+          "user": {
+            "id": 14176382,
+            "name": "Manzagool"
+          },
+          "points": 59,
+          "bonus": 1770000
+        },
+        {
+          "user": {
+            "id": 14178736,
+            "name": "Mex"
+          },
+          "points": 57,
+          "bonus": 1710000
+        },
+        {
+          "user": {
+            "id": 14151726,
+            "name": "DiosMande a Rodri al Palancas",
+            "icon": "i/u/14151726.png"
+          },
+          "points": 53,
+          "bonus": 1590000
+        },
+        {
+          "user": {
+            "id": 14175949,
+            "name": "Pepe Bordalás",
+            "icon": "i/u/14175949.png"
+          },
+          "points": 45,
+          "bonus": 1450000,
+          "reason": {
+            "bonusPoint": 1350000,
+            "bonusRoundPosition": 100000
+          }
+        },
+        {
+          "user": {
+            "id": 14154203,
+            "name": "Prinzipote"
+          },
+          "points": 39,
+          "bonus": 1420000,
+          "reason": {
+            "bonusPoint": 1170000,
+            "bonusRoundPosition": 250000
+          }
+        },
+        {
+          "user": {
+            "id": 14456960,
+            "name": "Alvaro Retamosa Sanguino",
+            "icon": "https://lh3.googleusercontent.com/a/ACg8ocJutcVZTZp4dm7Uti1m5xSJqEZHjAEPBg5ADAYZh1MnVhK1IFqC=s300-c"
+          },
+          "points": 31,
+          "bonus": 1430000,
+          "reason": {
+            "bonusPoint": 930000,
+            "bonusRoundPosition": 500000
+          }
+        }
+      ],
+      "article": {
+        "id": 733170,
+        "source": "blog",
+        "title": "Ratkov quiere ser importante en Biwenger Fantasy",
+        "url": "https://biwenger.as.com/blog/ratkov-quiere-ser-importante-en-biwenger-fantasy/",
+        "date": 1797350287,
+        "photo": "https://cdn.biwenger.com/wp/2026/12/20261212-J16-LEVANTE-UD-D.-ALAVES-REDES-188.jpg",
+        "video": "",
+        "comments": 0
+      }
+    }
   }
 ]
