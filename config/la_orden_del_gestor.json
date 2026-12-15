@@ -32,11 +32,6 @@
       "por_que": "15/12: recambio DEF para la J17 (Cabrera suplente en la J16, Javi en duda). Se quita tras BORDALAS_SIN_COMPRA_V10 (mar 22/12)."
     },
     {
-      "player_id": 11800,
-      "nombre": "Cabrera",
-      "por_que": "12/12: caja de la J17. Se quita tras BORDALAS_SIN_COMPRA_V10 (mar 22/12)."
-    },
-    {
       "player_id": 29661,
       "nombre": "Olasagasti",
       "por_que": "12/12: caja de la J17. Se quita tras BORDALAS_SIN_COMPRA_V10 (mar 22/12)."
@@ -150,9 +145,15 @@
   ],
   "viajes": {
     "hasta": "2026-10-07T07:00:00+02:00",
-    "tope_por_viaje": 3500000,
+    "tope_por_viaje": 5100000,
     "tope_total": 4500000,
-    "candidatos": []
+    "candidatos": [
+      {
+        "player_id": 11800,
+        "nombre": "Cabrera",
+        "puja": 4900000
+      }
+    ]
   },
   "hoja_de_ruta": {
     "titulo": "Cómo salimos del rojo sin vender a los top",
