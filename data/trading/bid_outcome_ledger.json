@@ -2736,6 +2736,28 @@
    "margin": 0,
    "event_id": "98a37c176c6c8dc5b6bf0c88",
    "recorded_by": "TABLON"
+  },
+  "19141:2026-12-16T06:26:19+00:00": {
+   "player_id": 19141,
+   "player_name": "Ruibal",
+   "amount": 1429900,
+   "our_value": null,
+   "win_probability": null,
+   "market_price": 1410000,
+   "recommended_bid": null,
+   "intent": null,
+   "target_source": "DESCONOCIDO",
+   "market_rate_percent_per_day": null,
+   "market_gate": null,
+   "trend_days": null,
+   "seller_user_id": null,
+   "placed_at": "2026-12-16T06:26:19+00:00",
+   "outcome": "PENDING",
+   "resolved_at": null,
+   "winning_amount": null,
+   "margin": null,
+   "event_id": null,
+   "recorded_by": "TABLON"
   }
  }
 }
