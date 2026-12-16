@@ -96,7 +96,8 @@ LA REGLA
     EL 0 % (revision del 16/12/2026)
 
         Con la marca de EL CERO DE FF (0 % de una pagina de la jornada que
-        se alinea) sigue con su 0,05 medido. SIN la marca (pagina de otra
+        se alinea) sigue con su 0,05 medido (pesado como un 5 %: ver EL
+        SUELO DEL PESO, abajo). SIN la marca (pagina de otra
         jornada, o sin jornada legible, o EL CERO apagado) va con la vara
         en uso en su P, que es 0: igual que apagado va con la de siempre
         en su P (la tabla de banquillo). Asi queda donde lo pone apagado:
@@ -126,6 +127,30 @@ LA REGLA
         de la J16, el once vuelve a ser el de apagado, y el de la J16
         (5-3-2 con Cabrera) fue el mejor a toro pasado. La prueba hacia
         atras (foto de la mañana del saque) no cambia: 380 contra 381.
+
+    EL SUELO DEL PESO (segunda revision, 17/12/2026)
+
+        Con EL CERO DE FF en juego (`el_cero_de_ff`, como en produccion),
+        el 0 % con la marca se quedaba con su 0,05 entero mientras a los
+        demas se les multiplicaba por raiz de P. Un Reserva al 5 % (0,126 x
+        0,224 = 0,028) quedaba DETRAS de un 0 % de su escalon (0,05), y en
+        el once del 15/12 con Javi lesionado y Cabrera (Clave) al 0 % de
+        esta jornada, Cabrera (0,0328) le quitaba el tercer central a Marc
+        Santos (Reserva, 5 %: 0,0127); apagado, al reves (0,0567). Era
+        empezar con quien FF dice que no sale (juega el 5,1 %) por delante
+        de uno al 5 %, y el orden contrario al de apagado que esta regla
+        promete.
+
+        Ahora el 0 % con la marca pesa como lo que juega, un 5 %
+        (`PARTICIPACION_AL_CERO_DE_FF`): 0,05 x raiz de 0,05 = 0,011. Y
+        nadie con P > 0 pesa menos: su P en el peso es max(P; 0,05). Hasta
+        el 5 % el peso es el mismo para todos (x0,224), asi que entre el 0
+        % con la marca y cualquiera hasta el 5 %, de su escalon o de otro,
+        el orden es el de apagado; de ahi para arriba, raiz de P como
+        antes, y el 0 % sin la marca sigue a 0. Sin el cero en juego, lo de
+        antes. La prueba hacia atras (380 contra 381, rivales 1.057 contra
+        1.061) y la repeticion de los 199 tableros de verdad del 23/11 al
+        16/12 salen iguales: ningun once cambia.
 
     La regla del Dios no cambia (su bono va aparte). La tabla de banquillo
     y la escalera NO se tocan.

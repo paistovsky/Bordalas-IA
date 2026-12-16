@@ -5,7 +5,8 @@ LA PREGUNTA
 
     ¿Gana puntos el once que se escribe con EL ONCE PESA LA TITULARIDAD
     (`BORDALAS_EL_ONCE_PESA_LA_TITULARIDAD`: la participacion por raiz de P,
-    el 0 % con la marca del cero con su 0,05) frente al de hoy? Con PUNTOS
+    el 0 % con la marca del cero pesando como un 5 % y nadie con P > 0 por
+    debajo, segunda revision del 17/12) frente al de hoy? Con PUNTOS
     REALES.
 
     Criterio del gestor para construirlo: gana en el total de las rondas
@@ -22,7 +23,8 @@ COMO LO REPITE
     estimada por el calendario) en las dos variantes:
 
         hoy           la vara de siempre
-        titularidad   la misma con `peso_de_la_titularidad=EXPONENTE`
+        titularidad   la misma con `peso_de_la_titularidad=EXPONENTE` y
+                      `suelo_de_la_titularidad=PARTICIPACION_AL_CERO_DE_FF`
 
     Ronda a ronda: el once de cada una, sus puntos reales, la diferencia y
     el bootstrap por ronda de la suma de diferencias. Con `--rivales`, lo
@@ -94,6 +96,9 @@ def la_vara(jerarquia, titular, posicion, calidad, variante, cero=False):
         argumentos["participacion_al_cero"] = PARTICIPACION_AL_CERO_DE_FF
     if variante == "titularidad":
         argumentos["peso_de_la_titularidad"] = EXPONENTE
+        # EL SUELO DEL PESO (segunda revision, 17/12/2026): con EL CERO DE
+        # FF puesto, como en produccion, `prepare_players` se lo pasa a todos.
+        argumentos["suelo_de_la_titularidad"] = PARTICIPACION_AL_CERO_DE_FF
     return weekly_expected_value(jerarquia, titular, position=posicion, quality=calidad, **argumentos)
 
 

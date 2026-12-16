@@ -344,9 +344,11 @@ QUE_HACE = {
     "BORDALAS_EL_CALENDARIO_EN_EL_ONCE":
         "Al elegir el once mira el partido de la próxima ronda: si el rival es "
         "uno de los tres primeros de la tabla, le baja la nota (al defensa al "
-        "65 %, al medio al 85 % y al delantero al 75 %; al portero no). Jugar en "
-        "casa o fuera ya no cuenta, y contra los demás, o si su equipo no juega "
-        "esa ronda, ni sube ni baja.",
+        "65 %, al medio al 85 % y al delantero al 75 %; al portero no). Cuando el "
+        "calendario sabe el partido, jugar en casa o fuera ya no cuenta, y contra "
+        "los demás, o si su equipo no juega esa ronda, ni sube ni baja. Si no lo "
+        "sabe (tabla de más de una semana, sin ronda por delante, equipo sin "
+        "casar), ese jugador queda como hoy, con su +5 por jugar en casa.",
     "BORDALAS_EL_ONCE_SIN_LOS_QUE_SE_VAN":
         "El once que se escribe no alinea a quien se vende antes del cierre (la "
         "orden, la mejora o la rotación, con su relevo ya dentro) si hay "
@@ -395,9 +397,10 @@ QUE_HACE = {
         "no cuando la pone: si ese reset cae a 64 h o menos del primer partido de la "
         "proxima jornada o fase (la ventana en la que el cierre cuadra la caja), "
         "solo puja si saldo menos todas las pujas vivas, lo ya pujado en la vuelta "
-        "y esa puja deja la caja en lo que pide el cierre (1 M con el colchon "
-        "puesto). Solo cubre las pujas que se resuelven dentro de esa ventana "
-        "(Ruibal, 16/12): las que se resuelven antes de la ventana pujan igual "
+        "(por la ronda y, antes que ella, por la cesta del reset, V10, el carril, "
+        "la orden y los chollos) y esa puja deja la caja en lo que pide el cierre "
+        "(1 M con el colchon puesto). Solo cubre las pujas que se resuelven "
+        "dentro de esa ventana (Ruibal, 16/12): las que se resuelven antes de la ventana pujan igual "
         "aunque sean a credito (Guido, Isi y Ciss, por las que se vendio a Cabrera "
         "el 16/12); de esas se ocupan el colchon del cierre y los limites de la "
         "cartera. Sin calendario no puja; fuera de esa ventana, nada cambia.",
@@ -439,8 +442,10 @@ QUE_HACE = {
         "probabilidad (95 % x0,97; 80 % x0,89; 40 % x0,63). Hasta ahora un Clave "
         "al 40 % contaba con un 50 % de entrar desde el banquillo como si fuera "
         "un partido entero y le quitaba el sitio a uno al 80 % (Cabrera por Javi, "
-        "15/12). Un 0 % de esta jornada sigue con el 5 % de EL CERO DE FF; uno "
-        "de una pagina vieja cuenta como 0 y ya no adelanta a nadie al 40 %. "
+        "15/12). Un 0 % de esta jornada cuenta como el 5 % que juega (EL CERO "
+        "DE FF) y nadie por encima del 0 % pesa menos que el, asi que no "
+        "adelanta a un suplente al 5 %; uno de una pagina vieja cuenta como 0 "
+        "y ya no adelanta a nadie al 40 %. "
         "Ventas, valoracion y cierre siguen como estaban.",
     "BORDALAS_EL_ONCE_SE_APUNTA_DESPUES":
         "El libro de onces apunta el once de la ultima vuelta antes del primer "

@@ -446,6 +446,17 @@ def la_caja_libre(saldo, nuestras_pujas):
 #          saldo - todas las pujas vivas - lo pujado en esta vuelta - esta
 #          puja >= `el_objetivo_del_cierre` (`COLCHON_DEL_CIERRE`, 1 M, con
 #          el colchon del cierre puesto; 0 sin el). Sin saldo, no se puja.
+#          LO PUJADO EN ESTA VUELTA (segunda revision, 17/12/2026) es lo de
+#          la ronda en este `decidir` y lo que pujaron ANTES en la misma
+#          vuelta la cesta del reset, el BUY de V10, el carril, la orden del
+#          gestor y los chollos (`lo_pujado_antes_de_la_ronda`, que v10 le
+#          pasa a `correr`): la foto es la del principio de la vuelta y no lo
+#          trae. Antes solo se contaba lo de la ronda. Rehecho en la
+#          revision para la vuelta de las 04:50 del jue 17/12 (55 h a la
+#          J17): con 2,5 M de caja, si los chollos pujaban 1,4 M, la ronda
+#          seguia viendo 2,5 M y pujaba 1,43 M mas; ganadas las dos, la caja
+#          del cierre quedaba en -330.000. La orden, si ya la cuenta LA CAJA
+#          VE LA ORDEN (en las pujas vivas), no se cuenta dos veces.
 #       3. Sin reloj (sin calendario, sin reset, sin ronda por delante o
 #          con basura), no se compra.
 #       4. FUERA de la ventana, nada cambia.
@@ -470,7 +481,9 @@ def la_caja_libre(saldo, nuestras_pujas):
 #       · EL COLCHON de la cartera (saldo - pujas + 92 % de la cartera >= 0)
 #         sigue detras, igual.
 #
-#     LO QUE NO CUBRE: las pujas a credito que se resuelven FUERA de la
+#     LO QUE NO CUBRE: la escritura del ciclo principal (`run_cycle`, la de
+#     AUTOPILOT o COMPETITIVE), si es una puja: no se suma a lo pujado en la
+#     vuelta. Y las pujas a credito que se resuelven FUERA de la
 #     ventana pasan igual (a proposito). Asi entraron Guido (163) e Isi
 #     (5069), ganadas el 12/12 a 175 h de la J17, y Ciss (24326), el 15/12 a
 #     103 h: 8.299.700 que dejaron el saldo en -3.347.451 y obligaron a
@@ -547,6 +560,73 @@ def el_objetivo_del_cierre() -> int:
         return 1_000_000                            # = el_cierre_de_la_jornada.COLCHON_DEL_CIERRE
 
 
+def lo_pujado_antes_de_la_ronda(*, subasta=None, buy=None, carril=None,
+                                orden=None, chollos=None) -> dict:
+    """
+    LA RONDA NO PISA EL CIERRE, LO DE ESTA VUELTA (segunda revision,
+    17/12/2026). Lo que `v10_full_autonomous_live` le pasa a `correr`: lo
+    que ya pujaron en esta vuelta, antes de la ronda, la cesta del reset
+    (`subasta`, lo que salio en `sent`), el BUY de V10 (`buy`, solo el que
+    escribio), el carril, la orden del gestor y los chollos (sus `hechas`).
+    Se cuenta como lo cuenta la hucha (`la_hucha.lo_pujado_en`,
+    `lo_pujado_por_el_carril`, `lo_pujado_por_el_buy`): cada puja que pudo
+    entrar, menos la que sustituye.
+
+    Apagado, {} (la llamada de siempre). Encendido,
+    {"lo_pujado_antes": {"orden": int, "otros": int}}: la orden aparte,
+    porque con LA CAJA VE LA ORDEN ya va en las pujas vivas. Nunca lanza: lo
+    que no se puede leer cuenta 0.
+    """
+    try:
+        if not no_pisa_el_cierre_activo():
+            return {}
+    except Exception:                               # noqa: BLE001
+        return {}
+
+    def _seguro(cuenta):
+        try:
+            return max(0, int(cuenta() or 0))
+        except Exception:                           # noqa: BLE001
+            return 0
+
+    try:
+        from src.analysis.la_hucha import (
+            lo_pujado_en, lo_pujado_por_el_buy, lo_pujado_por_el_carril,
+        )
+    except Exception:                               # noqa: BLE001
+        return {"lo_pujado_antes": {"orden": 0, "otros": 0}}
+
+    def _cesta():
+        return sum(_int(e.get("amount"), 0) or 0
+                   for e in (subasta or {}).get("sent") or []
+                   if isinstance(e, dict) and e.get("sent"))
+
+    def _hechas(paso):
+        return (paso or {}).get("hechas") if isinstance(paso, dict) else None
+
+    otros = (_seguro(_cesta)
+             + _seguro(lambda: lo_pujado_por_el_buy(buy))
+             + _seguro(lambda: lo_pujado_por_el_carril(carril))
+             + _seguro(lambda: lo_pujado_en(_hechas(chollos))))
+    return {"lo_pujado_antes": {"orden": _seguro(lambda: lo_pujado_en(_hechas(orden))),
+                                "otros": otros}}
+
+
+def _lo_de_antes(lo_pujado_antes, orden_vista) -> int:
+    """Lo pujado antes en la vuelta que va a la caja del cierre: los otros
+    y la orden, salvo que la orden ya vaya en las pujas vivas (LA CAJA VE LA
+    ORDEN). Nunca lanza: con basura, 0."""
+    try:
+        if not isinstance(lo_pujado_antes, dict):
+            return 0
+        total = max(0, _int(lo_pujado_antes.get("otros"), 0) or 0)
+        if not orden_vista:
+            total += max(0, _int(lo_pujado_antes.get("orden"), 0) or 0)
+        return total
+    except Exception:                               # noqa: BLE001
+        return 0
+
+
 def _euros_cortos(x) -> str:
     try:
         return f"{int(x):,}".replace(",", ".")
@@ -558,8 +638,12 @@ def el_resumen_de_no_pisar(no_pisa) -> dict:
     """
     Lo que `correr` deja en la salida (`no_pisa_el_cierre`) con lo que
     `decidir` anoto: el reset, las horas, la ronda, el objetivo, la caja,
-    las frenadas, un `motivo` (FRENADA, SIN_RELOJ, DENTRO_CON_CAJA o
-    FUERA_DE_LA_VENTANA) y una `frase` para el panel. Nunca lanza.
+    las frenadas, un `motivo` (CORTE_PREVIO, FRENADA, SIN_RELOJ,
+    DENTRO_CON_CAJA o FUERA_DE_LA_VENTANA) y una `frase` para el panel.
+    CORTE_PREVIO (segunda revision, 17/12/2026): `decidir` se corto antes
+    de mirar la caja del cierre (cerca de la jornada, zona de silencio, sin
+    hueco...), y la frase lo dice en vez de prometer una cuenta que no se
+    hizo. Nunca lanza.
     """
     salida = {"activa": True, "motivo": "SIN_RELOJ", "frase": None}
     try:
@@ -572,6 +656,7 @@ def el_resumen_de_no_pisar(no_pisa) -> dict:
             "horas": no_pisa.get("horas"), "dentro": no_pisa.get("dentro"),
             "objetivo": objetivo, "caja": _int(no_pisa.get("caja")),
             "frenadas": frenadas, "cortada": bool(no_pisa.get("cortada")),
+            "pujado_antes": _int(no_pisa.get("pujado_antes")),
         })
         cuando = "el proximo reset"
         try:
@@ -586,7 +671,13 @@ def el_resumen_de_no_pisar(no_pisa) -> dict:
         nombre = f"la J{ronda.get('jornada')}" if ronda.get("jornada") is not None else "la proxima ronda"
         horas = no_pisa.get("horas")
         dentro = no_pisa.get("dentro")
-        if dentro is not True and dentro is not False:
+        corte_previo = no_pisa.get("corte_previo")
+        if corte_previo and not no_pisa.get("mirada"):
+            salida["motivo"] = "CORTE_PREVIO"
+            salida["corte"] = str(corte_previo)
+            salida["frase"] = (f"La ronda no llego a mirar la caja del cierre: se corto antes "
+                               f"({corte_previo}), como sin este interruptor.")
+        elif dentro is not True and dentro is not False:
             salida["motivo"] = "SIN_RELOJ"
             salida["frase"] = ("La ronda no puja: no se sabe si la puja se resolveria "
                                "dentro de las 64 h del cierre (sin calendario o sin reset).")
@@ -598,7 +689,7 @@ def el_resumen_de_no_pisar(no_pisa) -> dict:
                 f"La ronda no puja por {len(frenadas)} jugador"
                 f"{'es' if len(frenadas) != 1 else ''}: la puja se resolveria {cuando}, "
                 f"a {horas} h del primer partido de {nombre} (dentro de las 64 h del "
-                f"cierre), y dejaria la caja (saldo - pujas) en "
+                f"cierre), y dejaria la caja (saldo - pujas vivas - lo pujado en la vuelta) en "
                 f"{_euros_cortos(peor) if peor is not None else 'nada (sin saldo)'}, por "
                 f"debajo de {_euros_cortos(objetivo)}.")
         elif dentro:
@@ -1161,6 +1252,11 @@ def decidir(
             _anotar(traza, corte=corte, **extra)
             _anotar_el_mercado(traza, mercado, fichas, plantilla, nuestras_pujas,
                                protegidos, cualquier_subida)
+        # LA RONDA NO PISA EL CIERRE (segunda revision, 17/12/2026): si se
+        # corta antes de mirar la caja del cierre, que el resumen lo sepa.
+        # Apagado (None), ni se mira.
+        if isinstance(no_pisa_el_cierre, dict) and not no_pisa_el_cierre.get("mirada"):
+            no_pisa_el_cierre["corte_previo"] = corte
         return acciones
 
     # 4. SALIR de lo comprado por la ronda.
@@ -1231,13 +1327,23 @@ def decidir(
         if isinstance(no_pisa_el_cierre, dict):
             objetivo_del_cierre = max(0, _int(no_pisa_el_cierre.get("objetivo"), 0) or 0)
             caja_del_cierre = la_caja_libre(saldo, nuestras_pujas)
-            no_pisa_el_cierre.update(caja=caja_del_cierre, frenadas=[], cortada=False)
+            # Lo que ya pujaron antes en esta vuelta los otros (segunda
+            # revision, 17/12/2026): `correr` lo pone en `pujado_antes`.
+            if caja_del_cierre is not None:
+                caja_del_cierre -= max(0, _int(no_pisa_el_cierre.get("pujado_antes"), 0) or 0)
+            no_pisa_el_cierre.update(caja=caja_del_cierre, frenadas=[], cortada=False,
+                                     mirada=True)
+            no_pisa_el_cierre.pop("corte_previo", None)
         if anota:
             _anotar(traza, no_pisa_el_cierre={
                 "dentro": dentro if dentro is True or dentro is False else None,
                 "horas": (no_pisa_el_cierre.get("horas")
                           if isinstance(no_pisa_el_cierre, dict) else None),
-                "objetivo": objetivo_del_cierre, "caja": caja_del_cierre})
+                "objetivo": objetivo_del_cierre, "caja": caja_del_cierre,
+                # Lo pujado antes en la vuelta, solo si `correr` lo puso.
+                **({"pujado_antes": _int(no_pisa_el_cierre.get("pujado_antes"))}
+                   if isinstance(no_pisa_el_cierre, dict)
+                   and "pujado_antes" in no_pisa_el_cierre else {})})
         if dentro is not True and dentro is not False:
             if isinstance(no_pisa_el_cierre, dict):
                 no_pisa_el_cierre["cortada"] = True
@@ -1386,7 +1492,7 @@ def leer_libro(ruta: Path | str | None = None) -> dict:
 
 def correr(cycle, minutos_al_reset, escritor_factory=None,
            ahora: datetime | None = None, libro_ruta=None, hucha=None,
-           de_esta_vuelta=None) -> dict:
+           de_esta_vuelta=None, lo_pujado_antes=None) -> dict:
     """La ronda, en esta vuelta. Nunca lanza.
 
     LA HUCHA (02/11/2026): con `BORDALAS_LA_HUCHA`, `decidir` recibe la
@@ -1399,7 +1505,14 @@ def correr(cycle, minutos_al_reset, escritor_factory=None,
     viva y lo que retiro deja de contar en el colchon, la caja libre, el
     hueco y el freno (`la_caja_ve_la_orden.las_pujas_de_la_vuelta`); la
     salida lo dice (`la_caja_ve_la_orden`). Sin el interruptor, o sin
-    `de_esta_vuelta`, las pujas de la foto, como siempre."""
+    `de_esta_vuelta`, las pujas de la foto, como siempre.
+
+    LA RONDA NO PISA EL CIERRE, LO DE ESTA VUELTA (segunda revision,
+    17/12/2026): con su interruptor, `lo_pujado_antes`
+    (`lo_pujado_antes_de_la_ronda`, lo pasa v10) es lo que ya pujaron en
+    esta vuelta la cesta, el BUY de V10, el carril, la orden y los chollos;
+    la caja del cierre lo descuenta (la orden, solo si LA CAJA VE LA ORDEN no
+    la ha metido ya en las pujas vivas). Apagado, ni se mira."""
 
     salida = {"activa": activa(), "motivo": None, "acciones": [], "hechas": []}
 
@@ -1476,17 +1589,26 @@ def correr(cycle, minutos_al_reset, escritor_factory=None,
         # `pujas_vivas` que dice la cartera). Quitado (o sin
         # `de_esta_vuelta`), las de la foto.
         nuestras_pujas = foto["nuestras_pujas"]
+        orden_vista = False
         if de_esta_vuelta is not None:
             from src.actions import la_caja_ve_la_orden as _caja_ve
 
             if _caja_ve.activa():
                 nuestras_pujas, visto = _caja_ve.las_pujas_de_la_vuelta(
                     nuestras_pujas, de_esta_vuelta)
+                # Las pujas de la orden ya van en las vivas: no se cuentan
+                # otra vez en lo pujado antes (si no entro ninguna, la orden
+                # cuenta alli: 0 si no pujo).
+                orden_vista = bool(visto.get("pujas"))
                 salida["la_caja_ve_la_orden"] = {
                     "activa": True,
                     "pujas": {str(k): v for k, v in visto["pujas"].items()},
                     "canceladas": list(visto["canceladas"]),
                 }
+        # LA RONDA NO PISA EL CIERRE, LO DE ESTA VUELTA (segunda revision,
+        # 17/12/2026): lo que pujaron antes en la vuelta, a la caja del cierre.
+        if no_pisa is not None:
+            no_pisa["pujado_antes"] = _lo_de_antes(lo_pujado_antes, orden_vista)
         acciones = decidir(
             mercado=mercado, fichas=fichas,
             nuestras_pujas=nuestras_pujas, plantilla=foto["plantilla"],

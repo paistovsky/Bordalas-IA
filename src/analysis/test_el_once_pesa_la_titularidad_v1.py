@@ -29,6 +29,11 @@ QUE SE COMPRUEBA
     8. Con basura no lanza.
     9. El 0 % sin la marca del cero (pagina de otra jornada) no adelanta a
        nadie de su escalon con P > 0 (revision del 16/12/2026).
+   10. EL SUELO DEL PESO (segunda revision, 17/12/2026): con el cero en
+       juego, el 0 % CON la marca no adelanta a nadie que apagado vaya por
+       delante (ni de su escalon ni, hasta el 5 %, de otro), y en el once
+       del 15/12 con Javi lesionado y Cabrera al 0 % de esta jornada, Marc
+       Santos (Reserva, 1-20 %) juega como apagado.
 
 Sin red, sin `data/`, sin `config/correcciones_jerarquia.json`, con el
 tablero en una carpeta temporal. Cada prueba
@@ -433,6 +438,37 @@ def test_los_limites():
                             assert a >= b - 1e-15, (jer, baja, alta, a, b)
                             assert _vara_de_main(jer, baja, pos, calidad) >= \
                                 _vara_de_main(jer, alta, pos, calidad) - 1e-15
+        # EL SUELO DEL PESO (segunda revision, 17/12/2026): con el suelo,
+        # nunca sube, al 100 % la misma, el 0 % sin la marca a 0, el 0 % con
+        # la marca por raiz de 0,05 y, con P > 0, por raiz de max(P; 0,05).
+        suelo = motor.PARTICIPACION_AL_CERO_DE_FF
+        for jer in JERARQUIAS:
+            for pos in (None, 1, 2, 3, 4):
+                for calidad in (None, 0.0, 0.5, 1.4, -0.3):
+                    for prob in PROBABILIDADES:
+                        for marca in (None, 0.05):
+                            hoy = _vara_de_main(jer, prob, pos, calidad, al_cero=marca)
+                            nueva = motor.weekly_expected_value(
+                                jer, prob, pos, calidad, participacion_al_cero=marca,
+                                peso_de_la_titularidad=k, suelo_de_la_titularidad=suelo)
+                            if calidad is None or calidad >= 0.0:
+                                assert 0.0 <= nueva <= hoy + 1e-15, (jer, prob, calidad, marca)
+                            else:
+                                assert hoy - 1e-15 <= nueva <= 0.0, (jer, prob, calidad, marca)
+                            if prob is None:
+                                assert nueva == 0.0
+                                continue
+                            titular = max(0.0, min(1.0, float(prob) / 100.0))
+                            if titular <= 0.0:
+                                if marca is not None and float(prob) == 0.0:
+                                    assert abs(nueva - hoy * math.sqrt(suelo)) < 1e-12, (jer, prob)
+                                else:
+                                    assert nueva == 0.0, (jer, prob, marca, nueva)
+                            elif titular >= 1.0:
+                                assert nueva == hoy, (jer, prob)
+                            else:
+                                assert abs(nueva - hoy * math.sqrt(max(titular, suelo))) < 1e-12, \
+                                    (jer, prob, nueva, hoy)
         # Un exponente negativo no hace subir la vara: cuenta como 0.
         assert motor.weekly_expected_value(50, 40, 2, 0.8, peso_de_la_titularidad=-1) == \
             _vara_de_main(50, 40, 2, 0.8)
@@ -558,7 +594,8 @@ def test_la_prueba_usa_la_vara_de_verdad():
                     argumentos = {"participacion_al_cero": 0.05} if cero else {}
                     assert hoy == motor.weekly_expected_value(jer, prob, 2, 0.7, **argumentos)
                     assert nueva == motor.weekly_expected_value(
-                        jer, prob, 2, 0.7, peso_de_la_titularidad=0.5, **argumentos)
+                        jer, prob, 2, 0.7, peso_de_la_titularidad=0.5,
+                        suelo_de_la_titularidad=motor.PARTICIPACION_AL_CERO_DE_FF, **argumentos)
         # Con las fichas del 15/12, el selector de la prueba hace lo mismo
         # que `build_lineup`: Cabrera con hoy, Javi con la titularidad.
         from src.analysis.calidad_medida import calidad_para_la_vara
@@ -666,14 +703,121 @@ def test_el_cero_sin_marca_no_adelanta_a_nadie():
     _, _, con_cero = _once(entorno=cero, tablero=_tablero_con(viejo),
                            el_cero_de_ff=True, pesa_la_titularidad=True)
     assert _vara(con_cero, KIKE) == 0.0
-    # ...y con la marca (pagina de esta jornada), el 0,05 del cero, el mismo
-    # que apagado: la regla no lo toca.
+    # ...y con la marca (pagina de esta jornada), el 0,05 del cero de
+    # apagado, pesado como un 5 % (segunda revision, 17/12/2026: EL SUELO
+    # DEL PESO, prueba 10).
     de_esta = {KIKE: {"starter_probability": 0.0, "consensus": ff.vote_label(0.0)}}
     _, _, cero_apagado = _once(entorno=cero, tablero=_tablero_con(de_esta), el_cero_de_ff=True)
     _, _, cero_con = _once(entorno=cero, tablero=_tablero_con(de_esta),
                            el_cero_de_ff=True, pesa_la_titularidad=True)
-    assert _vara(cero_con, KIKE) == _vara(cero_apagado, KIKE) > 0.0
+    assert _vara(cero_apagado, KIKE) > 0.0
+    assert abs(_vara(cero_con, KIKE) - _vara(cero_apagado, KIKE) * math.sqrt(0.05)) < 1e-12
     assert _vara(cero_con, KIKE) < _vara(apagado, KIKE)
+
+
+# ------------------------------------------------------------------
+# 10. EL SUELO DEL PESO: EL 0 % CON LA MARCA NO ADELANTA A QUIEN APAGADO
+#     VA DELANTE (segunda revision, 17/12/2026)
+# ------------------------------------------------------------------
+#
+#     Con la marca del cero el 0 % se quedaba con su 0,05 entero y a los
+#     demas se les multiplicaba por raiz de P: un Reserva al 5 % (0,126 x
+#     0,224 = 0,028) iba DETRAS de un 0 % de su escalon (0,05); apagado,
+#     delante. En el once del 15/12 con Javi lesionado y Cabrera (Clave) al 0
+#     % de esta jornada, Cabrera le quitaba el sitio a Marc Santos (Reserva,
+#     5 %): 0,0328 contra 0,0127.
+
+def test_el_cero_con_marca_no_adelanta_a_nadie():
+    k = 0.5
+    suelo = motor.PARTICIPACION_AL_CERO_DE_FF
+    finas = (0.1, 0.5, 1, 2, 4.9, 5, 5.1, 10, 20, 40, 50, 80, 99.5, 100)
+
+    def con(jer, prob, pos, calidad):
+        return motor.weekly_expected_value(
+            jer, prob, pos, calidad,
+            participacion_al_cero=0.05 if prob == 0 else None,
+            peso_de_la_titularidad=k, suelo_de_la_titularidad=suelo)
+
+    def signo(x):
+        return (x > 1e-15) - (x < -1e-15)
+
+    with _Entorno(**AJENOS):
+        # En la rejilla, mismo escalon, calidad (>= 0) y linea: el 0 % con la
+        # marca contra cada P > 0, con el orden de apagado.
+        for jer in JERARQUIAS:
+            for pos in (None, 1, 2, 3, 4):
+                for calidad in (None, 0.0, 0.5, 0.8, 1.4):
+                    cero_con = con(jer, 0, pos, calidad)
+                    cero_hoy = _vara_de_main(jer, 0, pos, calidad, al_cero=0.05)
+                    for prob in finas:
+                        hoy = _vara_de_main(jer, prob, pos, calidad)
+                        nueva = con(jer, prob, pos, calidad)
+                        assert signo(nueva - cero_con) == signo(hoy - cero_hoy), \
+                            (jer, pos, calidad, prob, nueva, cero_con, hoy, cero_hoy)
+        # Entre escalones distintos, hasta el 5 % el peso es el mismo para
+        # todos: el orden de apagado, tambien contra el 0 % con la marca.
+        bajas = (0, 0.5, 1, 2, 5)
+        for jer_a in (10, 20, 25, 30, 40, 50, 60):
+            for jer_b in (10, 20, 25, 30, 40, 50, 60):
+                for prob_a in bajas:
+                    for prob_b in bajas:
+                        for cal_a, cal_b in ((0.5, 0.5), (0.4, 0.9), (0.9, 0.3)):
+                            hoy = (_vara_de_main(jer_a, prob_a, 2, cal_a, al_cero=0.05)
+                                   - _vara_de_main(jer_b, prob_b, 2, cal_b, al_cero=0.05))
+                            nueva = con(jer_a, prob_a, 2, cal_a) - con(jer_b, prob_b, 2, cal_b)
+                            assert signo(nueva) == signo(hoy), (jer_a, prob_a, jer_b, prob_b)
+        # Los numeros de la revision (escalon, defensa, calidad 0,5): el 0 %
+        # con la marca detras de un Reserva al 1, 5 y 10 % y de un Descarte
+        # al 5 y 10 %, como apagado; delante de un Descarte al 1 %, como
+        # apagado (0,0397 < 0,05).
+        for jer, prob in ((20, 1), (20, 5), (20, 10), (10, 5), (10, 10)):
+            assert con(jer, 0, 2, 0.5) < con(jer, prob, 2, 0.5), (jer, prob)
+            assert _vara_de_main(jer, 0, 2, 0.5, al_cero=0.05) < _vara_de_main(jer, prob, 2, 0.5)
+        assert con(10, 0, 2, 0.5) > con(10, 1, 2, 0.5)
+        assert _vara_de_main(10, 0, 2, 0.5, al_cero=0.05) > _vara_de_main(10, 1, 2, 0.5)
+        # Sin el suelo (sin el cero en juego), lo de antes.
+        assert motor.weekly_expected_value(
+            20, 0, 2, 0.5, participacion_al_cero=0.05, peso_de_la_titularidad=k) == \
+            _vara_de_main(20, 0, 2, 0.5, al_cero=0.05)
+        assert abs(motor.weekly_expected_value(20, 1, 2, 0.5, peso_de_la_titularidad=k)
+                   - _vara_de_main(20, 1, 2, 0.5) * 0.1) < 1e-12
+
+    # En el once del 15/12: Javi lesionado, Cabrera (Clave, defensa) al 0 %
+    # de una pagina de esta jornada (lleva la marca) y Marc Santos (Reserva,
+    # defensa) a 1, 5, 10 y 20 %. El tercer central es uno de los dos.
+    lesionado = {"code": 1, "label": "LESIONADO", "can_play": False,
+                 "sanctioned": False, "booked": False}
+    cero = {"BORDALAS_EL_CERO_DE_FF": "1"}
+    original = _foto
+
+    def foto_sin_javi():
+        f = original()
+        for j in f["my_team"]:
+            if j["id"] == JAVI:
+                j["status"] = "injured"
+        return f
+
+    globals()["_foto"] = foto_sin_javi
+    try:
+        for prob in (1.0, 5.0, 10.0, 20.0):
+            tablero = _tablero_con({
+                CABRERA: {"starter_probability": 0.0, "consensus": ff.vote_label(0.0)},
+                MARC: {"starter_probability": prob, "consensus": ff.vote_label(prob)},
+                JAVI: {"availability": lesionado},
+            })
+            ids_off, dibujo_off, off = _once(entorno=cero, tablero=tablero, el_cero_de_ff=True)
+            ids_on, dibujo_on, on = _once(entorno=cero, tablero=tablero, el_cero_de_ff=True,
+                                          pesa_la_titularidad=True)
+            # Apagado juega Marc...
+            assert MARC in ids_off and CABRERA not in ids_off, (prob, ids_off)
+            # ...y con el interruptor tambien (antes, Cabrera).
+            assert MARC in ids_on and CABRERA not in ids_on, (prob, ids_on)
+            assert dibujo_on == dibujo_off, (prob, dibujo_off, dibujo_on)
+            assert _vara(on, MARC) > _vara(on, CABRERA) > 0.0, prob
+            # Cabrera: el 0,05 de apagado pesado como un 5 %.
+            assert abs(_vara(on, CABRERA) - _vara(off, CABRERA) * math.sqrt(0.05)) < 1e-12
+    finally:
+        globals()["_foto"] = original
 
 
 TESTS = [
@@ -686,6 +830,7 @@ TESTS = [
     test_la_prueba_usa_la_vara_de_verdad,
     test_con_basura_no_lanza,
     test_el_cero_sin_marca_no_adelanta_a_nadie,
+    test_el_cero_con_marca_no_adelanta_a_nadie,
 ]
 
 

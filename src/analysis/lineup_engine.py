@@ -873,6 +873,7 @@ def weekly_expected_value(
     participacion_al_cero: float | None = None,
     sin_factor_de_linea: bool = False,
     peso_de_la_titularidad: float | None = None,
+    suelo_de_la_titularidad: float | None = None,
 ) -> float:
     """
     Lo que espero de este jugador ESTA jornada.
@@ -904,6 +905,13 @@ def weekly_expected_value(
         0 % sin ella (pagina de otra jornada o sin jornada) va a 0, el
         valor de la vara en su P. Solo lo pide el once que se escribe, con
         su interruptor. Sin el, la cuenta de siempre, byte a byte.
+
+        `suelo_de_la_titularidad` (segunda revision, 17/12/2026): con la
+        marca del cero en juego, el 0,05 que juega el 0 % de esta jornada.
+        El 0 % con la marca pesa como ese 5 % (su 0,05 por 0,05^k) y nadie
+        con P > 0 pesa menos (max(P, 0,05)^k): el orden entre el 0 % con
+        la marca y cualquiera de su escalon con P > 0 es el de apagado.
+        Sin el, lo de antes.
 
     LA VARA MEDIA DISTINTO SEGUN LA LINEA (18/09/2026)
 
@@ -972,13 +980,45 @@ def weekly_expected_value(
     #     cualquiera de su escalon con P > 0 y por delante de quien no
     #     tiene pronostico. Solo el 0 % con la marca (EL CERO DE FF, pagina
     #     de esta jornada) sigue con su 0,05 medido.
-    if peso_de_la_titularidad is not None and not (
-        participacion_al_cero is not None
-        and float(starter_probability) == 0.0
-    ):
-        participacion = participacion * (
-            titular ** max(0.0, float(peso_de_la_titularidad))
+    #
+    #     EL SUELO DEL PESO (segunda revision, 17/12/2026). Con la marca
+    #     del cero en juego (`suelo_de_la_titularidad`, el 0,05 que juega
+    #     el 0 % de esta jornada), el 0 % con la marca pesa como ese 5 %
+    #     (0,05 x raiz de 0,05) y nadie con P > 0 pesa menos: su P en el
+    #     peso es max(P, 0,05). Antes, el 0 % con la marca se quedaba con
+    #     0,05 entero y a los demas se les multiplicaba por raiz de P: un
+    #     Reserva al 5 % (0,126 x 0,224 = 0,028) quedaba DETRAS de un 0 %
+    #     de su escalon (0,05), y Cabrera (Clave, 0 % de esta jornada)
+    #     adelantaba a Marc Santos (Reserva, 5 %) en el once; apagado, al
+    #     reves. Asi, entre el 0 % con la marca y cualquiera hasta el 5 %
+    #     el peso es el mismo y el orden es el de apagado; de ahi para
+    #     arriba, raiz de P como antes. Sin `suelo_de_la_titularidad`, lo
+    #     de antes.
+    if peso_de_la_titularidad is not None:
+        exponente = max(0.0, float(peso_de_la_titularidad))
+        suelo_del_peso = (
+            max(0.0, min(1.0, float(suelo_de_la_titularidad)))
+            if suelo_de_la_titularidad is not None
+            else None
         )
+
+        if (
+            participacion_al_cero is not None
+            and float(starter_probability) == 0.0
+        ):
+            if suelo_del_peso is not None:
+                participacion = participacion * (
+                    suelo_del_peso ** exponente
+                )
+
+        else:
+            participacion = participacion * (
+                (
+                    max(titular, suelo_del_peso)
+                    if suelo_del_peso is not None and titular > 0.0
+                    else titular
+                ) ** exponente
+            )
 
     # LA CALIDAD, MEDIDA EN VEZ DE ETIQUETADA (22/09/2026)
     #
@@ -1048,8 +1088,11 @@ def prepare_players(
 
     `pesa_la_titularidad` (16/12/2026, `el_once_pesa_la_titularidad`):
     SOLO el once que se escribe, con su interruptor. La participacion se
-    multiplica por P^`EXPONENTE` (raiz de P); el 0 % con la marca del cero
-    sigue con su 0,05. Por defecto NO: quien valora ve la vara de siempre.
+    multiplica por P^`EXPONENTE` (raiz de P). Con `el_cero_de_ff` tambien
+    (segunda revision, 17/12/2026), el suelo del peso: el 0 % con la marca
+    del cero pesa como un 5 % (0,05 x raiz de 0,05) y nadie con P > 0 pesa
+    menos (max(P, 0,05)), para que el orden entre ellos sea el de apagado.
+    Por defecto NO: quien valora ve la vara de siempre.
 
     `con_la_confirmada` (04/12/2026, EL QUE SE QUEDA SIN DATO): SOLO el
     once que se escribe (`lineup_monitor`, con el interruptor puesto).
@@ -1407,6 +1450,15 @@ def prepare_players(
                     **(
                         {"peso_de_la_titularidad": _el_exponente_de_la_titularidad()}
                         if pesa_la_titularidad
+                        else {}
+                    ),
+
+                    # EL SUELO DEL PESO (segunda revision, 17/12/2026): con
+                    # el cero en juego, a todos (lleven la marca o no: el
+                    # suelo es de los que tienen P > 0), el 0,05 del cero.
+                    **(
+                        {"suelo_de_la_titularidad": PARTICIPACION_AL_CERO_DE_FF}
+                        if pesa_la_titularidad and el_cero_de_ff
                         else {}
                     ),
                 )
@@ -2519,8 +2571,9 @@ def build_lineup(
 
     `pesa_la_titularidad=True` (16/12/2026), igual: SOLO el once que se
     escribe, con su interruptor (`el_once_pesa_la_titularidad`). La
-    participacion va por raiz de P (el 0 % con la marca del cero, con su
-    0,05). Sin el, `prepare_players` se llama como siempre.
+    participacion va por raiz de P (con `el_cero_de_ff`, el 0 % con la
+    marca del cero pesa como un 5 % y nadie con P > 0 pesa menos). Sin el,
+    `prepare_players` se llama como siempre.
     """
 
     if lineup_intelligence is None:

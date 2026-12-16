@@ -36,6 +36,14 @@ QUE SE COMPRUEBA
        hacia atras (`scripts/la_ronda_no_pisa_el_cierre.py`) da CUMPLE con
        Ruibal frenado y NO CUMPLE si no lo frena.
     8. Con basura no lanza.
+    9. LO DE ESTA VUELTA (segunda revision, 17/12/2026): lo que ya pujaron
+       antes en la vuelta la cesta, el BUY de V10, el carril, la orden y los
+       chollos cuenta en la caja del cierre (el caso rehecho de las 04:50
+       del jue 17/12: chollos 1,4 M y la ronda 1,43 M con 2,5 M de caja), la orden
+       una sola vez con LA CAJA VE LA ORDEN, y v10 solo lo pasa con el
+       interruptor.
+   10. El resumen no promete una cuenta que no se hizo: si `decidir` se
+       corta antes (cerca de la jornada, sin hueco...), CORTE_PREVIO.
 """
 
 import hashlib
@@ -720,7 +728,7 @@ class _Escritor:
 AHORA = _utc(2026, 12, 16, 9, 10)          # mie 10:10 de Madrid: escribe
 
 
-def _correr(carpeta, saldo=2_000_000, ventana=None):
+def _correr(carpeta, saldo=2_000_000, ventana=None, **extra):
     """`correr` con el reloj fijo: 70 h a la jornada, el calendario de la
     prueba (no el de `data/`) y, si se da, la ventana."""
     calendario = Path(carpeta) / "calendario.json"
@@ -738,7 +746,7 @@ def _correr(carpeta, saldo=2_000_000, ventana=None):
             ruta.write_text(json.dumps({str(DE_LA_RONDA_C): 2_900_000}))
         _Escritor.llamadas = []
         return R.correr({"snapshot": _foto(saldo)}, 600, escritor_factory=_Escritor,
-                        ahora=AHORA, libro_ruta=ruta)
+                        ahora=AHORA, libro_ruta=ruta, **extra)
     finally:
         for m, n, v in antes:
             setattr(m, n, v)
@@ -868,6 +876,166 @@ def test_la_repeticion_hacia_atras():
         {"at": "x", "mercado": "y"}, "basura"]
     assert S.las_pujas_del_libro(filas_del_libro) == [
         ("2026-12-16T06:26:19+00:00", 19141, "19141", 1_429_900, "?")]
+
+
+# ------------------------------------------------------------------
+# 9. LO DE ESTA VUELTA (segunda revision, 17/12/2026)
+# ------------------------------------------------------------------
+
+def test_lo_pujado_antes_de_la_ronda():
+    hechas = {"hechas": [
+        {"accion": "PUJAR", "player_id": 1, "importe": 1_400_000, "exito": True},
+        {"accion": "PUJAR", "player_id": 2, "importe": 900_000, "exito": False},
+        {"accion": "PUJAR", "player_id": 3, "importe": 500_000, "enviada": True,
+         "sustituye": {"amount": 200_000}},
+        {"accion": "CANCELAR_PUJA", "player_id": 4, "exito": True}]}
+    todo = dict(subasta={"sent": [{"amount": 700_000, "sent": True},
+                                  {"amount": 50_000, "sent": False}, "x"]},
+                buy={"writes_biwenger": True,
+                     "execution": {"sent": True, "success": True, "amount": 300_000}},
+                carril={"bids": [{"sent": True, "amount": 100_000}]},
+                orden={"hechas": [{"accion": "PUJAR", "importe": 2_000_000, "exito": True}]},
+                chollos=hechas)
+    # Apagado, nada: la llamada de siempre.
+    for v in (None, "", "0", "no"):
+        with _Entorno(**{**LIMPIO, ENV: v}):
+            assert R.lo_pujado_antes_de_la_ronda(**todo) == {}, v
+    with _Entorno(**{**LIMPIO, ENV: "1"}):
+        # Los chollos: 1,4 M (exito) + 300.000 (500.000 que sustituye a
+        # 200.000); el que fallo no. La cesta 700.000, el BUY 300.000, el
+        # carril 100.000. La orden aparte: 2 M.
+        assert R.lo_pujado_antes_de_la_ronda(**todo) == {"lo_pujado_antes": {
+            "orden": 2_000_000, "otros": 700_000 + 300_000 + 100_000 + 1_700_000}}
+        assert R.lo_pujado_antes_de_la_ronda() == {"lo_pujado_antes": {"orden": 0, "otros": 0}}
+        # El BUY que no escribio no cuenta.
+        assert R.lo_pujado_antes_de_la_ronda(buy={"writes_biwenger": False, "execution": {
+            "sent": True, "amount": 9}}) == {"lo_pujado_antes": {"orden": 0, "otros": 0}}
+        for basura in ("x", 5, [1], {"sent": "x", "hechas": 7, "bids": None}):
+            r = R.lo_pujado_antes_de_la_ronda(subasta=basura, buy=basura, carril=basura,
+                                              orden=basura, chollos=basura)
+            assert r == {"lo_pujado_antes": {"orden": 0, "otros": 0}}, (basura, r)
+    # La orden una sola vez: con LA CAJA VE LA ORDEN ya va en las pujas vivas.
+    assert R._lo_de_antes({"orden": 2_000_000, "otros": 300_000}, False) == 2_300_000
+    assert R._lo_de_antes({"orden": 2_000_000, "otros": 300_000}, True) == 300_000
+    for basura in (None, "x", {"orden": "x", "otros": -5}, {"otros": object()}):
+        assert R._lo_de_antes(basura, False) == 0, basura
+
+
+def test_correr_cuenta_lo_pujado_antes():
+    """El caso rehecho de las 04:50 del jue 17/12, en pequeño: saldo 3 M, la ronda
+    puja 1.569.900 por SUBE. Sola, la caja queda en 1.430.100 >= 1 M y puja.
+    Si los chollos ya pujaron 1,4 M en esta vuelta, quedaria en 30.100: no."""
+    claves = {**LIMPIO, "BORDALAS_LA_RONDA_DE_LA_MANANA": "1", R.ENV_CARTERA: "1",
+              ENV: "1", ENV_COLCHON: "1"}
+    with _Entorno(**claves), tempfile.TemporaryDirectory() as d:
+        r = _correr(d, saldo=3_000_000, ventana=DENTRO)
+        assert list(_pujas(r["acciones"])) == [SUBE], r
+        assert r["no_pisa_el_cierre"]["pujado_antes"] == 0
+    with _Entorno(**claves), tempfile.TemporaryDirectory() as d:
+        r = _correr(d, saldo=3_000_000, ventana=DENTRO,
+                    lo_pujado_antes={"orden": 0, "otros": 1_400_000})
+        assert r["acciones"] == [] and r["motivo"] == "NO_PISA_EL_CIERRE", r
+        assert _Escritor.llamadas == []
+        b = r["no_pisa_el_cierre"]
+        assert (b["motivo"], b["caja"], b["pujado_antes"]) == ("FRENADA", 1_600_000, 1_400_000), b
+        assert b["frenadas"][0]["caja_tras"] == 30_100, b
+    # La orden sin LA CAJA VE LA ORDEN: cuenta aqui.
+    with _Entorno(**claves), tempfile.TemporaryDirectory() as d:
+        r = _correr(d, saldo=3_000_000, ventana=DENTRO,
+                    de_esta_vuelta=[],
+                    lo_pujado_antes={"orden": 1_400_000, "otros": 0})
+        assert r["acciones"] == [] and r["no_pisa_el_cierre"]["caja"] == 1_600_000, r
+    # Con LA CAJA VE LA ORDEN la puja de la orden ya va en las pujas vivas: no
+    # se cuenta dos veces (caja 3 M - 1,4 M una vez).
+    from src.actions import la_caja_ve_la_orden as V
+    orden = [{"accion": "PUJAR", "player_id": 4_242, "importe": 1_400_000,
+              "exito": True, "enviada": True}]
+    with _Entorno(**{**claves, "BORDALAS_LA_CAJA_VE_LA_ORDEN": "1"}), \
+            tempfile.TemporaryDirectory() as d:
+        assert V.activa() is True
+        r = _correr(d, saldo=3_000_000, ventana=DENTRO,
+                    de_esta_vuelta=orden,
+                    lo_pujado_antes={"orden": 1_400_000, "otros": 0})
+        assert r["la_caja_ve_la_orden"]["pujas"] == {"4242": 1_400_000}, r
+        b = r["no_pisa_el_cierre"]
+        assert (b["caja"], b["pujado_antes"]) == (1_600_000, 0), b
+    # Apagado, aunque llegue, ni se mira.
+    with _Entorno(**{**claves, ENV: None}), tempfile.TemporaryDirectory() as d:
+        r = _correr(d, saldo=3_000_000, ventana=DENTRO,
+                    lo_pujado_antes={"orden": 0, "otros": 9_000_000})
+        assert list(_pujas(r["acciones"])) == [SUBE] and "no_pisa_el_cierre" not in r, r
+
+
+def test_v10_pasa_lo_pujado_antes_solo_con_el_interruptor():
+    from src.analysis import test_la_caja_ve_la_orden_v1 as C
+
+    vistos = []
+    real = R.lo_pujado_antes_de_la_ronda
+
+    def _espia(**k):
+        vistos.append(k)
+        return real(**k)
+
+    try:
+        R.lo_pujado_antes_de_la_ronda = _espia
+        with C._Entorno():
+            assert C._la_vuelta_de_v10() == {}, "quitado: la llamada de siempre"
+        with C._Entorno(**{ENV: "1"}):
+            recibido = C._la_vuelta_de_v10()
+        # La orden pujo PUJA por Pepelu; la cesta, el carril y los chollos,
+        # nada; el BUY no escribio.
+        assert recibido == {"lo_pujado_antes": {"orden": C.PUJA, "otros": 0}}, recibido
+        k = vistos[-1]
+        assert k["buy"] is None and k["subasta"] == {"sent": []}, k
+        assert k["carril"] == {"bids": []} and k["chollos"]["hechas"] == [], k
+        assert k["orden"]["hechas"] == C.HECHAS_DE_LA_ORDEN, k
+        # Con LA CAJA VE LA ORDEN tambien: las dos cosas (la ronda no cuenta
+        # la orden dos veces, prueba de arriba).
+        with C._Entorno(**{ENV: "1", C.ENV: "1"}):
+            recibido = C._la_vuelta_de_v10()
+        assert set(recibido) == {"lo_pujado_antes", "de_esta_vuelta"}, recibido
+        # Si revienta, la llamada de siempre.
+        R.lo_pujado_antes_de_la_ronda = lambda **k: 1 / 0
+        with C._Entorno(**{ENV: "1"}):
+            assert C._la_vuelta_de_v10() == {}
+        for basura in ("basura", {"x": 1}, {"de_esta_vuelta": 5}):
+            R.lo_pujado_antes_de_la_ronda = lambda b=basura, **k: b
+            with C._Entorno(**{ENV: "1"}):
+                assert C._la_vuelta_de_v10() == {}, basura
+    finally:
+        R.lo_pujado_antes_de_la_ronda = real
+
+
+# ------------------------------------------------------------------
+# 10. EL RESUMEN CON UN CORTE PREVIO (segunda revision, 17/12/2026)
+# ------------------------------------------------------------------
+
+def test_el_resumen_con_un_corte_previo():
+    # Vie 18/12 08:00, a 30 h de la J17: CERCA_DE_LA_JORNADA antes de mirar
+    # la caja del cierre. Antes el resumen decia DENTRO_CON_CAJA.
+    for dentro in (True, None):
+        no_pisa = {**DENTRO, "dentro": dentro, "objetivo": MILLON}
+        t = {}
+        a = _decidir(no_pisa, horas_jornada=30, traza=t)
+        assert t["corte"] == "CERCA_DE_LA_JORNADA" and _pujas(a) == {}, t
+        assert no_pisa["corte_previo"] == "CERCA_DE_LA_JORNADA" and "mirada" not in no_pisa
+        r = R.el_resumen_de_no_pisar(no_pisa)
+        assert r["motivo"] == "CORTE_PREVIO" and r["corte"] == "CERCA_DE_LA_JORNADA", r
+        assert "CERCA_DE_LA_JORNADA" in r["frase"] and "1.000.000" not in r["frase"], r
+    # Sin hueco, igual.
+    no_pisa = {**DENTRO, "objetivo": MILLON}
+    _decidir(no_pisa, cartera=True, plantilla=set(range(50, 50 + R.MAXIMO_EN_PLANTILLA)))
+    assert R.el_resumen_de_no_pisar(no_pisa)["motivo"] == "CORTE_PREVIO", no_pisa
+    # Mirada la caja, lo de antes: el corte sin reloj es SIN_RELOJ, no previo.
+    no_pisa = {**DENTRO, "dentro": None, "objetivo": MILLON}
+    _decidir(no_pisa)
+    assert no_pisa["mirada"] is True and "corte_previo" not in no_pisa, no_pisa
+    assert R.el_resumen_de_no_pisar(no_pisa)["motivo"] == "SIN_RELOJ"
+    no_pisa = {**DENTRO, "objetivo": 0}
+    _decidir(no_pisa)
+    assert R.el_resumen_de_no_pisar(no_pisa)["motivo"] == "DENTRO_CON_CAJA"
+    # Apagado (None), `decidir` no anota nada en ningun sitio.
+    assert _decidir(None, horas_jornada=30) == _decidir(horas_jornada=30)
 
 
 # ------------------------------------------------------------------

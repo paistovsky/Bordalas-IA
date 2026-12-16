@@ -1981,7 +1981,34 @@ def run_full_autonomous_cycle() -> dict:
     except Exception:                                   # noqa: BLE001
         _lo_de_la_orden = {}
 
-    ronda = _la_ronda(cycle, _min_reset, **_con_la_hucha(hucha), **_lo_de_la_orden)
+    # LA RONDA NO PISA EL CIERRE, LO DE ESTA VUELTA (segunda revision,
+    # 17/12/2026): con su interruptor (lo lee la ronda), la caja del cierre
+    # de la ronda descuenta tambien lo que ya pujaron en esta vuelta la
+    # cesta, el BUY de V10, el carril, la orden y los chollos: su foto es la
+    # del principio de la vuelta. Quitado, `{}`: la llamada de siempre.
+    try:
+        from src.actions.la_ronda_de_la_manana import (
+            lo_pujado_antes_de_la_ronda as _lo_pujado_antes_de_la_ronda,
+        )
+
+        _lo_pujado_antes = _lo_pujado_antes_de_la_ronda(
+            subasta=subasta,
+            buy=action_result if action_taken == "BUY_V10" else None,
+            carril=carril,
+            orden=orden_del_gestor,
+            chollos=chollos,
+        )
+        # Solo su clave: cualquier otra cosa, la llamada de siempre.
+        _lo_pujado_antes = (
+            {"lo_pujado_antes": _lo_pujado_antes["lo_pujado_antes"]}
+            if isinstance(_lo_pujado_antes, dict) and "lo_pujado_antes" in _lo_pujado_antes
+            else {}
+        )
+    except Exception:                                   # noqa: BLE001
+        _lo_pujado_antes = {}
+
+    ronda = _la_ronda(cycle, _min_reset, **_con_la_hucha(hucha), **_lo_de_la_orden,
+                      **_lo_pujado_antes)
 
     if hucha is not None:
         from src.analysis.la_hucha import lo_pujado_en

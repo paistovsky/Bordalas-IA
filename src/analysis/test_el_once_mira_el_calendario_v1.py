@@ -1500,6 +1500,21 @@ def test_factor_del_once_solo_lo_llama_su_modulo():
     assert lo_nombran == [], lo_nombran
 
 
+def test_la_frase_del_tablon_dice_cuando_sigue_el_mas_cinco():
+    """
+    Segunda revision (17/12/2026): la frase decia «Jugar en casa o fuera ya
+    no cuenta» sin mas, y con el calendario sin saber el partido (tabla de
+    mas de una semana, sin ronda, equipo sin casar) el +5 de casa sigue
+    (regla 6; `test_una_clasificacion_de_hace_mas_de_una_semana_no_decide`).
+    """
+    from src.telemetry.el_tablon import QUE_HACE
+
+    frase = QUE_HACE["BORDALAS_EL_CALENDARIO_EN_EL_ONCE"]
+    assert "Cuando el calendario sabe el partido, jugar en casa o fuera ya no cuenta" \
+        in frase, frase
+    assert "+5" in frase and "semana" in frase and "como hoy" in frase, frase
+
+
 TESTS = [
     test_apagado_el_once_es_el_de_hoy,
     test_apagado_ni_se_mira_el_calendario,
@@ -1529,6 +1544,7 @@ TESTS = [
     test_la_memoria_del_once_distingue_al_que_valora_del_que_escribe,
     test_el_monitor_pide_el_calendario_solo_con_el_interruptor,
     test_factor_del_once_solo_lo_llama_su_modulo,
+    test_la_frase_del_tablon_dice_cuando_sigue_el_mas_cinco,
 ]
 
 
