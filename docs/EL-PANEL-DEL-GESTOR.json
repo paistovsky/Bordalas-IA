@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-16T07:37+01:00",
+   "tipo": "mercado",
+   "titulo": "Cabrera, vendido",
+   "texto": "A las 07:15 Pepe vendió a Cabrera al Computer por 4.856.000 (hoy bajó 270 mil). La caja pasa a +1,51 M sin vender titulares. La ronda pujó 1,43 M por Ruibal y dejaba la caja bajo 1 M: se retira la puja en la vuelta de las 08:07. En defensa entra Javi o Marc Santos."
+  },
+  {
    "fecha": "2026-12-15T22:13+01:00",
    "tipo": "mercado",
    "titulo": "Cabrera, a la venta",
@@ -233,12 +239,6 @@
    "tipo": "once",
    "titulo": "Parte de la J16",
    "texto": "Riesgo para la J16: Boyé (baja confirmada en FF) y los dos del Málaga al 40 % (Dani en duda, Ramón suplente). El resto, titulares. No se toca nada: si Pepelu llega el jueves, ocupa el sitio de Dani."
-  },
-  {
-   "fecha": "2026-12-09T15:35+01:00",
-   "tipo": "lab",
-   "titulo": "Versión 3 construida (apagada)",
-   "texto": "Cuatro mejoras, todas apagadas: las alarmas ya no piden tocar el once con la jornada empezada; el cierre no venderá a un titular para pagar un fichaje que ya pagan las ventas previstas; la foto de FutbolFantasy guarda la jornada de cada página para medir en puntos el «cero de FF»; y la mejora nueva sigue en pruebas (aún compra peor que la vieja). Entra en main el mar 15/12 o el 22/12. Medida de la J15: el once sacó lo máximo posible con nuestra plantilla (48); nos falta plantilla, no alineación."
   }
  ]
 }
