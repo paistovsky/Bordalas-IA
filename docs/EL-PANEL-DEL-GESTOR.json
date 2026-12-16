@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-16T20:48+01:00",
+   "tipo": "lab",
+   "titulo": "Rivales 16/12",
+   "texto": "Pollo ganó a Pepelu por 4,17 M (sin prima) y perdió a Mikautadze y Camavinga contra Mex; vendió a Belocian (el que nos quitó el 15/12) por 158.100 € menos de lo que pagó. Luismi, sin movimientos, está en −3,4 M: si no lo arregla antes del sáb 14:00, su once de la J17 hace 0. Patrimonio: Pollo 155,6 M, Luismi 128,9 M, Pepe 74,4 M. Sin encuestas ni cambios de reglas."
+  },
+  {
    "fecha": "2026-12-16T18:38+01:00",
    "tipo": "once",
    "titulo": "Parte 16/12",
@@ -233,12 +239,6 @@
    "tipo": "once",
    "titulo": "Once de la J16 guardado",
    "texto": "Guardado el mié a las 23:12 (5-3-2: Soria; Cabrera, Iglesias, Kike, Javi, Marc; Iván, Olasagasti, Dani; Roberto, Abde) y es el recomendado. Remiro vendido a las 00:11 por 2.640.000; la puja por Fofana sigue viva."
-  },
-  {
-   "fecha": "2026-12-09T23:38+01:00",
-   "tipo": "once",
-   "titulo": "Corrección: Málaga sin entrenador nuevo",
-   "texto": "Javi Gracia aún NO es oficial en el Málaga (FutbolFantasy 22:04: se negocia; Bravo sigue de interino); lo que apunté a las 10:42 era una noticia vieja. No cambia nada para Dani y Ramón. Celta pierde un mes a Aspas y a Álvaro Núñez: más minutos posibles para Javi Rodríguez."
   }
  ]
 }
