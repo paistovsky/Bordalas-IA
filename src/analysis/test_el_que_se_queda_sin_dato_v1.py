@@ -92,6 +92,9 @@ AJENOS_DEL_ONCE = {
     # no pide a Cabrera aunque esto este apagado (`--con`).
     "BORDALAS_EL_CERO_DE_FF": None,
     "BORDALAS_EL_ONCE_SIN_FACTOR_DE_LINEA": None,
+    # El once pesa la titularidad (16/12/2026): cambia la vara del once
+    # (`--con BORDALAS_EL_ONCE_PESA_LA_TITULARIDAD`).
+    "BORDALAS_EL_ONCE_PESA_LA_TITULARIDAD": None,
 }
 
 CABRERA, ROBERTO, KIKE, IGLESIAS, POL = 11800, 35678, 28115, 23840, 17148

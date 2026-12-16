@@ -433,6 +433,15 @@ QUE_HACE = {
         "En el once que se escribe, la vara va sin el factor de linea (defensas "
         "x0,79, medios x1,15), que contaba la posicion dos veces: los puntos por "
         "partido ya la llevan. Solo en el once; lo demas sigue igual.",
+    "BORDALAS_EL_ONCE_PESA_LA_TITULARIDAD":
+        "En el once que se escribe pesa mas que FutbolFantasy lo de titular: lo "
+        "que se espera de cada jugador se multiplica por la raiz de su "
+        "probabilidad (95 % x0,97; 80 % x0,89; 40 % x0,63). Hasta ahora un Clave "
+        "al 40 % contaba con un 50 % de entrar desde el banquillo como si fuera "
+        "un partido entero y le quitaba el sitio a uno al 80 % (Cabrera por Javi, "
+        "15/12). Un 0 % de esta jornada sigue con el 5 % de EL CERO DE FF; uno "
+        "de una pagina vieja cuenta como 0 y ya no adelanta a nadie al 40 %. "
+        "Ventas, valoracion y cierre siguen como estaban.",
     "BORDALAS_EL_ONCE_SE_APUNTA_DESPUES":
         "El libro de onces apunta el once de la ultima vuelta antes del primer "
         "partido, con la hora de Madrid: hasta ahora leia la hora de la foto como "

@@ -1093,6 +1093,25 @@ def _los_arreglos_del_once() -> dict:
         return {}
 
 
+def _la_titularidad_del_once() -> dict:
+    """
+    Lo que el once QUE SE ESCRIBE pide de mas a `build_lineup` por EL ONCE
+    PESA LA TITULARIDAD (`el_once_pesa_la_titularidad`: la participacion
+    por raiz de P). Vacio con el interruptor apagado. Nunca lanza: si no se
+    puede saber, vacio.
+    """
+
+    try:
+        from src.analysis.el_once_pesa_la_titularidad import argumentos_del_once
+
+        argumentos = argumentos_del_once()
+
+        return dict(argumentos) if isinstance(argumentos, dict) else {}
+
+    except Exception:                               # noqa: BLE001
+        return {}
+
+
 def _no_se_puede_escribir(lineup: dict) -> bool:
     """
     True solo si el once trae la marca del once que se puede escribir
@@ -1152,6 +1171,14 @@ def build_lineup_monitor_state(
     #
     #     El 0 % de FF juega con 0,05 y la vara va sin factor de linea
     #     (`el_once_calibrado`). Apagados, ni se pasan los argumentos.
+    #
+    # EL ONCE PESA LA TITULARIDAD, TAMBIEN SOLO AQUI (16/12/2026)
+    #
+    #     El 15/12 el once de la J17 llevaba a Cabrera (FF 40 %) y dejaba
+    #     en el banquillo a Javi (80 %): la tabla de banquillo le contaba
+    #     a Cabrera un 50 % de entrar como si fuera un partido entero. Con
+    #     el interruptor, la participacion va por raiz de P
+    #     (`el_once_pesa_la_titularidad`). Apagado, ni se pasa el argumento.
     lineup = (
         build_lineup(
             snapshot,
@@ -1164,6 +1191,7 @@ def build_lineup_monitor_state(
                 else {}
             ),
             **_los_arreglos_del_once(),
+            **_la_titularidad_del_once(),
         )
     )
 
