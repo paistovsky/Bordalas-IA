@@ -457,6 +457,14 @@ def la_caja_libre(saldo, nuestras_pujas):
 #          seguia viendo 2,5 M y pujaba 1,43 M mas; ganadas las dos, la caja
 #          del cierre quedaba en -330.000. La orden, si ya la cuenta LA CAJA
 #          VE LA ORDEN (en las pujas vivas), no se cuenta dos veces.
+#          TERCERA MIRADA (18/12/2026): la cesta, por jugador y solo lo que
+#          no este ya en las pujas vivas (con LA SUBASTA EN EL COLCHON ya va
+#          en la foto de la ronda y se contaba dos veces: con 3 M, la cesta
+#          a 400.000 y la ronda a 1.569.900 la caja quedaba en 1.030.100 y
+#          la ronda veia 630.100 y no pujaba), y contando tambien lo que
+#          revento al mandarse (un timeout pudo entrar). Y la puja del motor
+#          viejo (`run_cycle`, AUTOPILOT o COMPETITIVE), por la foto de
+#          `post_action` (la de la hucha), de la misma manera.
 #       3. Sin reloj (sin calendario, sin reset, sin ronda por delante o
 #          con basura), no se compra.
 #       4. FUERA de la ventana, nada cambia.
@@ -481,9 +489,7 @@ def la_caja_libre(saldo, nuestras_pujas):
 #       · EL COLCHON de la cartera (saldo - pujas + 92 % de la cartera >= 0)
 #         sigue detras, igual.
 #
-#     LO QUE NO CUBRE: la escritura del ciclo principal (`run_cycle`, la de
-#     AUTOPILOT o COMPETITIVE), si es una puja: no se suma a lo pujado en la
-#     vuelta. Y las pujas a credito que se resuelven FUERA de la
+#     LO QUE NO CUBRE: las pujas a credito que se resuelven FUERA de la
 #     ventana pasan igual (a proposito). Asi entraron Guido (163) e Isi
 #     (5069), ganadas el 12/12 a 175 h de la J17, y Ciss (24326), el 15/12 a
 #     103 h: 8.299.700 que dejaron el saldo en -3.347.451 y obligaron a
@@ -566,16 +572,25 @@ def lo_pujado_antes_de_la_ronda(*, subasta=None, buy=None, carril=None,
     LA RONDA NO PISA EL CIERRE, LO DE ESTA VUELTA (segunda revision,
     17/12/2026). Lo que `v10_full_autonomous_live` le pasa a `correr`: lo
     que ya pujaron en esta vuelta, antes de la ronda, la cesta del reset
-    (`subasta`, lo que salio en `sent`), el BUY de V10 (`buy`, solo el que
-    escribio), el carril, la orden del gestor y los chollos (sus `hechas`).
-    Se cuenta como lo cuenta la hucha (`la_hucha.lo_pujado_en`,
-    `lo_pujado_por_el_carril`, `lo_pujado_por_el_buy`): cada puja que pudo
-    entrar, menos la que sustituye.
+    (`subasta`), el BUY de V10 (`buy`, solo el que escribio), el carril, la
+    orden del gestor y los chollos (sus `hechas`). Se cuenta como lo cuenta
+    la hucha (`la_hucha.lo_pujado_en`, `lo_pujado_por_el_carril`,
+    `lo_pujado_por_el_buy`): cada puja que pudo entrar, menos la que
+    sustituye.
 
     Apagado, {} (la llamada de siempre). Encendido,
-    {"lo_pujado_antes": {"orden": int, "otros": int}}: la orden aparte,
-    porque con LA CAJA VE LA ORDEN ya va en las pujas vivas. Nunca lanza: lo
-    que no se puede leer cuenta 0.
+    {"lo_pujado_antes": {"orden": int, "otros": int, "cesta": {jugador:
+    importe}}}: la orden aparte, porque con LA CAJA VE LA ORDEN ya va en las
+    pujas vivas; y la cesta por jugador (tercera mirada, 18/12/2026),
+    porque con LA SUBASTA EN EL COLCHON ya va en la foto de la ronda como
+    puja viva nuestra (`v10._reservar_lo_pujado`): `correr` solo cuenta de
+    cada jugador lo que no esta ya en las pujas vivas (`_lo_de_antes`). De
+    la cesta cuenta lo que salio en `sent` y lo que revento al mandarse
+    (`failed`, con el importe del plan, `bids`): un timeout despues del POST
+    pudo entrar, como cuentan `la_hucha._quiza_entro` y
+    `la_subasta_en_el_colchon.la_reserva`. Una por jugador, la mayor
+    (Biwenger deja una); la que no trae jugador legible, entera en
+    `otros`. Nunca lanza: lo que no se puede leer cuenta 0.
     """
     try:
         if not no_pisa_el_cierre_activo():
@@ -589,42 +604,123 @@ def lo_pujado_antes_de_la_ronda(*, subasta=None, buy=None, carril=None,
         except Exception:                           # noqa: BLE001
             return 0
 
+    def _la_cesta():
+        cesta, sin_jugador = {}, 0
+        s = subasta if isinstance(subasta, dict) else {}
+
+        def _apuntar(pid, importe):
+            nonlocal sin_jugador
+            pid, importe = _int(pid), max(0, _int(importe, 0) or 0)
+            if importe <= 0:
+                return
+            if pid is None:
+                sin_jugador += importe
+            else:
+                cesta[pid] = max(cesta.get(pid, 0), importe)
+
+        for e in s.get("sent") or []:
+            if isinstance(e, dict) and e.get("sent"):
+                _apuntar(e.get("id"), e.get("amount"))
+        del_plan = {}
+        for b in s.get("bids") or []:
+            pid = _int(b.get("id")) if isinstance(b, dict) else None
+            if pid is not None:
+                del_plan[pid] = max(del_plan.get(pid, 0), _int(b.get("bid"), 0) or 0)
+        for f in s.get("failed") or []:
+            pid = _int(f.get("id")) if isinstance(f, dict) else None
+            if pid in del_plan and f.get("error"):
+                _apuntar(pid, del_plan[pid])
+        return cesta, sin_jugador
+
+    try:
+        cesta, sin_jugador = _la_cesta()
+    except Exception:                               # noqa: BLE001
+        cesta, sin_jugador = {}, 0
+
     try:
         from src.analysis.la_hucha import (
             lo_pujado_en, lo_pujado_por_el_buy, lo_pujado_por_el_carril,
         )
     except Exception:                               # noqa: BLE001
-        return {"lo_pujado_antes": {"orden": 0, "otros": 0}}
-
-    def _cesta():
-        return sum(_int(e.get("amount"), 0) or 0
-                   for e in (subasta or {}).get("sent") or []
-                   if isinstance(e, dict) and e.get("sent"))
+        return {"lo_pujado_antes": {"orden": 0, "otros": sin_jugador, "cesta": cesta}}
 
     def _hechas(paso):
         return (paso or {}).get("hechas") if isinstance(paso, dict) else None
 
-    otros = (_seguro(_cesta)
+    otros = (sin_jugador
              + _seguro(lambda: lo_pujado_por_el_buy(buy))
              + _seguro(lambda: lo_pujado_por_el_carril(carril))
              + _seguro(lambda: lo_pujado_en(_hechas(chollos))))
     return {"lo_pujado_antes": {"orden": _seguro(lambda: lo_pujado_en(_hechas(orden))),
-                                "otros": otros}}
+                                "otros": otros, "cesta": cesta}}
 
 
-def _lo_de_antes(lo_pujado_antes, orden_vista) -> int:
+def _lo_del_motor_viejo(cycle, yo, antes) -> dict:
+    """
+    LA RONDA NO PISA EL CIERRE, EL MOTOR VIEJO (tercera mirada,
+    18/12/2026). Lo que pujo en esta vuelta el ciclo principal (`run_cycle`,
+    la escritura de AUTOPILOT o COMPETITIVE): si escribio,
+    `cycle["post_action"]["snapshot"]` es la foto de despues (la que usa la
+    hucha, `v10._la_foto_de_la_hucha`). {jugador: importe} de las pujas
+    vivas nuestras de esa foto que no estan en `antes` (las de la foto de la
+    ronda) o estan mas altas. Sin `post_action`, {}. Nunca lanza: con
+    basura, {}.
+    """
+    try:
+        post = cycle.get("post_action") if isinstance(cycle, dict) else None
+        foto = post.get("snapshot") if isinstance(post, dict) else None
+        if not isinstance(foto, dict) or yo is None:
+            return {}
+        from src.actions.la_orden_del_gestor import leer_la_foto
+
+        def _importe(fila):
+            return max(0, _int(fila.get("amount"), 0) or 0) if isinstance(fila, dict) else 0
+
+        antes = antes if isinstance(antes, dict) else {}
+        salida = {}
+        for pid, fila in (leer_la_foto(foto, yo).get("nuestras_pujas") or {}).items():
+            if _int(pid) is not None and _importe(fila) > _importe(antes.get(pid)):
+                salida[_int(pid)] = _importe(fila)
+        return salida
+    except Exception:                               # noqa: BLE001
+        return {}
+
+
+def _lo_de_antes(lo_pujado_antes, orden_vista, vivas=None, del_motor_viejo=None) -> int:
     """Lo pujado antes en la vuelta que va a la caja del cierre: los otros
     y la orden, salvo que la orden ya vaya en las pujas vivas (LA CAJA VE LA
-    ORDEN). Nunca lanza: con basura, 0."""
+    ORDEN); y de cada jugador de la cesta y del motor viejo (tercera mirada,
+    18/12/2026; la mayor si estan los dos) solo lo que pasa de lo que ya
+    tiene en `vivas`, las pujas vivas que la caja del cierre ya descuenta:
+    con LA SUBASTA EN EL COLCHON la cesta ya va en la foto de la ronda, y
+    sin el, si la cesta sube una puja nuestra, Biwenger cambia una por
+    otra. Nunca lanza: con basura, 0 (lo que se pudo leer, se cuenta)."""
+    total = 0
     try:
-        if not isinstance(lo_pujado_antes, dict):
-            return 0
-        total = max(0, _int(lo_pujado_antes.get("otros"), 0) or 0)
-        if not orden_vista:
-            total += max(0, _int(lo_pujado_antes.get("orden"), 0) or 0)
-        return total
+        if isinstance(lo_pujado_antes, dict):
+            total = max(0, _int(lo_pujado_antes.get("otros"), 0) or 0)
+            if not orden_vista:
+                total += max(0, _int(lo_pujado_antes.get("orden"), 0) or 0)
     except Exception:                               # noqa: BLE001
-        return 0
+        total = 0
+    try:
+        por_jugador = {}
+        cesta = lo_pujado_antes.get("cesta") if isinstance(lo_pujado_antes, dict) else None
+        for fuente in (cesta, del_motor_viejo):
+            for pid, importe in (fuente.items() if isinstance(fuente, dict) else ()):
+                pid, importe = _int(pid), max(0, _int(importe, 0) or 0)
+                if pid is not None and importe > 0:
+                    por_jugador[pid] = max(por_jugador.get(pid, 0), importe)
+        vivas = vivas if isinstance(vivas, dict) else {}
+        encima = 0
+        for pid, importe in por_jugador.items():
+            fila = vivas.get(pid)
+            ya = max(0, _int(fila.get("amount"), 0) or 0) if isinstance(fila, dict) else 0
+            encima += max(0, importe - ya)
+        total += encima
+    except Exception:                               # noqa: BLE001
+        pass
+    return total
 
 
 def _euros_cortos(x) -> str:
@@ -1512,7 +1608,9 @@ def correr(cycle, minutos_al_reset, escritor_factory=None,
     (`lo_pujado_antes_de_la_ronda`, lo pasa v10) es lo que ya pujaron en
     esta vuelta la cesta, el BUY de V10, el carril, la orden y los chollos;
     la caja del cierre lo descuenta (la orden, solo si LA CAJA VE LA ORDEN no
-    la ha metido ya en las pujas vivas). Apagado, ni se mira."""
+    la ha metido ya en las pujas vivas). Tercera mirada (18/12/2026): de la
+    cesta y de la puja del motor viejo (`cycle["post_action"]`), solo lo que
+    no esta ya en esas pujas vivas (`_lo_de_antes`). Apagado, ni se mira."""
 
     salida = {"activa": activa(), "motivo": None, "acciones": [], "hechas": []}
 
@@ -1607,8 +1705,12 @@ def correr(cycle, minutos_al_reset, escritor_factory=None,
                 }
         # LA RONDA NO PISA EL CIERRE, LO DE ESTA VUELTA (segunda revision,
         # 17/12/2026): lo que pujaron antes en la vuelta, a la caja del cierre.
+        # La cesta y el motor viejo (tercera mirada, 18/12/2026), solo lo
+        # que no esta ya en las pujas vivas que la caja descuenta.
         if no_pisa is not None:
-            no_pisa["pujado_antes"] = _lo_de_antes(lo_pujado_antes, orden_vista)
+            no_pisa["pujado_antes"] = _lo_de_antes(
+                lo_pujado_antes, orden_vista, nuestras_pujas,
+                del_motor_viejo=_lo_del_motor_viejo(cycle, yo, foto["nuestras_pujas"]))
         acciones = decidir(
             mercado=mercado, fichas=fichas,
             nuestras_pujas=nuestras_pujas, plantilla=foto["plantilla"],

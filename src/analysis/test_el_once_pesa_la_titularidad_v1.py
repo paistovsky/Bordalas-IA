@@ -13,9 +13,10 @@ QUE SE COMPRUEBA
        escrita aqui a mano), en toda la rejilla.
     3. Los limites: con el argumento y calidad >= 0 la vara nunca sube
        (con calidad negativa se acerca a 0), es la misma al 100 %, el 0 %
-       sin la marca del cero va a 0 y con ella sigue con el 0,05, el orden
-       por P se mantiene desde el 0 % y es exactamente la de siempre por
-       raiz de P.
+       sin la marca del cero va a 0 (sin el suelo; con el, por raiz de
+       0,05, prueba 11) y con ella sigue con el 0,05, el orden por P se
+       mantiene desde el 0 % y es exactamente la de siempre por raiz de
+       P.
     4. El caso del 15/12 (J17): apagado, el 3-5-2 de la vuelta de las
        17:37 con Cabrera (FF 40 %, vara 0,459) y Javi (80 %, 0,434) en el
        banquillo; con el, Javi dentro y Cabrera fuera.
@@ -30,10 +31,20 @@ QUE SE COMPRUEBA
     9. El 0 % sin la marca del cero (pagina de otra jornada) no adelanta a
        nadie de su escalon con P > 0 (revision del 16/12/2026).
    10. EL SUELO DEL PESO (segunda revision, 17/12/2026): con el cero en
-       juego, el 0 % CON la marca no adelanta a nadie que apagado vaya por
-       delante (ni de su escalon ni, hasta el 5 %, de otro), y en el once
-       del 15/12 con Javi lesionado y Cabrera al 0 % de esta jornada, Marc
-       Santos (Reserva, 1-20 %) juega como apagado.
+       juego y la misma calidad (>= 0), el 0 % CON la marca no adelanta a
+       nadie de su escalon con P > 0 que apagado vaya por delante, ni,
+       hasta el 5 %, a nadie de otro; y en el once del 15/12 con Javi
+       lesionado y Cabrera al 0 % de esta jornada, Marc Santos (Reserva,
+       1-20 %) juega como apagado.
+   11. LOS DOS CEROS CON EL SUELO (tercera mirada, 18/12/2026): con el
+       suelo, la vara es la de apagado por max(P; 0,05)^k para todos los
+       que tienen P, el 0 % sin la marca tambien. Hasta el 5 % (los dos 0 %
+       incluidos) el orden es el de apagado con cualquier escalon y
+       calidad; con calidad > 0 nadie adelanta a quien apagado va delante
+       con una P mayor o igual; con calidad negativa el de menos P si
+       puede, con el cero o sin el. Y en el once del 15/12 con Marc
+       lesionado, Kike Salas (0 % de la J16) juega por delante de Cabrera
+       (0 % de esta jornada), como apagado.
 
 Sin red, sin `data/`, sin `config/correcciones_jerarquia.json`, con el
 tablero en una carpeta temporal. Cada prueba
@@ -439,8 +450,9 @@ def test_los_limites():
                             assert _vara_de_main(jer, baja, pos, calidad) >= \
                                 _vara_de_main(jer, alta, pos, calidad) - 1e-15
         # EL SUELO DEL PESO (segunda revision, 17/12/2026): con el suelo,
-        # nunca sube, al 100 % la misma, el 0 % sin la marca a 0, el 0 % con
-        # la marca por raiz de 0,05 y, con P > 0, por raiz de max(P; 0,05).
+        # nunca sube, al 100 % la misma, los dos 0 % (con la marca su 0,05,
+        # sin ella su tabla: tercera mirada, 18/12/2026) por raiz de 0,05 y,
+        # con P > 0, por raiz de max(P; 0,05).
         suelo = motor.PARTICIPACION_AL_CERO_DE_FF
         for jer in JERARQUIAS:
             for pos in (None, 1, 2, 3, 4):
@@ -460,10 +472,9 @@ def test_los_limites():
                                 continue
                             titular = max(0.0, min(1.0, float(prob) / 100.0))
                             if titular <= 0.0:
-                                if marca is not None and float(prob) == 0.0:
-                                    assert abs(nueva - hoy * math.sqrt(suelo)) < 1e-12, (jer, prob)
-                                else:
-                                    assert nueva == 0.0, (jer, prob, marca, nueva)
+                                # Con la marca o sin ella (antes, sin ella a 0).
+                                assert abs(nueva - hoy * math.sqrt(suelo)) < 1e-12, \
+                                    (jer, prob, marca, nueva, hoy)
                             elif titular >= 1.0:
                                 assert nueva == hoy, (jer, prob)
                             else:
@@ -683,6 +694,24 @@ def test_el_cero_sin_marca_no_adelanta_a_nadie():
         # Ni a un Importante al 50 % de la misma calidad.
         assert motor.weekly_expected_value(50, 0, 2, 0.8, peso_de_la_titularidad=k) < \
             motor.weekly_expected_value(40, 50, 2, 0.8, peso_de_la_titularidad=k)
+        # Con el suelo (el cero en juego, tercera mirada): no va a 0, pero
+        # sigue detras de cualquiera de su escalon con P > 0 (calidad > 0).
+        suelo = motor.PARTICIPACION_AL_CERO_DE_FF
+        for jer in JERARQUIAS:
+            for pos in (None, 1, 2, 3, 4):
+                for calidad in (None, 0.5, 0.8, 1.4):
+                    cero = motor.weekly_expected_value(jer, 0, pos, calidad, peso_de_la_titularidad=k,
+                                                       suelo_de_la_titularidad=suelo)
+                    assert cero > 0.0, (jer, pos, calidad)
+                    for prob in finas:
+                        assert cero < motor.weekly_expected_value(
+                            jer, prob, pos, calidad, peso_de_la_titularidad=k,
+                            suelo_de_la_titularidad=suelo), (jer, prob)
+        for jer, prob in ((50, 1), (50, 40), (50, 45), (40, 30), (25, 40)):
+            assert motor.weekly_expected_value(jer, 0, 2, 0.8, peso_de_la_titularidad=k,
+                                               suelo_de_la_titularidad=suelo) < \
+                motor.weekly_expected_value(jer, prob, 2, 0.8, peso_de_la_titularidad=k,
+                                            suelo_de_la_titularidad=suelo), (jer, prob)
 
     # En el once del 15/12: Kike Salas (Clave, defensa) al 0 % de una
     # pagina de la J16 en el tablero de la J17.
@@ -698,11 +727,18 @@ def test_el_cero_sin_marca_no_adelanta_a_nadie():
     # Ahora va a 0: detras de Marc, como apagado, y fuera del once.
     assert _vara(con, KIKE) == 0.0 and _vara(con, MARC) > 0.0
     assert dibujo_con == "3-5-2" and KIKE not in ids_con and MARC in ids_con, ids_con
-    # Con EL CERO DE FF (como en produccion): sin la marca, igual a 0...
+    # Con EL CERO DE FF (como en produccion) el suelo esta en juego: sin la
+    # marca, la tabla de apagado pesada como un 5 % (tercera mirada,
+    # 18/12/2026: antes, a 0; prueba 11), y sigue detras de Marc y fuera.
     cero = {"BORDALAS_EL_CERO_DE_FF": "1"}
-    _, _, con_cero = _once(entorno=cero, tablero=_tablero_con(viejo),
-                           el_cero_de_ff=True, pesa_la_titularidad=True)
-    assert _vara(con_cero, KIKE) == 0.0
+    _, _, viejo_cero_apagado = _once(entorno=cero, tablero=_tablero_con(viejo),
+                                     el_cero_de_ff=True)
+    ids_cc, dibujo_cc, con_cero = _once(entorno=cero, tablero=_tablero_con(viejo),
+                                        el_cero_de_ff=True, pesa_la_titularidad=True)
+    assert _vara(viejo_cero_apagado, KIKE) == _vara(apagado, KIKE) > 0.0
+    assert abs(_vara(con_cero, KIKE) - _vara(viejo_cero_apagado, KIKE) * math.sqrt(0.05)) < 1e-12
+    assert 0.0 < _vara(con_cero, KIKE) < _vara(con_cero, MARC)
+    assert dibujo_cc == "3-5-2" and KIKE not in ids_cc and MARC in ids_cc, ids_cc
     # ...y con la marca (pagina de esta jornada), el 0,05 del cero de
     # apagado, pesado como un 5 % (segunda revision, 17/12/2026: EL SUELO
     # DEL PESO, prueba 10).
@@ -743,7 +779,8 @@ def test_el_cero_con_marca_no_adelanta_a_nadie():
 
     with _Entorno(**AJENOS):
         # En la rejilla, mismo escalon, calidad (>= 0) y linea: el 0 % con la
-        # marca contra cada P > 0, con el orden de apagado.
+        # marca contra cada P > 0, con el orden de apagado. (Con calidades
+        # distintas, o negativas, el orden puede cambiar: prueba 11.)
         for jer in JERARQUIAS:
             for pos in (None, 1, 2, 3, 4):
                 for calidad in (None, 0.0, 0.5, 0.8, 1.4):
@@ -820,6 +857,135 @@ def test_el_cero_con_marca_no_adelanta_a_nadie():
         globals()["_foto"] = original
 
 
+# ------------------------------------------------------------------
+# 11. LOS DOS CEROS CON EL SUELO (tercera mirada, 18/12/2026)
+# ------------------------------------------------------------------
+#
+#     Con el suelo (el cero en juego, como en produccion), el 0 % sin la
+#     marca (pagina de otra jornada) iba a 0 y el 0 % con la marca a 0,05 x
+#     raiz de 0,05: un Clave al 0 % viejo (apagado 0,50) quedaba DETRAS de
+#     uno al 0 % de esta jornada (apagado 0,05). En el once del 15/12 con
+#     Marc Santos lesionado, Kike Salas (Clave, 0 % de la J16) y Cabrera
+#     (Clave, 0 % de la J17): apagado Kike dentro (0,3547 contra 0,0328),
+#     con el interruptor Cabrera (0,0073 contra 0). Ahora, con el suelo, la
+#     vara de apagado por max(P; 0,05)^k para todos los que tienen P.
+
+def test_los_dos_ceros_con_el_suelo():
+    k = 0.5
+    suelo = motor.PARTICIPACION_AL_CERO_DE_FF
+
+    def con(jer, prob, pos, calidad, marca=False):
+        return motor.weekly_expected_value(
+            jer, prob, pos, calidad, participacion_al_cero=0.05 if marca else None,
+            peso_de_la_titularidad=k, suelo_de_la_titularidad=suelo)
+
+    def hoy(jer, prob, pos, calidad, marca=False):
+        return _vara_de_main(jer, prob, pos, calidad, al_cero=0.05 if marca else None)
+
+    def signo(x):
+        return (x > 1e-15) - (x < -1e-15)
+
+    with _Entorno(**AJENOS):
+        # La regla entera: la de apagado por max(P; 0,05)^k, a todos.
+        for jer in JERARQUIAS:
+            for pos in (None, 1, 2, 3, 4):
+                for calidad in (None, 0.0, 0.5, 1.4, -0.3):
+                    for prob in PROBABILIDADES:
+                        if prob is None:
+                            continue
+                        titular = max(0.0, min(1.0, float(prob) / 100.0))
+                        for marca in (False, True):
+                            assert abs(con(jer, prob, pos, calidad, marca)
+                                       - hoy(jer, prob, pos, calidad, marca)
+                                       * max(titular, suelo) ** k) < 1e-12, (jer, prob, marca)
+
+        # Por parejas, de cualquier escalon y linea: los dos 0 % y P de 0,5 a
+        # 100.
+        jugadores = []
+        for jer in (10, 20, 25, 30, 40, 50, 60):
+            for pos in (2, 3):
+                for calidad in (0.3, 0.8, 1.4, -0.4, -0.1):
+                    for prob, marca in ((0, False), (0, True), (0.5, False), (1, False),
+                                        (5, False), (10, False), (20, False), (40, False),
+                                        (80, False), (100, False)):
+                        jugadores.append((prob / 100.0, calidad,
+                                          hoy(jer, prob, pos, calidad, marca),
+                                          con(jer, prob, pos, calidad, marca),
+                                          (jer, prob, marca, pos, calidad)))
+        for p_a, c_a, hoy_a, con_a, a in jugadores:
+            for p_b, c_b, hoy_b, con_b, b in jugadores:
+                # Hasta el 5 % (los dos 0 % incluidos), con cualquier calidad:
+                # el orden de apagado.
+                if p_a <= suelo and p_b <= suelo:
+                    assert signo(con_a - con_b) == signo(hoy_a - hoy_b), (a, b)
+                # Con calidad > 0, nadie adelanta a quien apagado va delante
+                # con una P mayor o igual que la suya.
+                if c_a > 0 and c_b > 0 and p_a >= p_b and hoy_a > hoy_b + 1e-15:
+                    assert con_a > con_b, (a, b, con_a, con_b)
+
+        # Los numeros (defensa, calidad 0,8): el Clave al 0 % viejo (0,50 x
+        # 0,224) delante del Clave al 0 % de esta jornada (0,05 x 0,224), como
+        # apagado, y detras de uno de su escalon al 1 % y al 40 %.
+        for jer in (60, 50, 40, 25, 30, 20):
+            assert con(jer, 0, 2, 0.8) > con(jer, 0, 2, 0.8, marca=True), jer
+            assert hoy(jer, 0, 2, 0.8) > hoy(jer, 0, 2, 0.8, marca=True), jer
+        assert con(10, 0, 2, 0.8) < con(10, 0, 2, 0.8, marca=True)      # Descarte: 0,03 < 0,05
+        assert hoy(10, 0, 2, 0.8) < hoy(10, 0, 2, 0.8, marca=True)
+        assert con(50, 0, 2, 0.8) < con(50, 1, 2, 0.8) < con(50, 40, 2, 0.8)
+        assert abs(con(50, 0, 2, 0.8) / (0.8 * factor_for(2)) - 0.5 * math.sqrt(0.05)) < 1e-12
+        # Sin el suelo (sin el cero en juego), el 0 % sin la marca a 0, como antes.
+        assert motor.weekly_expected_value(50, 0, 2, 0.8, peso_de_la_titularidad=k) == 0.0
+
+        # Con calidad negativa (puntos por partido < 0) acercar a 0 favorece
+        # al de menos P, con el cero o sin el: lo dice el docstring de
+        # `weekly_expected_value`, no es del suelo. Descarte, defensa: el 0 %
+        # con la marca (-0,5) adelanta al 20 % (-0,1), y sin el cero tambien
+        # el 5 % (-0,5) al 20 % (-0,1); apagado, al reves.
+        assert hoy(10, 0, 2, -0.5, marca=True) < hoy(10, 20, 2, -0.1)
+        assert con(10, 0, 2, -0.5, marca=True) > con(10, 20, 2, -0.1)
+        assert hoy(10, 5, 2, -0.5) < hoy(10, 20, 2, -0.1)
+        assert motor.weekly_expected_value(10, 5, 2, -0.5, peso_de_la_titularidad=k) > \
+            motor.weekly_expected_value(10, 20, 2, -0.1, peso_de_la_titularidad=k)
+
+    # En el once del 15/12: Marc Santos lesionado, Kike Salas (0 % de una
+    # pagina de la J16, sin la marca) y Cabrera (0 % de esta jornada, con
+    # ella). El tercer central es uno de los dos.
+    lesionado = {"code": 1, "label": "LESIONADO", "can_play": False,
+                 "sanctioned": False, "booked": False}
+    cero = {"BORDALAS_EL_CERO_DE_FF": "1"}
+    original = _foto
+
+    def foto_sin_marc():
+        f = original()
+        for j in f["my_team"]:
+            if j["id"] == MARC:
+                j["status"] = "injured"
+        return f
+
+    globals()["_foto"] = foto_sin_marc
+    try:
+        tablero = _tablero_con({
+            KIKE: {"starter_probability": 0.0, "consensus": ff.vote_label(0.0),
+                   "ff_page_matchday": JORNADA - 1, "ff_de_otra_jornada": True},
+            CABRERA: {"starter_probability": 0.0, "consensus": ff.vote_label(0.0)},
+            MARC: {"availability": lesionado},
+        })
+        ids_off, dibujo_off, off = _once(entorno=cero, tablero=tablero, el_cero_de_ff=True)
+        ids_on, dibujo_on, on = _once(entorno=cero, tablero=tablero, el_cero_de_ff=True,
+                                      pesa_la_titularidad=True)
+        # Apagado juega Kike...
+        assert KIKE in ids_off and CABRERA not in ids_off, ids_off
+        # ...y con el interruptor tambien (antes, Cabrera).
+        assert KIKE in ids_on and CABRERA not in ids_on, ids_on
+        assert dibujo_on == dibujo_off == "3-5-2", (dibujo_off, dibujo_on)
+        assert _vara(on, KIKE) > _vara(on, CABRERA) > 0.0
+        # Los dos, la vara de apagado pesada como un 5 %.
+        for pid in (KIKE, CABRERA):
+            assert abs(_vara(on, pid) - _vara(off, pid) * math.sqrt(0.05)) < 1e-12, pid
+    finally:
+        globals()["_foto"] = original
+
+
 TESTS = [
     test_nace_apagado_un_lector_y_su_frase,
     test_la_vara_de_siempre_sin_el_argumento,
@@ -831,6 +997,7 @@ TESTS = [
     test_con_basura_no_lanza,
     test_el_cero_sin_marca_no_adelanta_a_nadie,
     test_el_cero_con_marca_no_adelanta_a_nadie,
+    test_los_dos_ceros_con_el_suelo,
 ]
 
 

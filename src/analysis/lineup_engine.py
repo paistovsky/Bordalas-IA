@@ -903,15 +903,21 @@ def weekly_expected_value(
         misma y el orden por P se mantiene (con calidad >= 0). El 0 % con
         la marca del cero (`participacion_al_cero`) sigue con su 0,05; el
         0 % sin ella (pagina de otra jornada o sin jornada) va a 0, el
-        valor de la vara en su P. Solo lo pide el once que se escribe, con
-        su interruptor. Sin el, la cuenta de siempre, byte a byte.
+        valor de la vara en su P (sin el suelo; con el, abajo). Solo lo
+        pide el once que se escribe, con su interruptor. Sin el, la cuenta
+        de siempre, byte a byte.
 
-        `suelo_de_la_titularidad` (segunda revision, 17/12/2026): con la
-        marca del cero en juego, el 0,05 que juega el 0 % de esta jornada.
-        El 0 % con la marca pesa como ese 5 % (su 0,05 por 0,05^k) y nadie
-        con P > 0 pesa menos (max(P, 0,05)^k): el orden entre el 0 % con
-        la marca y cualquiera de su escalon con P > 0 es el de apagado.
-        Sin el, lo de antes.
+        `suelo_de_la_titularidad` (segunda revision, 17/12/2026; tercera
+        mirada, 18/12/2026): con la marca del cero en juego, el 0,05 que
+        juega el 0 % de esta jornada. Con el, la vara de apagado se
+        multiplica por max(P, 0,05)^k para TODOS los que tienen P: el 0 %
+        con la marca (su 0,05 por 0,05^k), el 0 % sin ella (su tabla por
+        0,05^k) y quien tenga P > 0. Hasta el 5 % (los dos 0 % incluidos)
+        el peso es el mismo y el orden es el de apagado con cualquier
+        escalon, linea y calidad. Con calidad > 0, nadie adelanta a quien
+        apagado va delante con una P mayor o igual que la suya. Con
+        calidad negativa no: acercar a 0 favorece al de menos P, como a
+        cualquier P sin el cero (prueba 11). Sin el suelo, lo de antes.
 
     LA VARA MEDIA DISTINTO SEGUN LA LINEA (18/09/2026)
 
@@ -994,6 +1000,19 @@ def weekly_expected_value(
     #     el peso es el mismo y el orden es el de apagado; de ahi para
     #     arriba, raiz de P como antes. Sin `suelo_de_la_titularidad`, lo
     #     de antes.
+    #
+    #     EL 0 % SIN LA MARCA, CON EL SUELO (tercera mirada, 18/12/2026).
+    #     Con el suelo, el 0 % sin la marca (pagina de otra jornada) iba a
+    #     0 y el de esta jornada a 0,05 x raiz de 0,05: un Clave al 0 %
+    #     viejo (apagado 0,50) quedaba DETRAS de un Clave al 0 % de esta
+    #     jornada (apagado 0,05), y en el once del 15/12 con Marc lesionado
+    #     Cabrera (0 % de esta) le quitaba el central a Kike Salas (0 % de
+    #     la J16); apagado, al reves. Ahora, con el suelo, el 0 % sin la
+    #     marca pesa tambien como el 5 % (su tabla x raiz de 0,05): todos
+    #     los que tienen P van por max(P; 0,05)^k y hasta el 5 % el orden
+    #     es el de apagado. El Clave al 0 % viejo (0,50 x 0,224 = 0,112)
+    #     sigue detras de uno de su escalon al 1 % (0,113) y al 40 %
+    #     (0,44). Sin el suelo (sin el cero en juego), a 0 como antes.
     if peso_de_la_titularidad is not None:
         exponente = max(0.0, float(peso_de_la_titularidad))
         suelo_del_peso = (
@@ -1002,22 +1021,17 @@ def weekly_expected_value(
             else None
         )
 
-        if (
+        if suelo_del_peso is not None:
+            participacion = participacion * (
+                max(titular, suelo_del_peso) ** exponente
+            )
+
+        elif not (
             participacion_al_cero is not None
             and float(starter_probability) == 0.0
         ):
-            if suelo_del_peso is not None:
-                participacion = participacion * (
-                    suelo_del_peso ** exponente
-                )
-
-        else:
             participacion = participacion * (
-                (
-                    max(titular, suelo_del_peso)
-                    if suelo_del_peso is not None and titular > 0.0
-                    else titular
-                ) ** exponente
+                titular ** exponente
             )
 
     # LA CALIDAD, MEDIDA EN VEZ DE ETIQUETADA (22/09/2026)
@@ -1454,8 +1468,8 @@ def prepare_players(
                     ),
 
                     # EL SUELO DEL PESO (segunda revision, 17/12/2026): con
-                    # el cero en juego, a todos (lleven la marca o no: el
-                    # suelo es de los que tienen P > 0), el 0,05 del cero.
+                    # el cero en juego, a todos los que tienen P (lleven la
+                    # marca o no, tercera mirada del 18/12), el 0,05 del cero.
                     **(
                         {"suelo_de_la_titularidad": PARTICIPACION_AL_CERO_DE_FF}
                         if pesa_la_titularidad and el_cero_de_ff

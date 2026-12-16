@@ -102,7 +102,9 @@ LA REGLA
         en uso en su P, que es 0: igual que apagado va con la de siempre
         en su P (la tabla de banquillo). Asi queda donde lo pone apagado:
         detras de cualquiera de su escalon con P > 0, y por delante de
-        quien no tiene pronostico (`suelo_sin_pronostico`).
+        quien no tiene pronostico (`suelo_sin_pronostico`). Con EL CERO en
+        juego (como en produccion) ya no va a 0: pesa como un 5 %, con su
+        tabla (tercera mirada, abajo).
 
         Antes de la revision ese 0 % se dejaba con la tabla, y como a los
         demas se les multiplicaba por raiz de P, un Clave al 0 % viejo
@@ -147,10 +149,36 @@ LA REGLA
         el 5 % el peso es el mismo para todos (x0,224), asi que entre el 0
         % con la marca y cualquiera hasta el 5 %, de su escalon o de otro,
         el orden es el de apagado; de ahi para arriba, raiz de P como
-        antes, y el 0 % sin la marca sigue a 0. Sin el cero en juego, lo de
-        antes. La prueba hacia atras (380 contra 381, rivales 1.057 contra
-        1.061) y la repeticion de los 199 tableros de verdad del 23/11 al
-        16/12 salen iguales: ningun once cambia.
+        antes. Sin el cero en juego, lo de antes. La prueba hacia atras
+        (380 contra 381, rivales 1.057 contra 1.061) y la repeticion de los
+        199 tableros de verdad del 23/11 al 16/12 salen iguales: ningun
+        once cambia.
+
+        LOS DOS CEROS (tercera mirada, 18/12/2026). Con el suelo, el 0 %
+        SIN la marca seguia a 0 mientras el de esta jornada pesaba 0,05 x
+        0,224: un Clave al 0 % de una pagina vieja (apagado 0,50) quedaba
+        DETRAS de uno al 0 % de esta jornada (apagado 0,05), el orden al
+        reves que apagado. En el once del 15/12 con Marc Santos lesionado,
+        Cabrera (0 % de esta jornada, 0,0073) le quitaba el tercer central
+        a Kike Salas (0 % de la J16, 0); apagado, Kike (0,3547 contra
+        0,0328). Las paginas viejas al 0 % conviven con las nuevas
+        mientras FF actualiza equipo a equipo (ver EL 0 %, arriba).
+
+        Ahora, con el suelo, el 0 % sin la marca pesa tambien como un 5 %,
+        con su tabla: 0,50 x 0,224 = 0,112 un Clave, detras de uno de su
+        escalon al 1 % (0,113) y al 40 % (0,44). La regla con el suelo
+        queda en una linea: la vara de apagado por max(P; 0,05)^k, para
+        todos los que tienen P. Hasta el 5 % (los dos 0 % incluidos) el
+        orden es el de apagado con cualquier escalon y calidad; con
+        calidad > 0, nadie adelanta a quien apagado va delante con una P
+        mayor o igual que la suya. Con calidad negativa (puntos por partido
+        < 0) acercar a 0 favorece al de menos P, con el cero o sin el: un
+        Descarte al 0 % de esta jornada (-0,5) adelanta a uno al 20 %
+        (-0,1), como uno al 5 % (-0,5) al del 20 % sin el cero; apagado, al
+        reves. Repetido el 18/12: la prueba hacia atras sale igual (380
+        contra 381, rivales 1.057 contra 1.061) y los 140 tableros de
+        verdad del 04/12 al 16/12 (los de EL 0 %, con la marca de cada
+        pagina) dan los mismos onces que antes de esta mirada.
 
     La regla del Dios no cambia (su bono va aparte). La tabla de banquillo
     y la escalera NO se tocan.

@@ -44,6 +44,13 @@ QUE SE COMPRUEBA
        interruptor.
    10. El resumen no promete una cuenta que no se hizo: si `decidir` se
        corta antes (cerca de la jornada, sin hueco...), CORTE_PREVIO.
+   11. LA CESTA Y EL MOTOR VIEJO (tercera mirada, 18/12/2026): la cesta,
+       por jugador, solo lo que no esta ya en las pujas vivas (con
+       `BORDALAS_LA_SUBASTA_EN_EL_COLCHON` ya va en la foto de la ronda y
+       se contaba dos veces: con 3 M, la cesta a 400.000 y SUBE a 1.569.900
+       la caja queda en 1.030.100 y la ronda veia 630.100 y no pujaba); lo
+       que revento al mandarse (un timeout) cuenta; y la puja del motor
+       viejo (`run_cycle`) cuenta por la foto de `post_action`.
 """
 
 import hashlib
@@ -728,9 +735,10 @@ class _Escritor:
 AHORA = _utc(2026, 12, 16, 9, 10)          # mie 10:10 de Madrid: escribe
 
 
-def _correr(carpeta, saldo=2_000_000, ventana=None, **extra):
+def _correr(carpeta, saldo=2_000_000, ventana=None, cycle=None, **extra):
     """`correr` con el reloj fijo: 70 h a la jornada, el calendario de la
-    prueba (no el de `data/`) y, si se da, la ventana."""
+    prueba (no el de `data/`) y, si se da, la ventana. `cycle`: el de la
+    vuelta (por defecto, solo la foto con `saldo`)."""
     calendario = Path(carpeta) / "calendario.json"
     calendario.write_text(json.dumps(CAL))
     cambios = [(R, "horas_a_la_jornada", lambda ahora, *a, **k: 70.0),
@@ -745,8 +753,8 @@ def _correr(carpeta, saldo=2_000_000, ventana=None, **extra):
         if not ruta.exists():
             ruta.write_text(json.dumps({str(DE_LA_RONDA_C): 2_900_000}))
         _Escritor.llamadas = []
-        return R.correr({"snapshot": _foto(saldo)}, 600, escritor_factory=_Escritor,
-                        ahora=AHORA, libro_ruta=ruta, **extra)
+        return R.correr(cycle if cycle is not None else {"snapshot": _foto(saldo)}, 600,
+                        escritor_factory=_Escritor, ahora=AHORA, libro_ruta=ruta, **extra)
     finally:
         for m, n, v in antes:
             setattr(m, n, v)
@@ -754,6 +762,12 @@ def _correr(carpeta, saldo=2_000_000, ventana=None, **extra):
 
 DENTRO = {"reset": "2026-12-17T06:00:00+00:00", "horas": 55.0, "dentro": True,
           "ronda": {"jornada": 17, "inicio": "2026-12-19T14:00:00+01:00", "aparte": False}}
+
+
+def _nuestra(oferta, pid, importe):
+    """Una puja viva nuestra en `market.offers`."""
+    return {"id": oferta, "from": {"id": YO}, "status": "waiting", "amount": importe,
+            "requestedPlayers": [{"id": pid}]}
 
 
 def test_correr_encendido():
@@ -904,21 +918,82 @@ def test_lo_pujado_antes_de_la_ronda():
         # Los chollos: 1,4 M (exito) + 300.000 (500.000 que sustituye a
         # 200.000); el que fallo no. La cesta 700.000, el BUY 300.000, el
         # carril 100.000. La orden aparte: 2 M.
+        # (La cesta sin jugador legible, entera en `otros`.)
         assert R.lo_pujado_antes_de_la_ronda(**todo) == {"lo_pujado_antes": {
-            "orden": 2_000_000, "otros": 700_000 + 300_000 + 100_000 + 1_700_000}}
-        assert R.lo_pujado_antes_de_la_ronda() == {"lo_pujado_antes": {"orden": 0, "otros": 0}}
+            "orden": 2_000_000, "otros": 700_000 + 300_000 + 100_000 + 1_700_000, "cesta": {}}}
+        assert R.lo_pujado_antes_de_la_ronda() == {"lo_pujado_antes": {
+            "orden": 0, "otros": 0, "cesta": {}}}
         # El BUY que no escribio no cuenta.
         assert R.lo_pujado_antes_de_la_ronda(buy={"writes_biwenger": False, "execution": {
-            "sent": True, "amount": 9}}) == {"lo_pujado_antes": {"orden": 0, "otros": 0}}
-        for basura in ("x", 5, [1], {"sent": "x", "hechas": 7, "bids": None}):
+            "sent": True, "amount": 9}}) == {"lo_pujado_antes": {"orden": 0, "otros": 0, "cesta": {}}}
+        for basura in ("x", 5, [1], {"sent": "x", "hechas": 7, "bids": None},
+                       {"sent": 5, "bids": "x", "failed": [None, {"id": "x", "error": 1}]}):
             r = R.lo_pujado_antes_de_la_ronda(subasta=basura, buy=basura, carril=basura,
                                               orden=basura, chollos=basura)
-            assert r == {"lo_pujado_antes": {"orden": 0, "otros": 0}}, (basura, r)
+            assert r == {"lo_pujado_antes": {"orden": 0, "otros": 0, "cesta": {}}}, (basura, r)
+        # LA CESTA POR JUGADOR (tercera mirada, 18/12/2026): lo que salio
+        # (`sent`) y lo que revento al mandarse (`failed` con `error`, con el
+        # importe del plan: un timeout despues del POST pudo entrar). El que
+        # no se mando (el ensayo) no; el que fallo sin error o sin estar en el
+        # plan, tampoco. Por jugador, la mayor.
+        cesta = {"bids": [{"id": 1, "bid": 400_000}, {"id": 2, "bid": 900_000},
+                          {"id": 3, "bid": 50_000}, {"id": 4, "bid": 70_000}],
+                 "sent": [{"id": 1, "amount": 400_000, "sent": True},
+                          {"id": 1, "amount": 350_000, "sent": True},
+                          {"id": 3, "amount": 50_000, "sent": False}],
+                 "failed": [{"id": 2, "error": "ReadTimeout: x"}, {"id": 4},
+                            {"id": 5, "error": "ReadTimeout: x"}]}
+        assert R.lo_pujado_antes_de_la_ronda(subasta=cesta) == {"lo_pujado_antes": {
+            "orden": 0, "otros": 0, "cesta": {1: 400_000, 2: 900_000}}}
+        # El caso de la revision: antes, el timeout de la cesta contaba 0 y el
+        # de los chollos entero.
+        assert R.lo_pujado_antes_de_la_ronda(subasta={
+            "bids": [{"id": 1, "bid": 900_000}], "sent": [],
+            "failed": [{"id": 1, "error": "ReadTimeout"}]})["lo_pujado_antes"]["cesta"] == \
+            {1: 900_000}
+        assert R.lo_pujado_antes_de_la_ronda(chollos={"hechas": [
+            {"accion": "PUJAR", "player_id": 1, "importe": 900_000, "error": "ReadTimeout"}]}
+        )["lo_pujado_antes"]["otros"] == 900_000
     # La orden una sola vez: con LA CAJA VE LA ORDEN ya va en las pujas vivas.
     assert R._lo_de_antes({"orden": 2_000_000, "otros": 300_000}, False) == 2_300_000
     assert R._lo_de_antes({"orden": 2_000_000, "otros": 300_000}, True) == 300_000
     for basura in (None, "x", {"orden": "x", "otros": -5}, {"otros": object()}):
         assert R._lo_de_antes(basura, False) == 0, basura
+    # La cesta y el motor viejo (tercera mirada): de cada jugador, solo lo que
+    # pasa de su puja viva.
+    cesta = {"orden": 0, "otros": 300_000, "cesta": {1: 400_000}}
+    assert R._lo_de_antes(cesta, False) == 700_000
+    assert R._lo_de_antes(cesta, False, {}) == 700_000
+    assert R._lo_de_antes(cesta, False, {1: {"amount": 400_000}}) == 300_000   # en la foto
+    assert R._lo_de_antes(cesta, False, {1: {"amount": 300_000}}) == 400_000   # la sube
+    assert R._lo_de_antes(cesta, False, {1: {"amount": 900_000}}) == 300_000
+    assert R._lo_de_antes(cesta, False, {2: {"amount": 400_000}}) == 700_000   # otro jugador
+    assert R._lo_de_antes(None, False, {}, del_motor_viejo={9: 1_000_000}) == 1_000_000
+    assert R._lo_de_antes(cesta, False, {}, del_motor_viejo={1: 500_000}) == 800_000  # la mayor
+    assert R._lo_de_antes(cesta, False, {9: {"amount": 1_000_000}},
+                          del_motor_viejo={9: 1_000_000}) == 700_000
+    # Con basura en la cesta o en las vivas, lo demas cuenta igual.
+    for mala in ({"x": 5, None: 3, 1: "y"}, "x", [1], 7):
+        assert R._lo_de_antes({"orden": 0, "otros": 300_000, "cesta": mala}, False,
+                              {1: "x"}) == 300_000, mala
+    assert R._lo_de_antes(cesta, False, "x", del_motor_viejo="y") == 700_000
+    # La puja del motor viejo: la foto de `post_action`, lo que no esta en la
+    # de la ronda o esta mas alto.
+    antes = _foto(3_000_000)
+    antes["market"]["offers"] = [_nuestra(5, 999, 200_000)]
+    despues = _foto(3_000_000)
+    despues["market"]["offers"] = [_nuestra(5, 999, 200_000), _nuestra(6, 998, 1_000_000),
+                                   {**_nuestra(7, 997, 9_000_000), "status": "accepted"}]
+    vivas = {999: {"amount": 200_000, "offer_id": 5}}
+    assert R._lo_del_motor_viejo({"snapshot": antes, "post_action": {"snapshot": despues}},
+                                 YO, vivas) == {998: 1_000_000}
+    despues["market"]["offers"][0] = _nuestra(5, 999, 260_000)
+    assert R._lo_del_motor_viejo({"snapshot": antes, "post_action": {"snapshot": despues}},
+                                 YO, vivas) == {999: 260_000, 998: 1_000_000}
+    for basura in (None, "x", {"post_action": None}, {"post_action": {"snapshot": "x"}},
+                   {"post_action": {"snapshot": {"market": 5}}}):
+        assert R._lo_del_motor_viejo(basura, YO, vivas) == {}, basura
+    assert R._lo_del_motor_viejo({"post_action": {"snapshot": despues}}, None, vivas) == {}
 
 
 def test_correr_cuenta_lo_pujado_antes():
@@ -984,7 +1059,8 @@ def test_v10_pasa_lo_pujado_antes_solo_con_el_interruptor():
             recibido = C._la_vuelta_de_v10()
         # La orden pujo PUJA por Pepelu; la cesta, el carril y los chollos,
         # nada; el BUY no escribio.
-        assert recibido == {"lo_pujado_antes": {"orden": C.PUJA, "otros": 0}}, recibido
+        assert recibido == {"lo_pujado_antes": {"orden": C.PUJA, "otros": 0, "cesta": {}}}, \
+            recibido
         k = vistos[-1]
         assert k["buy"] is None and k["subasta"] == {"sent": []}, k
         assert k["carril"] == {"bids": []} and k["chollos"]["hechas"] == [], k
@@ -1004,6 +1080,82 @@ def test_v10_pasa_lo_pujado_antes_solo_con_el_interruptor():
                 assert C._la_vuelta_de_v10() == {}, basura
     finally:
         R.lo_pujado_antes_de_la_ronda = real
+
+
+# ------------------------------------------------------------------
+# 11. LA CESTA Y EL MOTOR VIEJO (tercera mirada, 18/12/2026)
+# ------------------------------------------------------------------
+
+CESTA_PID, CESTA = 888_001, 400_000
+
+
+def test_correr_no_cuenta_dos_veces_la_cesta_ni_olvida_el_motor_viejo():
+    """Saldo 3 M y la ronda quiere SUBE a 1.569.900 dentro de las 64 h. Si la
+    cesta del reset pujo 400.000 en la vuelta, la caja de verdad queda en
+    3.000.000 - 400.000 - 1.569.900 = 1.030.100 >= 1 M: puja, con el colchon
+    de la subasta o sin el. Si el motor viejo pujo 1.000.000, 430.100: no."""
+    claves = {**LIMPIO, "BORDALAS_LA_RONDA_DE_LA_MANANA": "1", R.ENV_CARTERA: "1",
+              ENV: "1", ENV_COLCHON: "1"}
+    puja = {"id": CESTA_PID, "bid": CESTA, "name": "cesta"}
+    subasta = {"bids": [puja], "sent": [{"id": CESTA_PID, "amount": CESTA, "sent": True}],
+               "failed": []}
+    from src.actions.la_orden_del_gestor import leer_la_foto
+    import src.v10_full_autonomous_live as V
+    for colchon in ("1", None):
+        with _Entorno(**{**claves, "BORDALAS_LA_SUBASTA_EN_EL_COLCHON": colchon}), \
+                tempfile.TemporaryDirectory() as d:
+            # Lo que hace `_pujar_en_el_reset` despues de mandar la cesta: con
+            # el colchon de la subasta, la deja en la foto de la vuelta.
+            cycle = {"snapshot": _foto(3_000_000)}
+            V._reservar_lo_pujado(cycle, {"bids": [puja]},
+                                  [(puja, {"sent": True, "success": True, "http_status": 200},
+                                    None)])
+            en_la_foto = leer_la_foto(cycle["snapshot"], YO)["nuestras_pujas"]
+            assert (CESTA_PID in en_la_foto) is (colchon == "1"), (colchon, en_la_foto)
+            antes = R.lo_pujado_antes_de_la_ronda(subasta=subasta)
+            r = _correr(d, ventana=DENTRO, cycle=cycle, **antes)
+            b = r["no_pisa_el_cierre"]
+            # La cesta una vez: en las vivas (con el colchon) o en lo de antes
+            # (`caja` ya lleva descontado `pujado_antes`).
+            assert b["caja"] == 2_600_000, (colchon, b)
+            assert _pujas(r["acciones"]) == {SUBE: 1_569_900}, (colchon, r)
+            assert b["pujado_antes"] == (0 if colchon else CESTA), (colchon, b)
+            assert b["motivo"] == "DENTRO_CON_CAJA" and not b["frenadas"], b
+            assert antes == {"lo_pujado_antes": {"orden": 0, "otros": 0,
+                                                 "cesta": {CESTA_PID: CESTA}}}, antes
+    # El motor viejo pujo 1 M en `run_cycle`: esta en la foto de `post_action`,
+    # no en la de la vuelta. Cuenta, y la ronda no puja (430.100 < 1 M).
+    with _Entorno(**claves), tempfile.TemporaryDirectory() as d:
+        pre = _foto(3_000_000)
+        post = _foto(3_000_000)
+        post["market"]["offers"] = [_nuestra(5, 999, 1_000_000)]
+        cycle = {"snapshot": pre, "post_action": {"snapshot": post}}
+        r = _correr(d, ventana=DENTRO, cycle=cycle,
+                    **R.lo_pujado_antes_de_la_ronda(subasta={"sent": []}))
+        assert r["acciones"] == [] and r["motivo"] == "NO_PISA_EL_CIERRE", r
+        assert _Escritor.llamadas == []
+        b = r["no_pisa_el_cierre"]
+        assert (b["caja"], b["pujado_antes"]) == (2_000_000, 1_000_000), b
+        assert b["frenadas"][0]["caja_tras"] == 430_100, b
+    # Si la puja del motor viejo ya estaba en la foto de la vuelta (la misma
+    # en las dos), no se cuenta dos veces.
+    with _Entorno(**claves), tempfile.TemporaryDirectory() as d:
+        pre = _foto(3_000_000)
+        pre["market"]["offers"] = [_nuestra(5, 999, 400_000)]
+        post = _foto(3_000_000)
+        post["market"]["offers"] = [_nuestra(5, 999, 400_000)]
+        r = _correr(d, ventana=DENTRO, cycle={"snapshot": pre, "post_action": {"snapshot": post}},
+                    **R.lo_pujado_antes_de_la_ronda())
+        b = r["no_pisa_el_cierre"]
+        assert (b["caja"], b["pujado_antes"]) == (2_600_000, 0), b
+        assert _pujas(r["acciones"]) == {SUBE: 1_569_900}, r
+    # Apagado, ni se mira: la puja de siempre.
+    with _Entorno(**{**claves, ENV: None}), tempfile.TemporaryDirectory() as d:
+        post = _foto(3_000_000)
+        post["market"]["offers"] = [_nuestra(5, 999, 9_000_000)]
+        r = _correr(d, ventana=DENTRO,
+                    cycle={"snapshot": _foto(3_000_000), "post_action": {"snapshot": post}})
+        assert _pujas(r["acciones"]) == {SUBE: 1_569_900} and "no_pisa_el_cierre" not in r, r
 
 
 # ------------------------------------------------------------------

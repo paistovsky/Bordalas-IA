@@ -397,8 +397,9 @@ QUE_HACE = {
         "no cuando la pone: si ese reset cae a 64 h o menos del primer partido de la "
         "proxima jornada o fase (la ventana en la que el cierre cuadra la caja), "
         "solo puja si saldo menos todas las pujas vivas, lo ya pujado en la vuelta "
-        "(por la ronda y, antes que ella, por la cesta del reset, V10, el carril, "
-        "la orden y los chollos) y esa puja deja la caja en lo que pide el cierre "
+        "(por la ronda y, antes que ella, por el motor viejo, la cesta del reset, "
+        "V10, el carril, la orden y los chollos, sin contar dos veces lo que ya "
+        "esta en las pujas vivas) y esa puja deja la caja en lo que pide el cierre "
         "(1 M con el colchon puesto). Solo cubre las pujas que se resuelven "
         "dentro de esa ventana (Ruibal, 16/12): las que se resuelven antes de la ventana pujan igual "
         "aunque sean a credito (Guido, Isi y Ciss, por las que se vendio a Cabrera "
@@ -444,8 +445,9 @@ QUE_HACE = {
         "un partido entero y le quitaba el sitio a uno al 80 % (Cabrera por Javi, "
         "15/12). Un 0 % de esta jornada cuenta como el 5 % que juega (EL CERO "
         "DE FF) y nadie por encima del 0 % pesa menos que el, asi que no "
-        "adelanta a un suplente al 5 %; uno de una pagina vieja cuenta como 0 "
-        "y ya no adelanta a nadie al 40 %. "
+        "adelanta a un suplente al 5 %; uno de una pagina vieja pesa tambien "
+        "como un 5 %, con lo suyo (sin EL CERO, como 0): no adelanta a nadie "
+        "de los suyos al 40 % y frente a un 0 % de esta jornada va donde iba. "
         "Ventas, valoracion y cierre siguen como estaban.",
     "BORDALAS_EL_ONCE_SE_APUNTA_DESPUES":
         "El libro de onces apunta el once de la ultima vuelta antes del primer "

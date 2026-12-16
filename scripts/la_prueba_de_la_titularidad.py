@@ -6,8 +6,9 @@ LA PREGUNTA
     ¿Gana puntos el once que se escribe con EL ONCE PESA LA TITULARIDAD
     (`BORDALAS_EL_ONCE_PESA_LA_TITULARIDAD`: la participacion por raiz de P,
     el 0 % con la marca del cero pesando como un 5 % y nadie con P > 0 por
-    debajo, segunda revision del 17/12) frente al de hoy? Con PUNTOS
-    REALES.
+    debajo, segunda revision del 17/12; el 0 % sin la marca, con su tabla,
+    tambien como un 5 %, tercera mirada del 18/12) frente al de hoy? Con
+    PUNTOS REALES.
 
     Criterio del gestor para construirlo: gana en el total de las rondas
     repetidas y no pierde mas de 3 puntos en ninguna.
