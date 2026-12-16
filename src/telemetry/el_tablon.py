@@ -395,8 +395,11 @@ QUE_HACE = {
         "proxima jornada o fase (la ventana en la que el cierre cuadra la caja), "
         "solo puja si saldo menos todas las pujas vivas, lo ya pujado en la vuelta "
         "y esa puja deja la caja en lo que pide el cierre (1 M con el colchon "
-        "puesto). Asi no obliga al cierre a vender a un titular (Ruibal, 16/12). "
-        "Sin calendario no puja; fuera de esa ventana, nada cambia.",
+        "puesto). Solo cubre las pujas que se resuelven dentro de esa ventana "
+        "(Ruibal, 16/12): las que se resuelven antes de la ventana pujan igual "
+        "aunque sean a credito (Guido, Isi y Ciss, por las que se vendio a Cabrera "
+        "el 16/12); de esas se ocupan el colchon del cierre y los limites de la "
+        "cartera. Sin calendario no puja; fuera de esa ventana, nada cambia.",
     "BORDALAS_LA_VEDA_DEL_APLAZADO":
         "Entre el final de una jornada y el aplazado de una jornada anterior (la J8 "
         "del miercoles 09/12), Pepe no guarda el once: en esa jornada aun puntua "

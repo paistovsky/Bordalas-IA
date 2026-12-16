@@ -469,6 +469,14 @@ def la_caja_libre(saldo, nuestras_pujas):
 #         solo suya.
 #       · EL COLCHON de la cartera (saldo - pujas + 92 % de la cartera >= 0)
 #         sigue detras, igual.
+#
+#     LO QUE NO CUBRE: las pujas a credito que se resuelven FUERA de la
+#     ventana pasan igual (a proposito). Asi entraron Guido (163) e Isi
+#     (5069), ganadas el 12/12 a 175 h de la J17, y Ciss (24326), el 15/12 a
+#     103 h: 8.299.700 que dejaron el saldo en -3.347.451 y obligaron a
+#     vender a Cabrera (11800, titular) el 16/12. Con esto puesto se habria
+#     vendido igual. Contra eso estan el colchon del cierre y los limites de
+#     la cartera (`scripts/la_ronda_no_pisa_el_cierre.py`, `a_credito_fuera`).
 #     Apagado, `correr` no le pasa nada a `decidir` y todo es lo de antes
 #     byte a byte.
 ENV_NO_PISA_EL_CIERRE = "BORDALAS_LA_RONDA_NO_PISA_EL_CIERRE"

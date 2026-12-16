@@ -27,10 +27,32 @@ QUE HACE
         2. No frena ninguna puja que se resuelva fuera de la ventana.
 
     La tercera (que no haya una venta forzada de un titular que no habria
-    evitado) se mira con el tablon y los onces: hecha el 16/12, ninguna venta
-    forzada del cierre desde el 16/10 vino de una puja de la ronda resuelta
-    dentro de la ventana (la unica que vino de la ronda, 5678 el mar 20/10,
-    la causo Sergi Cardona, resuelta a 109 h del aplazado de la J6: fuera).
+    evitado) se mira con el tablon, los onces y la bitacora, y SOLO VALE
+    para ventas causadas por pujas de la ronda resueltas DENTRO de la
+    ventana: de esas no hubo ninguna desde el 16/10. Las ventas por caja que
+    causo la ronda vinieron de pujas a credito resueltas FUERA, y este
+    interruptor no las toca (a proposito):
+
+        - 5678, mar 20/10 (el cierre): la causo Sergi Cardona, resuelta a
+          109 h del aplazado de la J6.
+        - Cabrera (11800), titular en la J14, la J15 y la J16, vendido el
+          mie 16/12 por 4.856.000 (la orden, viaje) para la caja de la J17.
+          La ronda habia ganado Guido (163, 2.679.900) e Isi (5069,
+          2.799.900) en el reset del 12/12 (a 175 h de la J17) y Ciss
+          (24326, 2.819.900) en el del 15/12 (a 103 h): 8.299.700 a
+          credito. El saldo paso de 4.832.149 (11/12) a -4.797.451 (15/12)
+          y estaba en -3.347.451 antes de vender a Cabrera (1.508.549
+          despues). Sin esas tres compras habria estado en ~+4,95 M y
+          Cabrera no habria tenido que irse. Con el interruptor puesto se
+          habria vendido igual.
+
+    Contra las pujas a credito que se resuelven fuera de la ventana estan el
+    colchon del cierre (`el_cierre_de_la_jornada.ENV_COLCHON`, 1 M en sus
+    64 h) y los limites de la propia cartera; esto no. Su efecto real en
+    esta historia: frena a Fortuno y a Ruibal (los dos ya retirados a mano)
+    y a Nacho Perez (perdida), y retrasa a Espi (la misma puja, el mismo
+    reset): 0 puntos y 0 euros de diferencia. `a_credito_fuera` lista las pujas
+    que dejaban la caja por debajo del objetivo y que esto deja pasar.
 
 DE DONDE SALEN LAS PUJAS
 
@@ -209,6 +231,24 @@ def el_criterio(filas, objetivo=OBJETIVOS[0]) -> dict:
             "cumple": frena_ruibal and not fuera_frenada}
 
 
+def a_credito_fuera(filas, objetivo=OBJETIVOS[0]) -> list:
+    """Las pujas que se resolvian FUERA de la ventana y dejaban la caja por
+    debajo de `objetivo`: a credito, y el interruptor las deja pasar (a
+    proposito). Si se ganan, la caja de la jornada la cuadran el colchon del
+    cierre y los limites de la cartera. Asi entraron Guido (163) e Isi
+    (5069), ganadas el 12/12, y Ciss (24326), el 15/12: por ellas se vendio a
+    Cabrera el 16/12. Nunca lanza."""
+    salida = []
+    for f in filas or []:
+        try:
+            caja = f["por_objetivo"][objetivo]["caja"]
+            if f["ventana"]["dentro"] is False and caja is not None and caja < objetivo:
+                salida.append(f)
+        except Exception:                           # noqa: BLE001
+            continue
+    return salida
+
+
 def main() -> int:
     p = argparse.ArgumentParser()
     p.add_argument("--calendario", default=str(CALENDARIO))
@@ -249,8 +289,14 @@ def main() -> int:
         retrasadas = [f["nombre"] for f in filas if f["por_objetivo"][objetivo]["luego"]]
         print(f"Con objetivo {objetivo:,}: frena todo el dia {len(frenadas)} de {len(filas)} "
               f"{frenadas}; retrasa {len(retrasadas)} {retrasadas}")
+    credito = a_credito_fuera(filas)
+    print(f"A credito fuera de la ventana (no las frena, a proposito): {len(credito)} "
+          f"{[f['nombre'] for f in credito]}")
     print(f"Frena a Ruibal: {c['frena_a_ruibal']}. Frenadas fuera de la ventana: "
           f"{c['frena_fuera']}. {'CUMPLE' if c['cumple'] else 'NO CUMPLE'} (las dos mecanicas).")
+    print("La tercera solo vale para ventas causadas por pujas resueltas DENTRO de la "
+          "ventana. La de Cabrera (16/12) la causaron pujas a credito resueltas fuera "
+          "(163, 5069, 24326): con esto puesto se habria vendido igual.")
     return 0 if c["cumple"] else 1
 
 

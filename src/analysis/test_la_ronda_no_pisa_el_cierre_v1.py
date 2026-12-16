@@ -115,6 +115,12 @@ def test_nace_apagado_un_lector_su_frase_la_verja_y_no_el_yaml():
             assert R.no_pisa_el_cierre_activo() is True, v
     from src.telemetry.el_tablon import QUE_HACE
     assert len(QUE_HACE.get(ENV) or "") > 40, QUE_HACE.get(ENV)
+    # La frase no promete mas de lo que hace: solo las pujas que se resuelven
+    # dentro de la ventana; la venta de Cabrera (16/12) vino de pujas a
+    # credito resueltas fuera, y esas pasan igual.
+    assert "Solo cubre las pujas que se resuelven dentro de esa ventana" in QUE_HACE[ENV]
+    assert "Cabrera" in QUE_HACE[ENV] and "a credito" in QUE_HACE[ENV], QUE_HACE[ENV]
+    assert "no obliga al cierre a vender" not in QUE_HACE[ENV], QUE_HACE[ENV]
     lectores = []
     for camino in (RAIZ / "src").rglob("*.py"):
         if camino.name.startswith("test_") or "PRE_" in camino.name or "BACKUP" in camino.name:
@@ -824,7 +830,8 @@ def test_el_resumen():
 def test_la_repeticion_hacia_atras():
     """`scripts/la_ronda_no_pisa_el_cierre.py`: Ciss (lun 14/12, el reset del
     mar a 103 h) igual; Ruibal frenado con los dos objetivos; CUMPLE. Si la
-    caja hubiera dado para Ruibal con el millon, NO CUMPLE."""
+    caja hubiera dado para Ruibal con el millon, NO CUMPLE. Ciss sale en
+    `a_credito_fuera`: lo que esto deja pasar (la venta de Cabrera)."""
     from scripts import la_ronda_no_pisa_el_cierre as S
 
     pujas = [("2026-12-14T06:20:25+00:00", 24326, "Ciss", 2_819_900, "GANADA"),
@@ -841,6 +848,20 @@ def test_la_repeticion_hacia_atras():
     rica = S.la_bitacora([{"at": "2026-12-16T06:26:31+00:00", "balance": 9_000_000,
                            "committed": 0}])
     assert S.el_criterio(S.repetir(pujas[1:], rica, CAL))["cumple"] is False
+    # A credito fuera de la ventana: Ciss (caja -5.047.451, reset a 103 h)
+    # pasa igual y la lista lo dice; Ruibal (dentro) no esta. Con la caja
+    # rica, nada a credito. Con basura, lista vacia.
+    assert [f["id"] for f in S.a_credito_fuera(filas)] == [24326], filas
+    assert filas[0]["por_objetivo"][MILLON]["caja"] == -5_047_451
+    assert [f["id"] for f in S.a_credito_fuera(filas, objetivo=0)] == [24326]
+    assert S.a_credito_fuera(S.repetir(pujas[:1], S.la_bitacora([
+        {"at": "2026-12-14T06:20:30+00:00", "balance": 9_000_000, "committed": 0}]),
+        CAL)) == []
+    sin_foto = S.repetir(pujas[:1], S.la_bitacora([]), CAL)
+    assert sin_foto[0]["por_objetivo"][MILLON]["caja"] is None
+    assert S.a_credito_fuera(sin_foto) == []
+    for basura in (None, [], ["x"], [{"ventana": "y"}], [{"ventana": {"dentro": False}}]):
+        assert S.a_credito_fuera(basura) == [], basura
     # Las pujas del libro de la ronda: las filas con freno PUJA.
     filas_del_libro = [{"at": "2026-12-16T06:26:19+00:00", "mercado": [
         {"id": 19141, "freno": "PUJA", "puja": 1_429_900}, {"id": 1, "freno": "NO_SUBE"}]},
