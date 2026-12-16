@@ -45,6 +45,25 @@ Ventanas de la J12 (vie 06/11 21:00): la mejora y la orden con venta
 emparejada pujan hasta la vuelta del jue 05/11 04:50 (40 h). Despues, solo
 lo que pague la caja entera.
 
+## 16/12/2026, 18:37 de Madrid (J17 sáb 19/12 14:00, Sevilla-Racing)
+
+Datos de Pepe (vuelta de las 18:07, tablero de FF de la J17 de las 18:14) y FF
+(18:38). Saldo 1.508.549 sin pujas vivas (Cabrera vendido el mié 07:15 por
+4.856.000). Veredicto para la J17:
+- POR: David Soria TITULAR 95; Herrera TITULAR 95 (suplente nuestro).
+- DEF: Kike 95 e Iglesias 95 (apercibido) TITULARES; Javi Rodríguez TITULAR
+  80 (vs Atlético); Marc Santos TITULAR 80.
+- MED: Fofana TITULAR 95; Olasagasti TITULAR 90; Ciss TITULAR 90; Guido
+  TITULAR 80; **Iván DUDA 50** (FF; el Racing recupera a Andrés Martín);
+  Ramón **DUDA 50** (Málaga: primer entreno de Paco López, sin Salinas,
+  Larrubia ni Recio).
+- DEL: Roberto TITULAR 90; Isi TITULAR 70; **Abde DUDA 60** (apercibido; pasa
+  a DEF el 23/12); Yamal LESIONADO (vuelve en 2027).
+El once guardado (3-5-2) lleva a Iván (50) por delante de Marc Santos (80):
+Pepe lo pone por su puntuación. Sin corrección de jerarquía (no hay pruebas
+de que haya perdido el puesto). Nada que hacer hoy; el guardián mira el
+once el vie 20:14 y el sáb 13:14.
+
 ## 15/12/2026, 18:37 de Madrid (J16 pagada: 45; J17 sáb 19/12 14:00)
 
 Datos de Pepe (vuelta de las 18:07, tablero de FF de la J17 de las 18:13) y FF
@@ -300,48 +319,3 @@ Ramon. **No se ficha:** Fer Nino (4,44 M, FF 70, baja 30 dias) no cabe con
 Boyomo viva y resta frente a Marc; Soler (4,79 M) pasa el tope de la R1.
 **Hecho:** el aviso del vie 20:12 (comprobar el once y avisar al dueno).
 
-## 02/12/2026, 19:15 de Madrid (J23 adelantada en juego HOY; J15 vie 04/12 21:00)
-
-Datos de Pepe (vuelta de las 18:07) y FF (paginas de hoy, 18:40-19:00); 3
-lectores, recambio, «que hace Pepe solo» y un esceptico. 13 en plantilla.
-Saldo **5.398.249**, sin pujas vivas a las 19:00; la de Zabiri (13.419.900)
-sale desde las 19:07 y se resuelve el jue 07:00.
-- **J23 de hoy:** Remiro TITULAR 100 (**once confirmado** contra el Madrid,
-  Marrero suplente; J15 en Villarreal sab 18:30, FF sin dato aun, ~90
-  nuestro); Yamal TITULAR 95 (once de Flick ensayado; sale a las 20:30; J15
-  con el Celta sab 21:00, FF 90).
-- DEF: Kike 95 e Iglesias 95 TITULARES (lun 07/12 con el Malaga; los dos
-  entrenan; **Iglesias apercibido: lo dice su entrenador**, una amarilla y
-  fuera de la J16); Cabrera 90 TITULAR (vie 21:00 en Vitoria; Sarabia avisa
-  de cambios para el viernes); **Javi Rodriguez DUDA: FF 70 (igual), JP ~50
-  (pelea con Alvaro Nunez y Caceres); el 60 es nuestro**; convocado para la
-  Copa de hoy en A Lomba (si juega 90', peor); baja 120 k; Marc Santos 90
-  TITULAR (sab 16:15 en Vallecas; reservado en Copa; Manu Sanchez y Toljan
-  lesionados).
-- MED: Olasagasti 90 e Ivan 80 TITULARES (los dos reservados en Copa);
-  **Dani DUDA 50: FF lo pone en el banquillo de su once probable** (3.er
-  suplente; salio al descanso en la J14); Ramon SUPLENTE 40 (sigue la
-  correccion a Revulsivo hasta el 19/12). Pista: el once del Malaga en la
-  Copa del jue 21:00 en Coria.
-- DEL: Roberto 80 TITULAR («principal candidato a continuar»; tira los
-  penaltis); **Boye DUDA 50: sano, marco en la Copa (entro en el 57), pero
-  FF da Boye 50 / Mariano 50 para el otro puesto junto a Toni Martinez**;
-  es el primer partido de la J15 (vie 21:00).
-- **Zabiri (la puja): golpe en el tobillo en el entrenamiento de hoy**
-  (choque con Arana; se retiro antes de acabar). FF: «Contusion en el
-  tobillo - Disponible para la jornada 15», 95 %, riesgo bajo; Biwenger
-  'warned'. Si Biwenger lo pasa a duda o lesionado antes del jue 04:50, la
-  orden retira la puja sola. Su proximo entrenamiento (jue 11:00) es despues
-  de que se resuelva.
-**Huecos de la J15:** sin Zabiri, el medio (Dani 50, detras solo Ramon
-40). Con Zabiri (11 justos, sin banquillo): medio (Dani) y delantera (Boye
-50; Zabiri tocado). Recambios del Computer de hoy: Soler (Real Sociedad,
-MED, 4,85 M, bajando) no cabe con Zabiri (-4,05 M en la J15); Fer Nino no
-mejora a Boye. **No se puja por nadie.**
-**Hecho:** Fer Nino a `no_pujar` hasta el jue 08:22: con Boye al 47 % o
-menos, la mejora pujaria 4.529.900 por el y con Zabiri la caja del jue
-quedaria en -12,55 M. **Antes del vie 20:45** (no con la J15 empezada):
-Marc por Javi si FF baja a Javi; si Boye sale suplente (once del Alaves,
-vie ~20:00), 5-3-2 o 4-4-2. Sin Zabiri, buscar un medio titular en el
-mercado del jue con la caja. Cobro de Roberto, Javi y Ramon: **jue 07:15**
-(ya estan publicados), no el viernes.

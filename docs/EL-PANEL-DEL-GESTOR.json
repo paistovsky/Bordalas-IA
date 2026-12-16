@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-16T18:38+01:00",
+   "tipo": "once",
+   "titulo": "Parte 16/12",
+   "texto": "J17: 14 de 16 sanos; Yamal lesionado. En duda: Iván 50 % (va en el once por puntuación), Ramón 50 % y Abde 60 % (suplentes). Caja 1,51 M sin pujas vivas. Nada que cambiar hoy; el guardián mira el once el vie 20:14 y el sáb 13:14."
+  },
+  {
    "fecha": "2026-12-16T15:56+01:00",
    "tipo": "lab",
    "titulo": "Versión 4 lista (sale el mar 22/12)",
@@ -233,12 +239,6 @@
    "tipo": "once",
    "titulo": "Corrección: Málaga sin entrenador nuevo",
    "texto": "Javi Gracia aún NO es oficial en el Málaga (FutbolFantasy 22:04: se negocia; Bravo sigue de interino); lo que apunté a las 10:42 era una noticia vieja. No cambia nada para Dani y Ramón. Celta pierde un mes a Aspas y a Álvaro Núñez: más minutos posibles para Javi Rodríguez."
-  },
-  {
-   "fecha": "2026-12-09T23:15+01:00",
-   "tipo": "hecho",
-   "titulo": "J8 aplazada jugada",
-   "texto": "Rayo 0-5 Athletic. Unai López (vendido, en nuestro once de la J8) sacó 2; Biwenger aún no da los puntos de la J8 por manager: lo miro cuando cierre la ronda. La puja por Fofana sigue viva y no se ha vendido a nadie."
   }
  ]
 }
