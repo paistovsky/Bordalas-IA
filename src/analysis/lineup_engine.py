@@ -1193,13 +1193,15 @@ def prepare_players(
             or 0.0
         )
 
-        # EL PARTIDO DE LA PROXIMA RONDA (12/10/2026)
+        # EL PARTIDO DE LA PROXIMA RONDA (12/10/2026; 03/12/2026)
         #
-        #     Con el interruptor puesto: la suma de SEDE x RIVAL de
-        #     sus partidos en la ronda (1,0 si no juega). Si el
-        #     calendario lo sabe, el +5 de casa de arriba NO se suma:
-        #     la sede ya va en el multiplicador (1,06 / 0,94, medido
-        #     n = 268 / 272) y contarla dos veces seria inventar.
+        #     Con el interruptor puesto: el factor de su partido en la
+        #     ronda, SOLO si el rival es top-3 y por linea (DEF 0,65,
+        #     MED 0,85, DEL 0,75; el portero, el resto y si no juega,
+        #     1,0; `el_once_mira_el_calendario`). Si el calendario lo
+        #     sabe, el +5 de casa de arriba NO se suma: el partido ya
+        #     lo decide el calendario y la sede, medida el 03/12 en
+        #     toda la liga, no aporta.
         #     Si no sabe nada, el jugador se queda como hoy.
         partido_del_once = None
 
@@ -1387,7 +1389,8 @@ def prepare_players(
                     calendario_aplicado = True
 
                     # Con vara negativa el partido no puede darle
-                    # la vuelta: x0,846 no la acerca a cero.
+                    # la vuelta: x0,65 (un defensa contra un top-3)
+                    # no la acerca a cero.
                     vara_del_once = _vara_del_once(
                         expected_value,
                         multiplicador_aplicado,

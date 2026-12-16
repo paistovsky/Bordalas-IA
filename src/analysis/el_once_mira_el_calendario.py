@@ -1,5 +1,6 @@
 """
-EL ONCE MIRA EL CALENDARIO (12/10/2026)
+EL ONCE MIRA EL CALENDARIO (12/10/2026; desde el 03/12/2026, solo el
+rival top-3)
 
 POR QUE EXISTE
 
@@ -12,15 +13,32 @@ POR QUE EXISTE
     contra el Atletico (2.º) puntuaba igual que fuera contra el
     colista.
 
-    El laboratorio del 12/10 (`el_calendario_de_puntos.py`) MIDIO
-    cuanto pesa el partido, jugador-partido de toda la liga, J7 y J8:
+    El modulo nacio el 12/10 con los factores del laboratorio de ese
+    dia (`el_calendario_de_puntos.py`, J7 y J8): SEDE 1,06 / 0,94 por
+    RIVAL 0,90 duro (top-6 o top-4 por valor) / 1,04 el resto.
 
-        SEDE   1,06 en casa · 0,94 fuera   (n = 268 / 272, mezclado
-               con el estudio del 26/09, n = 1.016)
-        RIVAL  0,90 duro (top-6, n = 168) · 1,04 el resto
-        EL PORTERO NO TIENE SEDE (n = 34: ruido), el rival si.
+LO QUE SE MIDIO EL 03/12/2026 (toda la liga)
 
-    Este modulo lleva esos factores al once de la PROXIMA ronda.
+    La idea del dueño: lo que pesa es jugar contra los TRES de arriba.
+    Un esceptico lo midio con toda la liga (4.329 jugador-partido,
+    J1-J14 y la J23) y en una prueba hacia adelante: cada jornada con
+    la media y la tabla de ANTES, y las parejas de la misma linea y
+    jornada en las que el factor cambia el orden.
+
+        regla                          acierta   puntos por decision cambiada
+        solo el rival top-3             59,8 %   +0,89  [+0,26, +1,46]
+        la del 12/10 (sede x top-6)     54,0 %   +0,38  [-0,07, +0,70]
+        solo casa / fuera               51,1 %   +0,15  [-0,33, +0,52]
+
+    Contra un top-3 (Barça, Madrid y Atletico entonces): DEF x0,64
+    (n = 224), MED x0,83 (n = 229), DEL x0,76 (n = 195). El portero
+    x0,96 [0,73-1,19] con n = 43: ruido. El 4.º (el Betis entonces)
+    x1,01 [0,87-1,18]: nada. La sede sola no aporta: su intervalo
+    cruza el cero.
+
+    Asi que el once mira SOLO si el rival es top-3, con un factor por
+    linea (`GRANDE`), y nada mas: ni sede, ni top-6, ni valor de
+    plantilla.
 
 LA REGLA
 
@@ -32,23 +50,35 @@ LA REGLA
        Levante-Athletic de la J6 del 21/10 cae entre la J9 y la J10,
        pero el once que se escribe esa semana es el de la J10.
 
-    2. El multiplicador de un jugador es `factor(pos, en_casa,
-       rival_duro)` de SU partido en esa ronda. Una ronda es una sola
-       jornada y en una jornada cada equipo juega una vez: un partido
-       repetido en el calendario cuenta una vez, y si un equipo
-       saliese dos veces en la jornada se queda el primero (por hora).
-       Nunca 2,0 por un dato duplicado.
+    2. El multiplicador de un jugador es `factor_del_once(pos,
+       rival_grande)` de SU partido en esa ronda:
+
+           contra un top-3   DEF 0,65 · MED 0,85 · DEL 0,75 · POR 1,0
+           contra el resto   1,0
+
+       SIN SEDE: en casa o fuera da lo mismo (la sede sola, +0,15 por
+       decision con el intervalo cruzando el cero). El portero, el
+       entrenador y una posicion que no se entiende: 1,0. Un rival
+       sin casar: 1,0. Una ronda es una sola jornada y en una jornada
+       cada equipo juega una vez: un partido repetido en el
+       calendario cuenta una vez, y si un equipo saliese dos veces en
+       la jornada se queda el primero (por hora). Nunca dos factores
+       por un dato duplicado. Si a `para_el_jugador` le llegasen dos
+       partidos de un equipo (una ronda doble hecha a mano: de
+       `los_factores` no sale), sus factores se suman, como antes.
 
     3. Si su equipo NO juega en esa ronda: 1,0, NEUTRO. Nunca cero.
        El dueño: un aplazado se juega despues CON EL ONCE PUESTO EN
        SU RONDA, asi que esos puntos llegan igual.
 
-    4. Duro = `el_calendario_de_puntos.los_duros(clasificacion,
-       valor de plantilla)`: top-6 por puntos por partido, UNION
-       top-4 por valor de plantilla (los 15 mas caros del catalogo).
-       Una clasificacion bajada hace mas de `CADUCIDAD` (7 dias,
-       `fetched_at_unix` o `fetched_at` de la cache del panel) no
-       decide nada: neutro, como sin clasificacion.
+    4. Grande = `el_calendario_de_puntos.los_duros(clasificacion,
+       por_tabla=GRANDES_POR_TABLA, por_valor=0)`: el top-3 por puntos
+       por partido, con los desempates de siempre, y SIN la union por
+       valor de plantilla (el valor del catalogo llega y no decide).
+       El 4.º es el resto. Una clasificacion bajada hace mas de
+       `CADUCIDAD` (7 dias, `fetched_at_unix` o `fetched_at` de la
+       cache del panel) no decide nada: neutro, como sin
+       clasificacion.
 
     5. Entra en `lineup_engine.prepare_players` justo DESPUES de
        `weekly_expected_value` (que sigue cruda: se publica y se mide
@@ -68,17 +98,18 @@ LA REGLA
        una venta para siempre.
 
     6. Con el interruptor puesto y el partido sabido, el +5 de casa
-       NO se suma: la sede ya va dentro del multiplicador y contarla
-       dos veces seria inventar ventaja. Si el calendario no dice nada
-       (sin clasificacion, sin ronda, equipo sin id), el jugador se
-       queda EXACTAMENTE como hoy: multiplicador 1,0 y su +5.
+       NO se suma: el calendario ya decidio el partido, y la sede,
+       medida el 03/12, no aporta. Si el calendario no dice nada (sin
+       clasificacion, sin ronda, equipo sin id), el jugador se queda
+       EXACTAMENTE como hoy: multiplicador 1,0 y su +5.
 
     7. El bono del Dios (+10 M, lineup_engine.py:623) no se toca.
 
-    PESA POCO, Y ESTA BIEN QUE PESE POCO. El multiplicador va de 0,846
-    (fuera contra un duro) a 1,102 (en casa contra el resto): entre
-    dos delanteros parecidos decide el partido; un Clave al 90 % no se
-    sienta por jugar en el Bernabeu.
+    LO QUE PESA. Solo cuenta contra tres de los diecinueve rivales;
+    contra los demas, 1,0. Contra un top-3 el defensa se queda con el
+    65 % de su vara, el medio con el 85 % y el delantero con el 75 %:
+    decide entre parecidos, no toca al portero, y un Dios juega igual
+    (regla 7).
 
 UNA VEZ POR VUELTA
 
@@ -118,12 +149,13 @@ QUE NO HACE
     league_center.py:16-18) y el calendario
     (`data/calendar/laliga_calendar.json`). Si faltan, neutro.
 
-    No cambia `weekly_expected_value` ni el bono del Dios. No mide la
-    rotacion por rival (la titularidad es la de FF). No decide compras
-    ni ventas: quien valora (venta, liquidez, deuda segura, fichajes,
-    orden de venta) llama a `build_lineup`/`prepare_players` sin
-    `con_calendario` y ve el once de siempre, con su
-    `lineup_score_sporting` crudo (hay guardia).
+    No cambia `weekly_expected_value` ni el bono del Dios. No mira la
+    sede, ni el top-6, ni el valor de plantilla: medidos el 03/12, no
+    aportan. No mide la rotacion por rival (la titularidad es la de
+    FF). No decide compras ni ventas: quien valora (venta, liquidez,
+    deuda segura, fichajes, orden de venta) llama a
+    `build_lineup`/`prepare_players` sin `con_calendario` y ve el once
+    de siempre, con su `lineup_score_sporting` crudo (hay guardia).
 
     Con el interruptor APAGADO no se lee nada ni se toca nada: el once
     es el de siempre, byte a byte (hay guardia).
@@ -167,7 +199,7 @@ CLASIFICACION = RAIZ / "data" / "league_center" / "laliga_standings.json"
 
 NEUTRO = 1.0
 
-# Una clasificacion mas vieja que esto no decide quien es duro. La
+# Una clasificacion mas vieja que esto no decide quien es grande. La
 # cache del panel caduca a las 6 h (league_center.py:18), pero si
 # LaLiga falla se sigue sirviendo la ultima; una semana es una jornada
 # entera sin refrescar.
@@ -177,6 +209,16 @@ CADUCIDAD = timedelta(days=7)
 # se recuerdan. En una vuelta hay una, o dos si la foto se rehace y
 # cambia un precio del catalogo. 32 es margen de sobra.
 TOPE = 32
+
+# EL RIVAL GRANDE (03/12/2026, el esceptico con toda la liga). Grande es
+# el top-3 de la tabla por puntos por partido (`los_duros` con
+# `por_tabla=3` y sin valor de plantilla). Contra el, lo que se queda
+# cada linea de su vara, medido sin el portero (x0,96 con n = 43: ruido)
+# y redondeado: DEF x0,64 (n = 224) -> 0,65, MED x0,83 (n = 229) ->
+# 0,85, DEL x0,76 (n = 195) -> 0,75. Lo que no esta aqui (el portero, el
+# entrenador, una posicion que no se entiende) es 1,0.
+GRANDES_POR_TABLA = 3
+GRANDE = {2: 0.65, 3: 0.85, 4: 0.75}
 
 
 _MEMORIA: "OrderedDict[tuple, dict]" = OrderedDict()
@@ -301,8 +343,9 @@ def vara_del_once(vara, multiplicador):
 
     Con vara positiva, vara x multiplicador. Con vara NEGATIVA (un
     jugador con puntos negativos esta temporada) multiplicar la
-    acercaria a cero con un partido MALO: x0,846 hace -0,10 -> -0,085
-    y lo sube por encima del que juega en casa contra el colista.
+    acercaria a cero con un partido MALO: x0,65 (un defensa contra un
+    top-3) hace -0,10 -> -0,065 y lo sube por encima del que juega
+    contra el resto (x1,0).
     Asi que se mueve en la direccion del partido: vara + |vara| x
     (multiplicador - 1). Nunca lanza: con basura, la vara tal cual.
     """
@@ -312,6 +355,30 @@ def vara_del_once(vara, multiplicador):
         return vara + abs(vara) * (multiplicador - 1.0)
     except Exception:                               # noqa: BLE001
         return vara
+
+
+def factor_del_once(pos, rival_grande) -> float:
+    """
+    El multiplicador de UN partido para el once (03/12/2026): solo el
+    rival top-3, por linea, y sin sede.
+
+        rival_grande True    `GRANDE[pos]`: DEF 0,65 · MED 0,85 ·
+                             DEL 0,75; el portero, el entrenador y
+                             una posicion que no se entiende, 1,0
+        False, None u otra   1,0 (el resto, o no se sabe)
+
+    `pos` como la lee `el_calendario_de_puntos` (1-4, o "DEF",
+    "delantero"...). Puro: no lee nada. Solo lo llama este modulo.
+    Nunca lanza: con basura, 1,0.
+    """
+    try:
+        if rival_grande is not True:
+            return NEUTRO
+        from src.analysis.el_calendario_de_puntos import _pos
+
+        return float(GRANDE.get(_pos(pos), NEUTRO))
+    except Exception:                               # noqa: BLE001
+        return NEUTRO
 
 
 def _huella(objeto):
@@ -486,7 +553,9 @@ def los_factores(calendario, clasificacion, ahora, equipos=None, valores=None, *
                  fase=False) -> dict:
     """
     Los partidos de cada equipo en la proxima ronda PRINCIPAL que no
-    ha empezado, con la sede y si el rival es duro:
+    ha empezado, con la sede (solo para el motivo: no pesa) y si el
+    rival es GRANDE (top-3; la clave sigue llamandose `rival_duro`,
+    y `duros` la lista):
 
         {"available", "ronda": {label, matchday, principal, start},
          "equipos": {team_id: [{en_casa, rival, rival_id, rival_duro}]},
@@ -497,7 +566,8 @@ def los_factores(calendario, clasificacion, ahora, equipos=None, valores=None, *
     Puro: todo llega por argumento, `ahora` incluido (sin `ahora` no
     se mira el reloj: sale neutro). `equipos` son las filas del
     catalogo para casar la clasificacion que no trae ids; `valores`
-    el valor de plantilla por equipo. Nunca lanza.
+    el valor de plantilla por equipo, que se acepta y NO decide
+    (`por_valor=0`, 03/12/2026). Nunca lanza.
     """
     try:
         from src.analysis.el_calendario_de_puntos import los_duros, los_ids
@@ -506,7 +576,7 @@ def los_factores(calendario, clasificacion, ahora, equipos=None, valores=None, *
         if momento is None:
             return _vacio("sin hora de referencia")
 
-        # UNA TABLA DE HACE UNA SEMANA NO DICE QUIEN ES DURO. Si LaLiga
+        # UNA TABLA DE HACE UNA SEMANA NO DICE QUIEN ES GRANDE. Si LaLiga
         # lleva dias fallando, el panel sigue sirviendo la ultima.
         if caducada(clasificacion, momento):
             return _vacio(
@@ -527,8 +597,8 @@ def los_factores(calendario, clasificacion, ahora, equipos=None, valores=None, *
             return _vacio("la clasificacion no casa con ningun equipo de Biwenger")
 
         # LA FILA QUE NO CASA SIGUE EN LA TABLA. `los_duros` se salta
-        # las filas sin id: con una sin casar, el top-6 se contaria
-        # entre 19 y entraria el 7.º. Se le da un id de mentira
+        # las filas sin id: con una sin casar, el top-3 se contaria
+        # entre 19 y entraria el 4.º. Se le da un id de mentira
         # (negativo: ningun jugador lo tiene) para que cuente al
         # ordenar y como rival. Sus jugadores se quedan como hoy:
         # `para_el_jugador` solo decide por los equipos `conocidos`.
@@ -543,7 +613,10 @@ def los_factores(calendario, clasificacion, ahora, equipos=None, valores=None, *
             return _vacio("sin proxima ronda principal en el calendario")
 
         ids = los_ids(filas, calendario)
-        duros = los_duros(filas, valores if isinstance(valores, dict) else None)
+        # EL TOP-3 Y NADA MAS (03/12/2026): sin la union por valor de
+        # plantilla. `duros` son los grandes.
+        duros = los_duros(filas, valores if isinstance(valores, dict) else None,
+                          por_tabla=GRANDES_POR_TABLA, por_valor=0)
 
         por_equipo: dict = {}
         sin_casar = set()
@@ -576,8 +649,8 @@ def los_factores(calendario, clasificacion, ahora, equipos=None, valores=None, *
                 if jornada in jornada_de.setdefault(ident, set()):
                     continue
                 jornada_de[ident].add(jornada)
-                # Rival sin id o sin lista de duros: no se sabe (1,0
-                # en esa parte del factor), no se adivina.
+                # Rival sin id o sin lista de grandes: no se sabe
+                # (1,0), no se adivina.
                 rival_duro = (rival_id in duros) if (rival_id and duros) else None
                 por_equipo.setdefault(ident, []).append({
                     "en_casa": en_casa,
@@ -605,7 +678,7 @@ def los_factores(calendario, clasificacion, ahora, equipos=None, valores=None, *
             "sin_id": sorted(sin_id),
             "reason": (
                 f"{etiqueta}: {len(por_equipo)} equipos con partido, "
-                f"{len(duros)} rivales duros"
+                f"{len(duros)} rivales grandes (top-{GRANDES_POR_TABLA})"
                 + (f", sin casar: {', '.join(sorted(sin_casar))}" if sin_casar else "")
                 + (f", sin id de Biwenger: {', '.join(sorted(sin_id))}" if sin_id else "")
             ),
@@ -620,15 +693,17 @@ def para_el_jugador(factores, team_id, posicion) -> dict:
 
         {"multiplicador", "motivo", "con_calendario", "partidos"}
 
+    El multiplicador es `factor_del_once(posicion, rival_duro)` de su
+    partido: solo el rival top-3 por linea, sin sede (03/12/2026). Con
+    dos partidos (no sale de `los_factores`), la suma, como antes.
+
     `con_calendario` es True cuando el calendario HA DECIDIDO (hay
     ronda, clasificacion y el equipo tiene id), juegue o no: entonces
-    la sede va en el multiplicador y el +5 de casa no se suma. False
+    el +5 de casa no se suma (la sede, medida, no aporta). False
     cuando no sabe nada: multiplicador 1,0 y el jugador como hoy.
     Nunca lanza.
     """
     try:
-        from src.analysis.el_calendario_de_puntos import factor
-
         if not isinstance(factores, dict) or not factores.get("available"):
             motivo = (factores or {}).get("reason") if isinstance(factores, dict) else None
             return {
@@ -681,9 +756,16 @@ def para_el_jugador(factores, team_id, posicion) -> dict:
         total = 0.0
         trozos = []
         for p in partidos:
-            total += factor(posicion, p.get("en_casa"), p.get("rival_duro"))
+            rival_duro = p.get("rival_duro")
+            # Solo el rival y la linea: la sede va en el motivo, no
+            # en el multiplicador.
+            total += factor_del_once(posicion, rival_duro)
             sede = "en casa" if p.get("en_casa") else "fuera"
-            tramo = {True: "duro", False: "resto"}.get(p.get("rival_duro"), "sin dato")
+            tramo = (
+                f"top-{GRANDES_POR_TABLA}" if rival_duro is True
+                else "resto" if rival_duro is False
+                else "sin dato"
+            )
             trozos.append(f"{sede} vs {p.get('rival') or '?'} ({tramo})")
 
         if not (total > 0) or total != total:
