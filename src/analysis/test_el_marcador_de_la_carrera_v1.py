@@ -624,6 +624,10 @@ import datetime, time
 destino = datetime.datetime.fromisoformat({movido!r}).timestamp()
 assert abs(time.time() - destino) < 600, ("el reloj no se ha movido", time.time(), destino)
 assert isinstance(datetime.datetime(2026, 10, 8, 12).date(), datetime.date), "una fecha de verdad no es fecha"
+# Las dos clases falsas, y las dos preguntas: isinstance e issubclass.
+assert isinstance(usercustomize._FechaHora._de_verdad(2026, 10, 8, 12), datetime.datetime), "una fecha y hora de verdad no es fecha y hora"
+assert issubclass(usercustomize._Fecha._de_verdad, datetime.date), "la clase de verdad de las fechas no es fecha"
+assert issubclass(usercustomize._FechaHora._de_verdad, datetime.datetime), "la clase de verdad de las fechas y horas no es fecha y hora"
 import src.analysis.test_el_marcador_de_la_carrera_v1 as T
 for test in T.LAS_DE_SIEMPRE:
     test()

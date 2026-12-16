@@ -14,6 +14,13 @@ COMO SE USA (no lo carga nadie salvo que se pida)
     PYTHONPATH=scripts/reloj_falso \\
     python3 scripts/run_validation_gate.py
 
+    OJO: en un venv no se mueve nada, y sin avisar. Un venv apaga el
+    sitio del usuario (site.ENABLE_USER_SITE es False) y entonces
+    Python no carga `usercustomize`: el reloj sigue en la hora de
+    verdad. Usa un Python con el sitio del usuario (el python3 del
+    sistema, o el setup-python de CI) y pon en PYTHONPATH, detras de
+    scripts/reloj_falso, el site-packages del venv de esa misma version.
+
     Se carga como `usercustomize` (no `sitecustomize`: ese nombre ya
     lo usa el vigilante de la verja, scripts/vigila_data, y lo
     taparia). La verja pasa el entorno a cada guardia, asi que todas
