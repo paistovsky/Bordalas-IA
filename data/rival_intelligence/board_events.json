@@ -288466,5 +288466,23 @@
         }
       }
     ]
+  },
+  {
+    "event_id": "d53be3aa9437f7fe777a869e",
+    "date": 1797378377,
+    "type": "bonus",
+    "fixed": false,
+    "title": "",
+    "author": null,
+    "content": [
+      {
+        "user": {
+          "id": 14178736,
+          "name": "Mex"
+        },
+        "amount": 250000,
+        "reason": "dailyStreak"
+      }
+    ]
   }
 ]
