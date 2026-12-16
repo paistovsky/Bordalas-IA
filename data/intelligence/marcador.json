@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-16T04:59:30.363675",
+  "updated_at": "2026-12-16T07:26:25.812051",
   "jornadas": {
     "4899": {
       "round_id": 4899,
@@ -4413,49 +4413,49 @@
       "clave": "RONDA_DE_BIWENGER",
       "ronda_de_biwenger": 4914,
       "escritura": 2,
-      "visto": "2026-12-16T04:59:30.363675",
-      "datos_de": "2026-12-16T04:59:26.667754+00:00",
-      "escrito_en": "2026-12-16T04:59:30.363675",
+      "visto": "2026-12-16T07:26:25.812051",
+      "datos_de": "2026-12-16T07:26:14.795852+00:00",
+      "escrito_en": "2026-12-16T07:26:25.812051",
       "clasificacion": [
         {
           "user_id": 14145555,
           "name": "Pollo17",
-          "points": 865
+          "points": 931
         },
         {
           "user_id": 14156489,
           "name": "Luismi_Haz",
-          "points": 799
+          "points": 858
         },
         {
           "user_id": 14175949,
           "name": "Pepe Bordalás",
-          "points": 792
+          "points": 837
         },
         {
           "user_id": 14176382,
           "name": "Manzagool",
-          "points": 710
+          "points": 769
         },
         {
           "user_id": 14178736,
           "name": "Mex",
-          "points": 686
+          "points": 743
         },
         {
           "user_id": 14151726,
           "name": "DiosMande a Rodri al Palancas",
-          "points": 608
+          "points": 661
         },
         {
           "user_id": 14154203,
           "name": "Prinzipote",
-          "points": 585
+          "points": 624
         },
         {
           "user_id": 14456960,
           "name": "Alvaro Retamosa Sanguino",
-          "points": 499
+          "points": 530
         }
       ],
       "mi_user_id": 14175949,
@@ -4494,7 +4494,7 @@
           5069
         ],
         "guardado": "2026-12-15T06:20:29+00:00",
-        "visto_en": "2026-12-16T04:59:26.667754+00:00"
+        "visto_en": "2026-12-16T07:26:14.795852+00:00"
       },
       "plantilla": [
         {
