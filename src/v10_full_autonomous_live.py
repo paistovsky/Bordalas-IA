@@ -1821,15 +1821,21 @@ def run_full_autonomous_cycle() -> dict:
 
         elif exit_candidate and sin_compra_v10:
             # SIN COMPRA V10: la salida de V10.6 no publica. Se apunta
-            # a quien habria publicado, y nada mas.
+            # a quien habria publicado, y nada mas. V10.6 trae el
+            # nombre en `player_name`, no en `name`: con solo `name`
+            # salia «EXIT_LISTING de None».
+            nombre_de_la_salida = (
+                exit_candidate.get("name")
+                or exit_candidate.get("player_name")
+            )
             lo_que_no_hizo_v10["exit_listing"] = {
                 "player_id": exit_candidate.get("player_id"),
-                "name": exit_candidate.get("name"),
+                "name": nombre_de_la_salida,
                 "action": exit_candidate.get("action"),
                 "price": exit_candidate.get("current_value"),
             }
             print(
-                f"V10: EXIT_LISTING de {exit_candidate.get('name')} "
+                f"V10: EXIT_LISTING de {nombre_de_la_salida} "
                 f"({exit_candidate.get('action')}) no se publica: "
                 f"{SIN_COMPRA_V10_ENV}."
             )
