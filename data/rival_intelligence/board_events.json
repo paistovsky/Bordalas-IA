@@ -288577,5 +288577,55 @@
         "amount": 2658900
       }
     ]
+  },
+  {
+    "event_id": "46b1ad5b7118a21b3f34b65c",
+    "date": 1797427203,
+    "type": "transfer",
+    "fixed": false,
+    "title": "",
+    "author": null,
+    "content": [
+      {
+        "player": 33971,
+        "from": {
+          "id": 14178736,
+          "name": "Mex"
+        },
+        "amount": 603800
+      },
+      {
+        "player": 41608,
+        "from": {
+          "id": 14178736,
+          "name": "Mex"
+        },
+        "amount": 370200
+      },
+      {
+        "player": 2368,
+        "from": {
+          "id": 14178736,
+          "name": "Mex"
+        },
+        "amount": 522800
+      },
+      {
+        "player": 37717,
+        "from": {
+          "id": 14178736,
+          "name": "Mex"
+        },
+        "amount": 743000
+      },
+      {
+        "player": 33871,
+        "from": {
+          "id": 14178736,
+          "name": "Mex"
+        },
+        "amount": 805000
+      }
+    ]
   }
 ]
