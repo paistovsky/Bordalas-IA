@@ -705,6 +705,13 @@ TESTS = [
     # cada jugador. Apagados.
     "src.analysis.test_cualquier_subida_v1",
 
+    # La ronda no pisa el cierre (16/12/2026, V4, Ruibal): la puja que se
+    # resolveria a 64 h o menos de la proxima ronda o fase solo se pone si
+    # saldo - pujas vivas - lo pujado - la puja deja la caja en el objetivo
+    # del cierre (1 M con el colchon); sin reloj, no se compra. Apagado, la
+    # ronda de main byte a byte (huella en 3.000 estados).
+    "src.analysis.test_la_ronda_no_pisa_el_cierre_v1",
+
     # La veda del aplazado (03/12/2026, estudio de puntos perdidos): entre
     # el final de una jornada y el aplazado de una anterior no se guarda el
     # once (la J8: Unai Lopez, vendido, aun puntua). Apagada.
