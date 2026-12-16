@@ -85,17 +85,50 @@ LO QUE SE MIDIO (16/12/2026, con PUNTOS REALES)
 
 LA REGLA
 
-    Con el interruptor, la participacion de quien FF da MAS de 0 % se
-    multiplica por P^EXPONENTE (raiz de P): 95 % x0,975, 80 % x0,894,
-    50 % x0,707, 40 % x0,632. La vara nunca sube, al 100 % es la misma y
-    el orden por P se mantiene. En la J17: Cabrera 0,459 -> 0,290 y Javi
-    0,434 -> 0,388; entra Javi y el dibujo sigue siendo el 3-5-2.
+    Con el interruptor, la participacion se multiplica por P^EXPONENTE
+    (raiz de P): 95 % x0,975, 80 % x0,894, 50 % x0,707, 40 % x0,632. Con
+    calidad >= 0 la vara nunca sube, al 100 % es la misma y el orden por P
+    se mantiene. (Con calidad negativa, que la hay, la vara se acerca a 0:
+    lo mismo que apagado, ahi menos participacion ordena mas arriba.) En la
+    J17: Cabrera 0,459 -> 0,290 y Javi 0,434 -> 0,388; entra Javi y el
+    dibujo sigue siendo el 3-5-2.
 
-    UN 0 % NO LO TOCA: lo lleva EL CERO DE FF (0,05 si la pagina es de la
-    jornada) o la tabla de siempre (si no se sabe de que jornada es). Un
-    0 % de otra jornada no dice nada de esta: multiplicarlo por 0 lo
-    sentaria por un dato viejo. La regla del Dios no cambia (su bono va
-    aparte). La tabla de banquillo y la escalera NO se tocan.
+    EL 0 % (revision del 16/12/2026)
+
+        Con la marca de EL CERO DE FF (0 % de una pagina de la jornada que
+        se alinea) sigue con su 0,05 medido. SIN la marca (pagina de otra
+        jornada, o sin jornada legible, o EL CERO apagado) va con la vara
+        en uso en su P, que es 0: igual que apagado va con la de siempre
+        en su P (la tabla de banquillo). Asi queda donde lo pone apagado:
+        detras de cualquiera de su escalon con P > 0, y por delante de
+        quien no tiene pronostico (`suelo_sin_pronostico`).
+
+        Antes de la revision ese 0 % se dejaba con la tabla, y como a los
+        demas se les multiplicaba por raiz de P, un Clave al 0 % viejo
+        (0,50) adelantaba a uno al 40 % de esta jornada (0,70 x 0,632 =
+        0,44): el orden al reves que apagado. Paso en tableros de verdad
+        (Cabrera el 04/12, Ramon y Dani Lorenzo el 07/12, Abde y Ramon el
+        12/12, de 10 a 26 en la liga). Lo otro que se miro, dejar la vara
+        de siempre a TODO dato de otra jornada, no lo arregla (el 0 % viejo
+        se queda en 0,50) y pone a cualquier dato viejo por delante de uno
+        de esta jornada (un 70 % viejo, 0,85, delante de un 80 %, 0,80).
+        El dato viejo es lo mejor que hay (`futbolfantasy_provider`, LA
+        JORNADA DE CADA PAGINA: error 11,0 contra 16,7), y se lee con la
+        misma vara que los demas.
+
+        LO QUE CUESTA (repetido con los 140 tableros de verdad del 04/12
+        al 16/12, la vara de produccion y el interruptor): cambia el once
+        en DOS vueltas mas que antes de la revision, las de las 23:11 del
+        04/12 y la 01:13 del 05/12, con las 20 paginas aun de la J15:
+        Cabrera (0 % de la confirmada de la J15) fuera y Ramon (40 %)
+        dentro, 4-4-2. Es la decision que el parche del cero (05/12) no
+        quiso tomar con el 0,05. Desde las 08:12 del 05/12, con las paginas
+        de la J16, el once vuelve a ser el de apagado, y el de la J16
+        (5-3-2 con Cabrera) fue el mejor a toro pasado. La prueba hacia
+        atras (foto de la mañana del saque) no cambia: 380 contra 381.
+
+    La regla del Dios no cambia (su bono va aparte). La tabla de banquillo
+    y la escalera NO se tocan.
 
 Apagado, el monitor llama a `build_lineup` como siempre (ni se pasa el
 argumento) y la vara es la de siempre, byte a byte. Nunca lanza: si no se

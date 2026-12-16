@@ -4,8 +4,9 @@ LA PRUEBA DE LA TITULARIDAD (16/12/2026). SOLO LECTURA.
 LA PREGUNTA
 
     ¿Gana puntos el once que se escribe con EL ONCE PESA LA TITULARIDAD
-    (`BORDALAS_EL_ONCE_PESA_LA_TITULARIDAD`: la participacion de quien FF da
-    mas de 0 % por raiz de P) frente al de hoy? Con PUNTOS REALES.
+    (`BORDALAS_EL_ONCE_PESA_LA_TITULARIDAD`: la participacion por raiz de P,
+    el 0 % con la marca del cero con su 0,05) frente al de hoy? Con PUNTOS
+    REALES.
 
     Criterio del gestor para construirlo: gana en el total de las rondas
     repetidas y no pierde mas de 3 puntos en ninguna.

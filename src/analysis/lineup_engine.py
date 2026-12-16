@@ -898,10 +898,12 @@ def weekly_expected_value(
     EL ONCE PESA LA TITULARIDAD (16/12/2026, `el_once_pesa_la_titularidad`)
 
         `peso_de_la_titularidad`: el exponente k. Con el, la participacion
-        de quien FF da MAS de 0 % se multiplica por P^k (P entre 0 y 1):
-        nunca sube, al 100 % es la misma y un 0 % no se toca (lo lleva el
-        cero o la tabla). Solo lo pide el once que se escribe, con su
-        interruptor. Sin el, la cuenta de siempre, byte a byte.
+        se multiplica por P^k (P entre 0 y 1): nunca sube, al 100 % es la
+        misma y el orden por P se mantiene (con calidad >= 0). El 0 % con
+        la marca del cero (`participacion_al_cero`) sigue con su 0,05; el
+        0 % sin ella (pagina de otra jornada o sin jornada) va a 0, el
+        valor de la vara en su P. Solo lo pide el once que se escribe, con
+        su interruptor. Sin el, la cuenta de siempre, byte a byte.
 
     LA VARA MEDIA DISTINTO SEGUN LA LINEA (18/09/2026)
 
@@ -957,13 +959,22 @@ def weekly_expected_value(
     ):
         participacion = float(participacion_al_cero)
 
-    # EL ONCE PESA LA TITULARIDAD (16/12/2026). Solo si se pide y solo
-    # con P > 0: el 0 % lo lleva el cero (o la tabla, si no se sabe de que
-    # jornada es). Medido J10-J16: el 40 % de un Clave no vale el 70 % de
-    # un partido suyo, y de 55 % para arriba se cobra mas de lo esperado.
-    if (
-        peso_de_la_titularidad is not None
-        and titular > 0.0
+    # EL ONCE PESA LA TITULARIDAD (16/12/2026). Solo si se pide. Medido
+    # J10-J16: el 40 % de un Clave no vale el 70 % de un partido suyo, y de
+    # 55 % para arriba se cobra mas de lo esperado.
+    #
+    #     A TODO P, TAMBIEN AL 0 % SIN LA MARCA (revision del 16/12/2026).
+    #     Si el 0 % se dejaba con la tabla de banquillo, un Clave al 0 % de
+    #     una pagina de otra jornada (0,50) adelantaba a uno de esta al
+    #     40 % (0,70 x 0,632 = 0,44): apagado va detras. Ahora el 0 % sin
+    #     la marca del cero va con la vara en uso en su P, que es 0, como
+    #     apagado va con la de siempre en su P (la tabla): detras de
+    #     cualquiera de su escalon con P > 0 y por delante de quien no
+    #     tiene pronostico. Solo el 0 % con la marca (EL CERO DE FF, pagina
+    #     de esta jornada) sigue con su 0,05 medido.
+    if peso_de_la_titularidad is not None and not (
+        participacion_al_cero is not None
+        and float(starter_probability) == 0.0
     ):
         participacion = participacion * (
             titular ** max(0.0, float(peso_de_la_titularidad))
@@ -1036,9 +1047,9 @@ def prepare_players(
     la vara. Por defecto NO: quien valora ve la vara de siempre.
 
     `pesa_la_titularidad` (16/12/2026, `el_once_pesa_la_titularidad`):
-    SOLO el once que se escribe, con su interruptor. La participacion de
-    quien FF da mas de 0 % se multiplica por P^`EXPONENTE` (raiz de P).
-    Por defecto NO: quien valora ve la vara de siempre.
+    SOLO el once que se escribe, con su interruptor. La participacion se
+    multiplica por P^`EXPONENTE` (raiz de P); el 0 % con la marca del cero
+    sigue con su 0,05. Por defecto NO: quien valora ve la vara de siempre.
 
     `con_la_confirmada` (04/12/2026, EL QUE SE QUEDA SIN DATO): SOLO el
     once que se escribe (`lineup_monitor`, con el interruptor puesto).
@@ -2505,8 +2516,8 @@ def build_lineup(
 
     `pesa_la_titularidad=True` (16/12/2026), igual: SOLO el once que se
     escribe, con su interruptor (`el_once_pesa_la_titularidad`). La
-    participacion de quien FF da mas de 0 % va por raiz de P. Sin el,
-    `prepare_players` se llama como siempre.
+    participacion va por raiz de P (el 0 % con la marca del cero, con su
+    0,05). Sin el, `prepare_players` se llama como siempre.
     """
 
     if lineup_intelligence is None:

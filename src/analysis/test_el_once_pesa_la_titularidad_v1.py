@@ -11,20 +11,27 @@ QUE SE COMPRUEBA
        frase en el tablon, esta en la verja y NO en el YAML.
     2. Sin el argumento nuevo, la vara es la de siempre (la cuenta de main,
        escrita aqui a mano), en toda la rejilla.
-    3. Los limites: con el argumento la vara nunca sube, es la misma al
-       100 %, no toca el 0 % (ni con EL CERO DE FF), sigue subiendo con
-       la probabilidad y es exactamente la de siempre por raiz de P.
+    3. Los limites: con el argumento y calidad >= 0 la vara nunca sube
+       (con calidad negativa se acerca a 0), es la misma al 100 %, el 0 %
+       sin la marca del cero va a 0 y con ella sigue con el 0,05, el orden
+       por P se mantiene desde el 0 % y es exactamente la de siempre por
+       raiz de P.
     4. El caso del 15/12 (J17): apagado, el 3-5-2 de la vuelta de las
        17:37 con Cabrera (FF 40 %, vara 0,459) y Javi (80 %, 0,434) en el
        banquillo; con el, Javi dentro y Cabrera fuera.
     5. Apagado, la huella del once es la de main (sha256 del once entero,
-       calculada con el codigo de main), y quien valora (`build_lineup`
-       sin el argumento) la ve igual aunque el interruptor este puesto.
+       calculada con el codigo de main), a cualquier hora (sin las
+       correcciones de jerarquia de `config/`), y quien valora
+       (`build_lineup` sin el argumento) la ve igual aunque el interruptor
+       este puesto.
     6. El monitor pide el argumento solo con el interruptor.
     7. La prueba hacia atras usa la vara de verdad y elige a Javi.
     8. Con basura no lanza.
+    9. El 0 % sin la marca del cero (pagina de otra jornada) no adelanta a
+       nadie de su escalon con P > 0 (revision del 16/12/2026).
 
-Sin red, sin `data/`, con el tablero en una carpeta temporal. Cada prueba
+Sin red, sin `data/`, sin `config/correcciones_jerarquia.json`, con el
+tablero en una carpeta temporal. Cada prueba
 pone y quita sus interruptores (doctrina 104).
 """
 
@@ -47,7 +54,10 @@ if str(RAIZ) not in sys.path:
 import src.analysis.candidate_starter_lookup as lookup              # noqa: E402
 import src.analysis.lineup_engine as motor                          # noqa: E402
 import src.analysis.lineup_monitor as monitor                       # noqa: E402
+import src.intelligence.correcciones_jerarquia as correcciones      # noqa: E402
 import src.intelligence.futbolfantasy_provider as ff                # noqa: E402
+
+from datetime import date                                           # noqa: E402
 
 from src.analysis.position_factor import factor_for                 # noqa: E402
 
@@ -94,6 +104,44 @@ class _Entorno:
 class _EntornoRoto:
     def get(self, *a, **k):
         raise RuntimeError("entorno roto")
+
+
+class _SinCorrecciones:
+    """Las correcciones de jerarquia, a un fichero que no existe dentro de
+    `carpeta` (`load_corrections` y la firma de la cache del lookup leen
+    `correcciones_jerarquia.ARCHIVO` al llamarse). Se restaura al salir."""
+
+    def __init__(self, carpeta):
+        self.ruta = Path(carpeta) / "sin_correcciones.json"
+
+    def __enter__(self):
+        self.antes = correcciones.ARCHIVO
+        correcciones.ARCHIVO = self.ruta
+
+    def __exit__(self, *a):
+        correcciones.ARCHIVO = self.antes
+
+
+class _Reloj:
+    """`date.today()` del modulo de correcciones, movido a `dia`. Solo para
+    comprobar que la huella no depende de la fecha."""
+
+    def __init__(self, dia):
+        self.dia = dia
+
+    def __enter__(self):
+        dia = self.dia
+
+        class _Fecha(date):
+            @classmethod
+            def today(cls):
+                return dia
+
+        self.antes = correcciones.date
+        correcciones.date = _Fecha
+
+    def __exit__(self, *a):
+        correcciones.date = self.antes
 
 
 # La tabla de banquillo y la escalera de main, tal cual (16/12/2026).
@@ -193,14 +241,22 @@ def _tablero():
             "metadata": {}, "players": [_entrada(p) for p in PLANTILLA]}
 
 
-def _once(entorno=None, **argumentos):
+def _once(entorno=None, tablero=None, **argumentos):
     """`build_lineup` con el tablero del 15/12 (sin red ni `data/`).
-    Devuelve (ids, formacion, once)."""
+    Devuelve (ids, formacion, once).
+
+    SIN LAS CORRECCIONES DE JERARQUIA (revision del 16/12/2026): el lookup
+    lee `config/correcciones_jerarquia.json` con la fecha de hoy, y la de
+    Ramon (REVULSIVO, caduca el 19/12) cambiaba su ficha del once al
+    caducar: la huella de la prueba 5 se ponia en rojo el 20/12 sin tocar
+    una linea. Aqui apunta a un fichero que no existe, en la carpeta
+    temporal: sin correcciones, a cualquier hora y con cualquier fichero."""
     original = lookup.BOARD_FILE
     antes = lookup.expected_matchday()
-    with tempfile.TemporaryDirectory() as carpeta, _Entorno(**{**AJENOS, **(entorno or {})}):
+    with tempfile.TemporaryDirectory() as carpeta, _Entorno(**{**AJENOS, **(entorno or {})}), \
+            _SinCorrecciones(carpeta):
         lookup.BOARD_FILE = Path(carpeta) / "board.json"
-        lookup.BOARD_FILE.write_text(json.dumps(_tablero()), encoding="utf-8")
+        lookup.BOARD_FILE.write_text(json.dumps(tablero or _tablero()), encoding="utf-8")
         lookup.set_expected_matchday(JORNADA)
         motor._MULTISOURCE_STARTER_CACHE.clear()
         try:
@@ -242,8 +298,10 @@ def _huella(once) -> str:
 
 # La huella del once del 15/12 con el interruptor apagado, calculada con el
 # codigo de main (origin/main 23b7142e, 16/12/2026) en Python 3.11 y 3.13,
-# con los ajenos quitados: `python -m src.analysis.test_el_once_pesa_la_titularidad_v1 --huella`.
-HUELLA_DEL_ONCE_APAGADO = "832064fe18477abde3cb5926d8117145e507c32a6a228b7e3f306eaca695503a"
+# con los ajenos quitados y SIN las correcciones de jerarquia (`_SinCorrecciones`),
+# con el reloj del 01/12/2026, del 16/12/2026, del 22/12/2026 y del 01/03/2027:
+# `python -m src.analysis.test_el_once_pesa_la_titularidad_v1 --huella`.
+HUELLA_DEL_ONCE_APAGADO = "9dd3debdf54b6f0dcc71a5b0c9c68d84dba24914b3a6aa0e50f9287f948d03d9"
 
 
 # ------------------------------------------------------------------
@@ -323,37 +381,58 @@ def test_los_limites():
     with _Entorno(**AJENOS):
         for jer in JERARQUIAS:
             for pos in (None, 1, 2, 3, 4):
-                for calidad in (None, 0.0, 0.5, 1.4):
-                    anterior = None
+                # Con calidad negativa (la hay: puntos por partido < 0) la
+                # vara se acerca a 0 en vez de bajar (revision del 16/12/2026).
+                for calidad in (None, 0.0, 0.5, 1.4, -0.3):
                     for prob in PROBABILIDADES:
                         hoy = _vara_de_main(jer, prob, pos, calidad)
                         nueva = motor.weekly_expected_value(
                             jer, prob, pos, calidad, peso_de_la_titularidad=k)
-                        # Nunca sube y nunca es negativa.
-                        assert 0.0 <= nueva <= hoy + 1e-15, (jer, prob, pos, calidad, nueva, hoy)
+                        if calidad is None or calidad >= 0.0:
+                            # Nunca sube y nunca es negativa.
+                            assert 0.0 <= nueva <= hoy + 1e-15, (jer, prob, pos, calidad, nueva, hoy)
+                        else:
+                            # Se acerca a 0 y no cambia de signo.
+                            assert hoy - 1e-15 <= nueva <= 0.0, (jer, prob, pos, calidad, nueva, hoy)
                         if prob is None:
                             assert nueva == 0.0
                             continue
                         titular = max(0.0, min(1.0, float(prob) / 100.0))
                         if titular <= 0.0:
-                            # Un 0 % (o menos) no se toca: ni sin el cero...
-                            assert nueva == hoy, (jer, prob)
-                            # ...ni con el (lo lleva el 0,05).
-                            assert motor.weekly_expected_value(
+                            # Un 0 % (o menos) sin la marca del cero va con la
+                            # vara en su P: 0 (revision del 16/12/2026)...
+                            assert nueva == 0.0, (jer, prob, nueva)
+                            # ...y con la marca, el 0,05 del cero, como hoy
+                            # (la marca solo vale al 0 exacto: un -5 no la
+                            # lleva y va a 0).
+                            con_marca = motor.weekly_expected_value(
                                 jer, prob, pos, calidad, participacion_al_cero=0.05,
                                 peso_de_la_titularidad=k,
-                            ) == _vara_de_main(jer, prob, pos, calidad, al_cero=0.05)
+                            )
+                            if float(prob) == 0.0:
+                                assert con_marca == _vara_de_main(
+                                    jer, prob, pos, calidad, al_cero=0.05), (jer, prob)
+                            else:
+                                assert con_marca == 0.0, (jer, prob, con_marca)
                         elif titular >= 1.0:
                             # Al 100 % (o mas), la misma.
                             assert nueva == hoy, (jer, prob)
                         else:
                             # Exactamente la de siempre por raiz de P.
                             assert abs(nueva - hoy * math.sqrt(titular)) < 1e-12, (jer, prob, nueva, hoy)
-                    # Sigue subiendo con P (de 0,5 % a 100 %).
-                    for baja, alta in ((0.5, 1), (1, 20), (20, 40), (40, 50), (50, 80), (80, 99.5), (99.5, 100)):
+                    # Sigue el orden por P DESDE EL 0 % (sin la marca) hasta el
+                    # 100 %: sube con calidad >= 0 y baja con calidad negativa,
+                    # como apagado.
+                    for baja, alta in ((0, 0.5), (0.5, 1), (1, 20), (20, 40), (40, 50), (50, 80),
+                                       (80, 99.5), (99.5, 100)):
                         a = motor.weekly_expected_value(jer, baja, pos, calidad, peso_de_la_titularidad=k)
                         b = motor.weekly_expected_value(jer, alta, pos, calidad, peso_de_la_titularidad=k)
-                        assert a <= b + 1e-15, (jer, baja, alta, a, b)
+                        if calidad is None or calidad >= 0.0:
+                            assert a <= b + 1e-15, (jer, baja, alta, a, b)
+                        else:
+                            assert a >= b - 1e-15, (jer, baja, alta, a, b)
+                            assert _vara_de_main(jer, baja, pos, calidad) >= \
+                                _vara_de_main(jer, alta, pos, calidad) - 1e-15
         # Un exponente negativo no hace subir la vara: cuenta como 0.
         assert motor.weekly_expected_value(50, 40, 2, 0.8, peso_de_la_titularidad=-1) == \
             _vara_de_main(50, 40, 2, 0.8)
@@ -405,6 +484,15 @@ def test_apagado_la_huella_es_la_de_main():
     assert _huella(_once(entorno={ENV: "1"})[2]) == HUELLA_DEL_ONCE_APAGADO
     # Y con el argumento si cambia (la prueba no es ciega).
     assert _huella(_once(pesa_la_titularidad=True)[2]) != HUELLA_DEL_ONCE_APAGADO
+    # A cualquier hora (revision del 16/12/2026): con la correccion de Ramon
+    # viva (01/12, 19/12), caducada (20/12, 22/12) y dentro de medio año, la
+    # misma huella. Sin `_SinCorrecciones`, con la de Ramon viva saldria otra.
+    for dia in (date(2026, 12, 1), date(2026, 12, 19), date(2026, 12, 20),
+                date(2026, 12, 22), date(2027, 6, 30)):
+        with _Reloj(dia):
+            assert _huella(_once()[2]) == HUELLA_DEL_ONCE_APAGADO, dia
+    # Y la ruta de siempre vuelve a su sitio.
+    assert correcciones.ARCHIVO == Path("config") / "correcciones_jerarquia.json"
 
 
 # ------------------------------------------------------------------
@@ -420,7 +508,8 @@ def _monitor(entorno):
         pedidos.append(dict(kwargs))
         return motor.build_lineup(snapshot, {"lookup": {}}, *args, **kwargs)
 
-    with tempfile.TemporaryDirectory() as carpeta, _Entorno(**{**AJENOS, **entorno}):
+    with tempfile.TemporaryDirectory() as carpeta, _Entorno(**{**AJENOS, **entorno}), \
+            _SinCorrecciones(carpeta):
         lookup.BOARD_FILE = Path(carpeta) / "board.json"
         lookup.BOARD_FILE.write_text(json.dumps(_tablero()), encoding="utf-8")
         lookup.set_expected_matchday(JORNADA)
@@ -518,6 +607,75 @@ def test_con_basura_no_lanza():
         M.EXPONENTE = exponente
 
 
+# ------------------------------------------------------------------
+# 9. EL 0 % SIN LA MARCA NO ADELANTA A NADIE (revision del 16/12/2026)
+# ------------------------------------------------------------------
+#
+#     Con el 0 % sin la marca del cero (pagina de otra jornada o sin
+#     jornada) en la tabla de banquillo y los demas por raiz de P, un Clave
+#     al 0 % viejo (0,50) adelantaba a uno al 40 % de esta (0,44). Paso en
+#     tableros de verdad (Cabrera el 04/12, Ramon el 07/12 y el 12/12, Abde
+#     el 12/12).
+
+def _tablero_con(cambios):
+    tablero = _tablero()
+    for entrada in tablero["players"]:
+        entrada.update(cambios.get(entrada["player_id"]) or {})
+    return tablero
+
+
+def test_el_cero_sin_marca_no_adelanta_a_nadie():
+    k = 0.5
+    finas = (0.1, 0.5, 1, 5, 10, 20, 30, 40, 45, 50, 80, 99.5, 100)
+    with _Entorno(**AJENOS):
+        # En la rejilla: mismo escalon, calidad (>= 0) y linea.
+        for jer in JERARQUIAS:
+            for pos in (None, 1, 2, 3, 4):
+                for calidad in (None, 0.0, 0.5, 0.8, 1.4):
+                    cero = motor.weekly_expected_value(jer, 0, pos, calidad, peso_de_la_titularidad=k)
+                    assert cero == 0.0, (jer, pos, calidad, cero)
+                    for prob in finas:
+                        assert cero <= motor.weekly_expected_value(
+                            jer, prob, pos, calidad, peso_de_la_titularidad=k), (jer, prob)
+        # Los numeros de la revision (escalon, linea 2, calidad 0,8).
+        for jer, prob in ((50, 40), (50, 45), (40, 30), (25, 40)):
+            assert motor.weekly_expected_value(jer, 0, 2, 0.8, peso_de_la_titularidad=k) < \
+                motor.weekly_expected_value(jer, prob, 2, 0.8, peso_de_la_titularidad=k)
+            # Apagado ya iba detras.
+            assert _vara_de_main(jer, 0, 2, 0.8) < _vara_de_main(jer, prob, 2, 0.8)
+        # Ni a un Importante al 50 % de la misma calidad.
+        assert motor.weekly_expected_value(50, 0, 2, 0.8, peso_de_la_titularidad=k) < \
+            motor.weekly_expected_value(40, 50, 2, 0.8, peso_de_la_titularidad=k)
+
+    # En el once del 15/12: Kike Salas (Clave, defensa) al 0 % de una
+    # pagina de la J16 en el tablero de la J17.
+    viejo = {KIKE: {"starter_probability": 0.0, "consensus": ff.vote_label(0.0),
+                    "ff_page_matchday": JORNADA - 1, "ff_de_otra_jornada": True}}
+    _, _, apagado = _once(tablero=_tablero_con(viejo))
+    ids_con, dibujo_con, con = _once(tablero=_tablero_con(viejo), pesa_la_titularidad=True)
+    # Apagado, Marc (Reserva al 80 %) va por delante de Kike (tabla, 0,35).
+    assert _vara(apagado, MARC) > _vara(apagado, KIKE) > 0.0
+    # Con la regla de antes Kike se quedaba con 0,35 y le ganaba el sitio a
+    # Marc (0,33 por raiz de P): un 0 % viejo en el once por uno al 80 %.
+    assert _vara(apagado, KIKE) > _vara(con, MARC)
+    # Ahora va a 0: detras de Marc, como apagado, y fuera del once.
+    assert _vara(con, KIKE) == 0.0 and _vara(con, MARC) > 0.0
+    assert dibujo_con == "3-5-2" and KIKE not in ids_con and MARC in ids_con, ids_con
+    # Con EL CERO DE FF (como en produccion): sin la marca, igual a 0...
+    cero = {"BORDALAS_EL_CERO_DE_FF": "1"}
+    _, _, con_cero = _once(entorno=cero, tablero=_tablero_con(viejo),
+                           el_cero_de_ff=True, pesa_la_titularidad=True)
+    assert _vara(con_cero, KIKE) == 0.0
+    # ...y con la marca (pagina de esta jornada), el 0,05 del cero, el mismo
+    # que apagado: la regla no lo toca.
+    de_esta = {KIKE: {"starter_probability": 0.0, "consensus": ff.vote_label(0.0)}}
+    _, _, cero_apagado = _once(entorno=cero, tablero=_tablero_con(de_esta), el_cero_de_ff=True)
+    _, _, cero_con = _once(entorno=cero, tablero=_tablero_con(de_esta),
+                           el_cero_de_ff=True, pesa_la_titularidad=True)
+    assert _vara(cero_con, KIKE) == _vara(cero_apagado, KIKE) > 0.0
+    assert _vara(cero_con, KIKE) < _vara(apagado, KIKE)
+
+
 TESTS = [
     test_nace_apagado_un_lector_y_su_frase,
     test_la_vara_de_siempre_sin_el_argumento,
@@ -527,6 +685,7 @@ TESTS = [
     test_el_monitor_pide_solo_con_el_interruptor,
     test_la_prueba_usa_la_vara_de_verdad,
     test_con_basura_no_lanza,
+    test_el_cero_sin_marca_no_adelanta_a_nadie,
 ]
 
 

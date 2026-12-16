@@ -427,8 +427,9 @@ QUE_HACE = {
         "probabilidad (95 % x0,97; 80 % x0,89; 40 % x0,63). Hasta ahora un Clave "
         "al 40 % contaba con un 50 % de entrar desde el banquillo como si fuera "
         "un partido entero y le quitaba el sitio a uno al 80 % (Cabrera por Javi, "
-        "15/12). Un 0 % no cambia. Ventas, valoracion y cierre siguen como "
-        "estaban.",
+        "15/12). Un 0 % de esta jornada sigue con el 5 % de EL CERO DE FF; uno "
+        "de una pagina vieja cuenta como 0 y ya no adelanta a nadie al 40 %. "
+        "Ventas, valoracion y cierre siguen como estaban.",
     "BORDALAS_EL_ONCE_SE_APUNTA_DESPUES":
         "El libro de onces apunta el once de la ultima vuelta antes del primer "
         "partido, con la hora de Madrid: hasta ahora leia la hora de la foto como "

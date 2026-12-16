@@ -734,8 +734,8 @@ TESTS = [
     "src.analysis.test_el_cero_de_la_misma_jornada_v1",
 
     # El once pesa la titularidad (16/12/2026): en el once que se escribe,
-    # la participacion de quien FF da mas de 0 % va por raiz de P (Cabrera
-    # al 40 % ya no le quita el sitio a Javi al 80 %). Apagado, identico.
+    # la participacion va por raiz de P (Cabrera al 40 % ya no le quita el
+    # sitio a Javi al 80 %; el 0 % de otra jornada, a 0). Apagado, identico.
     "src.analysis.test_el_once_pesa_la_titularidad_v1",
 
     # El once se apunta despues (05/12/2026, hito 5): el libro de onces con
