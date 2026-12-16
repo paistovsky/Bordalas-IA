@@ -382,8 +382,9 @@ Cola de encendidos (uno por ráfaga, en este orden; se tacha al hacerlo):
    antes de la J18 (sáb 02/01 14:00). Antes: la V4 en main, ensayo con
    él, tabla de LaLiga de menos de 7 días, y el once de la J18 mirado con
    Abde ya defensa. Primera vuelta: lineup.players[].fixture_multiplier.
-5. mié 16/12 10:47 BORDALAS_EL_CIERRE_DEJA_EL_COLCHON (remedio de caja de
-   la J17; ver «Medida del 12/12»). Decisión final mié 16:00.
+5. HECHO mié 16/12 11:00 BORDALAS_EL_CIERRE_DEJA_EL_COLCHON (remedio de caja
+   de la J17; ensayo #49767804414 verde). La caja ya estaba en +1,51 M
+   (Cabrera vendido): sin plan B de viajes ni aviso de emergencia.
 5c. mar 22/12 10:47 BORDALAS_SIN_COMPRA_V10, primera ráfaga del día (sale
    del 9). V10.6 intenta publicar a Roberto (CUT_LOSS, 7,48 M) en cada
    vuelta y solo lo frena «proteger»: la guarda de publicar no mira

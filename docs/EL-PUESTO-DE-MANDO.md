@@ -352,6 +352,19 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
 
 ## Bitacora de despertares
 
+- **16/12 11:00 ENCENDIDO BORDALAS_EL_CIERRE_DEJA_EL_COLCHON** (cola del plan,
+  5; remedio de caja de la J17). El cierre de la jornada primero elige lo
+  mismo que hoy para llegar a 0 y despues anade lo que falte hasta 1 M; por
+  debajo del 90 % solo vende lo justo para llegar a 0; si con el objetivo da
+  ERROR, decide otra vez con 0. Revision adversarial (2 + posterior, 45.000
+  casos: nunca peor que hoy); hacia atras J8-J16: 0 puntos perdidos. Ensayo
+  #49767804414 verde (264/264, ninguna escritura; el cierre FUERA_DE_LA_VENTANA
+  a 75 h). Paso 0 con 92 en el arbol final. Hoy la caja esta en +1,51 M sin
+  pujas (Cabrera vendido el mie 07:15 por 4.856.000; la puja de la ronda por
+  Ruibal, retirada): en la J17 solo actua si algo la baja de 1 M. Vigilar el
+  mie 22:07, mie 23:07 y jue 07:15 (sin ERROR, objetivo 1 M). Marcha atras:
+  quitar la linea del YAML (y devolver la prueba a `ENV not in yaml`).
+
 - **15/12 18:20 EL MARCADOR (J16 pagada a las 17:09).** J8 aplazada: Pollo 74,
   Pepe 47, Luismi 29. J16: Pollo 66, Luismi 59, Manzagool 59, Mex 57, ...
   nosotros 45 (6.º; +1,45 M con 100 k de puesto). Total Biwenger: Pollo 931,

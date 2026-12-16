@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-16T10:55+01:00",
+   "tipo": "hecho",
+   "titulo": "Encendido: el colchón del cierre",
+   "texto": "Desde hoy, antes de cada jornada el cierre deja al menos 1 M en caja, no solo 0. Para la J17 no tiene que vender nada: la caja ya está en +1,51 M."
+  },
+  {
    "fecha": "2026-12-16T08:23+01:00",
    "tipo": "mercado",
    "titulo": "Mañana del 16/12: caja de la J17 cubierta",
@@ -233,12 +239,6 @@
    "tipo": "lab",
    "titulo": "Rivales 09/12",
    "texto": "Luismi vende a Soler (4,60 M) y ficha a Lejeune (4,09 M, +2,4 %; Pollo pujó +0,4 %). Manzagool se lleva a Copete a +25,3 % (Luismi +20,3 %); Pollo no ficha. Valor: Pollo 144,7 M, Luismi 131,6 M, Pepe 70,5 M. Sin encuestas ni cambios de reglas. Ojo: Manzagool ya pujó +25 %; la nuestra por Fofana va a +21,6 %."
-  },
-  {
-   "fecha": "2026-12-09T19:42+01:00",
-   "tipo": "mercado",
-   "titulo": "Vamos a por Fofana",
-   "texto": "Cambio de plan: pujamos 7.309.900 por Fofana (Sevilla) en lugar de por Pepelu. Es mejor medio (unos 2 puntos más por jornada) y se paga vendiendo a Remiro, Dani y Boyé (lesionado). Se resuelve el jueves a las 07:00; si no llega, Dani y Boyé se quedan."
   }
  ]
 }

@@ -34,8 +34,8 @@ QUE SE COMPRUEBA
    10. Se adopta solo con la caja en >= objetivo.
    11. EL SEGURO: si con el objetivo `decidir` da ERROR, se vuelve a
        decidir con 0 y vale esa; el plan lo dice (`objetivo_caido`).
-   12. Nace apagado, un solo lector, su frase en el tablon, en la verja y
-       NO en el YAML.
+   12. Un solo lector, su frase en el tablon, en la verja y, desde el
+       16/12, en el YAML (encendido).
    13. La revision: el colchon AÑADE a lo que hoy se vende para llegar a 0
        y nunca lo cambia (`vender_hasta_0`): ni con la cartera ni con el
        relevo (este, solo para llegar a 0); a cualquier precio solo esos;
@@ -1065,7 +1065,7 @@ def test_el_seguro_si_el_objetivo_da_error_se_decide_con_0():
 
 
 # ------------------------------------------------------------------
-# 12. NACE APAGADO: UN LECTOR, SU FRASE, LA VERJA Y NO EL YAML
+# 12. UN LECTOR, SU FRASE, LA VERJA Y EL YAML (ENCENDIDO EL 16/12)
 # ------------------------------------------------------------------
 
 def test_nace_apagado_un_lector_su_frase_la_verja_y_no_el_yaml():
@@ -1077,9 +1077,9 @@ def test_nace_apagado_un_lector_su_frase_la_verja_y_no_el_yaml():
     verja = (RAIZ / "scripts" / "run_validation_gate.py").read_text(encoding="utf-8")
     assert '"src.analysis.test_el_cierre_deja_el_colchon_v1"' in verja
     yaml = (RAIZ / ".github" / "workflows" / "bordalas-live.yml").read_text(encoding="utf-8")
-    # El dia que se encienda: esta linea pasa a `ENV in yaml`, se corre el
-    # paso 0 (`--paso-0`, config/paso_0.json) y la verja con los de produccion.
-    assert ENV not in yaml, "nace apagado: no va en el YAML"
+    # Encendido el 16/12 (cola de encendidos 5): la linea esta en el YAML,
+    # con el paso 0 (`--paso-0`, config/paso_0.json) en el mismo commit.
+    assert ENV in yaml, "encendido el 16/12: va en el YAML"
     lectores = []
     for camino in (RAIZ / "src").rglob("*.py"):
         if camino.name.startswith("test_") or "PRE_" in camino.name or "BACKUP" in camino.name:

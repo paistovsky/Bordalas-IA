@@ -704,6 +704,19 @@ jobs:
       # quitar esta linea.
       BORDALAS_SIN_CARRIL: "1"
 
+      # ENCENDIDO 16/12 — BORDALAS_EL_CIERRE_DEJA_EL_COLCHON (plan del gestor,
+      # cola de encendidos 5, mie 16/12; remedio de caja de la J17, «Medida
+      # del 12/12»). El cierre de la jornada (ventana de 64 h) primero elige
+      # lo mismo que hoy para llegar a 0 y despues anade lo que falte hasta
+      # 1 M; por debajo del 90 % solo vende lo que hace falta para llegar a 0;
+      # si da ERROR con el objetivo, vuelve a decidir con 0 el solo. Revision
+      # adversarial (2 + revision posterior: en 45.000 casos nunca acaba peor
+      # que hoy); apagado = igual byte a byte; hacia atras J8-J16: 0 puntos
+      # perdidos; ensayo #49767804414; verja 264/264; paso 0 en el arbol
+      # final. Hoy la caja esta en +1,51 M sin pujas (Cabrera vendido): en la
+      # J17 solo actua si algo la baja de 1 M. Marcha atras: quitar esta linea.
+      BORDALAS_EL_CIERRE_DEJA_EL_COLCHON: "1"
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
