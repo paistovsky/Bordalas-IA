@@ -5000,3 +5000,4 @@
 {"dia":"2026-12-16","id":11196,"name":"Lemar","value":0,"price":2890000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":null,"seller":"MANAGER"}
 {"dia":"2026-12-16","id":2368,"name":"Mario Martín","value":0,"price":550000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":null,"seller":"MANAGER"}
 {"dia":"2026-12-16","id":41608,"name":"Buonanotte","value":0,"price":380000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":null,"seller":"MANAGER"}
+{"dia":"2026-12-16","id":41200,"name":"Gordon","value":13313839,"price":13090000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":"SPECULATION","seller":"MANAGER"}
