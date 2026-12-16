@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-16T15:56+01:00",
+   "tipo": "lab",
+   "titulo": "Versión 4 lista (sale el mar 22/12)",
+   "texto": "Medido del 09 al 16/12: el once de la J16 fue el mejor posible; perdemos por plantilla. Pagamos 651.000 € de más sobre la segunda puja (593.000 en Fofana). La V4 trae, apagado: la ronda no puja cerca de la jornada si deja menos de 1 M; el once pesa la probabilidad de ser titular (+1 punto en 7 jornadas, se vuelve a medir); el calendario solo frena contra los 3 primeros. Tres revisiones y tres ensayos en verde."
+  },
+  {
    "fecha": "2026-12-16T10:55+01:00",
    "tipo": "hecho",
    "titulo": "Encendido: el colchón del cierre",
@@ -233,12 +239,6 @@
    "tipo": "hecho",
    "titulo": "J8 aplazada jugada",
    "texto": "Rayo 0-5 Athletic. Unai López (vendido, en nuestro once de la J8) sacó 2; Biwenger aún no da los puntos de la J8 por manager: lo miro cuando cierre la ronda. La puja por Fofana sigue viva y no se ha vendido a nadie."
-  },
-  {
-   "fecha": "2026-12-09T20:48+01:00",
-   "tipo": "lab",
-   "titulo": "Rivales 09/12",
-   "texto": "Luismi vende a Soler (4,60 M) y ficha a Lejeune (4,09 M, +2,4 %; Pollo pujó +0,4 %). Manzagool se lleva a Copete a +25,3 % (Luismi +20,3 %); Pollo no ficha. Valor: Pollo 144,7 M, Luismi 131,6 M, Pepe 70,5 M. Sin encuestas ni cambios de reglas. Ojo: Manzagool ya pujó +25 %; la nuestra por Fofana va a +21,6 %."
   }
  ]
 }

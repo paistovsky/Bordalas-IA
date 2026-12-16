@@ -297,7 +297,8 @@ Versiones:
   PUBLICADA mar 15/12 12:58 con la V2 y la V3 (f1b50652, todo apagado;
   cuatro verjas en verde: 264/264 normal y con los 8 nuevos, con los 97
   solo la roja conocida de BORDALAS_ENSAYO, --humo 22/22).
-- V4 (en construcción; sale el mar 22/12, todo apagado):
+- V4 (lista mié 16/12; sale el mar 22/12 12:43, todo apagado; rama
+  claude/ecstatic-turing-j6tgw6 = f4302d7d):
   - EL CALENDARIO EN EL ONCE, SOLO EL TOP-3 (BORDALAS_EL_CALENDARIO_EN_EL_ONCE,
     ya existía; mar 15/12, rama cal-top3 = c6a08ed0, subida a origin
     claude/ecstatic-turing-j6tgw6): el once solo baja a quien juega contra
@@ -319,6 +320,45 @@ Versiones:
     main Roberto está protegido.
     Pendientes menores (antes de agosto): tabla con pocos partidos =
     neutro; el aplazado contra un grande cuenta x1,0.
+  - LA RONDA NO PISA EL CIERRE (BORDALAS_LA_RONDA_NO_PISA_EL_CIERRE, nuevo):
+    si la puja se resuelve (reset de las 07:00) a 64 h o menos del primer
+    partido de la próxima ronda, la ronda solo puja si la caja queda en el
+    objetivo del cierre (1 M con el colchón): saldo - pujas vivas - lo ya
+    pujado en la vuelta (cesta, BUY, carril, orden, chollos, motor viejo).
+    Sin calendario no compra. Hacia atrás 16/10-16/12: 19 pujas, 8 dentro;
+    frena a Fortuno, Nacho Pérez y Ruibal y retrasa a Espi: 0 puntos y 0 €
+    (ya se habían retirado o perdido). No cubre las pujas a crédito que se
+    resuelven ANTES de la ventana (Guido, Isi y Ciss: la venta de Cabrera
+    habría pasado igual). Ensayo: DENTRO_CON_CAJA (jue 07:00, a 55 h de la
+    J17, caja 1.508.549, nada frenado).
+  - EL ONCE PESA LA TITULARIDAD (BORDALAS_EL_ONCE_PESA_LA_TITULARIDAD,
+    nuevo): el once multiplica por la raíz de P (P = titular según FF;
+    hasta el 5 % todos igual; el 0 % viejo y el de la jornada, en el orden
+    de apagado). Medida J10-J16: 380 -> 381 (+1, una sola decisión:
+    Zubeldia por Ramón en la J13), bootstrap [+0, +3]; rivales +4. Hoy no
+    cambia nada. Es poco para encender: se mide otra vez con J17-J18.
+  - Arreglos menores (sin interruptor): la frase de SIN_CARRIL en el
+    tablón, el nombre de la salida saltada con SIN_COMPRA_V10, el reloj
+    falso (las fechas de verdad siguen siendo fechas) y la prueba del
+    marcador con el reloj movido.
+  - Revisión: 2 revisores por pieza; segunda revisión (5 hallazgos, 1
+    mayor) y tercera mirada (2 mayores: el 0 % viejo frente al 0 % de la
+    jornada en el once; la cesta contada dos veces en la ronda). Todo
+    arreglado. Verjas en f4302d7d: 266/266 normal (3.11 y 3.13) y con los
+    3 nuevos. En la integración (d6a2f101), con todos: solo la roja
+    conocida de BORDALAS_ENSAYO; --humo 22/22.
+    Ensayos en verde mié 16/12: 49802087020 (d6a2f101), 49815217989
+    (979aea04) y 49824015717 (f4302d7d), con los 3 encendidos: 266/266,
+    sin escrituras; el once de la J17 cambiaría a Javi (x0,65, Atlético)
+    por Marc Santos.
+    Antes de encender cualquiera de los dos nuevos: otra revisión de 2
+    (cada mirada encontró algo nuevo con el interruptor puesto).
+  - Medida de la semana (09-16/12): J16 45 (6.º); el once era el mejor
+    posible: la diferencia es la plantilla. Pujas: 5 ganadas y 1 perdida
+    (Belocian, por 87.100); sobraron 651.499 € sobre la segunda puja
+    (592.900 en Fofana, +21,6 %). Caja >= 1 M en todos los plazos. Ningún
+    interruptor empeoró nada. Idea para la V5: ajustar la prima a la
+    segunda puja que se espera.
 - Medida del 12/12 (puntos reales): J8 cerrada 47 (los vendidos SÍ
   puntúan en la fase aplazada: Unai sumó 3); general Pollo 865, Luismi
   799, Pepe 792. J16: 14 puntos en 3 partidos. Interruptores: APAGAR la
@@ -378,7 +418,11 @@ Cola de encendidos (uno por ráfaga, en este orden; se tacha al hacerlo):
    abierto: 0 parejas, 0 pujas RENDIJA vivas). Primera vuelta: mirar
    carril.blocked_by = SIN_CARRIL, no la falta de pujas (con -4,8 M el
    tope ya era 0).
-4b. mar 29 o mié 30/12 BORDALAS_EL_CALENDARIO_EN_EL_ONCE (top-3, V4),
+4c. mar 29/12 10:47 BORDALAS_LA_RONDA_NO_PISA_EL_CIERRE (V4): antes de la
+   ronda del mié 30/12, la primera que puja dentro de la ventana de la J18
+   (sáb 02/01 14:00). Antes: revisión de 2 y ensayo. Primera vuelta:
+   ronda.no_pisa_el_cierre con motivo y objetivo 1.000.000.
+4b. mié 30/12 BORDALAS_EL_CALENDARIO_EN_EL_ONCE (top-3, V4),
    antes de la J18 (sáb 02/01 14:00). Antes: la V4 en main, ensayo con
    él, tabla de LaLiga de menos de 7 días, y el once de la J18 mirado con
    Abde ya defensa. Primera vuelta: lineup.players[].fixture_multiplier.
@@ -415,6 +459,9 @@ Cola de encendidos (uno por ráfaga, en este orden; se tacha al hacerlo):
    libre de mar/mié sin ronda, si `scripts/el_libro_de_pujas_limpio.py` da
    CUMPLE en las 4 comprobaciones (hoy sí).
 13. APAGAR BORDALAS_LA_VEDA_DEL_APLAZADO (sin prisa, antes de febrero).
+13b. BORDALAS_EL_ONCE_PESA_LA_TITULARIDAD (V4) solo si la medida con
+   J17-J18 sigue en +1 o más y ninguna ronda pierde más de 3; antes,
+   revisión de 2.
 14. BORDALAS_LA_FASE_DE_LA_J23 (V3.1) antes de que acabe la J22
    (provisional 31/01/2027), si la API sigue dando la J23 partida (4920 ->
    5203 aplazada -> 4922) y la repetición hora a hora da 0 diferencias en
