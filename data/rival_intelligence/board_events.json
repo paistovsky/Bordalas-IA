@@ -288645,5 +288645,69 @@
         "reason": "dailyStreak"
       }
     ]
+  },
+  {
+    "event_id": "ada519acab1a6560d82efc20",
+    "date": 1797457454,
+    "type": "playerMovements",
+    "fixed": false,
+    "title": "",
+    "author": null,
+    "content": [
+      {
+        "type": "position",
+        "player": 38449,
+        "from": 3,
+        "to": [
+          3,
+          2
+        ]
+      },
+      {
+        "type": "position",
+        "player": 33970,
+        "from": 2,
+        "to": [
+          2,
+          3
+        ]
+      },
+      {
+        "type": "position",
+        "player": 5678,
+        "from": 2,
+        "to": [
+          2,
+          3
+        ]
+      },
+      {
+        "type": "position",
+        "player": 1952,
+        "from": 2,
+        "to": [
+          2,
+          3
+        ]
+      },
+      {
+        "type": "position",
+        "player": 38854,
+        "from": 4,
+        "to": [
+          4,
+          3
+        ]
+      },
+      {
+        "type": "position",
+        "player": 43261,
+        "from": 4,
+        "to": [
+          4,
+          3
+        ]
+      }
+    ]
   }
 ]
