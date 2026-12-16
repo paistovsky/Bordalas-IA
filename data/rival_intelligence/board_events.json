@@ -288627,5 +288627,23 @@
         "amount": 805000
       }
     ]
+  },
+  {
+    "event_id": "5c277b4ce31a081bc7c28de9",
+    "date": 1797449039,
+    "type": "bonus",
+    "fixed": false,
+    "title": "",
+    "author": null,
+    "content": [
+      {
+        "user": {
+          "id": 14176382,
+          "name": "Manzagool"
+        },
+        "amount": 250000,
+        "reason": "dailyStreak"
+      }
+    ]
   }
 ]
