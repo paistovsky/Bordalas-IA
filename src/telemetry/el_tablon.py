@@ -389,6 +389,14 @@ QUE_HACE = {
         "jornada partida (adelantados o aplazados); en una jornada entera, si. Y "
         "si la proxima jornada es partida o falta menos de 64 h, solo compra lo "
         "que paga la caja, sin contar con vender.",
+    "BORDALAS_LA_RONDA_NO_PISA_EL_CIERRE":
+        "La ronda mira cuando se RESUELVE su puja (el reset de las 07:00 siguiente), "
+        "no cuando la pone: si ese reset cae a 64 h o menos del primer partido de la "
+        "proxima jornada o fase (la ventana en la que el cierre cuadra la caja), "
+        "solo puja si saldo menos todas las pujas vivas, lo ya pujado en la vuelta "
+        "y esa puja deja la caja en lo que pide el cierre (1 M con el colchon "
+        "puesto). Asi no obliga al cierre a vender a un titular (Ruibal, 16/12). "
+        "Sin calendario no puja; fuera de esa ventana, nada cambia.",
     "BORDALAS_LA_VEDA_DEL_APLAZADO":
         "Entre el final de una jornada y el aplazado de una jornada anterior (la J8 "
         "del miercoles 09/12), Pepe no guarda el once: en esa jornada aun puntua "

@@ -132,8 +132,12 @@ def test_la_puja_va_a_nombre_del_vendedor():
 def _correr(puerta: bool):
     # LA HUCHA (02/11/2026): la ronda la mira con su interruptor puesto y
     # esta guardia mide la puerta, no la hucha (doctrina 104): se quita.
+    # LA RONDA NO PISA EL CIERRE (16/12/2026): con su interruptor puesto la
+    # ronda mira el reset en el calendario real (sin el, no compra); esta
+    # guardia mide la puerta (doctrina 104): se quita.
     entorno = {k: os.environ.get(k)
-               for k in (ronda.ENV, ronda.ENV_PUERTA, "BORDALAS_LA_HUCHA")}
+               for k in (ronda.ENV, ronda.ENV_PUERTA, "BORDALAS_LA_HUCHA",
+                         ronda.ENV_NO_PISA_EL_CIERRE)}
     viejos = (ronda.horas_a_la_jornada, ronda._puede_escribir, proxima.jornada_en_curso)
     # CUALQUIER SUBIDA (03/12/2026): con su interruptor puesto (paso 0, o en
     # produccion) la ronda mira el reset y la proxima ronda en el calendario
@@ -144,6 +148,7 @@ def _correr(puerta: bool):
     try:
         os.environ[ronda.ENV] = "1"
         os.environ.pop("BORDALAS_LA_HUCHA", None)
+        os.environ.pop(ronda.ENV_NO_PISA_EL_CIERRE, None)
         if puerta:
             os.environ[ronda.ENV_PUERTA] = "1"
         else:
