@@ -32,6 +32,21 @@ CUANDO
     Antes de cada plazo con fecha (caducidad de la orden, cierre de
     jornada, cambio de hora): una vuelta de la verja con el reloj en
     esa fecha. Sin RELOJ_FALSO no hace nada.
+
+LAS FECHAS DE VERDAD SIGUEN SIENDO FECHAS (16/12/2026)
+
+    Con el reloj en el 21/12, `test_el_marcador_de_la_carrera_v1`
+    salia roja: «Hoy (2026-10-08) cae antes del primer precio
+    (2026-10-05)». No era el reloj: el 08/10 no cae antes del 05/10.
+    Era `isinstance(hoy, date)`. Aqui `date` pasa a ser `_Fecha`, y
+    lo que Python fabrica por dentro (`un_datetime.date()`) sigue
+    siendo la fecha de siempre, que no es una `_Fecha`: el
+    `isinstance` decia que no, y el marcador se quedaba sin dias.
+    Con el reloj de verdad eso no pasa nunca.
+
+    Por eso las dos clases falsas contestan al `isinstance` y al
+    `issubclass` como las de verdad (la metaclase `_ComoLaDeVerdad`):
+    el reloj se mueve y nada mas cambia.
 """
 
 import os
@@ -50,7 +65,24 @@ if os.environ.get("RELOJ_FALSO"):
 
     _t.time = _ahora
 
-    class _FechaHora(_dt.datetime):
+    class _ComoLaDeVerdad(type):
+        """`isinstance`/`issubclass` contra la clase falsa preguntan a la
+        de verdad: una fecha que Python fabrica sin pasar por aqui
+        (`un_datetime.date()`) sigue siendo una fecha."""
+
+        def __instancecheck__(cls, obj):
+            if "_de_verdad" in vars(cls):
+                return isinstance(obj, cls._de_verdad)
+            return super().__instancecheck__(obj)       # una hija suya, como siempre
+
+        def __subclasscheck__(cls, sub):
+            if "_de_verdad" in vars(cls):
+                return issubclass(sub, cls._de_verdad)
+            return super().__subclasscheck__(sub)
+
+    class _FechaHora(_dt.datetime, metaclass=_ComoLaDeVerdad):
+        _de_verdad = _dt.datetime
+
         @classmethod
         def now(cls, tz=None):
             r = _dt.datetime.fromtimestamp(_ahora(), tz)
@@ -65,7 +97,9 @@ if os.environ.get("RELOJ_FALSO"):
         def today(cls):
             return cls.now()
 
-    class _Fecha(_dt.date):
+    class _Fecha(_dt.date, metaclass=_ComoLaDeVerdad):
+        _de_verdad = _dt.date
+
         @classmethod
         def today(cls):
             r = _dt.date.fromtimestamp(_ahora())
