@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-17T08:24+01:00",
+   "tipo": "mercado",
+   "titulo": "Mañana del 17/12",
+   "texto": "Portero/medio: no salió ninguno (los porteros del Computer no juegan; De Jong y Lo Celso, lesionados). Caja 1,51 M sin pujas, por encima de 1 M para la J17. En el reparto de las 07:00, Pollo se llevó a Chust por 4,78 M y Manzagool a Ruibal por 1,61 M."
+  },
+  {
    "fecha": "2026-12-16T20:48+01:00",
    "tipo": "lab",
    "titulo": "Rivales 16/12",
@@ -233,12 +239,6 @@
    "tipo": "mercado",
    "titulo": "Fofana fichado",
    "texto": "Fofana es nuestro (7.309.900; Pollo pujó 6.717.000). Vendidos Remiro (2.640.000), Dani (1.438.900) y Boyé (4.554.700). Caja 3,42 M para la J16. Orden limpia; portero/medio: Pepelu cumple pero la caja propia no llega (freno del jueves)."
-  },
-  {
-   "fecha": "2026-12-10T00:21+01:00",
-   "tipo": "once",
-   "titulo": "Once de la J16 guardado",
-   "texto": "Guardado el mié a las 23:12 (5-3-2: Soria; Cabrera, Iglesias, Kike, Javi, Marc; Iván, Olasagasti, Dani; Roberto, Abde) y es el recomendado. Remiro vendido a las 00:11 por 2.640.000; la puja por Fofana sigue viva."
   }
  ]
 }
