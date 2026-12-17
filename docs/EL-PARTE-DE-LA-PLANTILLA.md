@@ -45,6 +45,23 @@ Ventanas de la J12 (vie 06/11 21:00): la mejora y la orden con venta
 emparejada pujan hasta la vuelta del jue 05/11 04:50 (40 h). Despues, solo
 lo que pague la caja entera.
 
+## 17/12/2026, 18:37 de Madrid (J17 sáb 19/12 14:00, Sevilla-Racing)
+
+Datos de Pepe (vuelta de las 18:07, tablero de FF de la J17 de las 18:12) y FF
+(18:38). Saldo 1.508.549 sin pujas vivas (el cierre, EN_POSITIVO toda la
+noche). Veredicto para la J17 (igual que ayer):
+- POR: David Soria TITULAR 95; Herrera TITULAR 95 (suplente nuestro).
+- DEF: Kike 95 e Iglesias 95 (apercibido) TITULARES; Javi Rodríguez TITULAR
+  80 (vs Atlético); Marc Santos TITULAR 80.
+- MED: Fofana TITULAR 95; Olasagasti TITULAR 90; Ciss TITULAR 90; Guido
+  TITULAR 80; **Iván DUDA 50** (FF, sin noticia nueva del Racing); Ramón
+  **DUDA 50** (el Málaga recupera a Larrubia y Recio: más competencia).
+- DEL: Roberto TITULAR 90; Isi TITULAR 70; **Abde DUDA 60** (FF: «Rebbach le
+  complica el once a Quique»; Novoa, rotura de ligamento); Yamal LESIONADO.
+El once guardado (3-5-2) sigue con Iván (50) por delante de Marc Santos (80).
+Sin corrección de jerarquía. Nada que hacer hoy; el guardián mira el once el
+vie 20:14 y el sáb 13:14.
+
 ## 16/12/2026, 18:37 de Madrid (J17 sáb 19/12 14:00, Sevilla-Racing)
 
 Datos de Pepe (vuelta de las 18:07, tablero de FF de la J17 de las 18:14) y FF
@@ -291,31 +308,4 @@ Alaves-Espanyol: Boye/Roberto suplentes -> no se toca; fuera del acta ->
 5-4-1 con Ramon; Cabrera suplente o fuera -> 4-4-2 con Ramon. Para la J16:
 Iglesias apercibido (una amarilla el lunes y fuera); el umbral de Javi
 frente a Ramon esta entre el 38 y el 67 % segun el modelo (no el 31 %).
-
-## 03/12/2026, 19:05 de Madrid (J15 vie 04/12 21:00; YAMAL LESIONADO hasta despues de Navidad)
-
-Datos de Pepe (vuelta de las 18:07) y FF (18:40-19:00); 3 lectores, recambio,
-«que hace Pepe solo» y un esceptico. 13 en plantilla. Saldo **5.908.249**
-(+510.000: el premio de la J23 adelantada); puja viva de la rendija por
-Boyomo (1.493.924, vie 07:00): saldo - pujas **+4.414.325**.
-- **YAMAL LESIONADO 0**: parte oficial del Barca (03/12 14:42), biceps
-  femoral del muslo derecho; vuelve a entrenar despues del paron navideno.
-  Se pierde J15 (Celta), J16 (Malaga) y J17 (Real Sociedad). **Biwenger aun
-  'ok'** y el monitor lo deja en el once (vara Dios, KEEP_LINEUP): si no lo
-  marca antes de la vuelta del vie 20:07, el dueno pone a mano el 5-3-2
-  entre el final de esa vuelta y las 20:45, sin vuelta extra despues.
-- POR: Remiro TITULAR 90 (sab 18:30 en Villarreal; Matarazzo lo respalda).
-- DEF: Kike 95 e Iglesias 95 (apercibido, lo dice su entrenador) TITULARES
-  (suplentes en la Copa de hoy); Cabrera 90 TITULAR (vie 21:00); Javi
-  Rodriguez TITULAR 75 (FF 80; sube); Marc Santos TITULAR 90 (sab 16:15).
-- MED: Olasagasti 90 e Ivan 80 TITULARES; Dani DUDA 50; Ramon SUPLENTE 40.
-- DEL: Roberto 80 TITULAR; **Boye TITULAR 70** (sube: FF 50 -> 70 a las
-  17:28, con Toni Martinez en la previa).
-- Boyomo (puja de la rendija): TITULAR 70 (dom 14:00 con el Elche).
-**Once para la J15 sin Yamal: 5-3-2** Remiro; Kike, Iglesias, Cabrera,
-Javi, Marc Santos; Olasagasti, Ivan, Dani; Roberto, Boye (~45,5 esperados,
-+3,2 sobre el 4-3-3 con Yamal a 0). Si Boye NO esta convocado: 5-4-1 con
-Ramon. **No se ficha:** Fer Nino (4,44 M, FF 70, baja 30 dias) no cabe con
-Boyomo viva y resta frente a Marc; Soler (4,79 M) pasa el tope de la R1.
-**Hecho:** el aviso del vie 20:12 (comprobar el once y avisar al dueno).
 

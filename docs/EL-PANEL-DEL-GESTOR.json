@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-17T18:38+01:00",
+   "tipo": "once",
+   "titulo": "Parte 17/12",
+   "texto": "J17 igual que ayer: 14 sanos de 16, Yamal lesionado. En duda Iván 50 % (va en el once), Ramón 50 % y Abde 60 % (suplentes). Caja 1,51 M sin pujas. Nada que cambiar; el guardián mira el once el vie 20:14 y el sáb 13:14."
+  },
+  {
    "fecha": "2026-12-17T08:24+01:00",
    "tipo": "mercado",
    "titulo": "Mañana del 17/12",
@@ -233,12 +239,6 @@
    "tipo": "once",
    "titulo": "Fofana, listo para la J16",
    "texto": "Entrena con el grupo y García Plaza lo da disponible para Elche (Jornada Perfecta 11:35 y 13:13, FutbolFantasy); Jornada Perfecta lo pone titular. El resto de los nuestros, sin cambios."
-  },
-  {
-   "fecha": "2026-12-10T08:23+01:00",
-   "tipo": "mercado",
-   "titulo": "Fofana fichado",
-   "texto": "Fofana es nuestro (7.309.900; Pollo pujó 6.717.000). Vendidos Remiro (2.640.000), Dani (1.438.900) y Boyé (4.554.700). Caja 3,42 M para la J16. Orden limpia; portero/medio: Pepelu cumple pero la caja propia no llega (freno del jueves)."
   }
  ]
 }
