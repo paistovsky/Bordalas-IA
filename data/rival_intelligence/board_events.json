@@ -288709,5 +288709,32 @@
         ]
       }
     ]
+  },
+  {
+    "event_id": "1e198406f76ed08d638adde1",
+    "date": 1797487546,
+    "type": "market",
+    "fixed": false,
+    "title": "",
+    "author": null,
+    "content": [
+      {
+        "player": 1760,
+        "to": {
+          "id": 14145555,
+          "name": "Pollo17",
+          "icon": "icons/13.png"
+        },
+        "amount": 4777000
+      },
+      {
+        "player": 19141,
+        "to": {
+          "id": 14176382,
+          "name": "Manzagool"
+        },
+        "amount": 1610000
+      }
+    ]
   }
 ]
