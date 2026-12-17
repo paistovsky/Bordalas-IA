@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-17T20:48+01:00",
+   "tipo": "lab",
+   "titulo": "Rivales 17/12",
+   "texto": "Pollo ganó a Chust (defensa en forma: 6, 7, 7, 6, 5) por 4,78 M, +10 % sobre el precio; Manzagool, a Ruibal (+14 %). Luismi sigue sin mover y en −3,4 M: si no vende antes del sáb 14:00, su once de la J17 hace 0. Patrimonio: Pollo 155,8 M, Luismi 129,0 M, Pepe 74,6 M. Sin encuestas ni cambios de reglas."
+  },
+  {
    "fecha": "2026-12-17T18:38+01:00",
    "tipo": "once",
    "titulo": "Parte 17/12",
@@ -233,12 +239,6 @@
    "tipo": "once",
    "titulo": "Parte de la J16",
    "texto": "Riesgo: solo Javi Rodríguez (FutbolFantasy le baja de 70 a 60 %, sigue titular; juega el lunes). Fofana, titular al 90 %. El once guardado es el recomendado. J8 cerrada: Pepe 47 (+1,41 M), Pollo 74, Luismi 29; quedamos a ~7 de Luismi."
-  },
-  {
-   "fecha": "2026-12-10T14:38+01:00",
-   "tipo": "once",
-   "titulo": "Fofana, listo para la J16",
-   "texto": "Entrena con el grupo y García Plaza lo da disponible para Elche (Jornada Perfecta 11:35 y 13:13, FutbolFantasy); Jornada Perfecta lo pone titular. El resto de los nuestros, sin cambios."
   }
  ]
 }
