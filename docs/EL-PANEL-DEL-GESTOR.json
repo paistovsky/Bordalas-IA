@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-18T08:23+01:00",
+   "tipo": "mercado",
+   "titulo": "Mañana del 18/12",
+   "texto": "Portero/medio: no salió ninguno (Bouare hace 4 de media pero FF le da 50 %). Caja 1,51 M sin pujas; el cierre, en positivo toda la noche: la J17 empieza con más de 1 M. Pollo se llevó a De Jong, lesionado, por 4,53 M."
+  },
+  {
    "fecha": "2026-12-17T20:48+01:00",
    "tipo": "lab",
    "titulo": "Rivales 17/12",
@@ -233,12 +239,6 @@
    "tipo": "lab",
    "titulo": "Rivales 10/12",
    "texto": "Pollo pujó por Fofana (6.717.000, +11,8 %) y lo ganamos nosotros (+21,6 %); Luismi no mueve. Valor más caja: Pollo 146,8 M, Luismi 128,4 M, Pepe 72,6 M. Sin encuestas ni cambios de reglas."
-  },
-  {
-   "fecha": "2026-12-10T18:38+01:00",
-   "tipo": "once",
-   "titulo": "Parte de la J16",
-   "texto": "Riesgo: solo Javi Rodríguez (FutbolFantasy le baja de 70 a 60 %, sigue titular; juega el lunes). Fofana, titular al 90 %. El once guardado es el recomendado. J8 cerrada: Pepe 47 (+1,41 M), Pollo 74, Luismi 29; quedamos a ~7 de Luismi."
   }
  ]
 }
