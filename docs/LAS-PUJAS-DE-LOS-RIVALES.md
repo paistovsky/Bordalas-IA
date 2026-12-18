@@ -1,23 +1,23 @@
 # LAS PUJAS DE LOS RIVALES
 
-Actualizado con el tablon hasta el 17/12/2026 07:05 (hora de Madrid, invierno). Lo escribe `scripts/las_pujas_de_los_rivales.py` (el laboratorio, dos veces al dia). Prima = puja sobre el precio del dia que el jugador salio al mercado del Computer. Solo subastas del Computer (Biwenger enseña todas las pujas); las ventas entre managers no se ven.
+Actualizado con el tablon hasta el 18/12/2026 07:05 (hora de Madrid, invierno). Lo escribe `scripts/las_pujas_de_los_rivales.py` (el laboratorio, dos veces al dia). Prima = puja sobre el precio del dia que el jugador salio al mercado del Computer. Solo subastas del Computer (Biwenger enseña todas las pujas); las ventas entre managers no se ven.
 
 ## Lo que hace falta para ganar (subastas con dos o mas pujadores)
 
 | Tramo | Subastas | Prima ganadora mediana | p75 | p90 | Ultimos 14 dias (mediana) |
 |---|---|---|---|---|---|
 | <1 M | 6 | +12.0 % | +12.8 % | +14.8 % | +9.2 % (1) |
-| 1-3 M | 30 | +6.5 % | +12.2 % | +29.5 % | +2.6 % (8) |
+| 1-3 M | 30 | +6.5 % | +12.2 % | +29.5 % | +1.1 % (7) |
 | 3-8 M | 29 | +11.8 % | +18.0 % | +25.8 % | +6.6 % (8) |
-| >=8 M | 9 | +14.7 % | +28.4 % | +32.3 % | +30.6 % (3) |
+| >=8 M | 9 | +14.7 % | +28.4 % | +32.3 % | +30.6 % (2) |
 
 ## Por manager
 
 | Manager | Pujas | Ganadas | % gana | Prima mediana | p90 | Por los que suben | Pujas >=8 M | Ultimos 14 dias (pujas / ganadas) |
 |---|---|---|---|---|---|---|---|---|
-| Luismi_Haz | 96 | 51 | 53 % | +1.9 % | +15.8 % | 88 % | 10 | 24 / 15 |
-| Pollo17 | 73 | 41 | 56 % | +3.9 % | +18.3 % | 95 % | 9 | 21 / 10 |
-| Pepe Bordalás | 36 | 22 | 61 % | +2.7 % | +14.8 % | 92 % | 1 | 11 / 7 |
+| Luismi_Haz | 96 | 51 | 53 % | +1.9 % | +15.8 % | 87 % | 10 | 18 / 10 |
+| Pollo17 | 73 | 41 | 56 % | +3.8 % | +18.3 % | 94 % | 9 | 21 / 10 |
+| Pepe Bordalás | 36 | 22 | 61 % | +2.7 % | +14.8 % | 92 % | 1 | 9 / 7 |
 | Manzagool | 32 | 18 | 56 % | +14.4 % | +27.1 % | 97 % | 6 | 6 / 4 |
 | DiosMande a Rodri al Palancas | 7 | 5 | 71 % | +0.0 % | +42.1 % | 71 % | 0 | 1 / 1 |
 | Mex | 4 | 4 | 100 % | +9.3 % | +34.9 % | 75 % | 0 | 2 / 2 |
@@ -51,15 +51,16 @@ Ultimas 10 pujas:
 
 | Tramo | Pujas | Ganadas | Prima mediana | p75 | p90 | Prima cuando gana (mediana) |
 |---|---|---|---|---|---|---|
-| <1 M | 6 | 5 | +13.1 % | +22.4 % | +200.0 % | +13.1 % |
+| <1 M | 5 | 4 | +9.2 % | +22.4 % | +200.0 % | +22.4 % |
 | 1-3 M | 27 | 17 | +3.5 % | +7.0 % | +11.4 % | +3.9 % |
-| 3-8 M | 31 | 13 | +1.9 % | +9.6 % | +11.8 % | +1.6 % |
+| 3-8 M | 32 | 14 | +1.9 % | +9.6 % | +11.8 % | +1.6 % |
 | >=8 M | 9 | 6 | +12.9 % | +23.1 % | +32.3 % | +22.5 % |
 
 Ultimas 10 pujas:
 
 | Dia | Jugador | Precio | Puja | Prima | Sube | Resultado |
 |---|---|---|---|---|---|---|
+| 18/12 | De Jong | 4.460.000 | 4.527.000 | +1.5 % | no | GANA |
 | 17/12 | Chust | 4.340.000 | 4.777.000 | +10.1 % | si | GANA |
 | 16/12 | Mikautadze | 7.580.000 | 7.777.000 | +2.6 % | si | pierde (gano +6.6 %) |
 | 16/12 | Camavinga | 3.730.000 | 4.407.000 | +18.2 % | si | pierde (gano +34.9 %) |
@@ -69,7 +70,6 @@ Ultimas 10 pujas:
 | 13/12 | Laporte | 4.000.000 | 4.077.000 | +1.9 % | si | pierde (gano +42.1 %) |
 | 13/12 | Belocian | 2.700.000 | 2.817.000 | +4.3 % | si | GANA |
 | 12/12 | Isi Palazón | 2.770.000 | 2.787.000 | +0.6 % | si | pierde (gano +1.1 %) |
-| 12/12 | Tenaglia | 3.760.000 | 3.777.000 | +0.5 % | si | GANA |
 
 ## Manzagool
 
