@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-18T18:37+01:00",
+   "tipo": "once",
+   "titulo": "Parte 18/12",
+   "texto": "J17 mañana 14:00: 14 sanos de 16, Yamal lesionado. En duda Iván 50 % (va en el once), Ramón 50 % y Abde 60 % (suplentes). Caja 1,51 M sin pujas: la jornada empieza en verde. El guardián mira el once hoy 20:14 y mañana 13:14 con el acta."
+  },
+  {
    "fecha": "2026-12-18T08:23+01:00",
    "tipo": "mercado",
    "titulo": "Mañana del 18/12",
@@ -233,12 +239,6 @@
    "tipo": "once",
    "titulo": "Javi Rodríguez gana opciones",
    "texto": "Cáceres (central del Celta) se lesionó en el calentamiento en Marsella (parte médico: bíceps femoral; FutbolFantasy 23:00), así que Javi Rodríguez, nuestro único dudoso, gana opciones para el lunes. Fofana entra en la lista del Sevilla para Elche."
-  },
-  {
-   "fecha": "2026-12-10T20:48+01:00",
-   "tipo": "lab",
-   "titulo": "Rivales 10/12",
-   "texto": "Pollo pujó por Fofana (6.717.000, +11,8 %) y lo ganamos nosotros (+21,6 %); Luismi no mueve. Valor más caja: Pollo 146,8 M, Luismi 128,4 M, Pepe 72,6 M. Sin encuestas ni cambios de reglas."
   }
  ]
 }

@@ -45,6 +45,23 @@ Ventanas de la J12 (vie 06/11 21:00): la mejora y la orden con venta
 emparejada pujan hasta la vuelta del jue 05/11 04:50 (40 h). Despues, solo
 lo que pague la caja entera.
 
+## 18/12/2026, 18:37 de Madrid (J17 MAÑANA sáb 19/12 14:00, Sevilla-Racing)
+
+Datos de Pepe (vuelta de las 18:07, tablero de FF de la J17 de las 18:12) y FF
+(18:38). Saldo 1.508.549 sin pujas vivas (el cierre, EN_POSITIVO). Veredicto
+para la J17 (igual que ayer):
+- POR: David Soria TITULAR 95; Herrera TITULAR 95 (suplente nuestro).
+- DEF: Kike 95 e Iglesias 95 (apercibido) TITULARES; Javi Rodríguez TITULAR
+  80 (aclaró lo de su espalda; vs Atlético); Marc Santos TITULAR 80.
+- MED: Fofana TITULAR 95; Olasagasti TITULAR 90; Ciss TITULAR 90; Guido
+  TITULAR 80; **Iván DUDA 50** (FF; José Alberto baraja repetir defensa);
+  Ramón **DUDA 50**.
+- DEL: Roberto TITULAR 90; Isi TITULAR 70 (Beñat San José: «le veo muy
+  bien»); **Abde DUDA 60**; Yamal LESIONADO.
+El once guardado (3-5-2) sigue con Iván (50) por delante de Marc Santos (80).
+Sin corrección de jerarquía. El guardián mira el once hoy 20:14 y mañana
+13:14 (con el acta del Sevilla-Racing).
+
 ## 17/12/2026, 18:37 de Madrid (J17 sáb 19/12 14:00, Sevilla-Racing)
 
 Datos de Pepe (vuelta de las 18:07, tablero de FF de la J17 de las 18:12) y FF
@@ -285,27 +302,4 @@ ya jugó, y Yamal). Para la J16 Pepe recomienda 5-3-2 con Cabrera.
 a las 08:22: si no ganamos a Abde y Boyé sigue en duda, se busca otro
 delantero en el Computer con la caja del plan (≥0 el mié 19:59, ≥1 M el
 vie 21:00).
-
-## 04/12/2026, 19:00 de Madrid (J15 HOY 21:00; Yamal lesionado)
-
-Datos de Pepe (vuelta de las 18:07) y FF (18:40); 3 lectores y un esceptico.
-Saldo 5.908.249; puja de la rendija por Tarrega (Valencia, DEF, 2.209.543,
-sab 07:00): saldo - pujas **+3.698.706**. Once guardado por Pepe: **5-3-2**
-sin Yamal (Biwenger ya 'injured').
-- POR: Remiro TITULAR 90 (sab 18:30 en Villarreal; convocado).
-- DEF: Kike 95 e Iglesias 95 (apercibido) TITULARES (lun 21:00; reservados
-  en la Copa); Cabrera TITULAR 90 (HOY 21:00; 6 de 6 periodicos); Javi
-  Rodriguez TITULAR 75 (sab 21:00 en el Camp Nou; convocado); Marc Santos
-  TITULAR 90 (sab 16:15; convocado).
-- MED: Olasagasti 90 e Ivan 80 TITULARES (convocados); **Dani DUDA 40** (baja:
-  jugo 90' en la Copa con los suplentes); Ramon SUPLENTE 40.
-- DEL: Roberto TITULAR 85 y **Boye TITULAR 75** (HOY 21:00; convocado; la
-  prensa los pone a los dos); Yamal LESIONADO 0.
-- Tarrega (puja): TITULAR 85 (dom 18:30 en Getafe).
-**El esceptico: el 5-3-2 es el mejor** (4-4-2 con Ramon empata o pierde por
-poco; 5-4-1 pierde 0,5-0,8). **Hecho: nada.** A las 20:12, con el acta del
-Alaves-Espanyol: Boye/Roberto suplentes -> no se toca; fuera del acta ->
-5-4-1 con Ramon; Cabrera suplente o fuera -> 4-4-2 con Ramon. Para la J16:
-Iglesias apercibido (una amarilla el lunes y fuera); el umbral de Javi
-frente a Ramon esta entre el 38 y el 67 % segun el modelo (no el 31 %).
 
