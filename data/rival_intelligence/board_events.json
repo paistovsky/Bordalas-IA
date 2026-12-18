@@ -289150,5 +289150,24 @@
         "responses": []
       }
     }
+  },
+  {
+    "event_id": "9dc00b4b4ee552bdafaaaf0d",
+    "date": 1797573903,
+    "type": "market",
+    "fixed": false,
+    "title": "",
+    "author": null,
+    "content": [
+      {
+        "player": 18174,
+        "to": {
+          "id": 14145555,
+          "name": "Pollo17",
+          "icon": "icons/13.png"
+        },
+        "amount": 4527000
+      }
+    ]
   }
 ]
