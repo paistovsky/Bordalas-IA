@@ -289169,5 +289169,42 @@
         "amount": 4527000
       }
     ]
+  },
+  {
+    "event_id": "4f35b32cbbc97429580d6c41",
+    "date": 1797652993,
+    "type": "transfer",
+    "fixed": false,
+    "title": "",
+    "author": null,
+    "content": [
+      {
+        "player": 1995,
+        "from": {
+          "id": 14156489,
+          "name": "Luismi_Haz",
+          "icon": "icons/11.png"
+        },
+        "amount": 5224900
+      }
+    ]
+  },
+  {
+    "event_id": "ebcd28fc0f1cb07bed9e91fd",
+    "date": 1797660303,
+    "type": "market",
+    "fixed": false,
+    "title": "",
+    "author": null,
+    "content": [
+      {
+        "player": 5697,
+        "to": {
+          "id": 14176382,
+          "name": "Manzagool"
+        },
+        "amount": 2960000
+      }
+    ]
   }
 ]
