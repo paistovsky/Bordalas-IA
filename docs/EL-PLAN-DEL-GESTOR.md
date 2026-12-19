@@ -400,6 +400,13 @@ médico 18:37; rivales 20:47; construir mié y sáb 11:17; publicar mar 12:43;
 encendido mié 10:47. El dueño da al gestor permiso total para cambiar la
 arquitectura si ve una mejor.
 - V4 y siguientes (parón): el cerebro único (H10), por áreas.
+- V5: NO se construye el sáb 19/12 (cierre de la J17: ese día no se
+  construye nada). Se construye el mié 23/12 11:17 con la J17 ya medida
+  (acaba el lun 21/12 21:00) y se publica el mar 29/12. Candidatas, por
+  puntos: (1) la prima de la puja según la segunda puja que se espera
+  (sobraron 651.499 € en la semana, 592.900 en Fofana, +21,6 %); (2) la
+  medida de EL_ONCE_PESA_LA_TITULARIDAD con J17-J18; (3) plantilla en el
+  parón (patrimonio 75 M frente a 157 M de Pollo): el mayor salto de puntos.
 
 Cola de encendidos (uno por ráfaga, en este orden; se tacha al hacerlo):
 0. HECHO lun 07/12: BORDALAS_LA_VEDA_DEL_APLAZADO (revision de 2: encender).
