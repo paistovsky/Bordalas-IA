@@ -352,6 +352,15 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
 
 ## Bitacora de despertares
 
+- **19/12 07:47 CIERRE DE LA J17** (primer partido hoy 14:00, Sevilla-Racing;
+  confirmado en solvency_clock.first_kickoff). Caja 1.508.549 sin pujas vivas:
+  por encima de 1 M (el cierre, EN_POSITIVO toda la semana; nada que vender ni
+  cancelar). Once 3-5-2 11/11 y Biwenger ya lo tiene igual: Soria; Kike,
+  Iglesias, Javi; Fofana, Olasagasti, Ciss, Guido, Ivan; Roberto, Isi. Todos
+  «ok» salvo Iglesias apercibido (no sancionado). Vueltas de las ultimas 14 h
+  verdes. La segunda mirada con el acta la hace el guardian de las 13:14. Turno
+  del cierre de la J18 creado (sab 02/01 07:47; Rayo-Atletico 14:00). La
+  manana del 08:22 ya mira el plazo de la proxima ronda (J18), no el del 19/12.
 - **16/12 11:00 ENCENDIDO BORDALAS_EL_CIERRE_DEJA_EL_COLCHON** (cola del plan,
   5; remedio de caja de la J17). El cierre de la jornada primero elige lo
   mismo que hoy para llegar a 0 y despues anade lo que falte hasta 1 M; por
