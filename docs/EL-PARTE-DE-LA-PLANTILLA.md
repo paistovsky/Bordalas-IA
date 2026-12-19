@@ -45,6 +45,18 @@ Ventanas de la J12 (vie 06/11 21:00): la mejora y la orden con venta
 emparejada pujan hasta la vuelta del jue 05/11 04:50 (40 h). Despues, solo
 lo que pague la caja entera.
 
+## 19/12/2026, 18:37 de Madrid (J17 EN JUEGO desde las 14:00; J18 sáb 02/01 14:00)
+
+Datos de Pepe (vuelta de las 18:07) y Biwenger (18:38). El once de la J17 ya
+no se toca. Sevilla-Racing jugado (puntos de Biwenger): Kike 10, Iglesias 8,
+Fofana 8 e Iván 5 (titular confirmado en el acta). Faltan por jugar, todos
+«ok»: Soria (Getafe-Levante), Olasagasti (Levante), Javi (Celta-Atlético),
+Ciss e Isi (Rayo-Málaga, dom 14:00), Guido y Roberto (Valencia-Espanyol).
+Suplentes: Herrera, Marc Santos, Ramón (DUDA 50) y Abde (DUDA 60;
+apercibido; DEF desde el 23/12). Yamal LESIONADO: Biwenger da su vuelta a
+principios de enero (la J18 es el sáb 02/01: mirarlo esa semana). Saldo
+1.508.549 sin pujas. Nada que hacer hoy.
+
 ## 18/12/2026, 18:37 de Madrid (J17 MAÑANA sáb 19/12 14:00, Sevilla-Racing)
 
 Datos de Pepe (vuelta de las 18:07, tablero de FF de la J17 de las 18:12) y FF
@@ -277,29 +289,4 @@ recomienda 5-3-2 con Cabrera.
   pruebas; el Alavés descansó el domingo); Yamal LESIONADO (enero).
 **Hecho: nada** (ronda en juego; nadie perdió el puesto). Para la J16 hay
 dos delanteros sanos (Roberto y Abde), así que Boyé no obliga a fichar.
-
-## 05/12/2026, 18:37 de Madrid (J15 en juego hasta el lun 07/12 21:00; J16 vie 11/12 21:00)
-
-Datos de Pepe (vuelta de las 18:07), Biwenger (18:40) y FF (18:40).
-Saldo 6.158.249; puja viva por Abde Rebbach (Alavés, DEL, 1.349.900, dom
-07:00): saldo - pujas **+4.808.349**. Once de la J15 en Biwenger: 4-4-2 con
-Ramón (no se toca: ronda empezada; en el banquillo solo quedan Cabrera, que
-ya jugó, y Yamal). Para la J16 Pepe recomienda 5-3-2 con Cabrera.
-- POR: Remiro TITULAR 90 (HOY 18:30 en Villarreal).
-- DEF: Kike 95 e Iglesias 95 (apercibido) TITULARES (lun 21:00 con el
-  Málaga); Cabrera TITULAR 80 (el vie fue suplente por DESCANSO, JP:
-  «mantener»); Javi Rodríguez TITULAR 80 (HOY 21:00 en el Camp Nou); Marc
-  Santos TITULAR (jugó HOY en Vallecas).
-- MED: Olasagasti e Iván TITULARES (jugaron HOY; Iván en el once confirmado
-  del Racing); **Dani DUDA 50** y Ramón SUPLENTE 40 (lun en Sevilla; FF).
-- DEL: Roberto TITULAR 90 (golpe en la rodilla sin gravedad; JP
-  disponible); **Boyé DUDA 50 para la J16** (Biwenger y JP «duda»,
-  molestias en el aductor; Quique: «no lo sé», «oportunidad para Mariano»;
-  el Alavés juega la Copa con el Girona entre semana); Yamal LESIONADO
-  (enero).
-- Abde (puja): TITULAR 80 para la J16 en FF (ALA-LEV); es el seguro de Boyé.
-**Hecho: nada** (ronda en juego; nadie perdió el puesto con pruebas). El dom
-a las 08:22: si no ganamos a Abde y Boyé sigue en duda, se busca otro
-delantero en el Computer con la caja del plan (≥0 el mié 19:59, ≥1 M el
-vie 21:00).
 

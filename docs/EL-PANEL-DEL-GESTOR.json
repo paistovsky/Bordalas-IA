@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-19T18:38+01:00",
+   "tipo": "once",
+   "titulo": "Parte 19/12",
+   "texto": "J17 en juego: el Sevilla-Racing ya dio 31 puntos (Kike 10, Iglesias 8, Fofana 8, Iván 5). Los otros 7 titulares, sanos; faltan sus partidos. Yamal vuelve a principios de enero, quizá para la J18 (sáb 02/01)."
+  },
+  {
    "fecha": "2026-12-19T13:15+01:00",
    "tipo": "once",
    "titulo": "Once comprobado con el acta",
@@ -233,12 +239,6 @@
    "tipo": "lab",
    "titulo": "Rivales 11/12",
    "texto": "Luismi se lleva a Isco por 18,16 M (+30,6 %; Pollo pujó 17,11 M) y vende a seis para pagarlo (Sergio Gómez, Otorbi, Requena, Lunin, Gerard Moreno, Ceballos). Pollo vende a Baena (en duda) por 14,90 M. Con la J8: Pollo 865, Luismi 799, Pepe 792. Sin encuestas ni cambios de reglas."
-  },
-  {
-   "fecha": "2026-12-11T20:14+01:00",
-   "tipo": "once",
-   "titulo": "Once comprobado con el acta",
-   "texto": "Sevilla confirma a Kike, Iglesias y Fofana titulares en Elche (FutbolFantasy 20:12). El once guardado es el recomendado y la caja llega con 3,25 M de colchón. Nada que tocar."
   }
  ]
 }
