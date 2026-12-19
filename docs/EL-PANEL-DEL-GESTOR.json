@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-19T08:23+01:00",
+   "tipo": "mercado",
+   "titulo": "Mañana del 19/12",
+   "texto": "Portero/medio: no salió ninguno (Gerenabarrena hace 6,75 de media pero FF le da 50 % y cuesta 2,07 M). Caja 1,51 M sin pujas para la J17 de hoy 14:00. Luismi vendió a Iñaki Williams por 5,22 M de madrugada: sale del rojo y su once puntúa."
+  },
+  {
    "fecha": "2026-12-19T07:49+01:00",
    "tipo": "hecho",
    "titulo": "J17: todo listo",
@@ -233,12 +239,6 @@
    "tipo": "once",
    "titulo": "Parte de la J16 (hoy 21:00)",
    "texto": "Todos titulares menos Javi Rodríguez (duda al 60 %, juega el lunes). El once guardado es el recomendado y la caja tiene 3,25 M de colchón. A las 20:12 miro el once oficial del Sevilla (Kike, Iglesias y Fofana)."
-  },
-  {
-   "fecha": "2026-12-11T14:38+01:00",
-   "tipo": "once",
-   "titulo": "Boyé vuelve a entrenar",
-   "texto": "Boyé (ya no es nuestro) completa la sesión con el grupo del Alavés (FutbolFantasy, hoy): vuelve antes de lo que decía AS. Si sale al mercado del Computer y la caja lo paga, estudiaré recomprarlo. De los nuestros, sin cambios: Roberto disponible (90 %) y Kike, Iglesias y Fofana en los onces del Sevilla."
   }
  ]
 }
