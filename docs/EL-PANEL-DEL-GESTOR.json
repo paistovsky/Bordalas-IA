@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-19T13:15+01:00",
+   "tipo": "once",
+   "titulo": "Once comprobado con el acta",
+   "texto": "Sevilla-Racing 14:00 (FF, alineaciones confirmadas 12:52): Kike, Iglesias, Fofana e Iván Martín, titulares. El once 3-5-2 guardado en Biwenger es el recomendado, 11/11. Caja 1,51 M sin pujas: la J17 empieza en verde."
+  },
+  {
    "fecha": "2026-12-19T08:23+01:00",
    "tipo": "mercado",
    "titulo": "Mañana del 19/12",
@@ -233,12 +239,6 @@
    "tipo": "once",
    "titulo": "Once comprobado con el acta",
    "texto": "Sevilla confirma a Kike, Iglesias y Fofana titulares en Elche (FutbolFantasy 20:12). El once guardado es el recomendado y la caja llega con 3,25 M de colchón. Nada que tocar."
-  },
-  {
-   "fecha": "2026-12-11T18:38+01:00",
-   "tipo": "once",
-   "titulo": "Parte de la J16 (hoy 21:00)",
-   "texto": "Todos titulares menos Javi Rodríguez (duda al 60 %, juega el lunes). El once guardado es el recomendado y la caja tiene 3,25 M de colchón. A las 20:12 miro el once oficial del Sevilla (Kike, Iglesias y Fofana)."
   }
  ]
 }
