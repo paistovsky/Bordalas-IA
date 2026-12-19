@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-19T23:38+01:00",
+   "tipo": "once",
+   "titulo": "Yamal, ya en duda",
+   "texto": "Biwenger (23:37) pasa a Yamal de lesionado a duda: puede volver para la J18 (sáb 02/01). J17 en juego: 44 puntos con 6 de 11 jugados (Roberto 12, Kike 10, Iglesias 8, Fofana 8, Iván 5, Guido 1)."
+  },
+  {
    "fecha": "2026-12-19T20:48+01:00",
    "tipo": "lab",
    "titulo": "Rivales 19/12",
@@ -233,12 +239,6 @@
    "tipo": "mercado",
    "titulo": "Herrera fichado; la ronda compra para revender",
    "texto": "Sergio Herrera es nuestro (1.579.900): portero suplente, a conservar. La ronda (comprar para revender, encargo del 12/10) compró anoche a Guido (2,68 M) e Isi Palazón (2,80 M) y hoy puja por Belocian (2,73 M): la caja está en -2,23 M hasta que los venda. Tiene que quedar por encima de 1 M el sáb 19/12 a las 14:00 (J17); lo vigilo cada mañana."
-  },
-  {
-   "fecha": "2026-12-11T23:38+01:00",
-   "tipo": "once",
-   "titulo": "J16: primer partido",
-   "texto": "Elche 0-0 Sevilla: Kike 6, Fofana 4 e Iglesias 2 (sin amarilla: sigue apercibido, no se pierde la J17). Cáceres se pierde lo que queda de año (FutbolFantasy): Javi Rodríguez gana opciones para el lunes."
   }
  ]
 }
