@@ -1,13 +1,13 @@
 # LAS PUJAS DE LOS RIVALES
 
-Actualizado con el tablon hasta el 18/12/2026 07:05 (hora de Madrid, invierno). Lo escribe `scripts/las_pujas_de_los_rivales.py` (el laboratorio, dos veces al dia). Prima = puja sobre el precio del dia que el jugador salio al mercado del Computer. Solo subastas del Computer (Biwenger enseña todas las pujas); las ventas entre managers no se ven.
+Actualizado con el tablon hasta el 19/12/2026 07:05 (hora de Madrid, invierno). Lo escribe `scripts/las_pujas_de_los_rivales.py` (el laboratorio, dos veces al dia). Prima = puja sobre el precio del dia que el jugador salio al mercado del Computer. Solo subastas del Computer (Biwenger enseña todas las pujas); las ventas entre managers no se ven.
 
 ## Lo que hace falta para ganar (subastas con dos o mas pujadores)
 
 | Tramo | Subastas | Prima ganadora mediana | p75 | p90 | Ultimos 14 dias (mediana) |
 |---|---|---|---|---|---|
 | <1 M | 6 | +12.0 % | +12.8 % | +14.8 % | +9.2 % (1) |
-| 1-3 M | 30 | +6.5 % | +12.2 % | +29.5 % | +1.1 % (7) |
+| 1-3 M | 28 | +4.5 % | +11.5 % | +25.3 % | +1.1 % (7) |
 | 3-8 M | 29 | +11.8 % | +18.0 % | +25.8 % | +6.6 % (8) |
 | >=8 M | 9 | +14.7 % | +28.4 % | +32.3 % | +30.6 % (2) |
 
@@ -15,10 +15,10 @@ Actualizado con el tablon hasta el 18/12/2026 07:05 (hora de Madrid, invierno). 
 
 | Manager | Pujas | Ganadas | % gana | Prima mediana | p90 | Por los que suben | Pujas >=8 M | Ultimos 14 dias (pujas / ganadas) |
 |---|---|---|---|---|---|---|---|---|
-| Luismi_Haz | 96 | 51 | 53 % | +1.9 % | +15.8 % | 87 % | 10 | 18 / 10 |
-| Pollo17 | 73 | 41 | 56 % | +3.8 % | +18.3 % | 94 % | 9 | 21 / 10 |
-| Pepe Bordalás | 36 | 22 | 61 % | +2.7 % | +14.8 % | 92 % | 1 | 9 / 7 |
-| Manzagool | 32 | 18 | 56 % | +14.4 % | +27.1 % | 97 % | 6 | 6 / 4 |
+| Luismi_Haz | 94 | 51 | 54 % | +1.8 % | +15.8 % | 87 % | 10 | 18 / 10 |
+| Pollo17 | 69 | 38 | 55 % | +3.2 % | +18.2 % | 94 % | 9 | 21 / 10 |
+| Pepe Bordalás | 36 | 22 | 61 % | +2.7 % | +14.8 % | 91 % | 1 | 9 / 7 |
+| Manzagool | 31 | 18 | 58 % | +11.1 % | +25.3 % | 94 % | 6 | 7 / 5 |
 | DiosMande a Rodri al Palancas | 7 | 5 | 71 % | +0.0 % | +42.1 % | 71 % | 0 | 1 / 1 |
 | Mex | 4 | 4 | 100 % | +9.3 % | +34.9 % | 75 % | 0 | 2 / 2 |
 | Prinzipote | 3 | 3 | 100 % | +2.3 % | +3.7 % | 33 % | 0 | 0 / 0 |
@@ -28,7 +28,7 @@ Actualizado con el tablon hasta el 18/12/2026 07:05 (hora de Madrid, invierno). 
 | Tramo | Pujas | Ganadas | Prima mediana | p75 | p90 | Prima cuando gana (mediana) |
 |---|---|---|---|---|---|---|
 | <1 M | 17 | 11 | +1.7 % | +8.7 % | +14.4 % | +3.1 % |
-| 1-3 M | 37 | 19 | +1.3 % | +8.9 % | +13.1 % | +1.3 % |
+| 1-3 M | 35 | 19 | +0.9 % | +6.4 % | +12.2 % | +1.3 % |
 | 3-8 M | 32 | 17 | +1.7 % | +6.8 % | +15.8 % | +2.3 % |
 | >=8 M | 10 | 4 | +9.6 % | +17.5 % | +30.6 % | +10.3 % |
 
@@ -51,8 +51,8 @@ Ultimas 10 pujas:
 
 | Tramo | Pujas | Ganadas | Prima mediana | p75 | p90 | Prima cuando gana (mediana) |
 |---|---|---|---|---|---|---|
-| <1 M | 5 | 4 | +9.2 % | +22.4 % | +200.0 % | +22.4 % |
-| 1-3 M | 27 | 17 | +3.5 % | +7.0 % | +11.4 % | +3.9 % |
+| <1 M | 4 | 3 | +9.2 % | +200.0 % | +200.0 % | +9.2 % |
+| 1-3 M | 24 | 15 | +3.2 % | +7.0 % | +8.2 % | +3.5 % |
 | 3-8 M | 32 | 14 | +1.9 % | +9.6 % | +11.8 % | +1.6 % |
 | >=8 M | 9 | 6 | +12.9 % | +23.1 % | +32.3 % | +22.5 % |
 
@@ -76,7 +76,7 @@ Ultimas 10 pujas:
 | Tramo | Pujas | Ganadas | Prima mediana | p75 | p90 | Prima cuando gana (mediana) |
 |---|---|---|---|---|---|---|
 | <1 M | 2 | 1 | +7.7 % | +7.7 % | +7.7 % | +5.8 % |
-| 1-3 M | 13 | 9 | +18.1 % | +27.1 % | +32.3 % | +25.3 % |
+| 1-3 M | 12 | 9 | +18.1 % | +27.1 % | +29.5 % | +18.3 % |
 | 3-8 M | 11 | 7 | +15.9 % | +20.0 % | +20.2 % | +17.4 % |
 | >=8 M | 6 | 1 | +8.7 % | +14.7 % | +19.5 % | +14.7 % |
 
@@ -84,6 +84,7 @@ Ultimas 10 pujas:
 
 | Dia | Jugador | Precio | Puja | Prima | Sube | Resultado |
 |---|---|---|---|---|---|---|
+| 19/12 | Mariano | 2.860.000 | 2.960.000 | +3.5 % | no | GANA |
 | 17/12 | Ruibal | 1.410.000 | 1.610.000 | +14.2 % | si | GANA |
 | 13/12 | Laporte | 4.000.000 | 4.444.000 | +11.1 % | si | pierde (gano +42.1 %) |
 | 13/12 | Gabriel Jesus | 2.950.000 | 3.750.000 | +27.1 % | no | GANA |
@@ -93,7 +94,6 @@ Ultimas 10 pujas:
 | 02/12 | Pablo García | 3.150.000 | 3.650.000 | +15.9 % | si | GANA |
 | 28/11 | Rosier | 1.660.000 | 1.960.000 | +18.1 % | si | GANA |
 | 28/11 | Suazo | 3.150.000 | 3.400.000 | +7.9 % | si | GANA |
-| 27/11 | Baena | 13.510.000 | 14.680.000 | +8.7 % | si | pierde (gano +8.9 %) |
 
 ## Cara a cara con nosotros (subastas en las que pujamos los dos)
 

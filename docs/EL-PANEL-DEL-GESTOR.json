@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-19T20:48+01:00",
+   "tipo": "lab",
+   "titulo": "Rivales 19/12",
+   "texto": "Luismi vendió a Iñaki Williams al Computer por 5,22 M a las 05:03 y empezó la J17 con +1,82 M: su once puntúa. Pollo no movió nada (caja 7,0 M). La J17 empezó a las 14:00 con los tres en positivo. Patrimonio: Pollo 157,1 M, Luismi 129,5 M, Pepe 75,1 M. Sin encuestas ni cambios de reglas."
+  },
+  {
    "fecha": "2026-12-19T18:38+01:00",
    "tipo": "once",
    "titulo": "Parte 19/12",
@@ -233,12 +239,6 @@
    "tipo": "once",
    "titulo": "J16: primer partido",
    "texto": "Elche 0-0 Sevilla: Kike 6, Fofana 4 e Iglesias 2 (sin amarilla: sigue apercibido, no se pierde la J17). Cáceres se pierde lo que queda de año (FutbolFantasy): Javi Rodríguez gana opciones para el lunes."
-  },
-  {
-   "fecha": "2026-12-11T20:48+01:00",
-   "tipo": "lab",
-   "titulo": "Rivales 11/12",
-   "texto": "Luismi se lleva a Isco por 18,16 M (+30,6 %; Pollo pujó 17,11 M) y vende a seis para pagarlo (Sergio Gómez, Otorbi, Requena, Lunin, Gerard Moreno, Ceballos). Pollo vende a Baena (en duda) por 14,90 M. Con la J8: Pollo 865, Luismi 799, Pepe 792. Sin encuestas ni cambios de reglas."
   }
  ]
 }
