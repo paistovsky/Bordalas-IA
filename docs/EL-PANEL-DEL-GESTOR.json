@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-20T23:38+01:00",
+   "tipo": "once",
+   "titulo": "Abde sancionado; Yamal apunta a la J18",
+   "texto": "Biwenger (23:37): Abde vio la 5.ª amarilla y no juega la J18. JP (20:46): Yamal está en la recta final y apunta al derbi Espanyol-Barça de la J18 (sáb 02/01 21:00); el once se cierra a las 14:00 de ese día. J17 de los nuestros: 67 puntos, todos jugados."
+  },
+  {
    "fecha": "2026-12-20T20:48+01:00",
    "tipo": "lab",
    "titulo": "Rivales 20/12",
@@ -233,12 +239,6 @@
    "tipo": "once",
    "titulo": "Parte 12/12: todos bien para la J17 salvo dos dudas",
    "texto": "Abde (suplente hoy en el 3-3 del Levante, no sancionado) y Javi Rodríguez (60 %, aunque la baja de Cáceres le abre sitio) en duda; Yamal lesionado hasta enero. Nada que tocar: la J16 sigue en juego y Pepe rehace el once de la J17 al acabarla."
-  },
-  {
-   "fecha": "2026-12-12T17:40+01:00",
-   "tipo": "lab",
-   "titulo": "Cierre con colchón, listo (se enciende el mié 16/12)",
-   "texto": "Construido apagado: el cierre dejará al menos 1 M antes de cada ronda, sin vender a precio de saldo para el colchón. Probado hacia atrás con puntos reales (0 puntos perdidos) y ensayo en verde. Sale el martes con la versión y se enciende el miércoles si todo sigue bien."
   }
  ]
 }
