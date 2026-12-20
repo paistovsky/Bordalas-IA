@@ -45,6 +45,16 @@ Ventanas de la J12 (vie 06/11 21:00): la mejora y la orden con venta
 emparejada pujan hasta la vuelta del jue 05/11 04:50 (40 h). Despues, solo
 lo que pague la caja entera.
 
+## 20/12/2026, 18:37 de Madrid (J17 en juego; acaba el lun 21/12 21:00; J18 sáb 02/01 14:00)
+
+Datos de Biwenger (18:38). J17 jugado: Roberto 12, Kike 10, Iglesias 8,
+Fofana 8, Isi 6, Iván 5, Ciss 4, Guido 1 = 54. Pendientes: Javi (Celta-Atlético
+16:15, sin cargar aún), Soria y Olasagasti (Getafe-Levante, ahora). Todos
+«ok». Suplentes: Herrera, Marc Santos, Ramón y Abde (apercibido; DEF desde el
+23/12). Yamal en DUDA (ya no lesionado): mirarlo para la J18. Puja viva por
+Guridi (1.019.900, se resuelve el lun 07:00); si llega, sale Ramón (el dueño,
+avisado a las 08:50). Saldo 1.758.549.
+
 ## 19/12/2026, 18:37 de Madrid (J17 EN JUEGO desde las 14:00; J18 sáb 02/01 14:00)
 
 Datos de Pepe (vuelta de las 18:07) y Biwenger (18:38). El once de la J17 ya
@@ -267,26 +277,4 @@ encendida: el once no se guarda del final de la J15 al mié ~23:00.
   suplente; sin parte oficial); Yamal LESIONADO (enero).
 **Hecho: nada** (ronda en juego; nadie perdió el puesto). Delantera de la J16
 cubierta con Roberto y Abde; la venta de Boyé se decide con las pruebas.
-
-## 06/12/2026, 18:37 de Madrid (J15 acaba el lun 07/12 21:00; J16 vie 11/12 21:00)
-
-Datos de Pepe (vuelta de las 18:07), Biwenger (18:40) y FF (18:40).
-Saldo 4.808.349 (Abde pagado); puja viva de la ronda por Logan Costa
-(Villarreal, DEF, 899.900, lun 07:00): saldo - pujas **+3.908.449**. Once de
-la J15 en Biwenger: 4-4-2 con Ramón (no se toca); para la J16 Pepe
-recomienda 5-3-2 con Cabrera.
-- POR: Remiro TITULAR 90 (J16 en casa con el Getafe).
-- DEF: Kike 95 e Iglesias 95 (apercibido) TITULARES (lun 21:00 con el
-  Málaga; García Plaza puede dejar fuera a un habitual sin decir quién, y
-  los dos entrenaron); Cabrera TITULAR 80 (J16 con el Celta); Javi
-  Rodríguez TITULAR 70 (1 punto el sáb; J16 en Cornellà); Marc Santos
-  TITULAR 90 (J16 con el Alavés).
-- MED: Olasagasti TITULAR 90 e Iván TITULAR 80 (J16 en Sevilla con el
-  Betis); **Dani DUDA 50** y Ramón SUPLENTE 40 para el lunes, pero los dos
-  completaron la semana y Dotor es baja tres semanas (FF 13:49).
-- DEL: Roberto TITULAR 90 (golpe con el taco, sin parte); Abde TITULAR 80
-  (J16 en Valencia con el Levante); **Boyé DUDA 50** (sin resultado de las
-  pruebas; el Alavés descansó el domingo); Yamal LESIONADO (enero).
-**Hecho: nada** (ronda en juego; nadie perdió el puesto). Para la J16 hay
-dos delanteros sanos (Roberto y Abde), así que Boyé no obliga a fichar.
 

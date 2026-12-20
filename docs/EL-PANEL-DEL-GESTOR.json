@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-20T18:38+01:00",
+   "tipo": "once",
+   "titulo": "Parte 20/12",
+   "texto": "J17: 54 puntos con 8 de 11 jugados (Roberto 12, Kike 10). Faltan Javi, Soria y Olasagasti. Todos sanos; Yamal ya en duda, no lesionado."
+  },
+  {
    "fecha": "2026-12-20T08:45+01:00",
    "tipo": "mercado",
    "titulo": "Guridi: pujamos 1.019.900",
@@ -233,12 +239,6 @@
    "tipo": "hecho",
    "titulo": "Caja de la J17: banquillo protegido",
    "texto": "La ronda compra a crédito hasta el jueves y el cierre solo apuntaba a 0. Desde hoy la orden protege a los 12 de «conservar» hasta la J17: el cierre paga la deuda con los jugadores de la propia ronda. El miércoles 16/12 se enciende, si las pruebas salen bien, que el cierre deje al menos 1 M antes del sábado 14:00."
-  },
-  {
-   "fecha": "2026-12-12T14:24+01:00",
-   "tipo": "lab",
-   "titulo": "V3.1 lista (sale el martes 15/12)",
-   "texto": "Medido esta semana con puntos reales: J8 cerrada con 47 (los vendidos sí puntúan en el aplazado); general Pollo 865, Luismi 799, Pepe 792; J16 llevamos 14 en 3 partidos. La V3.1 trae, todo apagado: los 7 arreglos de la V3, un libro de pujas limpio (las que retiramos ya no cuentan como perdidas: 69 ganadas, 31 perdidas, 7 canceladas) y la fase de la J23 de febrero tratada como la J8. Cuatro verjas en verde y ensayo en verde sin escribir nada. Ojo: la caja de la J17 (sáb 19/12 14:00) está justa por las compras de la ronda; se estudia el remedio antes del jueves."
   }
  ]
 }
