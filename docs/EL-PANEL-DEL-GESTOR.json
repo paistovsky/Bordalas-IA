@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-20T08:45+01:00",
+   "tipo": "mercado",
+   "titulo": "Guridi: pujamos 1.019.900",
+   "texto": "Guridi (medio del Sevilla: 5,0 de media en los últimos 4, FF 80 %) cumple el hito 2. La ronda pujó 969.900; la orden la sube a 1.019.900 (+12 %, por encima de todo lo que han pujado los rivales por un medio así). Se resuelve el lun 07:00. Si llega, sale Ramón (mar 22/12, suelo 320.000; aviso al dueño). Ciss, Guido e Isi, a conservar hasta que acabe la J17."
+  },
+  {
    "fecha": "2026-12-19T23:38+01:00",
    "tipo": "once",
    "titulo": "Yamal, ya en duda",
@@ -233,12 +239,6 @@
    "tipo": "lab",
    "titulo": "V3.1 lista (sale el martes 15/12)",
    "texto": "Medido esta semana con puntos reales: J8 cerrada con 47 (los vendidos sí puntúan en el aplazado); general Pollo 865, Luismi 799, Pepe 792; J16 llevamos 14 en 3 partidos. La V3.1 trae, todo apagado: los 7 arreglos de la V3, un libro de pujas limpio (las que retiramos ya no cuentan como perdidas: 69 ganadas, 31 perdidas, 7 canceladas) y la fase de la J23 de febrero tratada como la J8. Cuatro verjas en verde y ensayo en verde sin escribir nada. Ojo: la caja de la J17 (sáb 19/12 14:00) está justa por las compras de la ronda; se estudia el remedio antes del jueves."
-  },
-  {
-   "fecha": "2026-12-12T08:24+01:00",
-   "tipo": "mercado",
-   "titulo": "Herrera fichado; la ronda compra para revender",
-   "texto": "Sergio Herrera es nuestro (1.579.900): portero suplente, a conservar. La ronda (comprar para revender, encargo del 12/10) compró anoche a Guido (2,68 M) e Isi Palazón (2,80 M) y hoy puja por Belocian (2,73 M): la caja está en -2,23 M hasta que los venda. Tiene que quedar por encima de 1 M el sáb 19/12 a las 14:00 (J17); lo vigilo cada mañana."
   }
  ]
 }
