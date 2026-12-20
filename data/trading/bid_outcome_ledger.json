@@ -2802,6 +2802,28 @@
    "margin": 821000,
    "event_id": "6c44151bcaf9f2e42f04f27b",
    "recorded_by": "TABLON"
+  },
+  "10158:2026-12-20T06:23:35+00:00": {
+   "player_id": 10158,
+   "player_name": "Guridi",
+   "amount": 969900,
+   "our_value": null,
+   "win_probability": null,
+   "market_price": 910000,
+   "recommended_bid": null,
+   "intent": null,
+   "target_source": "DESCONOCIDO",
+   "market_rate_percent_per_day": null,
+   "market_gate": null,
+   "trend_days": null,
+   "seller_user_id": null,
+   "placed_at": "2026-12-20T06:23:35+00:00",
+   "outcome": "PENDING",
+   "resolved_at": null,
+   "winning_amount": null,
+   "margin": null,
+   "event_id": null,
+   "recorded_by": "TABLON"
   }
  }
 }
