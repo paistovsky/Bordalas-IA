@@ -393,12 +393,12 @@
       "last_rerolled_at": "2026-12-16T22:13:36.250759+00:00"
     },
     "24326": {
-      "reroll_count": 1,
+      "reroll_count": 2,
       "best_offer_seen": 0,
       "offers": [],
-      "best_offer_rejected": 2962700,
-      "last_rerolled_offer_id": 557081093,
-      "last_rerolled_at": "2026-12-17T07:14:46.344466+00:00"
+      "best_offer_rejected": 3054200,
+      "last_rerolled_offer_id": 3329747070,
+      "last_rerolled_at": "2026-12-20T08:14:42.404904+00:00"
     }
   }
 }
