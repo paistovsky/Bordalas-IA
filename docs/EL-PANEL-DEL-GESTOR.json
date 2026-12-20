@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-20T20:48+01:00",
+   "tipo": "lab",
+   "titulo": "Rivales 20/12",
+   "texto": "Luismi vendió a Julián Álvarez y Gavi (15,6 M) y compró a Rüdiger (3,82 M, +23 %), Gerenabarrena (3,12 M, +43 %), Vivian y Endrick. Pollo vendió a Pepelu. Nosotros perdimos a Rüdiger con 3.000.053 (puja del motor viejo, que se apaga el mar 22/12). Patrimonio: Pollo 158,2 M, Luismi 129,2 M, Pepe 75,8 M. Sin encuestas."
+  },
+  {
    "fecha": "2026-12-20T18:38+01:00",
    "tipo": "once",
    "titulo": "Parte 20/12",
@@ -233,12 +239,6 @@
    "tipo": "lab",
    "titulo": "Cierre con colchón, listo (se enciende el mié 16/12)",
    "texto": "Construido apagado: el cierre dejará al menos 1 M antes de cada ronda, sin vender a precio de saldo para el colchón. Probado hacia atrás con puntos reales (0 puntos perdidos) y ensayo en verde. Sale el martes con la versión y se enciende el miércoles si todo sigue bien."
-  },
-  {
-   "fecha": "2026-12-12T15:54+01:00",
-   "tipo": "hecho",
-   "titulo": "Caja de la J17: banquillo protegido",
-   "texto": "La ronda compra a crédito hasta el jueves y el cierre solo apuntaba a 0. Desde hoy la orden protege a los 12 de «conservar» hasta la J17: el cierre paga la deuda con los jugadores de la propia ronda. El miércoles 16/12 se enciende, si las pruebas salen bien, que el cierre deje al menos 1 M antes del sábado 14:00."
   }
  ]
 }
