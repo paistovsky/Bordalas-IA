@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-21T08:23+01:00",
+   "tipo": "mercado",
+   "titulo": "Guridi es nuestro",
+   "texto": "Ganado en el reparto de las 07:00 por 1.019.900, sin pujas rivales (con la de la ronda, 969.900, también habría llegado). Queda protegido. Ramón, a la venta: oferta de 366.100; se cobra el mar 22/12 tras la J17. La ronda puja 1.299.900 por Drkusic para revender: caja libre en -561.251, el cierre la cuadra antes de la J18 (02/01)."
+  },
+  {
    "fecha": "2026-12-20T23:38+01:00",
    "tipo": "once",
    "titulo": "Abde sancionado; Yamal apunta a la J18",
@@ -233,12 +239,6 @@
    "tipo": "lab",
    "titulo": "Rivales 12/12: les ganamos a Isi, Guido y Herrera por poco",
    "texto": "Pollo y Luismi pujaron casi a precio (+0 % a +1 %) por Isi y Guido, y nosotros ganamos con +1,1 %; Herrera con +2,6 % frente al +0 % de Luismi. Hoy Pollo fichó a Tenaglia y Félix Correia, y Luismi a De Frutos; ayer Luismi vendió 4 jugadores (14,9 M) y Pollo uno de 14,9 M. Patrimonio: Pollo 149 M, Luismi 125 M, Pepe 72 M. Ni encuestas ni cambios de reglas."
-  },
-  {
-   "fecha": "2026-12-12T18:39+01:00",
-   "tipo": "once",
-   "titulo": "Parte 12/12: todos bien para la J17 salvo dos dudas",
-   "texto": "Abde (suplente hoy en el 3-3 del Levante, no sancionado) y Javi Rodríguez (60 %, aunque la baja de Cáceres le abre sitio) en duda; Yamal lesionado hasta enero. Nada que tocar: la J16 sigue en juego y Pepe rehace el once de la J17 al acabarla."
   }
  ]
 }
