@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-21T20:48+01:00",
+   "tipo": "lab",
+   "titulo": "Rivales 21/12",
+   "texto": "Luismi se llevó a Valverde por 18,66 M (+33 %; Pollo pujó 17,1 M) y a Camello por 8,32 M: queda en -19,8 M y tiene que vender unos 20 M antes del sáb 02/01 14:00 o su once de la J18 hace 0. Pollo vendió a Tárrega (3,18 M; caja 14,7 M). Patrimonio: Pollo 159,6 M, Luismi 125,1 M, Pepe 76,2 M. Sin encuestas."
+  },
+  {
    "fecha": "2026-12-21T18:38+01:00",
    "tipo": "once",
    "titulo": "Parte 21/12",
@@ -233,12 +239,6 @@
    "tipo": "lab",
    "titulo": "Rivales 13/12: Pollo se lleva a Belocian",
    "texto": "Pollo ganó a Belocian con 2.817.000 frente a nuestros 2.729.900; Luismi no movió nada hoy. Patrimonio: Pollo 150 M, Luismi 126 M, Pepe 73 M. Ni encuestas ni cambios de reglas."
-  },
-  {
-   "fecha": "2026-12-13T18:39+01:00",
-   "tipo": "once",
-   "titulo": "Parte 13/12: tres dudas para la J17",
-   "texto": "Iván (50 %, el Racing cambió el once en el Betis), Abde (60 %, apercibido) y Javi Rodríguez (60 %); Yamal lesionado. Nada que tocar: la J16 sigue en juego y Pepe rehace el once de la J17 al acabarla. Ojo: Biwenger pasa a Abde a defensa el 23/12 (FF 13:20)."
   }
  ]
 }
