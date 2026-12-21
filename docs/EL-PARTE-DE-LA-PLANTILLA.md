@@ -45,6 +45,25 @@ Ventanas de la J12 (vie 06/11 21:00): la mejora y la orden con venta
 emparejada pujan hasta la vuelta del jue 05/11 04:50 (40 h). Despues, solo
 lo que pague la caja entera.
 
+## 21/12/2026, 18:37 de Madrid (J17 acaba hoy 21:00, sin nadie nuestro; J18 sáb 02/01 14:00)
+
+Datos de Pepe (vuelta de las 18:07, tablero de FF de la J18) y Biwenger
+(18:38). Los nuestros hicieron 67 en la J17. Saldo 738.649; puja viva de la
+ronda por Drkusic (1.299.900; caja libre -561.251: el cierre la cuadra desde
+el mié 30/12 22:00). Veredicto provisional para la J18 (falta casi dos
+semanas):
+- POR: Soria TITULAR 95 (vs Real Madrid); Herrera 95 (suplente nuestro).
+- DEF: Kike 95 e Iglesias 95 (apercibido) TITULARES; Javi 80; Marc Santos 80.
+- MED: Fofana 95; Olasagasti 90; Ciss 90 (vs Atlético); Guido 90; Guridi 80
+  (nuevo, ganado el 21/12); **Iván DUDA 70**; Ramón **SUPLENTE 20** (a la
+  venta: se cobra el mar 22/12).
+- DEL: Roberto 90; Isi 80 (vs Atlético); **Yamal DUDA 70** (Biwenger: duda;
+  JP: apunta al derbi Espanyol-Barça, sáb 02/01 21:00); **Abde SANCIONADO**
+  (5.ª amarilla; DEF desde el 23/12).
+El once provisional de Pepe para la J18 mete a Yamal (70) y deja fuera a Isi
+(80): se decide el sáb 02/01 antes de las 13:45 (el derbi es a las 21:00,
+después del cierre del once). Nada que hacer hoy.
+
 ## 20/12/2026, 18:37 de Madrid (J17 en juego; acaba el lun 21/12 21:00; J18 sáb 02/01 14:00)
 
 Datos de Biwenger (18:38). J17 jugado: Roberto 12, Kike 10, Iglesias 8,
@@ -258,23 +277,4 @@ despues Pepe guarda el once de la J16 (5-3-2 con Soria).
   LESIONADO (enero).
 **Hecho: nada.** El punto flojo de la J16 es el tercer medio (Dani al 40 %):
 es el hueco del hito 2 (medio con >= 4 en los ultimos 4 y FF >= 80 %).
-
-## 07/12/2026, 18:37 de Madrid (J15 acaba HOY 21:00, Sevilla-Málaga; J8 aplazada mié 09/12 20:00; J16 vie 11/12 21:00)
-
-Datos de Pepe (vuelta de las 18:07), Biwenger (18:40), FF (18:40) y el
-vigía de las 14:37. Saldo 4.808.349; puja viva por David Soria (POR Getafe,
-4.499.900, mar 07:00): saldo - pujas **+308.449**. Veda del aplazado
-encendida: el once no se guarda del final de la J15 al mié ~23:00.
-- POR: Remiro TITULAR 90 (J16 con el Getafe; se vende desde el jue si llega
-  Soria).
-- DEF: Kike 95 e Iglesias 95 (apercibido) TITULARES HOY (en la lista de 25);
-  Cabrera TITULAR 80; Javi Rodríguez TITULAR 70; Marc Santos TITULAR 90.
-- MED: Olasagasti TITULAR 90 e Iván TITULAR 80; Dani DUDA 50 y Ramón
-  SUPLENTE 40 HOY (los dos en la lista de 24 del Málaga).
-- DEL: Roberto TITULAR 90 (golpe con el taco; rumor del Man United, sin
-  fuente seria); Abde TITULAR 80 (J16 en Valencia); **Boyé LESIONADO / DUDA
-  50** (Biwenger «lesión en el aductor»; pruebas lun-mar; JP: muy en duda y
-  suplente; sin parte oficial); Yamal LESIONADO (enero).
-**Hecho: nada** (ronda en juego; nadie perdió el puesto). Delantera de la J16
-cubierta con Roberto y Abde; la venta de Boyé se decide con las pruebas.
 

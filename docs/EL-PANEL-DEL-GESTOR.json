@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-21T18:38+01:00",
+   "tipo": "once",
+   "titulo": "Parte 21/12",
+   "texto": "J17: 67 puntos. J18 (sáb 02/01): Abde sancionado; Yamal en duda (70 %) pero Pepe ya lo mete en el once provisional por delante de Isi; se decide el mismo sábado antes de las 13:45 (el derbi es a las 21:00). Guridi, nuevo, 80 %."
+  },
+  {
    "fecha": "2026-12-21T09:43+01:00",
    "tipo": "hecho",
    "titulo": "El colchón del cierre se queda",
@@ -233,12 +239,6 @@
    "tipo": "once",
    "titulo": "Parte 13/12: tres dudas para la J17",
    "texto": "Iván (50 %, el Racing cambió el once en el Betis), Abde (60 %, apercibido) y Javi Rodríguez (60 %); Yamal lesionado. Nada que tocar: la J16 sigue en juego y Pepe rehace el once de la J17 al acabarla. Ojo: Biwenger pasa a Abde a defensa el 23/12 (FF 13:20)."
-  },
-  {
-   "fecha": "2026-12-13T08:23+01:00",
-   "tipo": "mercado",
-   "titulo": "Mañana 13/12: Belocian para Pollo; portero/medio: no salió ninguno",
-   "texto": "Pollo se llevó a Belocian (2.817.000 frente a nuestros 2.729.900): la caja sigue en -2,23 M sin pujas vivas y la ronda tiene a Isi y Guido a la venta. El cierre la salda desde el mié 22:07 (premio de la J16 y racha el mar). Portero/medio: no salió ninguno que mejore el once (Leo Román, portero del Dépor, no mejora a Soria en la temporada; Pablo Ibáñez, FF 60 %)."
   }
  ]
 }
