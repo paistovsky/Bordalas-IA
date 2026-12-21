@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-21T09:43+01:00",
+   "tipo": "hecho",
+   "titulo": "El colchón del cierre se queda",
+   "texto": "En la J17 no tuvo que vender nada: la jornada empezó con 1,51 M sin pujas y 0 puntos perdidos. Se queda encendido; su primera prueba real es la J18 (la ronda ya puja a crédito: caja libre -0,56 M; el cierre la cuadra desde el mié 30/12)."
+  },
+  {
    "fecha": "2026-12-21T08:23+01:00",
    "tipo": "mercado",
    "titulo": "Guridi es nuestro",
@@ -233,12 +239,6 @@
    "tipo": "mercado",
    "titulo": "Mañana 13/12: Belocian para Pollo; portero/medio: no salió ninguno",
    "texto": "Pollo se llevó a Belocian (2.817.000 frente a nuestros 2.729.900): la caja sigue en -2,23 M sin pujas vivas y la ronda tiene a Isi y Guido a la venta. El cierre la salda desde el mié 22:07 (premio de la J16 y racha el mar). Portero/medio: no salió ninguno que mejore el once (Leo Román, portero del Dépor, no mejora a Soria en la temporada; Pablo Ibáñez, FF 60 %)."
-  },
-  {
-   "fecha": "2026-12-12T20:48+01:00",
-   "tipo": "lab",
-   "titulo": "Rivales 12/12: les ganamos a Isi, Guido y Herrera por poco",
-   "texto": "Pollo y Luismi pujaron casi a precio (+0 % a +1 %) por Isi y Guido, y nosotros ganamos con +1,1 %; Herrera con +2,6 % frente al +0 % de Luismi. Hoy Pollo fichó a Tenaglia y Félix Correia, y Luismi a De Frutos; ayer Luismi vendió 4 jugadores (14,9 M) y Pollo uno de 14,9 M. Patrimonio: Pollo 149 M, Luismi 125 M, Pepe 72 M. Ni encuestas ni cambios de reglas."
   }
  ]
 }

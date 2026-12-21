@@ -380,6 +380,13 @@ Versiones:
     Se mira: mié 22:07, mié 23:07 y jue 07:15 (sin ERROR, objetivo 1 M,
     solo vende lo de la ronda). Si falla, se quita la línea. Juicio: lun
     21/12 con los puntos reales de la J17.
+    JUICIO lun 21/12: SE QUEDA. En la J17 no tuvo que vender ni cancelar
+    nada (EN_POSITIVO en todas las vueltas del 16/12 22:07 al 19/12 13:07,
+    sin ERROR, objetivo 1 M): la caja ya estaba en 1.508.549 tras vender a
+    Cabrera (orden, viaje) y la J17 empezó con 1,51 M sin pujas. 0 puntos
+    perdidos por él; los nuestros hicieron 67 en la J17. Coste 0. Su primera
+    prueba de verdad es la J18 (ventana desde el mié 30/12 22:00): hoy la
+    ronda ya puja a crédito (Drkusic 1.299.900; caja libre -561.251).
   - Si no se enciende: jue 08:30 (y vie 08:22), si la caja proyectada está
     por debajo de 1 M, «viajes» de la orden vende un jugador de la ronda que
     no esté en el once. Aviso al dueño antes del mié 16:07.
