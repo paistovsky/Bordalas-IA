@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-22T14:39+01:00",
+   "tipo": "mercado",
+   "titulo": "Roberto: rumor de salida en enero",
+   "texto": "Goal (14:01) y SPORT (11:19) hablan de interés del Manchester United y del Milan por Roberto (35678) para enero; el Espanyol pide la cláusula. Es rumor: solo se vigila, no cambia nada. Sigue protegido y en el once de la J18."
+  },
+  {
    "fecha": "2026-12-22T13:16+01:00",
    "tipo": "hecho",
    "titulo": "Versión 4 publicada",
@@ -233,12 +239,6 @@
    "tipo": "once",
    "titulo": "Cabrera, suplente en el Espanyol-Celta",
    "texto": "Cabrera no fue titular en el 1-1 de esta noche (once confirmado del Espanyol; Comuniate 20:54). Es su primera suplencia: queda en duda para la J17 (Valencia-Espanyol, sáb 16:15) y se mira en el parte del martes. Roberto sumó 11; Javi Rodríguez, 1."
-  },
-  {
-   "fecha": "2026-12-14T20:48+01:00",
-   "tipo": "lab",
-   "titulo": "Rivales 14/12: Pollo se lleva a Leo Román",
-   "texto": "Pollo ganó al portero Leo Román (2.877.000, +0,2 %) a Luismi por 5.000 € y vendió dos jugadores (9,4 M); Luismi se llevó a Jesús Vázquez (340.001, lesionado). Patrimonio: Pollo 152 M, Luismi 126 M, Pepe 73 M. Ni encuestas ni cambios de reglas."
   }
  ]
 }
