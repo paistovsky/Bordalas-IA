@@ -294469,5 +294469,33 @@
         "amount": 366100
       }
     ]
+  },
+  {
+    "event_id": "76b9eb844ac09a0baa1dbe72",
+    "date": 1797896353,
+    "type": "playerMovements",
+    "fixed": false,
+    "title": "",
+    "author": null,
+    "content": [
+      {
+        "type": "leave",
+        "player": 43481,
+        "from": {
+          "id": 75,
+          "name": "Elche",
+          "slug": "elche"
+        }
+      },
+      {
+        "type": "join",
+        "player": 19515,
+        "team": {
+          "id": 75,
+          "name": "Elche",
+          "slug": "elche"
+        }
+      }
+    ]
   }
 ]
