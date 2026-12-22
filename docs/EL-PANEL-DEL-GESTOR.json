@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-22T20:48+01:00",
+   "tipo": "lab",
+   "titulo": "Rivales, 22/12",
+   "texto": "Pollo se llevó a Drkusic (DEF, 41 pts) por 2.107.000, cuando vale 1,34 M: un +57 %. Luismi pujó 1.352.000 y nosotros 1.299.900 (la ronda). Luismi fichó a Espí (DEL, 49 pts, bajando) por 1.670.001, 1 euro por encima de DiosMande. Patrimonio: Pollo 161,9 M (caja 14,7 M), Luismi 127,9 M (caja -19,4 M), Pepe 78,9 M (caja 3,2 M). Sin encuestas ni cambios de reglas: el aviso del admin es publicidad de la Copa del Rey."
+  },
+  {
    "fecha": "2026-12-22T18:38+01:00",
    "tipo": "once",
    "titulo": "Parte del 22/12",
@@ -233,12 +239,6 @@
    "tipo": "hecho",
    "titulo": "Encendido: Pepe deja de pujar con el carril y apaga la rotación",
    "texto": "Desde hoy Pepe ya no compra para revender con el carril (pujaba con toda la caja, sin dejar colchón) y la rotación de jugadores queda apagada. Hoy no cambia nada en el juego: no había nada abierto. Lo siguiente: mañana mié a las 10:47, el colchón de 1 M del cierre."
-  },
-  {
-   "fecha": "2026-12-15T12:58+01:00",
-   "tipo": "hecho",
-   "titulo": "Versión 3.1 publicada",
-   "texto": "Ya está en marcha la versión del 15/12, con todo apagado: hoy no cambia nada en el juego. Trae el colchón del cierre (antes de cada jornada deja al menos 1 M en caja; se enciende mañana mié a las 10:47), las alarmas del panel, la lectura adelantada de Jornada Perfecta, el libro de pujas limpio y la J23 de febrero como fase aparte. Se irán encendiendo de uno en uno."
   }
  ]
 }
