@@ -45,6 +45,22 @@ Ventanas de la J12 (vie 06/11 21:00): la mejora y la orden con venta
 emparejada pujan hasta la vuelta del jue 05/11 04:50 (40 h). Despues, solo
 lo que pague la caja entera.
 
+## 22/12/2026, 18:37 de Madrid (J17 pagada: 70; J18 sáb 02/01 14:00, Rayo-Atlético)
+
+Datos de Pepe (vuelta de las 18:07) y FF (Barcelona, 18:40). Saldo 3.204.749
+con el premio de la J17; pujas vivas de la ronda por Castrín y Kochorashvili
+(4.349.800; se resuelven el mié 07:00). Desde hoy 15 de 16 en «proteger»
+hasta el final de la J18 (solo Marc Santos libre; a la venta por liquidez).
+- POR: Soria TITULAR 95 (en Madrid); Herrera 95 (suplente nuestro).
+- DEF: Kike 95 e Iglesias 95 (apercibido) TITULARES; Javi 80; Marc Santos 80.
+- MED: Fofana 95; Olasagasti 90; Ciss 90 (vs Atlético); Guido 90; Guridi 80;
+  Iván 70 (en el límite).
+- DEL: Roberto 90 (rumor de Man Utd y Milan para enero: solo vigilar); Isi 80;
+  **Yamal DUDA 70** (FF: «baja hasta finales de diciembre», sin descartar para
+  el derbi del sáb 02/01 21:00); **Abde SANCIONADO** (1 partido; DEF desde el
+  23/12).
+Nada que hacer hoy: Yamal o Isi se decide el sáb 02/01 antes de las 13:45.
+
 ## 21/12/2026, 18:37 de Madrid (J17 acaba hoy 21:00, sin nadie nuestro; J18 sáb 02/01 14:00)
 
 Datos de Pepe (vuelta de las 18:07, tablero de FF de la J18) y Biwenger
@@ -260,21 +276,3 @@ la J16.
 - DEL: Roberto TITULAR 90; Abde TITULAR 80 (apercibido); **Boye LESIONADO**
   (FF: baja confirmada para la J16); Yamal LESIONADO (enero).
 **Hecho: nada.** Solo dos delanteros sanos: si cae uno, el once pasa a 5-4-1.
-
-## 08/12/2026, 18:37 de Madrid (J15 pagada: 48; J8 aplazada mie 09/12 20:00; J16 vie 11/12 21:00)
-
-Datos de Pepe (vuelta de las 18:07) y FF (18:40). Saldo 1.848.449 (con el
-premio de la J15), sin pujas vivas. Veda del aplazado hasta el mie ~23:00;
-despues Pepe guarda el once de la J16 (5-3-2 con Soria).
-- POR: David Soria TITULAR 95 (J16 en Anoeta); Remiro TITULAR 90 en la Real
-  (se vende desde el jue 07:00).
-- DEF: Kike 95 e Iglesias 95 (apercibido) TITULARES (J16 en Elche, vie 21:00);
-  Cabrera TITULAR 80; Javi Rodriguez TITULAR 70; Marc Santos TITULAR 90.
-- MED: Olasagasti TITULAR 90 e Ivan TITULAR 80; **Dani DUDA 40** y Ramon
-  SUPLENTE 40 (J16 con el Barca; el Malaga lleva cinco derrotas seguidas).
-- DEL: Roberto TITULAR 90; Abde TITULAR 80 (apercibido); **Boye LESIONADO**
-  (miofascial del gracil, sin rotura; FF baja J16; vuelta J17 o J18); Yamal
-  LESIONADO (enero).
-**Hecho: nada.** El punto flojo de la J16 es el tercer medio (Dani al 40 %):
-es el hueco del hito 2 (medio con >= 4 en los ultimos 4 y FF >= 80 %).
-

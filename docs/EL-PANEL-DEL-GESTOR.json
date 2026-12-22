@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-22T18:38+01:00",
+   "tipo": "once",
+   "titulo": "Parte del 22/12",
+   "texto": "J18 (sáb 02/01 14:00): en riesgo solo Yamal (duda 70 %; FF: baja hasta finales de diciembre, sin descartar para el derbi) y Abde (sancionado, 1 partido). Los otros 14, titulares (Iván en el límite, 70 %). Nada que hacer: Yamal o Isi se decide el sáb antes de las 13:45."
+  },
+  {
    "fecha": "2026-12-22T18:15+01:00",
    "tipo": "marcador",
    "titulo": "La carrera, 22/12",
@@ -233,12 +239,6 @@
    "tipo": "hecho",
    "titulo": "Versión 3.1 publicada",
    "texto": "Ya está en marcha la versión del 15/12, con todo apagado: hoy no cambia nada en el juego. Trae el colchón del cierre (antes de cada jornada deja al menos 1 M en caja; se enciende mañana mié a las 10:47), las alarmas del panel, la lectura adelantada de Jornada Perfecta, el libro de pujas limpio y la J23 de febrero como fase aparte. Se irán encendiendo de uno en uno."
-  },
-  {
-   "fecha": "2026-12-15T08:23+01:00",
-   "tipo": "mercado",
-   "titulo": "Mañana 15/12: ganamos a Pathé Ciss",
-   "texto": "La ronda ganó a Pathé Ciss (2.819.900 frente a 2.817.000 de Pollo) para revenderlo: la caja queda en -4,80 M (ya con la racha) y esta tarde entra el premio de la J16. Ofertas de hoy: Isi 3.018.600 y Guido 2.767.200; el cierre salda desde el mié 22:07 con lo de la ronda. Marc Santos sigue protegido hasta la J17 (Cabrera fue suplente). Portero/medio: no salió ninguno."
   }
  ]
 }
