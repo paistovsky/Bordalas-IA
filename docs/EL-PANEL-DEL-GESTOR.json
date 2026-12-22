@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-22T08:23+01:00",
+   "tipo": "mercado",
+   "titulo": "Mañana del 22/12",
+   "texto": "Ramón vendido por 366.100 (lun 23:13). Drkusic, perdido (Pollo, 2,11 M). La ronda puja por Castrín (2.669.900) y Kochorashvili (1.679.900) para revender: caja libre en -3,25 M hasta el premio de la J17 (hoy) y las ventas; el cierre la cuadra para la J18 desde el mié 30/12. Portero/medio del hito 2: no salió ninguno."
+  },
+  {
    "fecha": "2026-12-21T20:48+01:00",
    "tipo": "lab",
    "titulo": "Rivales 21/12",
@@ -233,12 +239,6 @@
    "tipo": "mercado",
    "titulo": "Mañana 14/12: la ronda puja por Pathé Ciss",
    "texto": "La ronda puja 2.819.900 por Pathé Ciss (medio del Rayo, 5,0 pts en sus últimos 4, FF 90 %) para revender; se resuelve el mar 07:00. Si llega, la caja baja a unos -3,5 M el mié tras el premio de la J16; el cierre la salda desde el mié 22:07 vendiendo lo de la ronda (Isi, Guido y él: ~8 M en ofertas). Portero/medio para quedárselo: Ciss cumple, pero la caja no lo paga."
-  },
-  {
-   "fecha": "2026-12-13T20:48+01:00",
-   "tipo": "lab",
-   "titulo": "Rivales 13/12: Pollo se lleva a Belocian",
-   "texto": "Pollo ganó a Belocian con 2.817.000 frente a nuestros 2.729.900; Luismi no movió nada hoy. Patrimonio: Pollo 150 M, Luismi 126 M, Pepe 73 M. Ni encuestas ni cambios de reglas."
   }
  ]
 }
