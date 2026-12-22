@@ -294571,5 +294571,14 @@
         ]
       }
     ]
+  },
+  {
+    "event_id": "4a6c056464b0f3c11f1c2069",
+    "date": 1797942720,
+    "type": "adminText",
+    "fixed": true,
+    "title": "¡La Copa del Rey ya está aquí!",
+    "author": null,
+    "content": "<p><a href=\"https://biwenger.as.com/join/copa-del-rey?utm_source=tablon&amp;utm_medium=app&amp;utm_campaign=copa-del-rey-27\"><img src=\"https://cdn.biwenger.com/cdn-cgi/image/f=avif/campaigns/2026/football/copa-rey-27/tablon.jpg\" alt=\"\"></a></p>\r\n<p style=\"text-align: center;\">[button url=\"https://biwenger.as.com/add/create?competition=59&amp;utm_source=tablon&amp;utm_medium=app&amp;utm_campaign=crear-copa-del-rey-27\"]Crear liga [/button]&nbsp; &nbsp; [button url=\"https://biwenger.as.com/join/copa-del-rey?utm_source=tablon&amp;utm_medium=app&amp;utm_campaign=copa-del-rey-27\"]unirse liga oficial[/button]</p>"
   }
 ]
