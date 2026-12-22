@@ -443,8 +443,18 @@ Cola de encendidos (uno por ráfaga, en este orden; se tacha al hacerlo):
 5. HECHO mié 16/12 11:00 BORDALAS_EL_CIERRE_DEJA_EL_COLCHON (remedio de caja
    de la J17; ensayo #49767804414 verde). La caja ya estaba en +1,51 M
    (Cabrera vendido): sin plan B de viajes ni aviso de emergencia.
-5c. mar 22/12 10:47 BORDALAS_SIN_COMPRA_V10, primera ráfaga del día (sale
-   del 9). V10.6 intenta publicar a Roberto (CUT_LOSS, 7,48 M) en cada
+5c. HECHO mar 22/12 11:23 (207868e3) BORDALAS_SIN_COMPRA_V10, primera
+   ráfaga del día (sale del 9). Ensayo #51026736855: sin «proteger» la
+   liquidez del motor viejo (LIST_FOR_LIQUIDITY) habría publicado a Soria
+   por 6,59 M: la liquidez y el cierre no miran «conservar». Orden (plan y
+   escéptico wf_7be4e6bc-8b4): sale Marc Santos de «proteger»; Ciss, Guido e
+   Isi entran en «proteger»; todos los de «conservar» siguen en «proteger»
+   hasta el final de la J18. Para la J18: si el cierre da FALTA (candidatos:
+   Castrín, Kochorashvili, Marc Santos), aviso al dueño como muy tarde en la
+   mañana del jue 31/12 (nombre, precio, hora; 6 h) y, en el mismo commit,
+   fuera de «proteger» y a vender_si_ficha. Pujas vivas que dejen saldo -
+   pujas < 1 M el jue 31/12 o el vie 01/01: a «no_pujar». La puja por
+   Rüdiger (19/12, 3.000.053) fue de la ronda, no de V10. Texto de antes: V10.6 intenta publicar a Roberto (CUT_LOSS, 7,48 M) en cada
    vuelta y solo lo frena «proteger»: la guarda de publicar no mira
    «conservar». Ensayo en una rama con la orden SIN los 12: que no salga
    LIST_FOR_SALE de 35678. Primera vuelta: sin «Verificando EXIT_LISTING»,

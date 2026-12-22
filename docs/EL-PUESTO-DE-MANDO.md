@@ -358,15 +358,20 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
   (EXIT_LISTING: CUT_LOSS, TAKE_PROFIT, ROTATE_CAPITAL) no publica a nadie;
   CANCEL_COUNTER y RAISE_COUNTER siguen. Por que: V10.6 intenta publicar a
   Roberto (CUT_LOSS) en cada vuelta y solo lo frena «proteger»; la guarda de
-  publicar no mira «conservar». El dom 20/12 el motor viejo tambien pujo por
-  Rudiger (3.000.053, perdida). Revision de 2 (wf_0cb10edb-9ca, bloque del
+  publicar no mira «conservar». (Correccion: la puja por Rudiger, 3.000.053,
+  perdida el dom 20/12, NO fue de V10: la puso la ronda de la manana el sab
+  19/12 14:14, a credito.) Revision de 2 (wf_0cb10edb-9ca, bloque del
   revisor B). Ensayo #51026736855 en una rama con la orden sin los 11
   temporales en «proteger»: ni EXIT_LISTING ni LIST_FOR_SALE de Roberto,
   bloque sin_compra_v10 activo. PERO el motor viejo (LIQUIDITY_MAINTENANCE,
   LIST_FOR_LIQUIDITY) habria publicado a Soria (portero titular, en
   «conservar») por 6.590.000: la liquidez no mira «conservar», solo
   «proteger». Por eso los de «conservar» se quedan en «proteger» hasta avisar
-  al dueno con 6 h. La orden va en un commit aparte (plan y esceptico).
+  al dueno con 6 h. La orden va en un commit aparte (plan y esceptico,
+  wf_7be4e6bc-8b4): sale Marc Santos de «proteger»; Ciss, Guido e Isi ENTRAN
+  en «proteger» (siguen en «conservar»), todo hasta el final de la J18: Isi
+  puede quedar fuera del once escrito si juega Yamal y el cierre lo venderia
+  sin aviso. 15 protegidos = 15 conservados; solo Marc Santos queda libre.
   Paso 0: 92 interruptores. Mirar la primera vuelta: sin «Verificando
   EXIT_LISTING», write_used NO y bloque sin_compra_v10. Marcha atras: quitar
   la linea del YAML.
