@@ -293292,6 +293292,238 @@
     }
   },
   {
+    "event_id": "c52b32af3c0c9b44e4666403",
+    "date": 1797530421,
+    "type": "bettingPool",
+    "fixed": false,
+    "title": "",
+    "author": null,
+    "content": {
+      "pool": {
+        "id": 649454,
+        "until": 1797685200,
+        "expired": true,
+        "mode": "1x2",
+        "games": [
+          {
+            "id": 50877,
+            "date": 1797685200,
+            "status": "finished",
+            "home": {
+              "id": 17,
+              "name": "Sevilla",
+              "slug": "sevilla",
+              "score": 4
+            },
+            "away": {
+              "id": 812,
+              "name": "Racing",
+              "slug": "racing",
+              "score": 0
+            }
+          },
+          {
+            "id": 50878,
+            "date": 1797693300,
+            "status": "finished",
+            "home": {
+              "id": 18,
+              "name": "Valencia",
+              "slug": "valencia",
+              "score": 0
+            },
+            "away": {
+              "id": 7,
+              "name": "Espanyol",
+              "slug": "espanyol",
+              "score": 2
+            }
+          },
+          {
+            "id": 50875,
+            "date": 1797701400,
+            "status": "finished",
+            "home": {
+              "id": 93,
+              "name": "Osasuna",
+              "slug": "osasuna",
+              "score": 1
+            },
+            "away": {
+              "id": 19,
+              "name": "Villarreal",
+              "slug": "villarreal",
+              "score": 3
+            }
+          },
+          {
+            "id": 50873,
+            "date": 1797710400,
+            "status": "finished",
+            "home": {
+              "id": 3,
+              "name": "Barcelona",
+              "slug": "barcelona",
+              "score": 3
+            },
+            "away": {
+              "id": 13,
+              "name": "Real Sociedad",
+              "slug": "real-sociedad",
+              "score": 0
+            }
+          },
+          {
+            "id": 50876,
+            "date": 1797771600,
+            "status": "finished",
+            "home": {
+              "id": 70,
+              "name": "Rayo Vallecano",
+              "slug": "rayo-vallecano",
+              "score": 3
+            },
+            "away": {
+              "id": 65,
+              "name": "Málaga",
+              "slug": "malaga",
+              "score": 2
+            }
+          },
+          {
+            "id": 50871,
+            "date": 1797779700,
+            "status": "finished",
+            "home": {
+              "id": 5,
+              "name": "Celta",
+              "slug": "celta",
+              "score": 0
+            },
+            "away": {
+              "id": 2,
+              "name": "Atlético",
+              "slug": "atletico",
+              "score": 2
+            }
+          },
+          {
+            "id": 50869,
+            "date": 1797787800,
+            "status": "finished",
+            "home": {
+              "id": 91,
+              "name": "Alavés",
+              "slug": "alaves",
+              "score": 2
+            },
+            "away": {
+              "id": 75,
+              "name": "Elche",
+              "slug": "elche",
+              "score": 0
+            }
+          },
+          {
+            "id": 50874,
+            "date": 1797787800,
+            "status": "finished",
+            "home": {
+              "id": 8,
+              "name": "Getafe",
+              "slug": "getafe",
+              "score": 1
+            },
+            "away": {
+              "id": 10,
+              "name": "Levante",
+              "slug": "levante",
+              "score": 0
+            }
+          },
+          {
+            "id": 50872,
+            "date": 1797796800,
+            "status": "finished",
+            "home": {
+              "id": 6,
+              "name": "Deportivo",
+              "slug": "deportivo",
+              "score": 0
+            },
+            "away": {
+              "id": 15,
+              "name": "Real Madrid",
+              "slug": "real-madrid",
+              "score": 3
+            }
+          },
+          {
+            "id": 50870,
+            "date": 1797883200,
+            "status": "finished",
+            "home": {
+              "id": 1,
+              "name": "Athletic",
+              "slug": "athletic",
+              "score": 2
+            },
+            "away": {
+              "id": 87,
+              "name": "Betis",
+              "slug": "betis",
+              "score": 1
+            }
+          }
+        ],
+        "prizes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          13,
+          22
+        ],
+        "competition": "la-liga",
+        "round": {
+          "id": 4915,
+          "name": "Jornada 17",
+          "short": "J17",
+          "season": {
+            "id": "2027",
+            "name": "Temporada 2026/2027",
+            "slug": "2026-2027"
+          }
+        },
+        "global": true,
+        "winners": [
+          "-",
+          22,
+          81,
+          278,
+          804,
+          1988,
+          3107,
+          2790,
+          1282,
+          335,
+          22
+        ],
+        "credits": {
+          "required": 1,
+          "prizes": true
+        },
+        "description": "<p style='text-align: center'>Envíanos tu <strong>pronóstico</strong> para los partidos de la jornada y podrás <strong>ganar créditos</strong></p>",
+        "responses": []
+      }
+    }
+  },
+  {
     "event_id": "cb6c11602bbe705f2692a763",
     "date": 1797530421,
     "type": "bettingPool",
@@ -294580,5 +294812,113 @@
     "title": "¡La Copa del Rey ya está aquí!",
     "author": null,
     "content": "<p><a href=\"https://biwenger.as.com/join/copa-del-rey?utm_source=tablon&amp;utm_medium=app&amp;utm_campaign=copa-del-rey-27\"><img src=\"https://cdn.biwenger.com/cdn-cgi/image/f=avif/campaigns/2026/football/copa-rey-27/tablon.jpg\" alt=\"\"></a></p>\r\n<p style=\"text-align: center;\">[button url=\"https://biwenger.as.com/add/create?competition=59&amp;utm_source=tablon&amp;utm_medium=app&amp;utm_campaign=crear-copa-del-rey-27\"]Crear liga [/button]&nbsp; &nbsp; [button url=\"https://biwenger.as.com/join/copa-del-rey?utm_source=tablon&amp;utm_medium=app&amp;utm_campaign=copa-del-rey-27\"]unirse liga oficial[/button]</p>"
+  },
+  {
+    "event_id": "8f0440ae47a582bc0d38b445",
+    "date": 1797955813,
+    "type": "roundFinished",
+    "fixed": false,
+    "title": "",
+    "author": null,
+    "content": {
+      "round": {
+        "id": 4915,
+        "name": "Jornada 17"
+      },
+      "scoreID": 5,
+      "results": [
+        {
+          "user": {
+            "id": 14145555,
+            "name": "Pollo17",
+            "icon": "icons/13.png"
+          },
+          "points": 71,
+          "bonus": 2130000
+        },
+        {
+          "user": {
+            "id": 14176382,
+            "name": "Manzagool"
+          },
+          "points": 71,
+          "bonus": 2130000
+        },
+        {
+          "user": {
+            "id": 14156489,
+            "name": "Luismi_Haz",
+            "icon": "icons/11.png"
+          },
+          "points": 70,
+          "bonus": 2100000
+        },
+        {
+          "user": {
+            "id": 14175949,
+            "name": "Pepe Bordalás",
+            "icon": "i/u/14175949.png"
+          },
+          "points": 70,
+          "bonus": 2100000
+        },
+        {
+          "user": {
+            "id": 14178736,
+            "name": "Mex"
+          },
+          "points": 61,
+          "bonus": 1830000
+        },
+        {
+          "user": {
+            "id": 14151726,
+            "name": "DiosMande a Rodri al Palancas",
+            "icon": "i/u/14151726.png"
+          },
+          "points": 50,
+          "bonus": 1600000,
+          "reason": {
+            "bonusPoint": 1500000,
+            "bonusRoundPosition": 100000
+          }
+        },
+        {
+          "user": {
+            "id": 14154203,
+            "name": "Prinzipote"
+          },
+          "points": 46,
+          "bonus": 1630000,
+          "reason": {
+            "bonusPoint": 1380000,
+            "bonusRoundPosition": 250000
+          }
+        },
+        {
+          "user": {
+            "id": 14456960,
+            "name": "Alvaro Retamosa Sanguino",
+            "icon": "https://lh3.googleusercontent.com/a/ACg8ocJutcVZTZp4dm7Uti1m5xSJqEZHjAEPBg5ADAYZh1MnVhK1IFqC=s300-c"
+          },
+          "points": 43,
+          "bonus": 1790000,
+          "reason": {
+            "bonusPoint": 1290000,
+            "bonusRoundPosition": 500000
+          }
+        }
+      ],
+      "article": {
+        "id": 733582,
+        "source": "blog",
+        "title": "Raphinha alegra la Navidad a miles de mánager Fantasy",
+        "url": "https://biwenger.as.com/blog/raphinha-alegra-la-navidad-a-miles-de-manager-fantasy/",
+        "date": 1797954331,
+        "photo": "https://cdn.biwenger.com/wp/2024/09/479e1e4a-de8e-4309-a23c-42984f57612a_alta-libre-aspect-ratio_default_0.jpg",
+        "video": "",
+        "comments": 0
+      }
+    }
   }
 ]
