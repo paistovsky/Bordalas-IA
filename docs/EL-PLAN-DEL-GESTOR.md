@@ -297,8 +297,12 @@ Versiones:
   PUBLICADA mar 15/12 12:58 con la V2 y la V3 (f1b50652, todo apagado;
   cuatro verjas en verde: 264/264 normal y con los 8 nuevos, con los 97
   solo la roja conocida de BORDALAS_ENSAYO, --humo 22/22).
-- V4 (lista mié 16/12; sale el mar 22/12 12:43, todo apagado; rama
-  claude/ecstatic-turing-j6tgw6 = f4302d7d):
+- V4 PUBLICADA mar 22/12 12:25 en main (871f3780; fusión --no-ff de
+  f4302d7d, todo apagado). Cuatro verjas en el árbol final: 266/266 en 3.11
+  y 3.13, 266/266 con los 3 interruptores nuevos, --humo 22/22. Primera
+  vuelta 13:07 (run 51053316573): verja 266/266, el motor de liquidez
+  publica a Marc Santos (el único sin proteger; esperado). (Lista mié 16/12; rama claude/ecstatic-turing-j6tgw6 =
+  f4302d7d):
   - EL CALENDARIO EN EL ONCE, SOLO EL TOP-3 (BORDALAS_EL_CALENDARIO_EN_EL_ONCE,
     ya existía; mar 15/12, rama cal-top3 = c6a08ed0, subida a origin
     claude/ecstatic-turing-j6tgw6): el once solo baja a quien juega contra
