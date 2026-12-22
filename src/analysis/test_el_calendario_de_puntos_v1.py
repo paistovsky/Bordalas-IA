@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import math
+import random
 import sys
 
 from datetime import datetime, timezone
@@ -298,6 +299,231 @@ def test_los_duros_y_sus_desempates():
     assert los_duros(tabla, {50: 5, 51: 5, 1: 9, 2: 9, 3: 9}) == {1, 2, 3, 4, 5, 50}
 
 
+# ------------------------------------------------------------
+# 2 bis. Los cortes de los duros (03/12/2026)
+# ------------------------------------------------------------
+#
+# El once que mira el calendario pide el top-3 sin valor de plantilla
+# (`por_tabla=3, por_valor=0`). Quien no pasa los cortes -la mejora,
+# el cierre, `contexto`- tiene que seguir viendo los duros de siempre,
+# letra a letra.
+
+def _los_duros_de_antes(clasificacion, valores_de_plantilla=None) -> set:
+    """
+    `los_duros` tal cual estaba en version-2212 (629c4c3f), antes de
+    los cortes, con sus 6 y 4 escritos a mano. Usa las mismas ayudas
+    del modulo, que no han cambiado.
+    """
+    from fractions import Fraction
+
+    from src.analysis import el_calendario_de_puntos as C
+
+    try:
+        filas = C._filas(clasificacion)
+        orden = []
+        puestos = {}
+        for indice, fila in enumerate(filas):
+            equipo = C._int(fila.get("biwenger_team_id"))
+            if not equipo:
+                continue
+            puesto = C._puesto_oficial(fila, indice)
+            puestos[equipo] = puesto
+            jugados = C._int(fila.get("played"), 0) or 0
+            puntos = C._fraccion(fila.get("points"))
+            favor = C._fraccion(fila.get("goals_for"))
+            contra = C._fraccion(fila.get("goals_against"))
+            diferencia = (
+                C._fraccion(fila.get("goals_diff"))
+                if fila.get("goals_diff") is not None
+                else favor - contra
+            )
+            if jugados > 0:
+                ppp = puntos / jugados
+                dpp = diferencia / jugados
+                fpp = favor / jugados
+            else:
+                ppp = dpp = fpp = Fraction(0)
+            orden.append(((-ppp, -dpp, -fpp, puesto, equipo), equipo))
+        orden.sort(key=lambda x: x[0])
+        duros = {equipo for _, equipo in orden[:6]}
+
+        if isinstance(valores_de_plantilla, dict) and valores_de_plantilla:
+            valores = []
+            for equipo, valor in valores_de_plantilla.items():
+                equipo = C._int(equipo)
+                valor = C._num(valor)
+                if not equipo or valor is None or valor <= 0:
+                    continue
+                if puestos and equipo not in puestos:
+                    continue
+                valores.append(((-valor, puestos.get(equipo, 99), equipo), equipo))
+            valores.sort(key=lambda x: x[0])
+            duros |= {equipo for _, equipo in valores[:4]}
+
+        return duros
+    except Exception:                               # noqa: BLE001
+        return set()
+
+
+def _tablas_al_azar(semilla=20261203, cuantas=2500):
+    """
+    Clasificaciones y valores de plantilla generados, con semilla fija
+    (la guardia es determinista): tablas de 0 a 24 filas con muchos
+    empates de puntos por partido, ids repetidos, de texto, a cero o
+    negativos, puestos que faltan o se repiten, partidos a cero, goles
+    sin diferencia, filas basura y valores raros (cero, negativos, NaN,
+    infinito, texto, equipos que no estan en la tabla).
+    """
+    azar = random.Random(semilla)
+    for _ in range(cuantas):
+        if azar.random() < 0.03:
+            yield azar.choice([None, "x", 7, {}, {"standings": []}]), None
+            continue
+        n = azar.randint(0, 24)
+        # Puestos en el orden de los ids o barajados: asi el desempate
+        # por el puesto oficial no coincide con el del id.
+        puestos = list(range(1, n + 1))
+        if azar.random() < 0.5:
+            azar.shuffle(puestos)
+        filas = []
+        for i in range(n):
+            if azar.random() < 0.04:
+                filas.append(azar.choice([None, "x", 7, [], {"team": "Real"}]))
+                continue
+            fila = {"team": f"E{i}"}
+            r = azar.random()
+            if r < 0.80:
+                ident = 100 + i
+            elif r < 0.88:
+                ident = 100 + azar.randint(0, max(n - 1, 0))       # repetido
+            elif r < 0.92:
+                ident = None
+            elif r < 0.95:
+                ident = azar.choice([0, "0", "abc", True, False])
+            elif r < 0.98:
+                ident = str(100 + i)
+            else:
+                ident = -(i + 1)
+            if ident is not None or azar.random() < 0.5:
+                fila["biwenger_team_id"] = ident
+            r = azar.random()
+            if r < 0.75:
+                fila["rank"] = puestos[i]
+            elif r < 0.85:
+                fila["rank"] = azar.randint(1, 5)                  # repetidos
+            elif r < 0.92:
+                pass                                               # sin puesto
+            else:
+                fila["rank"] = azar.choice([None, 0, "x", "3", 2.0])
+            fila["played"] = azar.choice([0, 0, 1, 2, 5, 6, 7, 8, 8, 8, 10, None, "8", -1])
+            fila["points"] = azar.choice([azar.randint(0, 30), azar.randint(0, 6),
+                                          azar.randint(0, 6), None, "19", 19.0, 1.5])
+            favor, contra = azar.randint(0, 20), azar.randint(0, 20)
+            fila["goals_for"] = azar.choice([favor, favor, favor, str(favor), None, float(favor)])
+            fila["goals_against"] = azar.choice([contra, contra, None])
+            r = azar.random()
+            if r < 0.6:
+                fila["goals_diff"] = favor - contra
+            elif r < 0.7:
+                fila["goals_diff"] = None
+            elif r < 0.8:
+                fila["goals_diff"] = azar.choice(["x", float(favor - contra), favor - contra + 1])
+            filas.append(fila)
+        r = azar.random()
+        if r < 0.3:
+            valores = None
+        elif r < 0.35:
+            valores = {}
+        elif r < 0.4:
+            valores = azar.choice(["x", [], 7, [(101, 5)]])
+        else:
+            valores = {}
+            for _ in range(azar.randint(1, 26)):
+                clave = azar.choice([100 + azar.randint(0, 25), 100 + azar.randint(0, 25),
+                                     str(100 + azar.randint(0, 25)), None, "abc", 999, 0, True])
+                valores[clave] = azar.choice([
+                    azar.randint(1, 3) * 10_000_000, azar.randint(1, 3) * 10_000_000,
+                    azar.randint(0, 3), 0, -5, None, "x", 1.5e8,
+                    float("nan"), float("inf"),
+                ])
+        yield filas, valores
+
+
+def test_los_duros_sin_cortes_son_los_de_siempre():
+    """
+    PROPIEDAD: sin pasar `por_tabla` ni `por_valor` (o pasando 6 y 4),
+    `los_duros` da lo mismo que la de version-2212 para cada tabla
+    generada. Y los dos cortes son opcionales y solo por nombre.
+    """
+    import inspect
+
+    firma = inspect.signature(los_duros).parameters
+    for nombre, defecto in (("por_tabla", 6), ("por_valor", 4)):
+        assert firma[nombre].kind is inspect.Parameter.KEYWORD_ONLY, nombre
+        assert firma[nombre].default == defecto, (nombre, firma[nombre].default)
+
+    vistas = 0
+    tamanos = set()
+    con_union = 0
+    for tabla, valores in _tablas_al_azar():
+        antes = _los_duros_de_antes(tabla, valores)
+        assert los_duros(tabla, valores) == antes, (tabla, valores)
+        assert los_duros(tabla, valores, por_tabla=6, por_valor=4) == antes, (tabla, valores)
+        assert los_duros(tabla, valores_de_plantilla=valores) == antes, (tabla, valores)
+        assert los_duros(tabla, valores, por_tabla=None, por_valor=None) == antes, (tabla, valores)
+        if valores is None:
+            assert los_duros(tabla) == antes, tabla
+        vistas += 1
+        tamanos.add(len(antes))
+        con_union += len(antes) > 6
+    # Lo generado toca los casos: vacio, menos de seis, el corte en
+    # seis y la union por valor (hasta diez).
+    assert vistas == 2500
+    assert {0, 1, 6} <= tamanos and max(tamanos) >= 9, sorted(tamanos)
+    assert con_union > 200, con_union
+
+    # Y los de siempre, a mano.
+    assert los_duros(CLASIFICACION) == _los_duros_de_antes(CLASIFICACION) == {3, 2, 87, 15, 17, 13}
+
+
+def test_los_cortes_por_tabla_y_por_valor():
+    # El top-3 de la tabla real: Barça, Atletico y Betis (19/8 los dos).
+    # El Madrid (18/8), 4.º, fuera.
+    assert los_duros(CLASIFICACION, por_tabla=3, por_valor=0) == {3, 2, 87}
+    assert los_duros(CLASIFICACION, por_tabla=3) == {3, 2, 87}          # sin valores, igual
+    # En el corte de 2 decide el desempate: Atletico (+10) antes que Betis (+5).
+    assert los_duros(CLASIFICACION, por_tabla=2, por_valor=0) == {3, 2}
+    # Mas que equipos: todos.
+    assert los_duros(CLASIFICACION, por_tabla=25, por_valor=0) == set(ID.values())
+
+    # El Valencia (19.º) con la plantilla mas cara.
+    valores = {18: 300, 3: 165, 15: 133, 2: 94, 87: 78}
+    assert los_duros(CLASIFICACION, valores, por_tabla=3, por_valor=0) == {3, 2, 87}
+    assert los_duros(CLASIFICACION, valores, por_tabla=3, por_valor=1) == {3, 2, 87, 18}
+    assert los_duros(CLASIFICACION, valores, por_tabla=3) == {3, 2, 87, 18, 15}
+    assert los_duros(CLASIFICACION, valores) == {3, 2, 87, 15, 17, 13, 18}
+    # Sin tabla, solo el valor; con los dos a cero, nadie.
+    assert los_duros(CLASIFICACION, valores, por_tabla=0, por_valor=2) == {18, 3}
+    assert los_duros(CLASIFICACION, valores, por_tabla=0, por_valor=0) == set()
+
+    # Los desempates de siempre, tambien en el corte de 3: por partido,
+    # diferencia de goles, goles a favor, el puesto oficial. Nunca un 4.º.
+    def tres_mas(x, y):
+        return [_e(1, 1, 30, 10, 20, 5), _e(2, 2, 28, 10, 18, 5), x, y]
+    assert los_duros(tres_mas(_e(50, 3, 16, 10, 12, 10), _e(51, 4, 15, 9, 12, 10)), por_tabla=3) == {1, 2, 51}
+    assert los_duros(tres_mas(_e(50, 3, 15, 10, 12, 10), _e(51, 4, 15, 10, 12, 8)), por_tabla=3) == {1, 2, 51}
+    assert los_duros(tres_mas(_e(50, 4, 15, 10, 14, 12), _e(51, 3, 15, 10, 12, 10)), por_tabla=3) == {1, 2, 50}
+    assert los_duros(tres_mas(_e(50, 4, 15, 10, 12, 10), _e(51, 3, 15, 10, 12, 10)), por_tabla=3) == {1, 2, 51}
+
+    # Un corte que no es un numero vale el de por defecto; uno negativo, 0.
+    for raro in ("x", True, [], {}, object()):
+        assert los_duros(CLASIFICACION, valores, por_tabla=raro, por_valor=raro) == los_duros(CLASIFICACION, valores), raro
+    assert los_duros(CLASIFICACION, por_tabla="3", por_valor="0") == {3, 2, 87}
+    assert los_duros(CLASIFICACION, valores, por_tabla=-1, por_valor=-4) == set()
+    # Nunca lanza.
+    assert isinstance(los_duros(None, None, por_tabla=None, por_valor=None), set)
+
+
 def test_el_valor_de_plantilla():
     jugadores = [{"id": k, "team_id": 3, "price": k * 1_000_000, "position": 3} for k in range(1, 17)]
     jugadores += [
@@ -577,6 +803,7 @@ def test_nunca_lanza_con_basura():
 
 TESTS = [test_los_factores, test_casan_los_veinte_del_calendario_real,
          test_casan_con_otros_nombres_sin_subcadenas, test_los_duros_y_sus_desempates,
+         test_los_duros_sin_cortes_son_los_de_siempre, test_los_cortes_por_tabla_y_por_valor,
          test_el_valor_de_plantilla, test_las_rondas_parten_el_adelantado_y_el_aplazado,
          test_las_proximas_por_reloj, test_solo_las_principales,
          test_neutro_si_no_juega_y_suma_si_juega_dos,

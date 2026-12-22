@@ -13,6 +13,7 @@ EL MARCADOR DE LA CARRERA (17/10/2026). Guardias de
        mismo valor que la fuerza bruta.
     5. Las subastas de la ventana, el día de mercado y las ventanas.
     6. Nunca lanza con basura, y solo escribe con `--escribir`.
+    7. Lo mismo con el reloj movido (`scripts/reloj_falso`, 21/12/2026).
 
 Todo con datos sintéticos y pequeños: no se lee `data/` (el tablón real
 son 5 MB y cambia cada vuelta), ni la red, ni el reloj.
@@ -24,6 +25,8 @@ import contextlib
 import io
 import itertools
 import json
+import os
+import subprocess
 import sys
 import tempfile
 
@@ -307,6 +310,7 @@ def test_el_patrimonio_cuadra_en_una_liga_de_juguete():
 
 def test_contra_no_hacer_nada():
     r = _marcador()
+    assert r["available"], r.get("reason")
     man = r["managers"]
     precios = M.precios_por_dia(_historial())
 
@@ -578,7 +582,7 @@ def test_solo_escribe_con_escribir():
                 setattr(M, n, v)
 
 
-TESTS = [
+LAS_DE_SIEMPRE = [
     test_el_tablon_sin_copias,
     test_el_patrimonio_cuadra_en_una_liga_de_juguete,
     test_contra_no_hacer_nada,
@@ -591,6 +595,64 @@ TESTS = [
 ]
 
 
+# ============================================================
+# 7. CON EL RELOJ MOVIDO (16/12/2026)
+# ============================================================
+#
+#     Con `scripts/reloj_falso` en el 21/12 esta guardia salia roja:
+#     «Hoy (2026-10-08) cae antes del primer precio (2026-10-05)» y
+#     luego KeyError 'managers'. Ninguna prueba mira el reloj: el reloj
+#     falso cambiaba `date` por una clase suya y el `isinstance(hoy,
+#     date)` del marcador decia que no a las fechas que fabrica Python
+#     (`un_datetime.date()`). Arreglado en el reloj falso.
+#
+#     Aqui se corren LAS MISMAS guardias, con los mismos numeros, en
+#     otro proceso con el reloj movido. El reloj se carga a mano y con
+#     `-s`: en un venv Python no carga `usercustomize` solo (la verja
+#     con RELOJ_FALSO no movia nada) y con `-s` tampoco lo carga fuera
+#     del venv, asi que en los dos sitios lo mueve esta prueba y nadie
+#     mas. Si el reloj no se moviera, la prueba lo dice.
+
+RELOJ_MOVIDO = "2026-12-21T23:30:00+00:00"          # lunes de la J17, 00:30 del 22/12 en Madrid
+RELOJ_FALSO = RAIZ / "scripts" / "reloj_falso"
+
+_CON_EL_RELOJ_MOVIDO = '''
+import sys
+sys.path.insert(0, {reloj!r})
+import usercustomize                                 # el reloj falso, cargado a mano
+import datetime, time
+destino = datetime.datetime.fromisoformat({movido!r}).timestamp()
+assert abs(time.time() - destino) < 600, ("el reloj no se ha movido", time.time(), destino)
+assert isinstance(datetime.datetime(2026, 10, 8, 12).date(), datetime.date), "una fecha de verdad no es fecha"
+# Las dos clases falsas, y las dos preguntas: isinstance e issubclass.
+assert isinstance(usercustomize._FechaHora._de_verdad(2026, 10, 8, 12), datetime.datetime), "una fecha y hora de verdad no es fecha y hora"
+assert issubclass(usercustomize._Fecha._de_verdad, datetime.date), "la clase de verdad de las fechas no es fecha"
+assert issubclass(usercustomize._FechaHora._de_verdad, datetime.datetime), "la clase de verdad de las fechas y horas no es fecha y hora"
+import src.analysis.test_el_marcador_de_la_carrera_v1 as T
+for test in T.LAS_DE_SIEMPRE:
+    test()
+    print("OK con el reloj movido:", test.__name__)
+'''
+
+
+def test_con_el_reloj_movido():
+    codigo = _CON_EL_RELOJ_MOVIDO.format(reloj=str(RELOJ_FALSO), movido=RELOJ_MOVIDO)
+    proceso = subprocess.run(
+        [sys.executable, "-s", "-c", codigo],
+        capture_output=True, text=True, cwd=str(RAIZ),
+        env={**os.environ, "RELOJ_FALSO": RELOJ_MOVIDO}, timeout=120,
+    )
+    # Lo que apunte el vigilante de la verja en ese proceso, a la vista.
+    sys.stderr.write(proceso.stderr)
+    salida = proceso.stdout + proceso.stderr
+    assert proceso.returncode == 0, f"con el reloj en {RELOJ_MOVIDO}: " + salida[-2000:]
+    hechas = proceso.stdout.count("OK con el reloj movido:")
+    assert hechas == len(LAS_DE_SIEMPRE), (hechas, salida[-2000:])
+
+
+TESTS = LAS_DE_SIEMPRE + [test_con_el_reloj_movido]
+
+
 def main() -> None:
     fallos = 0
     for test in TESTS:
@@ -600,6 +662,9 @@ def main() -> None:
         except AssertionError as error:
             fallos += 1
             print(f"FALLA {test.__name__}: {error}")
+        except Exception as error:                  # noqa: BLE001
+            fallos += 1
+            print(f"FALLA {test.__name__}: {type(error).__name__}: {error}")
     print("=" * 60)
     print(f"{len(TESTS) - fallos}/{len(TESTS)} en verde")
     sys.exit(1 if fallos else 0)

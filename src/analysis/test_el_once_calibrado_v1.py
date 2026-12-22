@@ -76,6 +76,9 @@ AJENOS = {
     "BORDALAS_VARA_PLANA": None,
     ENV_CERO: None,
     ENV_SIN_FACTOR: None,
+    # El once pesa la titularidad (16/12/2026): cambia la vara del once
+    # (`--con BORDALAS_EL_ONCE_PESA_LA_TITULARIDAD`).
+    "BORDALAS_EL_ONCE_PESA_LA_TITULARIDAD": None,
 }
 
 CABRERA, RAMON, YAMAL = caso.CABRERA, caso.RAMON, caso.YAMAL

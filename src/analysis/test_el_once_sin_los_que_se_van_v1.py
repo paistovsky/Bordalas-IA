@@ -86,6 +86,10 @@ for _nombre in (
     # pide un argumento mas y el once del 26/10 cambia
     # (`--con BORDALAS_EL_ONCE_SIN_FACTOR_DE_LINEA`).
     "BORDALAS_EL_CERO_DE_FF", "BORDALAS_EL_ONCE_SIN_FACTOR_DE_LINEA",
+    # EL ONCE PESA LA TITULARIDAD TAMPOCO (16/12/2026): con la participacion
+    # por raiz de P el monitor pide un argumento mas y el once cambia
+    # (`--con BORDALAS_EL_ONCE_PESA_LA_TITULARIDAD`).
+    "BORDALAS_EL_ONCE_PESA_LA_TITULARIDAD",
 ):
     os.environ.pop(_nombre, None)
 

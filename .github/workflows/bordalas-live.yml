@@ -725,8 +725,8 @@ jobs:
       # TAKE_PROFIT, ROTATE_CAPITAL) no publica a nadie; CANCEL_COUNTER y
       # RAISE_COUNTER siguen. POR QUE: cada vuelta V10 intenta publicar a
       # Roberto (CUT_LOSS) y a Ivan Martin, y solo lo frena `proteger`; la
-      # guarda de publicar no mira `conservar`. Y el motor viejo pujo por
-      # Rudiger (3.000.053, perdida el dom 20/12). Lo que no hizo queda en el
+      # guarda de publicar no mira `conservar`. (La puja por Rudiger del
+      # 19/12 no fue de V10: fue de la ronda.) Lo que no hizo queda en el
       # bloque `sin_compra_v10` del estado y en el log. Revision de 2
       # (bloque del revisor B); ensayo #51026736855 con la orden sin los 11
       # temporales; paso 0 en el arbol final.

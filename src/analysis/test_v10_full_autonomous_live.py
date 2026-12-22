@@ -1,8 +1,9 @@
+import io
 import json
 import os
 import tempfile
 
-from contextlib import ExitStack
+from contextlib import ExitStack, redirect_stdout
 from datetime import datetime, timezone
 from pathlib import Path
 from unittest.mock import MagicMock, patch
@@ -402,6 +403,53 @@ def test_sin_compra_v10_la_salida_no_se_publica():
     assert r["payload"]["write_used"] is False
     saltada = r["guardado"]["sin_compra_v10"]["exit_listing"]
     assert saltada["player_id"] == 555 and saltada["action"] == "TAKE_PROFIT", saltada
+    assert saltada["name"] == "Fulano", saltada
+
+
+# Lo que de verdad emite V10.6 (`evaluate_open_position`): el nombre va
+# en `player_name`, no en `name`.
+SALIDA_DE_V106 = {
+    "actionable": [
+        {
+            "action": "TAKE_PROFIT",
+            "player_id": 555,
+            "player_name": "Fulano",
+            "current_value": 1_234_000,
+            "priority": 80,
+        }
+    ]
+}
+
+
+def test_sin_compra_v10_la_salida_apunta_el_nombre_de_v106():
+    """
+    Puesto: la salida saltada lleva el nombre de V10.6 (`player_name`)
+    en el estado y en el log. Antes decia «EXIT_LISTING de None».
+    """
+
+    consola = io.StringIO()
+    with redirect_stdout(consola):
+        r = _vuelta({SIN_COMPRA_V10: "1"}, posiciones=SALIDA_DE_V106)
+
+    r["publicar"].assert_not_called()
+    saltada = r["guardado"]["sin_compra_v10"]["exit_listing"]
+    assert saltada["name"] == "Fulano", saltada
+    assert saltada["player_id"] == 555 and saltada["price"] == 1_234_000, saltada
+    log = consola.getvalue()
+    assert "EXIT_LISTING de Fulano" in log, log[-2000:]
+    assert "EXIT_LISTING de None" not in log, log[-2000:]
+
+
+def test_quitado_la_salida_de_v106_se_publica_como_siempre():
+    """Quitado: con el tablero de V10.6, la misma escritura de hoy."""
+
+    r = _vuelta(None, posiciones=SALIDA_DE_V106)
+
+    r["publicar"].assert_called_once_with(
+        player_id=555, price=1_234_000, execute=True,
+    )
+    assert r["payload"]["action_taken"] == "EXIT_LISTING"
+    assert "sin_compra_v10" not in r["guardado"]
 
 
 def test_quitado_la_salida_se_publica_como_siempre():
@@ -467,6 +515,8 @@ def main():
         test_sin_compra_v10_el_buy_va_en_sombra,
         test_sin_compra_v10_la_sombra_que_falla_no_tumba_la_vuelta,
         test_sin_compra_v10_la_salida_no_se_publica,
+        test_sin_compra_v10_la_salida_apunta_el_nombre_de_v106,
+        test_quitado_la_salida_de_v106_se_publica_como_siempre,
         test_quitado_la_salida_se_publica_como_siempre,
         test_sin_compra_v10_la_guardia_de_las_contraofertas_sigue,
         test_sin_compra_v10_no_toca_la_subida_de_la_contraoferta,

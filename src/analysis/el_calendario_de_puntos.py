@@ -530,13 +530,32 @@ def _puesto_oficial(fila, indice):
     return _int(fila.get("rank")) or (indice + 1)
 
 
-def los_duros(clasificacion, valores_de_plantilla=None) -> set:
+def _cuantos(valor, defecto) -> int:
+    """Un corte de `los_duros`: el entero que llega, nunca negativo.
+    Lo que no es un numero (None, texto, un bool) es el de por
+    defecto."""
+    numero = _int(valor)
+    if numero is None:
+        return defecto
+    return max(numero, 0)
+
+
+def los_duros(clasificacion, valores_de_plantilla=None, *,
+              por_tabla=DUROS_POR_TABLA, por_valor=DUROS_POR_VALOR) -> set:
     """
     Los ids de los rivales DUROS.
 
     Top-6 por PUNTOS POR PARTIDO (no por puntos: hoy hay equipos
     con 6, 7 y 8 jugados), UNION top-4 por valor de plantilla si
     llega `valores_de_plantilla` (`{team_id: valor}`).
+
+    LOS CORTES (03/12/2026). `por_tabla` y `por_valor` dicen cuantos
+    entran por la tabla y cuantos por el valor. Por defecto 6 y 4:
+    lo de siempre, letra a letra, para quien no los pasa (la mejora,
+    el cierre, `contexto`). `por_valor=0` quita la union por valor de
+    plantilla. El once que mira el calendario pide `por_tabla=3,
+    por_valor=0`: los tres de arriba y nada mas. Un corte que no es
+    un numero vale el de por defecto; uno negativo, 0.
 
     EL DESEMPATE, por este orden:
 
@@ -548,9 +567,9 @@ def los_duros(clasificacion, valores_de_plantilla=None) -> set:
         5  el id, para que el resultado no dependa del orden
 
     Las cuentas son EXACTAS (fracciones): 19/8 y 19/8 empatan de
-    verdad. Siempre salen 6 por la tabla (o todos si hay menos):
-    un empate en el corte lo rompe el puesto oficial, no se mete un
-    septimo. Sin partidos jugados (inicio de liga) todo empata y
+    verdad. Siempre salen 6 por la tabla (`por_tabla`; o todos si hay
+    menos): un empate en el corte lo rompe el puesto oficial, no se
+    mete un septimo. Sin partidos jugados (inicio de liga) todo empata y
     decide el puesto oficial; por eso el valor de plantilla ayuda.
 
     En el valor: mas valor primero; a igual valor, el puesto oficial
@@ -558,6 +577,8 @@ def los_duros(clasificacion, valores_de_plantilla=None) -> set:
     (un jugador suelto de otro equipo no mete a nadie).
     """
     try:
+        cuantos_por_tabla = _cuantos(por_tabla, DUROS_POR_TABLA)
+        cuantos_por_valor = _cuantos(por_valor, DUROS_POR_VALOR)
         filas = _filas(clasificacion)
         orden = []
         puestos = {}
@@ -584,9 +605,10 @@ def los_duros(clasificacion, valores_de_plantilla=None) -> set:
                 ppp = dpp = fpp = Fraction(0)
             orden.append(((-ppp, -dpp, -fpp, puesto, equipo), equipo))
         orden.sort(key=lambda x: x[0])
-        duros = {equipo for _, equipo in orden[:DUROS_POR_TABLA]}
+        duros = {equipo for _, equipo in orden[:cuantos_por_tabla]}
 
-        if isinstance(valores_de_plantilla, dict) and valores_de_plantilla:
+        if (cuantos_por_valor > 0 and isinstance(valores_de_plantilla, dict)
+                and valores_de_plantilla):
             valores = []
             for equipo, valor in valores_de_plantilla.items():
                 equipo = _int(equipo)
@@ -597,7 +619,7 @@ def los_duros(clasificacion, valores_de_plantilla=None) -> set:
                     continue
                 valores.append(((-valor, puestos.get(equipo, 99), equipo), equipo))
             valores.sort(key=lambda x: x[0])
-            duros |= {equipo for _, equipo in valores[:DUROS_POR_VALOR]}
+            duros |= {equipo for _, equipo in valores[:cuantos_por_valor]}
 
         return duros
     except Exception:                               # noqa: BLE001

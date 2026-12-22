@@ -293,6 +293,9 @@ def test_los_interruptores_tienen_su_frase_en_el_panel() -> None:
     from src.telemetry.el_tablon import QUE_HACE
 
     assert len(QUE_HACE.get(SIN_CARRIL) or "") > 40, QUE_HACE.get(SIN_CARRIL)
+    # Quien sigue pujando lo dice el interruptor de cada uno, no esta
+    # frase: decia «la mejora» con la mejora apagada desde el 05/12.
+    assert "siguen pujando" not in QUE_HACE[SIN_CARRIL], QUE_HACE[SIN_CARRIL]
 
     frase = QUE_HACE.get(SIN_COMPRA_V10) or ""
 

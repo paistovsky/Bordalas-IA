@@ -279,7 +279,10 @@ cualquier cambio grande ANTES de fusionarlo a main:
   jornada, cambio de hora), una verja con el reloj en esa fecha:
   `RELOJ_FALSO=<fecha ISO con zona> PYTHONPATH=scripts/reloj_falso
   python3 scripts/run_validation_gate.py`. El 09/10 una guardia con
-  fecha tumbo cinco vueltas seguidas.
+  fecha tumbo cinco vueltas seguidas. OJO: en un venv el reloj NO se
+  mueve, y sin avisar (el venv no carga `usercustomize`): con el python3
+  del sistema y, detras en PYTHONPATH, el site-packages del venv de esa
+  misma version (scripts/reloj_falso/usercustomize.py, 16/12).
 - **Ninguna guardia** lee estado de produccion, sale a la red, escribe en los
   libros, pasa con las manos vacias, mira el reloj del sistema ni depende de
   que BORDALAS_* haya en el entorno.

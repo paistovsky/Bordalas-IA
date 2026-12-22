@@ -119,7 +119,7 @@ Los escritores van en el orden de la vuelta.
 | 12 | **La revisión de las pujas vivas**: v10:1871 | `cancel_bid` (la_revision_de_pujas.py:174) | `BORDALAS_REVISA_LAS_PUJAS_VIVAS` (yml:383) | Sí |
 | 13 | **La orden del gestor**: v10:1889 → `ejecutar` (la_orden_del_gestor.py:1105) | `ejecutar` (la_orden_del_gestor.py:889): `place_bid` :904 y :918, `cancel_bid` :912, :917 y :923, `accept_offer` :925, `list_player_for_sale` :927 | `BORDALAS_LA_ORDEN_DEL_GESTOR` (yml:187) | Sí. Caduca el 21/12 a las 23:59. |
 | 14 | **Los chollos**: v10:1914 | `ejecutar` (los_chollos.py:283) | `BORDALAS_LOS_CHOLLOS` (yml:196) | Sí |
-| 15 | **La ronda de la mañana / la cartera**: v10:1935 | `ejecutar` (la_ronda_de_la_manana.py:1284) | `BORDALAS_LA_RONDA_DE_LA_MANANA` (yml:209), `BORDALAS_LA_CARTERA` (yml:244). Con `BORDALAS_LA_CAJA_VE_LA_ORDEN` (nace apagado) su colchón cuenta también las pujas que la orden puso o retiró en la misma vuelta. | Sí |
+| 15 | **La ronda de la mañana / la cartera**: v10:1935 | `ejecutar` (la_ronda_de_la_manana.py:1284) | `BORDALAS_LA_RONDA_DE_LA_MANANA` (yml:209), `BORDALAS_LA_CARTERA` (yml:244). Con `BORDALAS_LA_CAJA_VE_LA_ORDEN` (nace apagado) su colchón cuenta también las pujas que la orden puso o retiró en la misma vuelta. Con `BORDALAS_LA_RONDA_NO_PISA_EL_CIERRE` (nace apagado) la puja que se resolvería a 64 h o menos de la próxima ronda o fase solo se pone si saldo - pujas vivas - lo pujado - la puja deja la caja en el objetivo del cierre. | Sí |
 
 ### Pasos sueltos (después de V10, cada uno en su proceso y con su foto)
 
