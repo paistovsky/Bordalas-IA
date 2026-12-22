@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-22T18:15+01:00",
+   "tipo": "marcador",
+   "titulo": "La carrera, 22/12",
+   "texto": "J17 (pagada a las 16:10): Pollo 71, Manzagool 71, Luismi 70, Pepe 70; sacamos 2,1 M de premio.\nTotal tras la J17: Pollo 1002, Luismi 928, Pepe 907 (3.º). A 95 de Pollo (-1 en la semana) y a 21 de Luismi (igual). No hay rondas partidas abiertas (la J8 ya está pagada; la J23, en enero).\nOnce: mejor once posible a toro pasado 74 contra 67 (suma de los nuestros): Abde (8) se quedó en el banquillo y jugó Guido (1); con 3-4-3 había 7 más. Ningún titular se quedó sin jugar.\nPatrimonio: Pollo 161,9 M (+7,2), Luismi 127,9 M (-0,8), Pepe 78,9 M (+4,5). Caja 3,20 M con dos pujas de la ronda vivas (4,35 M): -1,15 M hasta que se resuelvan el mié a las 07:00.\nLa semana: Cabrera vendido (la J17 empezó con +1,51 M de caja), Guridi fichado (1,02 M; pagamos unos 50 k de más), Ramón vendido, motor viejo de compras apagado y la versión 4 publicada.\nLo próximo: (1) el once de la J18 (sáb 02/01 14:00): Yamal en duda contra Isi, con Abde sancionado; (2) llegar a la J18 con caja >= 0 (la ronda tiene que revender a Castrín y Kochorashvili si los gana); (3) aprovechar el parón para mejorar un medio, pagando lo justo."
+  },
+  {
    "fecha": "2026-12-22T14:39+01:00",
    "tipo": "mercado",
    "titulo": "Roberto: rumor de salida en enero",
@@ -233,12 +239,6 @@
    "tipo": "mercado",
    "titulo": "Mañana 15/12: ganamos a Pathé Ciss",
    "texto": "La ronda ganó a Pathé Ciss (2.819.900 frente a 2.817.000 de Pollo) para revenderlo: la caja queda en -4,80 M (ya con la racha) y esta tarde entra el premio de la J16. Ofertas de hoy: Isi 3.018.600 y Guido 2.767.200; el cierre salda desde el mié 22:07 con lo de la ronda. Marc Santos sigue protegido hasta la J17 (Cabrera fue suplente). Portero/medio: no salió ninguno."
-  },
-  {
-   "fecha": "2026-12-14T23:38+01:00",
-   "tipo": "once",
-   "titulo": "Cabrera, suplente en el Espanyol-Celta",
-   "texto": "Cabrera no fue titular en el 1-1 de esta noche (once confirmado del Espanyol; Comuniate 20:54). Es su primera suplencia: queda en duda para la J17 (Valencia-Espanyol, sáb 16:15) y se mira en el parte del martes. Roberto sumó 11; Javi Rodríguez, 1."
   }
  ]
 }

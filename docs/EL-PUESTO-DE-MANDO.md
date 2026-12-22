@@ -355,6 +355,18 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
 
 ## Bitacora de despertares
 
+- **22/12 18:13 EL MARCADOR (J17 pagada a las 16:10).** J17: Pollo 71,
+  Manzagool 71, Luismi 70, Pepe 70 (+2,1 M de premio). Total: Pollo 1002,
+  Luismi 928, Pepe 907 (3.o): -95 frente a Pollo (-1 en la semana) y -21
+  frente a Luismi (igual). Sin rondas partidas abiertas (J8 pagada el 10/12).
+  Once: mejor posible a toro pasado 74 contra 67 de la suma de los nuestros
+  (Abde 8 en el banquillo y Guido 1 de titular; 3-4-3 daba +7); ningun
+  titular sin jugar. Patrimonio: Pollo 161,9 M (+7,2), Luismi 127,9 M
+  (-0,8), Pepe 78,9 M (+4,5). Caja 3.204.749 con 4.349.800 de pujas vivas de
+  la ronda (Castrin y Kochorashvili, mie 07:00). Hecho: Cabrera vendido,
+  Guridi fichado (1.019.900), Ramon vendido, SIN_COMPRA_V10, la V4. Lo
+  proximo: once de la J18 (Yamal/Isi, Abde sancionado), caja >= 0 en la J18
+  y una mejora en el medio en el paron sin pagar de mas.
 - **22/12 10:47 ENCENDIDO BORDALAS_SIN_COMPRA_V10** (cola del plan, 5c; hito 4
   «menos escritores», docs/LOS-ESCRITORES.md). El BUY de V10 va en sombra (no
   puja; el libro de posiciones se sigue reconciliando) y la salida de V10.6
