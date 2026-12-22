@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-22T12:14+01:00",
+   "tipo": "hecho",
+   "titulo": "Motor viejo de compras apagado y orden nueva",
+   "texto": "12:07: primera vuelta con BORDALAS_SIN_COMPRA_V10, sin escrituras. V10 ya no puja ni publica: hoy se ha saltado publicar a Iván Martín (2,13 M). En el ensayo, el motor de liquidez habría puesto a la venta a Soria (6,59 M) si no estuviera en proteger, porque ese motor no mira conservar. Orden: Marc Santos sale de proteger; Ciss, Guido e Isi entran; quedan protegidos 15 de 16 (solo Marc Santos queda libre) hasta el final de la J18. Corrección: la puja por Rüdiger (19/12) fue de la ronda, no del motor viejo."
+  },
+  {
    "fecha": "2026-12-22T08:23+01:00",
    "tipo": "mercado",
    "titulo": "Mañana del 22/12",
@@ -233,12 +239,6 @@
    "tipo": "once",
    "titulo": "Parte 14/12: las mismas tres dudas para la J17",
    "texto": "Iván (50 %), Abde (60 %, apercibido) y Javi Rodríguez (60 %, juega hoy 21:00); Yamal lesionado. Kike descansa en la Copa. Nada que tocar: Pepe rehace el once de la J17 al acabar la J16 esta noche."
-  },
-  {
-   "fecha": "2026-12-14T08:23+01:00",
-   "tipo": "mercado",
-   "titulo": "Mañana 14/12: la ronda puja por Pathé Ciss",
-   "texto": "La ronda puja 2.819.900 por Pathé Ciss (medio del Rayo, 5,0 pts en sus últimos 4, FF 90 %) para revender; se resuelve el mar 07:00. Si llega, la caja baja a unos -3,5 M el mié tras el premio de la J16; el cierre la salda desde el mié 22:07 vendiendo lo de la ronda (Isi, Guido y él: ~8 M en ofertas). Portero/medio para quedárselo: Ciss cumple, pero la caja no lo paga."
   }
  ]
 }
