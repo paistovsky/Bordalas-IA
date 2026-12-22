@@ -352,6 +352,24 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
 
 ## Bitacora de despertares
 
+- **22/12 10:47 ENCENDIDO BORDALAS_SIN_COMPRA_V10** (cola del plan, 5c; hito 4
+  «menos escritores», docs/LOS-ESCRITORES.md). El BUY de V10 va en sombra (no
+  puja; el libro de posiciones se sigue reconciliando) y la salida de V10.6
+  (EXIT_LISTING: CUT_LOSS, TAKE_PROFIT, ROTATE_CAPITAL) no publica a nadie;
+  CANCEL_COUNTER y RAISE_COUNTER siguen. Por que: V10.6 intenta publicar a
+  Roberto (CUT_LOSS) en cada vuelta y solo lo frena «proteger»; la guarda de
+  publicar no mira «conservar». El dom 20/12 el motor viejo tambien pujo por
+  Rudiger (3.000.053, perdida). Revision de 2 (wf_0cb10edb-9ca, bloque del
+  revisor B). Ensayo #51026736855 en una rama con la orden sin los 11
+  temporales en «proteger»: ni EXIT_LISTING ni LIST_FOR_SALE de Roberto,
+  bloque sin_compra_v10 activo. PERO el motor viejo (LIQUIDITY_MAINTENANCE,
+  LIST_FOR_LIQUIDITY) habria publicado a Soria (portero titular, en
+  «conservar») por 6.590.000: la liquidez no mira «conservar», solo
+  «proteger». Por eso los de «conservar» se quedan en «proteger» hasta avisar
+  al dueno con 6 h. La orden va en un commit aparte (plan y esceptico).
+  Paso 0: 92 interruptores. Mirar la primera vuelta: sin «Verificando
+  EXIT_LISTING», write_used NO y bloque sin_compra_v10. Marcha atras: quitar
+  la linea del YAML.
 - **19/12 07:47 CIERRE DE LA J17** (primer partido hoy 14:00, Sevilla-Racing;
   confirmado en solvency_clock.first_kickoff). Caja 1.508.549 sin pujas vivas:
   por encima de 1 M (el cierre, EN_POSITIVO toda la semana; nada que vender ni

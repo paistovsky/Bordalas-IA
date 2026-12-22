@@ -717,6 +717,23 @@ jobs:
       # J17 solo actua si algo la baja de 1 M. Marcha atras: quitar esta linea.
       BORDALAS_EL_CIERRE_DEJA_EL_COLCHON: "1"
 
+      # ENCENDIDO 22/12 — BORDALAS_SIN_COMPRA_V10 (plan del gestor, cola de
+      # encendidos 5c; hito 4 «menos escritores», docs/LOS-ESCRITORES.md;
+      # antes de quitar de `proteger` a los temporales de la J17). El BUY de
+      # V10 va en sombra (no puja; el libro de posiciones se sigue
+      # reconciliando) y la salida de V10.6 (EXIT_LISTING: CUT_LOSS,
+      # TAKE_PROFIT, ROTATE_CAPITAL) no publica a nadie; CANCEL_COUNTER y
+      # RAISE_COUNTER siguen. POR QUE: cada vuelta V10 intenta publicar a
+      # Roberto (CUT_LOSS) y a Ivan Martin, y solo lo frena `proteger`; la
+      # guarda de publicar no mira `conservar`. Y el motor viejo pujo por
+      # Rudiger (3.000.053, perdida el dom 20/12). Lo que no hizo queda en el
+      # bloque `sin_compra_v10` del estado y en el log. Revision de 2
+      # (bloque del revisor B); ensayo #51026736855 con la orden sin los 11
+      # temporales; paso 0 en el arbol final.
+      # Marcha atras: quitar esta linea (antes, volver a poner en `proteger`
+      # a los de `conservar` que V10.6 quiera vender).
+      BORDALAS_SIN_COMPRA_V10: "1"
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
