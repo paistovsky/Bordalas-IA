@@ -2460,6 +2460,26 @@ def escribir_la_vuelta(hechas, ruta=None, ahora=None) -> bool:
         return False
 
 
+def _con_los_conservados(ids, fuera):
+    """CONSERVAR SE RESPETA (23/12/2026): los `protegidos` de la mejora mas
+    los de `conservar` de la orden: un conservado no puede ser el que sale
+    de un cambio nuevo (el escritor le frenaria la venta despues de fichar
+    al que entra). `fuera["conservados"]` (las guardias) manda; si las
+    guardias traen sus `protegidos` y no sus conservados, no se lee la orden
+    de produccion. Apagado, `ids` tal cual. Ver
+    `src/analysis/conservar_se_respeta.py`. Nunca lanza."""
+    try:
+        from src.analysis.conservar_se_respeta import con_los_conservados
+
+        if "conservados" in fuera:
+            return con_los_conservados(ids, conservados=fuera["conservados"] or ())
+        if "protegidos" in fuera:
+            return ids
+        return con_los_conservados(ids)
+    except Exception:                               # noqa: BLE001
+        return ids
+
+
 def correr(status=None, snapshot=None, v10=None, escritor_factory=None,
            ahora: datetime | None = None, libro_ruta=None, calendario=None,
            de_fuera=None, vuelta_ruta=None) -> dict:
@@ -2662,7 +2682,8 @@ def correr(status=None, snapshot=None, v10=None, escritor_factory=None,
             once=once, liga=liga, escaparate=escaparate, foto=foto, libro=libro,
             inventario=inventario, pendientes=pendientes,
             intocables=_intocables(orden),
-            protegidos=set(fuera["protegidos"] if "protegidos" in fuera else protegidos()),
+            protegidos=_con_los_conservados(
+                set(fuera["protegidos"] if "protegidos" in fuera else protegidos()), fuera),
             ya_pujados=ya_pujados, caja=caja,
             horas_jornada=(fuera["horas_jornada"] if "horas_jornada" in fuera
                            else horas_a_la_jornada(ahora)),

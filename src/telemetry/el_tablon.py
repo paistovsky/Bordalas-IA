@@ -624,6 +624,23 @@ QUE_HACE = {
         "las ventas del cierre se piensan para la J24, no para esos ocho "
         "partidos. Igual con cualquier jornada que la liga parta asi desde el "
         "01/12, pero solo una vez jugada su primera parte: antes, nada cambia.",
+    "BORDALAS_CONSERVAR_SE_RESPETA":
+        "Los de conservar de la orden del gestor ya no se venden sin aviso: la "
+        "liquidez del motor viejo no los publica ni elige cobrar su oferta, y "
+        "justo antes de aceptar una oferta Pepe la vuelve a leer y no acepta "
+        "ninguna que pida a uno de conservar, tampoco la del Computer. Solo "
+        "pueden venderlos la propia orden (vender si ficha y los viajes, el "
+        "canal tras el aviso) y el cierre de la jornada, que vende a uno del "
+        "banquillo solo si hace falta para no empezar la jornada en negativo "
+        "(no para el colchón de un millón, y nunca a un titular del once que "
+        "pueda jugar). La ronda y los chollos dejan de publicar y vender a los "
+        "de conservar de su libro (el resto, como siempre) y la ronda ya no puja "
+        "contando con su venta, y la mejora del once y la rotación no eligen a "
+        "uno de conservar como el que sale. Renovar lo que ya está publicado no "
+        "cambia, ni nada de proteger: antes de encenderlo se retiran las "
+        "publicaciones de los de conservar que no sean del cierre ni de la "
+        "orden. Si no puede leer la oferta, se acepta como siempre. Con la orden "
+        "del gestor apagada o caducada, todo como siempre.",
 }
 
 

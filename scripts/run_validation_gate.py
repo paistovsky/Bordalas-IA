@@ -312,6 +312,14 @@ TESTS = [
     # subirla. Apagado, el escritor y sus llamadores de main byte a byte
     # (huella por version de Python).
     "src.analysis.test_la_orden_en_el_escritor_v1",
+    # Conservar se respeta (23/12/2026, V5): la liquidez del motor viejo no
+    # publica ni cobra a los de `conservar`; el escritor no acepta ninguna
+    # oferta por uno de ellos (tampoco la del Computer) salvo con permiso:
+    # la orden (`vender_si_ficha`, viajes) y el cierre de la jornada (por
+    # `ejecutar`). La ronda y los chollos no los revenden; la mejora y la
+    # rotacion no los eligen como el que sale. Apagado, la cola y
+    # `ejecutar` de main byte a byte (huella por version de Python).
+    "src.analysis.test_conservar_se_respeta_v1",
     # El motor viejo: no puja a los vetados de la orden y, con su
     # interruptor, solo por el que sube. Apagado.
     "src.analysis.test_el_motor_viejo_v1",

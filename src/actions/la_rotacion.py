@@ -1570,6 +1570,19 @@ def _leer(ruta, defecto):
         return defecto
 
 
+def _con_los_conservados(no_rotar, orden_ruta=None, ahora=None):
+    """CONSERVAR SE RESPETA (23/12/2026): los `no_rotar` de la orden mas los
+    de `conservar`: un conservado no cae (el escritor le frenaria la venta
+    despues de fichar al que entra). Apagado, `no_rotar` tal cual. Ver
+    `src/analysis/conservar_se_respeta.py`. Nunca lanza."""
+    try:
+        from src.analysis.conservar_se_respeta import con_los_conservados
+
+        return con_los_conservados(no_rotar, orden_ruta, ahora)
+    except Exception:                               # noqa: BLE001
+        return no_rotar
+
+
 def correr(cycle=None, escritor_factory=None, ahora: datetime | None = None, *,
            calendario=None, orden_ruta=None, libro_ronda_ruta=None, libro_ruta=None,
            registro_ruta=None, historico=None, rondas_jugadas=None, otros_venden=None,
@@ -1725,7 +1738,8 @@ def correr(cycle=None, escritor_factory=None, ahora: datetime | None = None, *,
             maximo_de_puja=foto.get("maximo_de_puja"),
             ofertas_del_computer=foto["ofertas_del_computer"],
             en_venta=set(foto["en_venta"]) | set(vuelta["listados"]), parejas=parejas,
-            protegidos=protegidos(orden_ruta, ahora), no_rotar=no_rotados(orden_ruta, ahora),
+            protegidos=protegidos(orden_ruta, ahora),
+            no_rotar=_con_los_conservados(no_rotados(orden_ruta, ahora), orden_ruta, ahora),
             aguanta=los_que_aguanta(libro_ronda_ruta), vetados=vetados(orden_ruta, ahora),
             otros_venden=otros_venden, vendidos=set(vuelta["vendidos"]),
             listados=set(vuelta["listados"]), once_de_la_foto=once_de_la_foto, reloj=reloj,
