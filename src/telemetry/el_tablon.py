@@ -405,6 +405,23 @@ QUE_HACE = {
         "aunque sean a credito (Guido, Isi y Ciss, por las que se vendio a Cabrera "
         "el 16/12); de esas se ocupan el colchon del cierre y los limites de la "
         "cartera. Sin calendario no puja; fuera de esa ventana, nada cambia.",
+    "BORDALAS_LA_PUJA_SEGUN_LA_SEGUNDA":
+        "La ronda puja segun la puja rival que espera, no con una prima fija: con "
+        "las subastas del Computer de jugadores parecidos (precio, cuanto suben, "
+        "puntos por partido, posicion) estima la puja rival mas alta. Si con lo que "
+        "la ronda pagaria hoy ganaria menos de 1 de cada 5, no puja y deja el credito "
+        "libre (Castrin, Kochorashvili, Drkusic y Rudiger se perdieron muy por "
+        "debajo); si no se espera rival, puja lo minimo, precio + 1 % terminado en "
+        "9.900; si no, puja justo por encima de su p75, sin pasar de lo de hoy. Por "
+        "jugador nunca puja mas que hoy; como puja menos, o no puja, pueden caber "
+        "jugadores que hoy frenan los topes. Los topes, el colchon y la caja son los "
+        "mismos. Sin datos, la puja de siempre.",
+    "BORDALAS_LA_PUJA_SEGUN_LA_SEGUNDA_EN_SOMBRA":
+        "La puja segun la segunda, en sombra: la ronda estima la puja rival de cada "
+        "candidato del Computer y apunta en su libro lo que habria hecho (no pujar, "
+        "lo minimo o por encima del p75 rival), pero puja lo de siempre: no cambia "
+        "ninguna puja. Es la semana de prueba antes de encender la puja segun la "
+        "segunda.",
     "BORDALAS_LA_VEDA_DEL_APLAZADO":
         "Entre el final de una jornada y el aplazado de una jornada anterior (la J8 "
         "del miercoles 09/12), Pepe no guarda el once: en esa jornada aun puntua "
