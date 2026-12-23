@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-23T20:49+01:00",
+   "tipo": "lab",
+   "titulo": "Rivales, 23/12",
+   "texto": "Pollo se llevó a Deossa (MED, 75 pts) por 3.470.000 (+12,7 %; Luismi pujó 3.206.000), además de Castrín y Kochorashvili: le quedan 6,0 M. Luismi lo perdió todo (pujó +4/+15 %) y solo vendió a Brahim (604.600): sigue en -18,8 M y tiene que vender unos 19 M antes del sáb 02/01 14:00 o su once de la J18 hace 0. Patrimonio: Pollo 161,5 M, Luismi 128,4 M, Pepe 79,2 M. Sin encuestas ni cambios de reglas; Biwenger pasó a defensa a Abde, Ángel Pérez y Dolan."
+  },
+  {
    "fecha": "2026-12-23T18:39+01:00",
    "tipo": "once",
    "titulo": "Parte del 23/12",
@@ -233,12 +239,6 @@
    "tipo": "lab",
    "titulo": "Rivales, 15/12",
    "texto": "Hoy ni Pollo ni Luismi compraron ni vendieron en el mercado del Computer. Pollo perdió con nosotros a Pathé Ciss (2.817.000 frente a nuestros 2.819.900, +1 %). Patrimonio: Pollo 154,7 M, Luismi 128,7 M, Pepe 74,4 M. Sin encuestas ni cambios de reglas en la liga."
-  },
-  {
-   "fecha": "2026-12-15T18:38+01:00",
-   "tipo": "once",
-   "titulo": "Parte del 15/12: Cabrera e Iván, en duda para la J17",
-   "texto": "En duda para la J17: Cabrera (40 %, suplente en la J16), Iván (50 %), Abde (60 %, apercibido) y Ramón (50 %); Yamal sigue lesionado. El once guardado aún lleva a Cabrera e Iván; Javi y Marc Santos están al 80 %. Si Cabrera se vende el mié 07:15, entra uno de ellos; el guardián vuelve a mirar el vie 20:14 y el sáb 13:14."
   }
  ]
 }
