@@ -45,6 +45,22 @@ Ventanas de la J12 (vie 06/11 21:00): la mejora y la orden con venta
 emparejada pujan hasta la vuelta del jue 05/11 04:50 (40 h). Despues, solo
 lo que pague la caja entera.
 
+## 23/12/2026, 18:37 de Madrid (parón; J18 sáb 02/01 14:00, Rayo-Atlético)
+
+Datos de Pepe (vuelta de las 18:07), Biwenger (18:38) y FF (Barcelona y
+Racing, 18:38). Saldo 3.204.749 sin pujas vivas (Castrín y Kochorashvili,
+perdidas con Pollo). 15 de 16 en «proteger» hasta el final de la J18.
+- POR: Soria TITULAR 95; Herrera 95 (suplente nuestro).
+- DEF: Kike 95 e Iglesias 95 (apercibido) TITULARES; Javi 80; Marc Santos 80;
+  **Abde SANCIONADO** (1 partido): Biwenger ya lo da como DEFENSA desde hoy
+  (entre las 10:37 y las 14:37); en el roster de Pepe aún sale delantero.
+- MED: Fofana 95; Olasagasti 90; Ciss 90; Guido 90; Guridi 80; Iván 70 («Clave»
+  en FF, sin noticia nueva).
+- DEL: Roberto 90 (más rumor: United, Nápoles, Milan; solo vigilar); Isi 80;
+  **Yamal DUDA 70** (FF igual: «baja hasta finales de diciembre», parcial con
+  el grupo). Con Abde defensa quedan 3 delanteros: sin Yamal, el once va con 2.
+Nada que hacer hoy: Yamal o Isi se decide el sáb 02/01 antes de las 13:45.
+
 ## 22/12/2026, 18:37 de Madrid (J17 pagada: 70; J18 sáb 02/01 14:00, Rayo-Atlético)
 
 Datos de Pepe (vuelta de las 18:07) y FF (Barcelona, 18:40). Saldo 3.204.749
@@ -259,20 +275,3 @@ salen Remiro, Dani y Boyé. Once guardado 5-3-2 y es el recomendado.
   (enero).
 **Hecho: nada.** Javi se mira el lunes con el once de FF (su partido cierra la J16).
 
-## 09/12/2026, 18:37 de Madrid (J8 aplazada HOY 20:00, Rayo-Athletic, sin nadie nuestro; J16 vie 11/12 21:00)
-
-Datos de Pepe (vuelta de las 18:07) y FF (18:38). Saldo 1.848.449, sin pujas
-vivas. La puja por Pepelu (4.519.900) entra a las 20:07 y se resuelve el jue
-07:00. Veda hasta que acabe el Rayo-Athletic; despues Pepe guarda el once de
-la J16.
-- POR: David Soria TITULAR 95 (J16 en Anoeta); Remiro TITULAR 90 en la Real
-  (convocado en Copa; se vende desde el jue 00:00 si ficha Pepelu).
-- DEF: Kike 95 e Iglesias 95 (apercibido) TITULARES (J16 en Elche); Cabrera
-  TITULAR 80 (suplente en la J15 por decision tecnica); Javi Rodriguez
-  TITULAR 70; Marc Santos TITULAR 90.
-- MED: Olasagasti TITULAR 90 e Ivan TITULAR 80; **Dani DUDA 40** y Ramon
-  SUPLENTE 40 (Malaga-Barca; Bravo dirige de interino). Pepelu, si llega,
-  ocupa el tercer medio y sale Dani.
-- DEL: Roberto TITULAR 90; Abde TITULAR 80 (apercibido); **Boye LESIONADO**
-  (FF: baja confirmada para la J16); Yamal LESIONADO (enero).
-**Hecho: nada.** Solo dos delanteros sanos: si cae uno, el once pasa a 5-4-1.
