@@ -193,6 +193,15 @@ Rehacer el núcleo POR ETAPAS, sin parar la vuelta horaria:
   H2, se mira si hay en el Computer una mejora clara en cualquier línea
   frente al peor titular de esa línea, pagada con caja propia o con
   vender_si_ficha del sustituido.
+  Perfiles (medida del 23/12, wf_19c687f5-290): DELANTERO >= 5,5 pts por
+  partido, FF >= 80 %, lista <= 3,3 M, por Isi (+1,6 a +2 por jornada;
+  se paga con Guido); DEFENSA >= 5,0, FF >= 90 %, <= 4,5 M, por Javi (+1 a
+  +1,5); MEDIO >= 5,0, FF >= 90 %, <= 3,3 M, por Ciss o Guido (+0,7 a +1).
+  Aviso al dueño por el chat el 23/12 ~12:40 (regla de las 6 h): desde el
+  jue 24/12 08:22 pueden salir, SOLO como sustituidos de una mejora ya
+  ganada (vender_si_ficha con si_esta), Guido (~2,76 M), Ciss (~3,18 M),
+  Javi (~1,51 M), Guridi (~1,06 M), Herrera (~1,64 M) e Isi (~3,00 M).
+  Si el dueño dice que no a alguno, ese no se vende.
 
 ## Versiones (encargo del dueño del 05/12: «nuevas versiones cada 3 días o
 ## al menos una semana»)
