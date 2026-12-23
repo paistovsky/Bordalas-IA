@@ -688,7 +688,7 @@ def decidir(
     especulativas=frozenset(), intocables=INTOCABLES, protegidos=frozenset(),
     no_vender=frozenset(), se_van=frozenset(), once_escrito=frozenset(),
     no_retirar=frozenset(), inventario=frozenset(), cartera=False,
-    relevos=frozenset(), sin_cobrar=0, objetivo=0,
+    relevos=frozenset(), sin_cobrar=0, objetivo=0, conservados=frozenset(),
 ) -> dict:
     """
     Que hace el cierre en esta vuelta. Pura: ni red, ni disco, ni reloj.
@@ -754,6 +754,17 @@ def decidir(
                        nunca lo cambia; a cualquier precio, solo eso. Con
                        0, lo de siempre letra a letra: ni la clave
                        `objetivo` ni `vender_hasta_0` en la salida
+        conservados    CONSERVAR SE RESPETA (23/12/2026,
+                       `src/analysis/conservar_se_respeta.py`): los de
+                       `conservar` de la orden con su interruptor (vacio
+                       apagado). Del banquillo se pueden vender, pero solo
+                       para llegar a 0 (`para_el_0`): nunca para el colchon
+                       ni como ultimo recurso de la cartera, y la regla de
+                       la cartera no los saca del once. Su venta lleva
+                       `para_el_0` (el escritor solo la deja pasar con
+                       eso). La adopcion no cambia. Vacio, lo de siempre
+                       letra a letra: ni la clave `para_el_0` ni
+                       `conservados_solo_para_el_0` en la salida
     """
 
     salida = {
@@ -796,6 +807,13 @@ def decidir(
         nunca = intocables | set(INTOCABLES)
         protegidos, no_vender, se_van = _ids(protegidos), _ids(no_vender), _ids(se_van)
         once_escrito, inventario = _ids(once_escrito), _ids(inventario)
+        # CONSERVAR SE RESPETA: lo de la cartera que se puede sacar del once
+        # o vender como ultimo recurso, sin los conservados. Vacio, el
+        # inventario de siempre.
+        conservados = _ids(conservados)
+        de_la_cartera = inventario - conservados
+        if conservados:
+            salida["conservados_solo_para_el_0"] = sorted(conservados)
         especulativas = _ids(especulativas) - protegidos - _ids(no_retirar)
         relevos = _ids(relevos)
         vendidos = {_int(k): v for k, v in _dict(vendidos).items() if _int(k) is not None}
@@ -887,8 +905,8 @@ def decidir(
         # ella, la ronda lo aguanta mientras sube: en rojo, el once se hace
         # sin el inventario y el inventario pasa a candidato (si no, nadie
         # lo venderia y la jornada empezaria en rojo).
-        if cartera and deficit > 0 and (xi & inventario):
-            once = el_mejor_once([f for f in pueden if f["id"] not in inventario],
+        if cartera and deficit > 0 and (xi & de_la_cartera):
+            once = el_mejor_once([f for f in pueden if f["id"] not in de_la_cartera],
                                  intocables)
             xi = set(once["ids"])
             salida["once"] = {**once, "sin_la_cartera": True, "jugadores": [
@@ -945,7 +963,7 @@ def decidir(
             extra = []
             for pid in titulares:
                 f = por_id.get(pid)
-                if pid in inventario and f is not None:
+                if pid in de_la_cartera and f is not None:
                     extra.append({"id": pid, "name": f.get("name"), "valor": f["valor"],
                                   "cobro": int(f["valor"] * VENTA),
                                   "quedarse": round(f["quedarse"], 3)})
@@ -989,8 +1007,10 @@ def decidir(
             ya = sum(c["cobro"] for c in elegidos)
 
             def _el_colchon():
+                # CONSERVAR SE RESPETA: un conservado, nunca para el colchon.
                 libres = [c for c in candidatos
-                          if c["id"] not in para_el_0 and c["id"] not in de_relevo]
+                          if c["id"] not in para_el_0 and c["id"] not in de_relevo
+                          and c["id"] not in conservados]
                 return a_quien_vender(libres, deficit - ya)
 
             mas, falta = _el_colchon()
@@ -1083,6 +1103,10 @@ def decidir(
                         "accion": "ACEPTAR_OFERTA_DEL_COMPUTER", "player_id": pid,
                         "nombre": c.get("name"), "offer_id": _int(oferta.get("offer_id")),
                         "importe": importe, "suelo": suelo, "valor": valor, "cierre": True,
+                        # CONSERVAR SE RESPETA: la venta de un conservado
+                        # dice si es para llegar a 0 (el permiso del
+                        # escritor lo pide). Sin conservados, ni la clave.
+                        **({"para_el_0": pid in para_el_0} if pid in conservados else {}),
                     })
                     continue
             if pid not in en_venta and valor > 0:
@@ -1132,6 +1156,17 @@ def _la_cartera() -> bool:
         return la_cartera_activa()
     except Exception:                               # noqa: BLE001
         return False
+
+
+def _los_conservados(orden_ruta=None, ahora=None) -> frozenset:
+    """CONSERVAR SE RESPETA (23/12/2026): `conservar_se_respeta.los_conservados`
+    (los de `conservar`, `proteger` y `fichar` de la orden, con su
+    interruptor); vacio apagado, sin leer la orden. Nunca lanza."""
+    try:
+        from src.analysis.conservar_se_respeta import los_conservados
+        return frozenset(los_conservados(orden_ruta, ahora))
+    except Exception:                               # noqa: BLE001
+        return frozenset()
 
 
 def lo_de_esta_vuelta(v10) -> dict:
@@ -1722,6 +1757,20 @@ def correr(status=None, snapshot=None, v10=None, libros=None, calendario=None,
             salida["modo_seguro_no_vender"] = sorted(no_vender)
             no_vender = set()
 
+        # CONSERVAR SE RESPETA (23/12/2026, `src/analysis/conservar_se_respeta.py`).
+        # Con su interruptor, los de `conservar` de la orden: el cierre los
+        # vende solo para llegar a 0 (`decidir(conservados=...)`). Y el que
+        # sale de un cambio vivo de la mejora siendo conservado: el escritor
+        # frena la venta de la mejora (no trae permiso), asi que, como en
+        # el modo seguro, sale de `no_vender` y lo puede vender el cierre
+        # (solo para llegar a 0). Apagado, vacio y nada cambia.
+        conservados = _los_conservados(orden_ruta, ahora)
+        con_los_conservados = {"conservados": conservados} if conservados else {}
+        de_la_mejora_conservados = set(de_la_mejora["vende"]) & set(conservados)
+        if de_la_mejora_conservados & set(no_vender):
+            salida["conservar_no_vender"] = sorted(de_la_mejora_conservados & set(no_vender))
+            no_vender = set(no_vender) - de_la_mejora_conservados
+
         # Rondas de sobra: `decidir` se queda con las principales. LA FASE
         # DE LA J23 (12/12/2026, `la_fase_de_la_jornada`): encendida, la
         # parte 2 de la J23 es una fase aparte (su plazo de caja, sin once:
@@ -1743,7 +1792,7 @@ def correr(status=None, snapshot=None, v10=None, libros=None, calendario=None,
             once_escrito=once_escrito, no_retirar=no_retirar,
             inventario=de_la_ronda_y_los_chollos & plantilla,
             cartera=_la_cartera(), relevos=relevo["entran"],
-            **con_lo_sin_cobrar,
+            **con_lo_sin_cobrar, **con_los_conservados,
         )
         d = decidir(**argumentos, **con_el_objetivo)
         # EL SEGURO DEL COLCHON (12/12/2026, revision): `decidir` convierte
@@ -1794,6 +1843,14 @@ def correr(status=None, snapshot=None, v10=None, libros=None, calendario=None,
         # vender en esta vuelta. Apagado, ni la clave.
         if salida.get("modo_seguro_no_vender"):
             salida["plan"]["modo_seguro_no_vender"] = list(salida["modo_seguro_no_vender"])
+        # CONSERVAR SE RESPETA: los conservados que el cierre solo vende para
+        # llegar a 0, y los que salen de la mejora que puede vender el. Apagado,
+        # ni las claves.
+        if d.get("conservados_solo_para_el_0"):
+            salida["plan"]["conservados_solo_para_el_0"] = list(
+                d["conservados_solo_para_el_0"])
+        if salida.get("conservar_no_vender"):
+            salida["plan"]["conservar_no_vender"] = list(salida["conservar_no_vender"])
         # EL SEGURO DEL COLCHON: decidido con 0 porque el objetivo fallo.
         # Sin el seguro, ni la clave.
         if salida.get("objetivo_caido"):

@@ -1099,7 +1099,14 @@ def cabe_en_el_colchon(snapshot, player_id, importe, libro_ruta=None) -> dict:
             fichas.setdefault(pid, {"price": precio})
         pujas = {p: v for p, v in (foto.get("nuestras_pujas") or {}).items()
                  if p != _int(player_id)}
-        colchon = el_colchon(foto.get("saldo"), pujas, leer_libro(libro_ruta),
+        libro = leer_libro(libro_ruta)
+        # CONSERVAR SE RESPETA (23/12/2026): el colchon de la cartera, sin
+        # los conservados de su libro (la ronda ya no los vende). Apagado,
+        # el libro entero.
+        no_se_vende = _no_se_vende().get("no_se_vende")
+        if no_se_vende and isinstance(libro, dict):
+            libro = {k: v for k, v in libro.items() if _int(k) not in no_se_vende}
+        colchon = el_colchon(foto.get("saldo"), pujas, libro,
                              foto.get("plantilla"), fichas)
         if colchon is None:
             return salida
@@ -1281,7 +1288,7 @@ def decidir(
     cartera=False, de_managers=frozenset(), saldo=None,
     solo_lo_que_paga=False, hucha=None,
     cualquier_subida=False, reset_en_ronda=None, traza=None,
-    solo_con_caja=False, no_pisa_el_cierre=None,
+    solo_con_caja=False, no_pisa_el_cierre=None, no_se_vende=frozenset(),
 ) -> list:
     """Qué hace la ronda en esta vuelta. Pura.
 
@@ -1327,10 +1334,19 @@ def decidir(
                  (o basura) no se compra; con False, nada cambia.
                  `decidir` anota en el mismo dict `caja`, `frenadas` y
                  `cortada`
+        no_se_vende  CONSERVAR SE RESPETA (23/12/2026,
+                 `src/analysis/conservar_se_respeta.py`): los de
+                 `conservar` de la orden, con su interruptor. Solo la
+                 SALIDA (paso 4) los salta: ni se acepta su oferta ni se
+                 publican; y no cuentan en el colchon de la cartera (solo
+                 los podria vender el cierre). El freno de compra y la
+                 traza no los miran (no son `protegidos`). Vacio, lo de
+                 siempre
     """
 
     acciones = []
     protegidos = set(protegidos or ())
+    no_se_vende = set(no_se_vende or ())
     anota = isinstance(traza, dict)
     if anota:
         try:
@@ -1358,7 +1374,8 @@ def decidir(
     # 4. SALIR de lo comprado por la ronda.
     for pid, pagado in (libro or {}).items():
         pid, pagado = _int(pid), _int(pagado, 0) or 0
-        if pid not in plantilla or pid in protegidos or pagado <= 0:
+        if (pid not in plantilla or pid in protegidos or pid in no_se_vende
+                or pagado <= 0):
             continue
         ficha = fichas.get(pid) or {}
         if cartera:
@@ -1407,7 +1424,12 @@ def decidir(
         hueco = MAXIMO_EN_PLANTILLA - len(plantilla or ()) - len(nuestras_pujas or {})
         if hueco <= 0 or _int(saldo) is None:
             return _cortar("SIN_HUECO" if hueco <= 0 else "SIN_SALDO", hueco=hueco)
-        colchon = el_colchon(saldo, nuestras_pujas, libro, plantilla, fichas)
+        # CONSERVAR SE RESPETA: un conservado de su libro ya no lo vende la
+        # ronda; no cuenta como liquido. Vacio, el libro entero.
+        colchon = el_colchon(saldo, nuestras_pujas,
+                             ({k: v for k, v in (libro or {}).items()
+                               if _int(k) not in no_se_vende} if no_se_vende else libro),
+                             plantilla, fichas)
         if colchon <= 0:
             return _cortar("COLCHON_AGOTADO", hueco=hueco, colchon=colchon)
 
@@ -1586,18 +1608,21 @@ def leer_libro(ruta: Path | str | None = None) -> dict:
         return {}
 
 
-def _con_los_conservados(ids):
-    """CONSERVAR SE RESPETA (23/12/2026): los `protegidos` de la ronda mas
-    los de `conservar` de la orden, para que su salida no acepte ni publique
-    a un conservado de su libro (lo demas de su libro, como siempre).
-    Apagado, `ids` tal cual. Ver `src/analysis/conservar_se_respeta.py`.
-    Nunca lanza."""
+def _no_se_vende() -> dict:
+    """CONSERVAR SE RESPETA (23/12/2026): `{"no_se_vende": ...}` con los de
+    `conservar` de la orden (`conservar_se_respeta.los_conservados`), para
+    que la salida de la ronda no acepte ni publique a un conservado de su
+    libro y el colchon no lo cuente como liquido. Solo eso: los
+    `protegidos` de la ronda (freno de compra y traza) no cambian.
+    Apagado, o sin conservados, `{}`: la llamada de siempre. Ver
+    `src/analysis/conservar_se_respeta.py`. Nunca lanza."""
     try:
-        from src.analysis.conservar_se_respeta import con_los_conservados
+        from src.analysis.conservar_se_respeta import los_conservados
 
-        return con_los_conservados(ids)
+        conservados = set(los_conservados())
+        return {"no_se_vende": conservados} if conservados else {}
     except Exception:                               # noqa: BLE001
-        return ids
+        return {}
 
 
 def correr(cycle, minutos_al_reset, escritor_factory=None,
@@ -1725,6 +1750,14 @@ def correr(cycle, minutos_al_reset, escritor_factory=None,
             no_pisa["pujado_antes"] = _lo_de_antes(
                 lo_pujado_antes, orden_vista, nuestras_pujas,
                 del_motor_viejo=_lo_del_motor_viejo(cycle, yo, foto["nuestras_pujas"]))
+        # CONSERVAR SE RESPETA (23/12/2026): apagado, `{}` (lo de siempre).
+        con_los_conservados = _no_se_vende()
+        if con_los_conservados:
+            de_su_libro = sorted(
+                p for p in (_int(k) for k in (libro or {}))
+                if p in con_los_conservados["no_se_vende"] and p in foto["plantilla"])
+            if de_su_libro:
+                salida["conservar_no_se_vende"] = de_su_libro
         acciones = decidir(
             mercado=mercado, fichas=fichas,
             nuestras_pujas=nuestras_pujas, plantilla=foto["plantilla"],
@@ -1732,12 +1765,12 @@ def correr(cycle, minutos_al_reset, escritor_factory=None,
             en_venta=foto["en_venta"], maximo_de_puja=foto["maximo_de_puja"],
             minutos_al_reset=minutos_al_reset,
             horas_jornada=horas, libro=libro,
-            protegidos=_con_los_conservados(protegidos()), puede_escribir=_puede_escribir(ahora),
+            protegidos=protegidos(), puede_escribir=_puede_escribir(ahora),
             en_curso=jornada_en_curso(ahora, CALENDARIO),
             cartera=la_cartera_activa(), de_managers=frozenset(vendedores),
             saldo=foto.get("saldo"),
             solo_lo_que_paga=la_ronda_solo_lo_que_paga_activa(),
-            **con_la_hucha, **extra,
+            **con_la_hucha, **extra, **con_los_conservados,
         )
         # Solo con una foto fiable (la misma regla que `limpiar_el_libro`:
         # `yo` conocido, plantilla con alguien y las ofertas del mercado

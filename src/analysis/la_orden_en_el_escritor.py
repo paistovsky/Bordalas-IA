@@ -352,6 +352,26 @@ def _el_mercado(escritor):
         return None, f"{SIN_LEER_EL_MERCADO}: {type(error).__name__}"
 
 
+def una_lectura(escritor):
+    """
+    UNA SOLA LECTURA (23/12/2026, CONSERVAR SE RESPETA). Para
+    `write_client.accept_offer`: una funcion sin argumentos que da lo de
+    `_el_mercado(escritor)` y solo hace el GET la PRIMERA vez que se llama;
+    las demas devuelven lo mismo sin red. Asi las dos guardas del escritor
+    (`guardar` de aqui y `conservar_se_respeta.guardar`) ven la MISMA
+    oferta con un solo GET, y si ninguna la necesita (apagadas, con
+    permiso, sin nadie en la orden), ninguno. Nunca lanza.
+    """
+    leido = []
+
+    def lectura():
+        if not leido:
+            leido.append(_el_mercado(escritor))
+        return leido[0]
+
+    return lectura
+
+
 def lo_que_frena(operacion, oferta, protegidos=None, conservados=None) -> dict | None:
     """
     Lo que la orden frena de `oferta` (la de `la_oferta`) para `operacion`
@@ -386,10 +406,14 @@ def lo_que_frena(operacion, oferta, protegidos=None, conservados=None) -> dict |
     return None
 
 
-def guardar(escritor, operacion, offer_id) -> dict | None:
+def guardar(escritor, operacion, offer_id, lectura=None) -> dict | None:
     """
     Para `accept_offer` y `counter_offer`, con `execute=True` y antes del
     ensayo.
+
+    `lectura` (23/12/2026): la de `una_lectura`, que `accept_offer`
+    comparte con CONSERVAR SE RESPETA (un solo GET por aceptacion). None,
+    el GET de siempre (`_el_mercado`).
 
         None                      apagado (sin red ni leer la orden), la
                                   orden no guarda a nadie (sin red), o la
@@ -409,7 +433,7 @@ def guardar(escritor, operacion, offer_id) -> dict | None:
         protegidos, conservados = orden
         if not protegidos and not conservados:
             return None
-        mercado, sin_ver = _el_mercado(escritor)
+        mercado, sin_ver = lectura() if callable(lectura) else _el_mercado(escritor)
         if sin_ver:
             return {"sin_ver": sin_ver}
         oferta = la_oferta(mercado, offer_id)

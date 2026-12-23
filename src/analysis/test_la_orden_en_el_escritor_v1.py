@@ -1711,7 +1711,9 @@ def test_las_fuentes():
         cuerpo = ast.get_source_segment(texto, nodo)
         construye = cuerpo.index("self.build_")
         importa = cuerpo.index("from src.analysis.la_orden_en_el_escritor import")
-        guarda = cuerpo.index(f'guardar(self, "{operacion}", offer_id)')
+        # Desde el 23/12/2026 (UNA SOLA LECTURA), `accept_offer` le pasa
+        # ademas `lectura=lectura`; `counter_offer`, la llamada de siempre.
+        guarda = cuerpo.index(f'guardar(self, "{operacion}", offer_id')
         ensayo = cuerpo.index("self._en_ensayo(request)")
         envia = cuerpo.index("self.client.session.")
         assert construye < importa < guarda < ensayo < envia, nombre

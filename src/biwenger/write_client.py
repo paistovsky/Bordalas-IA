@@ -1021,13 +1021,22 @@ class BiwengerWriteClient:
         # vende de verdad). Frenada: no sale nada. Sin poder ver la
         # oferta: lo de siempre, con `guardia_sin_ver`. Apagado, None: lo
         # de siempre.
+        #
+        # UNA SOLA LECTURA (23/12/2026, CONSERVAR SE RESPETA): esta guarda
+        # y la de conservar leen la oferta del MISMO GET de `/market`
+        # (`una_lectura`): lo hace la primera que lo necesita y la otra lo
+        # reutiliza. Si ninguna lo necesita, ningun GET, como siempre.
         frena = None
+        lectura = None
 
         if execute:
             try:
-                from src.analysis.la_orden_en_el_escritor import guardar
+                from src.analysis.la_orden_en_el_escritor import (
+                    guardar, una_lectura,
+                )
 
-                frena = guardar(self, "ACCEPT_OFFER", offer_id)
+                lectura = una_lectura(self)
+                frena = guardar(self, "ACCEPT_OFFER", offer_id, lectura=lectura)
             except Exception:                       # noqa: BLE001
                 frena = None
 
@@ -1059,7 +1068,7 @@ class BiwengerWriteClient:
                 )
 
                 conservar = guardar_conservar(
-                    self, offer_id, permiso_de_conservar
+                    self, offer_id, permiso_de_conservar, lectura=lectura
                 )
             except Exception:                       # noqa: BLE001
                 conservar = None

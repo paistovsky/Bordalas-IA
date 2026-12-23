@@ -64,12 +64,15 @@ QUE HACE, ENCENDIDO
        `accept_offer`). Lo da UN sitio, `la_orden_del_gestor.ejecutar`,
        y solo a ACEPTAR_OFERTA_DEL_COMPUTER (`el_permiso`):
 
-           EL_CIERRE   la accion lleva `cierre: True`. Solo la pone el
-                       cierre de la jornada, que no mira `conservar` por
-                       diseno (la jornada no empieza en negativo). Es la
-                       misma marca con la que el modo seguro deja pasar
-                       su reparacion de caja (`_de_caja`): el cierre no
-                       cambia.
+           EL_CIERRE   la accion lleva `cierre: True` Y `para_el_0:
+                       True`. `cierre` solo lo pone el cierre de la
+                       jornada (la misma marca con la que el modo seguro
+                       deja pasar su reparacion de caja, `_de_caja`);
+                       `para_el_0`, el cierre en la venta de un
+                       conservado, y True solo si la eligio para llegar a
+                       0 (revision del 23/12: el colchon de 1 M de EL
+                       CIERRE DEJA EL COLCHON no es razon para vender a
+                       un conservado sin aviso).
            LA_ORDEN    `ejecutar(..., de_la_orden)` a True, que solo pasa
                        `la_orden_del_gestor.correr`: `vender_si_ficha` y
                        `viajes`, el canal para vender a un conservado
@@ -95,15 +98,40 @@ QUE HACE, ENCENDIDO
        siempre y lleva `conservar_sin_ver` con el motivo. Las guardias
        de cada llamador (abajo) siguen ahi.
 
+       UNA SOLA LECTURA (revision del 23/12). La guarda de la orden en
+       el escritor (en produccion) y esta leen la oferta del MISMO GET
+       de `/market` (`la_orden_en_el_escritor.una_lectura`, que
+       `accept_offer` pasa a las dos): lo hace la primera que lo
+       necesita y la otra lo reutiliza. Asi, encendido, una aceptacion
+       sin permiso hace un GET y no dos, y las dos guardas ven la misma
+       oferta. Si ninguna lo necesita, ningun GET.
+
     3. LOS DEMAS ESCRITORES QUE PUBLICAN O ACEPTAN (revisados uno a uno)
 
        Miran `conservar` (con el interruptor):
 
        - LA RONDA (`la_ronda_de_la_manana.correr`): vende su propio
          libro y no cambia, salvo para el conservado de su libro (Ciss,
-         Guido, Isi y Guridi entraron por ella): no lo acepta ni lo
-         publica (`con_los_conservados` sobre sus `protegidos`, que es
-         lo que ya salta su salida).
+         Guido, Isi y Guridi entraron por ella): su SALIDA no lo acepta
+         ni lo publica (`decidir(no_se_vende=...)`), y el colchon de la
+         cartera ya no lo cuenta como liquido al 92 % (`el_colchon` y
+         `cabe_en_el_colchon`, la del motor viejo): solo lo podria vender
+         el cierre, y la ronda no puede pujar a credito de el. Sus
+         `protegidos` (el freno de compra y la traza del libro de la
+         ronda) no cambian: un conservado que ya no es nuestro se puede
+         volver a comprar.
+       - EL CIERRE DE LA JORNADA (`el_cierre_de_la_jornada`, con el
+         permiso EL_CIERRE): a un conservado del banquillo lo vende solo
+         para llegar a 0 (`decidir(conservados=...)`): nunca para el
+         colchon de 1 M, nunca como ultimo recurso de la cartera, y la
+         regla de la cartera (en rojo, el once sin el inventario de la
+         ronda) no lo saca del once. Un titular del once escrito que
+         puede jugar no lo vende nunca (como siempre). Y si el que sale
+         de un cambio vivo
+         de la mejora es conservado (el escritor le frena la venta a la
+         mejora), sale de `no_vender`, como en el modo seguro: lo puede
+         vender el cierre si falta para llegar a 0 (`conservar_no_vender`
+         en el plan).
        - LOS CHOLLOS (`los_chollos.correr`): igual con el suyo: el
          conservado sale del libro que ve la reventa
          (`sin_los_conservados`); el libro que se guarda no cambia.
@@ -117,7 +145,6 @@ QUE HACE, ENCENDIDO
 
        No cambian, y por que:
 
-       - EL CIERRE DE LA JORNADA: por diseno (permiso EL_CIERRE).
        - LA ORDEN (`vender_si_ficha`, `viajes`): es el canal (permiso
          LA_ORDEN).
        - EL PARTE VENDE: ya salta a los conservados
@@ -130,12 +157,20 @@ QUE HACE, ENCENDIDO
          managers y contraofertas; ya las frenan la orden en los
          managers y la orden en el escritor.
        - LA RENOVACION (RENEW_MARKET_LISTING del motor viejo y la de la
-         ventana, `renovar_executor`): solo mantiene viva una
-         publicacion que ya existe. Las de un conservado las ponen el
-         cierre (a 64 h) o la orden, que vuelven a publicar solo si el
-         jugador deja de estar en venta: sin renovar, la oferta del
-         Computer que necesitan para cobrar se quedaria vieja. Y su
-         oferta, con esto encendido, solo la pueden aceptar ellos dos.
+         ventana, `renovar_executor`): mantiene viva CUALQUIER
+         publicacion nuestra que no este en `proteger` (EL PROTEGIDO NO
+         GASTA LA VUELTA solo quita a los protegidos). Encendido, las
+         nuevas de un conservado solo las ponen el cierre (a 64 h) y la
+         orden. Pero una que ya existia al encender, de la ronda o de la
+         liquidez, el motor viejo la seguiria renovando con la escritura
+         de su vuelta, y su oferta solo la podrian cobrar el cierre o la
+         orden: el 23/12 es Ciss (publicado por la ronda el 21/12, con
+         su oferta del Computer; hoy no se renueva porque esta en
+         `proteger`). No se toca en el codigo porque no esta medido que
+         el cierre no necesite esa renovacion para cobrar en sus ultimas
+         horas (su publicacion dura 48 h y la pone a 64 h); por eso el
+         paso 2 de AL ENCENDERLO: retirarlas antes de sacar a nadie de
+         `proteger`.
        - V10.6 EXIT_LISTING (`live_sale_executor`): apagado en produccion
          por `BORDALAS_SIN_COMPRA_V10`. Si se volviera a encender
          publicaria a un conservado (como a Roberto con CUT_LOSS), pero
@@ -156,8 +191,10 @@ QUE NO HACE
 
     Un cambio vivo de la mejora o una pareja viva de la rotacion cuyo
     que sale ya estaba en `conservar` antes de encender esto: el
-    escritor frena su venta (no traen permiso). El cierre la puede
-    cuadrar si hace falta caja; si no, el gestor la vende por la orden.
+    escritor frena su venta (no traen permiso). El de la mejora sale de
+    `no_vender` del cierre, que lo vende si falta para llegar a 0; si
+    no, el gestor lo vende por la orden. El de la rotacion (apagada) no
+    estaba en `no_vender`: el cierre lo ve como a cualquier suplente.
 
     El selector de ACCEPT_CLUSTER_BEFORE_EXPIRY
     (`select_emergency_accept_offer`) sigue sin saltar a los
@@ -171,7 +208,8 @@ EL INTERRUPTOR
     el tablon y el panel dan por encendido (`el_paso_0.ENCENDIDO`).
     Apagado: `guardar` devuelve None sin red y sin leer la orden,
     `el_permiso` da `{}` (la llamada al escritor es la de siempre),
-    `los_que_no_publica_la_liquidez` vacio, `fuera_los_conservados` None,
+    `los_conservados` y `los_que_no_publica_la_liquidez` vacios (la ronda
+    y el cierre, la llamada de siempre), `fuera_los_conservados` None,
     `con_los_conservados` y `sin_los_conservados` devuelven el mismo
     objeto que reciben: todo es main byte a byte. Nunca lanza. Al
     importarse no hace nada.
@@ -184,14 +222,26 @@ AL ENCENDERLO
        por nombre (nunca `add -A`, nunca `data/`). La prueba de este
        modulo que mira el YAML (`ENV not in yaml`) pasa a mirar que este
        puesto, en el mismo commit.
-    2. Despues, el gestor puede sacar de `proteger` a los que solo deben
+    2. ANTES de sacar a nadie de `proteger`: los conservados que esten
+       en venta ahora mismo (`python scripts/conservar_se_respeta.py`,
+       apartado 4; el 23/12, Ciss, publicado por la ronda; Isi y Guido
+       no lo estan) se retiran del mercado si su publicacion no es del
+       cierre ni de la orden. Si no, el motor viejo la seguiria
+       renovando (arriba, LA RENOVACION). Lo mismo cada vez que el
+       gestor deje en `conservar`, sin `proteger`, a uno que este en
+       venta.
+    3. Despues, el gestor puede sacar de `proteger` a los que solo deben
        estar en `conservar`. Ojo: la mejora del once (apagada) ya no
        podra cambiar a un conservado (la nota del 12/10 sobre Roberto y
        la del 08/11 sobre Juan Iglesias dejan de valer): para venderlo,
-       `vender_si_ficha`. Y el cierre de la jornada los sigue pudiendo
-       vender sin aviso para no empezar una jornada en negativo.
-    3. La medida: `python scripts/conservar_se_respeta.py` (lo que
-       habria frenado con la orden y la plantilla actuales).
+       `vender_si_ficha`. Y el cierre de la jornada los puede vender sin
+       aviso, del banquillo, SOLO para llegar a 0 al empezar la jornada:
+       no para el colchon de 1 M, ni como ultimo recurso de la cartera,
+       ni a un titular del once escrito que pueda jugar.
+    4. La medida: `python scripts/conservar_se_respeta.py` (fecha a
+       fecha, con la orden vigente cada dia: lo que habria frenado, las
+       ventas de los conservados de entonces y quien las hizo, las
+       ofertas y los conservados en venta ahora).
 """
 
 from __future__ import annotations
@@ -295,7 +345,8 @@ def _de_la_orden(ruta=None, ahora=None) -> frozenset:
 
 def los_conservados(ruta=None, ahora=None) -> frozenset:
     """Los conservados de la orden con el interruptor; vacio apagado (sin
-    leer la orden). Nunca lanza."""
+    leer la orden). Lo usan la ronda (`_no_se_vende`) y el cierre
+    (`_los_conservados`). Nunca lanza."""
     if not activo():
         return frozenset()
     return _de_la_orden(ruta, ahora)
@@ -389,6 +440,10 @@ def el_permiso(accion, metodo, de_la_orden: bool = False) -> dict:
         if not activo() or not isinstance(accion, dict) or accion.get("accion") != ACEPTAR:
             return {}
         if accion.get("cierre") is True:
+            # El cierre, solo para llegar a 0 (`para_el_0`, que el cierre
+            # pone en la venta de un conservado): nunca para el colchon.
+            if accion.get("para_el_0") is not True:
+                return {}
             permiso = EL_CIERRE
         elif de_la_orden is True:
             permiso = LA_ORDEN
@@ -418,10 +473,13 @@ def lo_que_frena(oferta, conservados, permiso=None) -> dict | None:
     return {"blocked": BLOQUEO, "de_la_orden": sorted(cons)}
 
 
-def guardar(escritor, offer_id, permiso=None) -> dict | None:
+def guardar(escritor, offer_id, permiso=None, lectura=None) -> dict | None:
     """
     Para `write_client.accept_offer`, con `execute=True`, antes del
-    ensayo.
+    ensayo. `lectura`: la de `la_orden_en_el_escritor.una_lectura`, la
+    MISMA que usa la guarda de la orden en el escritor: un solo GET de
+    `/market` por aceptacion (si la otra ya leyo, aqui no se lee). None,
+    el GET propio (`_el_mercado`).
 
         None                    apagado (sin red ni leer la orden), con
                                 permiso (sin red), sin conservados en la
@@ -445,7 +503,7 @@ def guardar(escritor, offer_id, permiso=None) -> dict | None:
             NO_ESTA, SIN_JUGADORES, _el_mercado, la_oferta,
         )
 
-        mercado, sin_ver = _el_mercado(escritor)
+        mercado, sin_ver = lectura() if callable(lectura) else _el_mercado(escritor)
         if sin_ver:
             return {"sin_ver": sin_ver}
         oferta = la_oferta(mercado, offer_id)
@@ -474,8 +532,8 @@ def guardar(escritor, offer_id, permiso=None) -> dict | None:
 
 def con_los_conservados(ids, ruta=None, ahora=None, conservados=None):
     """
-    `ids` (un conjunto de ids: los `protegidos` de la ronda o de la
-    mejora, los `no_rotar` de la rotacion) mas los conservados de la
+    `ids` (un conjunto de ids: los `protegidos` de la mejora, los
+    `no_rotar` de la rotacion) mas los conservados de la
     orden (o `conservados`, si se pasan: las guardias), como `set`.
     Apagado, o sin conservados, `ids` tal cual (el MISMO objeto, sin leer
     la orden apagado). Nunca lanza.
