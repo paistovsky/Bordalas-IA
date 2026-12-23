@@ -213,6 +213,19 @@ def leer_libro(ruta: Path | str | None = None) -> dict:
         return {}
 
 
+def _sin_los_conservados(libro):
+    """CONSERVAR SE RESPETA (23/12/2026): el libro que ve la reventa, sin
+    los de `conservar` de la orden (ni se acepta su oferta ni se publican).
+    El libro que se guarda no cambia. Apagado, `libro` tal cual. Ver
+    `src/analysis/conservar_se_respeta.py`. Nunca lanza."""
+    try:
+        from src.analysis.conservar_se_respeta import sin_los_conservados
+
+        return sin_los_conservados(libro)
+    except Exception:                               # noqa: BLE001
+        return libro
+
+
 def correr(cycle, minutos_al_reset, escritor_factory=None,
            ahora: datetime | None = None, libro_ruta=None, hucha=None) -> dict:
     """Los chollos, en esta vuelta. Nunca lanza.
@@ -264,7 +277,7 @@ def correr(cycle, minutos_al_reset, escritor_factory=None,
             ofertas_del_computer=foto["ofertas_del_computer"],
             en_venta=foto["en_venta"], maximo_de_puja=foto["maximo_de_puja"],
             saldo=foto["saldo"], minutos_al_reset=minutos_al_reset,
-            horas_jornada=horas_a_la_jornada(ahora), libro=libro,
+            horas_jornada=horas_a_la_jornada(ahora), libro=_sin_los_conservados(libro),
             puede_escribir=_puede_escribir(ahora),
             en_curso=jornada_en_curso(ahora, CALENDARIO),
             **con_la_hucha,

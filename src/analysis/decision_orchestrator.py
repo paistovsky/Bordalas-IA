@@ -365,6 +365,7 @@ def offers_to_collect(
 def los_que_se_pueden_publicar(
     to_list: list[dict] | None,
     ids_protegidos: set | frozenset | None = None,
+    ids_conservados: set | frozenset | None = None,
 ) -> dict:
     """
     `to_list` sin los jugadores que el escritor se niega a publicar.
@@ -408,10 +409,25 @@ def los_que_se_pueden_publicar(
 
         Nunca lanza: si algo falla devuelve la cola tal cual, que es
         lo que habia (y el escritor sigue frenando).
+
+    CONSERVAR SE RESPETA (23/12/2026)
+
+        Con CONSERVAR SE RESPETA puesto, fuera tambien los de
+        `la_orden_del_gestor.conservados()` (`conservar`, mas `proteger`
+        y `fichar`), con el motivo CONSERVADO_POR_LA_ORDEN_DEL_GESTOR:
+        la liquidez publica para que el motor viejo cobre, y sus dos
+        cobros no venden a un conservado. `ids_conservados` es para las
+        pruebas; en produccion va a None y se lee la orden (solo si
+        tampoco se pasan `ids_protegidos`). Apagado, nada de esto: ni se
+        lee. Ver `src/analysis/conservar_se_respeta.py`.
     """
 
     try:
         cola = list(to_list or [])
+
+        # CONSERVAR SE RESPETA: se mira antes de leer los protegidos (si
+        # no se pasan, es produccion). Apagado, vacio.
+        leer_la_orden = ids_protegidos is None
 
         if ids_protegidos is None:
             from src.actions.la_orden_del_gestor import protegidos
@@ -424,7 +440,18 @@ def los_que_se_pueden_publicar(
             if pid is not None
         }
 
-        if not vetados:
+        try:
+            from src.analysis.conservar_se_respeta import (
+                los_que_no_publica_la_liquidez,
+            )
+
+            conservados = los_que_no_publica_la_liquidez(
+                ids_conservados, leer=leer_la_orden
+            )
+        except Exception:                           # noqa: BLE001
+            conservados = frozenset()
+
+        if not vetados and not conservados:
             return {
                 "to_list": cola,
                 "no_se_publican": [],
@@ -447,6 +474,14 @@ def los_que_se_pueden_publicar(
                         "id": pid,
                         "name": jugador.get("name"),
                         "motivo": "PROTEGIDO_POR_LA_ORDEN_DEL_GESTOR",
+                    }
+                )
+            elif pid is not None and pid in conservados:
+                fuera.append(
+                    {
+                        "id": pid,
+                        "name": jugador.get("name"),
+                        "motivo": "CONSERVADO_POR_LA_ORDEN_DEL_GESTOR",
                     }
                 )
             else:
@@ -1716,6 +1751,9 @@ def build_global_decision_uncached(
 
     no_se_cobran = []
 
+    # CONSERVAR SE RESPETA (23/12/2026): solo encendido, la lista.
+    no_se_cobran_por_conservar = None
+
     candidates = []
 
     # ========================================================
@@ -2400,6 +2438,23 @@ def build_global_decision_uncached(
             cobrables = cobrables_sin_protegidos["quedan"]
 
             no_se_cobran = cobrables_sin_protegidos["fuera"]
+
+        # CONSERVAR SE RESPETA (23/12/2026): encendido, tampoco la oferta
+        # de un conservado (el ejecutor la frenaba despues de elegirla y la
+        # vuelta se quedaba sin accion). Apagado, None: lo de siempre.
+        try:
+            from src.analysis.conservar_se_respeta import (
+                fuera_los_conservados,
+            )
+
+            cobrables_sin_conservados = fuera_los_conservados(cobrables)
+        except Exception:                           # noqa: BLE001
+            cobrables_sin_conservados = None
+
+        if cobrables_sin_conservados is not None:
+            cobrables = cobrables_sin_conservados["quedan"]
+
+            no_se_cobran_por_conservar = cobrables_sin_conservados["fuera"]
 
         a_cobrar = cobrables[0] if cobrables else None
 
@@ -3740,6 +3795,17 @@ def build_global_decision_uncached(
                         no_se_cobran,
                 }
                 if protegidos_del_plan is not None
+                else {}
+            ),
+
+            # CONSERVAR SE RESPETA (23/12/2026): solo encendido, a quien
+            # no se cobra por estar en `conservar`.
+            **(
+                {
+                    "no_se_cobran_por_conservar":
+                        no_se_cobran_por_conservar,
+                }
+                if no_se_cobran_por_conservar is not None
                 else {}
             ),
 

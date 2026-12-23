@@ -912,8 +912,31 @@ def _de_caja(accion: dict, metodo) -> dict:
         return {}
 
 
-def ejecutar(acciones: list, escritor) -> list:
-    """Manda las escrituras. Una por accion. Nunca lanza."""
+def _el_permiso_de_conservar(accion: dict, metodo, de_la_orden: bool) -> dict:
+    """
+    CONSERVAR SE RESPETA (23/12/2026). Los argumentos con los que esta
+    pasarela da permiso al escritor para vender a un conservado: la venta
+    del cierre de la jornada (`cierre: True`) y la de la propia orden
+    (`de_la_orden`, que solo pasa `correr`). Apagado, `{}`: la llamada de
+    siempre. Ver `src/analysis/conservar_se_respeta.py`. Nunca lanza.
+    """
+
+    try:
+        from src.analysis.conservar_se_respeta import el_permiso
+
+        return el_permiso(accion, metodo, de_la_orden)
+
+    except Exception:                               # noqa: BLE001
+        return {}
+
+
+def ejecutar(acciones: list, escritor, *, de_la_orden: bool = False) -> list:
+    """Manda las escrituras. Una por accion. Nunca lanza.
+
+    `de_la_orden`: solo lo pasa `correr` (las ventas de `vender_si_ficha`
+    y de los viajes). Con CONSERVAR SE RESPETA puesto, es el permiso para
+    vender a un conservado (`_el_permiso_de_conservar`); apagado, no
+    cambia nada."""
 
     hechas = []
 
@@ -951,6 +974,8 @@ def ejecutar(acciones: list, escritor) -> list:
                 r = escritor.accept_offer(
                     offer_id=a["offer_id"], execute=True,
                     **_de_caja(a, escritor.accept_offer),
+                    **_el_permiso_de_conservar(
+                        a, escritor.accept_offer, de_la_orden),
                 )
             elif a["accion"] == "PONER_A_LA_VENTA":
                 r = escritor.list_player_for_sale(
@@ -1148,7 +1173,10 @@ def correr(
 
             escritor_factory = BiwengerWriteClient
 
-        salida["hechas"] = ejecutar(acciones, escritor_factory())
+        # CONSERVAR SE RESPETA (23/12/2026): las ventas de la orden son el
+        # canal para vender a un conservado (`de_la_orden`). Apagado, no
+        # cambia nada.
+        salida["hechas"] = ejecutar(acciones, escritor_factory(), de_la_orden=True)
         salida["motivo"] = "EJECUTADA"
 
     except Exception as error:                      # noqa: BLE001

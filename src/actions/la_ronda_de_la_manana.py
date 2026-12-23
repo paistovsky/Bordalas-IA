@@ -1586,6 +1586,20 @@ def leer_libro(ruta: Path | str | None = None) -> dict:
         return {}
 
 
+def _con_los_conservados(ids):
+    """CONSERVAR SE RESPETA (23/12/2026): los `protegidos` de la ronda mas
+    los de `conservar` de la orden, para que su salida no acepte ni publique
+    a un conservado de su libro (lo demas de su libro, como siempre).
+    Apagado, `ids` tal cual. Ver `src/analysis/conservar_se_respeta.py`.
+    Nunca lanza."""
+    try:
+        from src.analysis.conservar_se_respeta import con_los_conservados
+
+        return con_los_conservados(ids)
+    except Exception:                               # noqa: BLE001
+        return ids
+
+
 def correr(cycle, minutos_al_reset, escritor_factory=None,
            ahora: datetime | None = None, libro_ruta=None, hucha=None,
            de_esta_vuelta=None, lo_pujado_antes=None) -> dict:
@@ -1718,7 +1732,7 @@ def correr(cycle, minutos_al_reset, escritor_factory=None,
             en_venta=foto["en_venta"], maximo_de_puja=foto["maximo_de_puja"],
             minutos_al_reset=minutos_al_reset,
             horas_jornada=horas, libro=libro,
-            protegidos=protegidos(), puede_escribir=_puede_escribir(ahora),
+            protegidos=_con_los_conservados(protegidos()), puede_escribir=_puede_escribir(ahora),
             en_curso=jornada_en_curso(ahora, CALENDARIO),
             cartera=la_cartera_activa(), de_managers=frozenset(vendedores),
             saldo=foto.get("saldo"),

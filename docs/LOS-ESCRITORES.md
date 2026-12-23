@@ -93,6 +93,24 @@ Se comprobó el 05/12 en el código.
   - Por eso basta `BORDALAS_SIN_CARRIL` para dejar al escaparate sin
     trabajo. `ESCAPARATE_APAGADO=1` es el cinturón.
 
+## Conservar se respeta (V5, 23/12/2026; nace apagado)
+
+`BORDALAS_CONSERVAR_SE_RESPETA` (`src/analysis/conservar_se_respeta.py`)
+hace que `conservar` de la orden frene de verdad. No está en el YAML.
+
+| Escritor | Con el interruptor puesto |
+|---|---|
+| Motor viejo, LIST_FOR_LIQUIDITY | No publica a nadie de `conservar` (ni de `proteger`): `los_que_se_pueden_publicar`. La cobranza del plan salta la oferta de un conservado antes de elegir. |
+| `accept_offer` (todos) | No acepta ninguna oferta que pida a un conservado, tampoco la del Computer, salvo con permiso. |
+| La orden (`vender_si_ficha`, viajes) | Permiso LA_ORDEN: `ejecutar(..., de_la_orden=True)` desde `correr`. |
+| El cierre de la jornada | Permiso EL_CIERRE: sus acciones llevan `cierre: True`. No cambia. |
+| La ronda y los chollos | No aceptan ni publican a un conservado de su libro; el resto, igual. |
+| La mejora del once y la rotación | Un conservado no es el que sale. |
+| Parte vende, aceptaciones del motor viejo, Competitive V2, V10.7 | Ya miraban `conservar`; no cambian. |
+| Renovación (motor viejo y ventana), V10.6 EXIT_LISTING, escaparate | No cambian: renovar mantiene lo que publicaron el cierre o la orden; EXIT_LISTING está apagado por `BORDALAS_SIN_COMPRA_V10`; el escaparate solo publica viajes. Su oferta, encendido, solo la aceptan la orden y el cierre. |
+
+La medida: `python scripts/conservar_se_respeta.py`.
+
 ## El mapa: escritores en producción
 
 La producción es `.github/workflows/bordalas-live.yml`: una vuelta cada

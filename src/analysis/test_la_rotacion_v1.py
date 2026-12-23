@@ -56,6 +56,11 @@ import os
 # Las primas medidas (24/11/2026) cambian la puja de la cartera; aqui se
 # prueba la de siempre: el entorno no decide esta guardia.
 os.environ.pop("BORDALAS_LAS_PRIMAS_MEDIDAS", None)
+# CONSERVAR SE RESPETA (23/12/2026) cuenta, A PROPOSITO, a los de `conservar`
+# como `no_rotar`; aqui se prueba la rotacion de siempre (`conservar` no la
+# frena): la apaga ella (doctrina 104). Lo encendido lo mide
+# `test_conservar_se_respeta_v1`.
+os.environ.pop("BORDALAS_CONSERVAR_SE_RESPETA", None)
 import sys
 import tempfile
 
