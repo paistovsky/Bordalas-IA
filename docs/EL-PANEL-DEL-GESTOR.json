@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-23T10:44+01:00",
+   "tipo": "mercado",
+   "titulo": "Reparto del 23/12",
+   "texto": "07:00: Pollo se llevó a Castrín (3.107.000) y a Kochorashvili (2.107.000); las dos pujas de la ronda se perdieron. Caja 3,20 M sin pujas vivas: la J18 está cubierta. Portero/medio: no salió ninguno (Joan García pasa del tope y tiene la fractura; Comesaña, sancionado). Orden: Ruibal sale de no_pujar (era hasta el final de la J17)."
+  },
+  {
    "fecha": "2026-12-22T20:48+01:00",
    "tipo": "lab",
    "titulo": "Rivales, 22/12",
@@ -233,12 +239,6 @@
    "tipo": "lab",
    "titulo": "Probado, apagado: el once solo mira si el rival es de los 3 primeros",
    "texto": "Con los puntos reales de toda la liga, bajar a quien juega contra uno de los 3 primeros (defensas al 65 %, medios al 85 %, delanteros al 75 %) acierta más que la regla de casa/fuera: +0,93 puntos por cada decisión que cambia. En la J17 no cambia nuestro once; en la J18 sí (Cabrera, Roberto, Ciss e Isi juegan contra Barça o Atlético). Va en la versión del 22/12 y se enciende el 29 o 30/12."
-  },
-  {
-   "fecha": "2026-12-15T13:23+01:00",
-   "tipo": "hecho",
-   "titulo": "Encendido: Pepe deja de pujar con el carril y apaga la rotación",
-   "texto": "Desde hoy Pepe ya no compra para revender con el carril (pujaba con toda la caja, sin dejar colchón) y la rotación de jugadores queda apagada. Hoy no cambia nada en el juego: no había nada abierto. Lo siguiente: mañana mié a las 10:47, el colchón de 1 M del cierre."
   }
  ]
 }
