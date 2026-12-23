@@ -431,13 +431,69 @@ médico 18:37; rivales 20:47; construir mié y sáb 11:17; publicar mar 12:43;
 encendido mié 10:47. El dueño da al gestor permiso total para cambiar la
 arquitectura si ve una mejor.
 - V4 y siguientes (parón): el cerebro único (H10), por áreas.
-- V5: NO se construye el sáb 19/12 (cierre de la J17: ese día no se
-  construye nada). Se construye el mié 23/12 11:17 con la J17 ya medida
-  (acaba el lun 21/12 21:00) y se publica el mar 29/12. Candidatas, por
-  puntos: (1) la prima de la puja según la segunda puja que se espera
-  (sobraron 651.499 € en la semana, 592.900 en Fofana, +21,6 %); (2) la
-  medida de EL_ONCE_PESA_LA_TITULARIDAD con J17-J18; (3) plantilla en el
-  parón (patrimonio 75 M frente a 157 M de Pollo): el mayor salto de puntos.
+- V5 CONSTRUIDA mié 23/12 (rama local version-2312 = a14b8ff3; en origin
+  claude/ecstatic-turing-j6tgw6 = 85f10282, mismo árbol). SE PUBLICA EL
+  SÁB 26/12 12:43 (adelantada: en el parón, una versión cada 3 días; así la
+  sombra de la puja tiene una semana de mercado antes de la J19). Entra en
+  main TODO APAGADO:
+  - LA PUJA SEGÚN LA SEGUNDA (BORDALAS_LA_PUJA_SEGUN_LA_SEGUNDA y su sombra
+    BORDALAS_LA_PUJA_SEGUN_LA_SEGUNDA_EN_SOMBRA; src/gestor/la_segunda_puja.py):
+    la ronda estima la puja rival más alta con subastas parecidas del
+    escaparate (precio, subida, puntos, posición, cuándo). La puja de
+    siempre pasa a ser el MÁXIMO: si el rival p20 ya llega al máximo
+    (P(ganar) < 0,2), no puja; si no se espera rival, puja precio +1 % en
+    9.900; si hay rival por debajo, puja justo encima de su p75. Sin datos,
+    puja como hoy. Nunca más que hoy; siempre pasa los mismos topes, colchón
+    y hucha. Hacia atrás (20/10-22/12, solo lo que la ronda hace): 28 pujas,
+    las mismas 11 ganadas al mismo precio, 7 perdidas que ya no se pujan
+    (15,9 M de crédito libre) y 0 ganadas dejadas. La sombra solo apunta la
+    estimación en el libro de la ronda (0,3 s por vuelta, no escribe nada
+    más). Script para la mañana: scripts/la_segunda_puja.py <id> [--maximo]
+    da P(rival), p50/p75/p90 y la puja sugerida.
+  - CONSERVAR SE RESPETA (BORDALAS_CONSERVAR_SE_RESPETA): ningún escritor
+    vende, publica ni acepta oferta por uno de «conservar» salvo la orden
+    (vender_si_ficha) o el cierre cuando la venta hace falta para llegar a 0
+    (para_el_0). La liquidez del motor viejo, la ronda, los chollos, la
+    mejora y la rotación los saltan; el colchón de la ronda ya no los cuenta
+    al 92 %. Hoy no cambia nada: los 15 de conservar siguen en proteger.
+  - Medida de la semana (16-23/12): J17 70 (once 67 por totales; a toro
+    pasado 74: la única decisión que perdió puntos fue Guido 1 frente a
+    Abde 8, con FF 80 % frente a 60 % y Abde apercibido). Pujas: de 6 vivas
+    a su resolución solo se ganó Guridi (sin rival); las disputadas se
+    fueron a +18/+65 % y la ronda pujaba +1/+1,6 %. Caja >= 1 M en el plazo
+    de la J17. Ningún interruptor empeoró nada (apagar: ninguno).
+    EL_ONCE_PESA_LA_TITULARIDAD: +0 en la J17, +1 en 8 jornadas: neutro.
+    Libros con fallos menores (para la V6): el libro de pujas apunta Ruibal
+    como perdida (se retiró) y guarda el importe de la ronda, no el de
+    Biwenger; el libro de posiciones sigue con Cabrera abierta.
+  - Revisión: 2 por pieza y arreglos (73c9f2ae, e678237c); revisión tras
+    los arreglos wf_b9f3bd26-1d3 (3 revisores y un escéptico): FUSIONAR
+    APAGADO, nada bloqueante. Los 2 «medios» del cierre con conservar
+    (un conservado de la cartera alineado no se vende ni para llegar a 0;
+    para_el_0 elige conservados aunque otros basten) el escéptico los deja
+    en menores: con la orden de hoy no pasan (conservar entero dentro de
+    proteger) y encender mejora la caja frente a main. Se arreglan en la V6
+    ANTES de sacar a nadie de proteger.
+  - Verjas en a14b8ff3: 268/268 normal (3.11 y 3.13), 268/268 con las dos
+    piezas, con la sombra + conservar y con las dos + LA_RONDA_NO_PISA_EL_CIERRE;
+    con todos solo la roja conocida de BORDALAS_ENSAYO; --humo 22/22.
+    Ensayos en verde mié 23/12 (85f10282): 51355354608 (sombra + conservar)
+    y 51355458403 (la puja), 268/268 y sin escrituras (hoy la ronda no
+    tenía candidatos).
+- V6 se construye el sáb 26/12 11:17 y se publica el mar 29/12. Lleva:
+  (1) el cierre con conservar en dos pasadas: primero los que no son
+  conservados; un conservado solo si aún falta para llegar a 0, también
+  el de la cartera alineado; no marcar para_el_0 a 40 h o más (las pujas
+  especulativas las retira el propio cierre); (2) los menores de la
+  revisión: el resumen de la sombra solo con freno PUJA y con el criterio
+  escrito (0 dejadas; si la rama que baja la puja no sale, decirlo), la
+  guardia del 9.900, el calendario de cada día en la prueba hacia atrás,
+  apuntar la vuelta en sombra si cambia la segunda, una guardia del cruce
+  puja + conservar + no_pisa, CONSERVAR en el LIMPIO de las guardias de la
+  ronda, _no_se_vende(ahora), el paso 2 de conservar (retirar
+  publicaciones lo hace el dueño a mano y es opcional); (3) los libros:
+  Ruibal retirada, importe de Biwenger, Cabrera cerrada; (4) la revisión
+  de 2 de BORDALAS_LA_RONDA_NO_PISA_EL_CIERRE para encenderlo el mar 29/12.
 
 Cola de encendidos (uno por ráfaga, en este orden; se tacha al hacerlo):
 0. HECHO lun 07/12: BORDALAS_LA_VEDA_DEL_APLAZADO (revision de 2: encender).
@@ -464,6 +520,15 @@ Cola de encendidos (uno por ráfaga, en este orden; se tacha al hacerlo):
    antes de la J18 (sáb 02/01 14:00). Antes: la V4 en main, ensayo con
    él, tabla de LaLiga de menos de 7 días, y el once de la J18 mirado con
    Abde ya defensa. Primera vuelta: lineup.players[].fixture_multiplier.
+4d. sáb 26/12, tras publicar la V5: BORDALAS_LA_PUJA_SEGUN_LA_SEGUNDA_EN_SOMBRA
+   (solo apunta). Primera vuelta: la_puja_segun_la_segunda.sombra = true y
+   «segunda» en las filas del libro de la ronda. Se mide el sáb 02/01 y el
+   mar 05/01 con scripts/la_prueba_de_la_segunda_puja.py --sombra (V6).
+   BORDALAS_LA_PUJA_SEGUN_LA_SEGUNDA (la de verdad) solo tras esa semana,
+   con 0 ganadas dejadas y otra revisión de 2.
+4e. BORDALAS_CONSERVAR_SE_RESPETA: tras la V6 (cierre en dos pasadas) y
+   ANTES de sacar a nadie de «proteger» (después de la J18). Antes:
+   revisión de 2 y ensayo con la orden sin los de conservar en proteger.
 5. HECHO mié 16/12 11:00 BORDALAS_EL_CIERRE_DEJA_EL_COLCHON (remedio de caja
    de la J17; ensayo #49767804414 verde). La caja ya estaba en +1,51 M
    (Cabrera vendido): sin plan B de viajes ni aviso de emergencia.

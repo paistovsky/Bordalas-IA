@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-23T15:58+01:00",
+   "tipo": "lab",
+   "titulo": "Versión 5 lista (sale el sáb 26/12)",
+   "texto": "Medido 16-23/12: en la J17 la única decisión que costó puntos fue Guido (1) por delante de Abde (8); de 6 pujas solo ganamos Guridi, sin rival: los rivales pujan +18/+65 % y la ronda +1 %. La V5 trae dos piezas apagadas: la puja según la segunda (estima la puja rival y deja de pujar donde vamos a perder; hacia atrás, mismas 11 ganadas y 7 perdidas que ya no bloquean 15,9 M) y conservar se respeta (nadie vende a los de conservar salvo la orden o el cierre para no quedar en negativo). Verjas y ensayos en verde; revisión: se puede publicar. El sáb se enciende la puja en sombra (solo apunta)."
+  },
+  {
    "fecha": "2026-12-23T12:16+01:00",
    "tipo": "hecho",
    "titulo": "Caja de la vuelta y vuelta con turno, encendidas",
@@ -233,12 +239,6 @@
    "tipo": "marcador",
    "titulo": "La carrera, 15/12",
    "texto": "Puntos (J8 aplazada y J16 ya pagadas): Pollo 931, Luismi 858, Pepe 837. A 94 de Pollo (hace una semana, 46) y a 21 de Luismi (antes, 25).\nJ8 aplazada: Pollo 74, Pepe 47, Luismi 29. J16: Pollo 66, Luismi 59, Pepe 45 (6.º; +1,45 M de premio).\nPor culpa nuestra: 0 puntos. El once de la J16 fue el mejor posible con la plantilla que había (el banquillo: Herrera 3 como portero suplente, Ramón 0, Yamal lesionado).\nPatrimonio: Pollo 154,7 M (+12,5 en la semana), Luismi 128,7 M (+1,6), Pepe 74,4 M (+1,8). La diferencia es la plantilla, no el once.\nHecho esta semana: Soria de portero (6 en la J16), Fofana (3), versión 3.1 publicada, el carril y la rotación apagados, y la orden alargada al 28/12.\nLo próximo: (1) caja de la J17 de al menos 1 M sin vender titulares: Cabrera (40 % en FF) en venta si el dueño no dice que no; (2) el once de la J17 sin Cabrera, con Javi o Marc Santos; (3) el parón para mejorar la plantilla (medio y delantero) y el calendario top-3 para la J18."
-  },
-  {
-   "fecha": "2026-12-15T14:42+01:00",
-   "tipo": "once",
-   "titulo": "Cabrera, en duda para la J17",
-   "texto": "FutbolFantasy (15/12 14:38) le baja al 40 % de jugar la J17 (antes 80 %) tras ser suplente en la J16; el analista de Jornada Perfecta (15/12 09:33 y 11:51) recomienda venderlo. Marc Santos y Javi, al 80 %. Pepe rehace el once con la foto de FF. Propuesta al dueño: venderlo para pagar la J17 (no antes de las 21:15)."
   }
  ]
 }
