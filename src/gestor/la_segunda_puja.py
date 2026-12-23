@@ -44,12 +44,13 @@ LA ESTIMACION (`estimar`)
         recencia    0,5 ** (dias / `VIDA_MEDIA_DIAS`)
 
     y de ahi, con los pesos: P(alguien mas puja), cuantos rivales pujan de
-    media y los cuantiles de R. Los cuantiles `p50`, `p75` y `p90` son los
-    de la puja rival mas alta CONTANDO las subastas sin rival (R = 0): con
-    P(rival) por debajo de 0,5 el p50 es 0 (no se espera rival). Los
-    `*_si_hay` son los mismos solo entre las subastas con rival. Con menos
-    de `MINIMO_EFECTIVO` subastas efectivas ((suma de pesos)^2 / suma de
-    pesos^2), None: no se sabe.
+    media y los cuantiles de R. Los cuantiles `p20`, `p50`, `p75` y `p90`
+    son los de la puja rival mas alta CONTANDO las subastas sin rival
+    (R = 0): con P(rival) por debajo de 0,5 el p50 es 0 (no se espera
+    rival), y por debajo de 0,8 el p20 es 0. Los `*_si_hay` son los mismos
+    solo entre las subastas con rival. Con menos de `MINIMO_EFECTIVO`
+    subastas efectivas ((suma de pesos)^2 / suma de pesos^2), None: no se
+    sabe.
 
     LA CAJA DE LOS RIVALES (opcional, `cajas_rivales`): {manager: lo mas
     que puede pujar hoy}. La puja de ese manager en cada subasta se recorta
@@ -60,14 +61,19 @@ LA ESTIMACION (`estimar`)
 LA DECISION (`decidir_la_puja`)
 
     Con el maximo que la regla de siempre esta dispuesta a pagar
-    (`maximo`) y lo minimo que puja la ronda (`minimo`, precio + 1 %):
+    (`maximo`) y lo minimo que puja la ronda (`minimo`: la ronda pasa
+    precio + 1 % terminado en 9.900, sin pasar del maximo):
 
         sin datos            la puja de siempre (`maximo`)
         no se espera rival   `minimo` (sin prima de mas)
-        p50 rival > maximo   NO SE PUJA (se perderia: el credito queda
-                             libre)
-        rival por debajo     la primera en 9.900 por encima del p75 rival,
+        p20 rival >= maximo  NO SE PUJA: con el maximo se ganaria menos de
+                             1 de cada 5 (`UMBRAL_DE_NO_PUJAR`; un empate
+                             es perder) y el credito queda libre. Con mas
+                             opciones se puja: una puja perdida no cuesta
+                             nada y la ronda no anda corta de credito
+        si no                la primera en 9.900 por encima del p75 rival,
                              nunca menos que `minimo` ni mas que `maximo`
+                             (con el p75 por encima, el maximo)
 
     Siempre entre `minimo` y `maximo`: nunca por encima de lo que ya
     pujaba la regla de siempre (con sus topes).
@@ -78,20 +84,44 @@ LO MEDIDO (23/12/2026, `scripts/la_prueba_de_la_segunda_puja.py`)
     22/12), de las que solo 152 son de jugadores que subian (114 con
     rival). Hacia delante (cada subasta de los que subian desde el 20/10
     con solo las de antes de su dia, n = 116), la mejor rival quedo en o
-    por debajo del p50 esperado el 44 % de las veces y del p75 el 72 %:
-    los rivales pujan algo mas de lo que dice el estimador. Las campanas y
-    la vida media no se ajustaron a la muestra: con vida media de 20 a 90
-    dias o campanas mas anchas o estrechas el Brier de «hay rival» va de
-    0,169 a 0,175 (ruido); sin pesos, 0,188.
+    por debajo del p20 esperado el 23 % de las veces, del p50 el 44 % y
+    del p75 el 72 %: los rivales pujan algo mas de lo que dice el
+    estimador. Las campanas y la vida media no se ajustaron a la muestra:
+    con vida media de 20 a 90 dias o campanas mas anchas o estrechas el
+    Brier de «hay rival» va de 0,169 a 0,175 (ruido); sin pesos, 0,188.
 
-    Nuestras pujas desde el 20/10 (45 medibles con el tablon, 31 con
-    estimacion), con el maximo = lo que pujamos: ganadas 23 -> 21, lo
-    pagado de mas sobre la segunda 2,74 M -> 1,55 M, 11 sin pujar (9 de
-    ellas perdidas: 23,9 M de credito que no se habria atado) y 2 ganadas
-    que se habrian dejado (Cabrera el 22/11 y Javi Rodriguez el 27/11, las
-    dos casi sin rival). Los ultimos 14 dias (12 medibles): ganadas 6 -> 6,
-    de mas 761.399 -> 181.399 y 5 perdidas ahorradas (10,7 M), entre ellas
-    Castrin, Kochorashvili, Drkusic y Rudiger.
+    LO QUE MIDE EL INTERRUPTOR: nuestras pujas que la ronda habria hecho
+    (sube la subida minima, juega, cabe en el tope por viaje y ese dia
+    compra; 28 desde el 20/10, todas medibles con el tablon, 20 con
+    estimacion), con el maximo de la propia ronda (la prima de la cartera
+    con LAS PRIMAS MEDIDAS, o precio + 1 % a menos de 64 h): la ronda de
+    siempre gana 11 y la regla las mismas 11, a lo mismo (de mas sobre la
+    segunda 195.909 en las dos: con rival esperado el p75 pasa casi
+    siempre de la prima de la cartera y se puja el maximo). Lo unico que
+    cambia es que no puja 7 que se perdieron todas (15,9 M de credito
+    que no se habria atado: Marc Bernal, Mamadou Sarr, Rudiger,
+    Gerenabarrena, Drkusic, Kochorashvili y Castrin) y no deja ninguna
+    ganada (Javi Rodriguez y Otorbi, con el p20 rival en 0, se pujan al
+    maximo y se ganan). Los ultimos 14 dias (12): 5 ganadas en los dos
+    casos y 5 perdidas ahorradas (10,7 M).
+
+    POR QUE EL p20 Y NO EL p50: con «no pujar si el p50 rival pasa del
+    maximo» se dejaban dos ganadas que no eran pujas casi sin rival, sino
+    a cara o cruz: Cabrera el 22/11 (ningun rival; P(ganar) con lo pujado
+    0,48) y Javi Rodriguez el 27/11 (rival 2.362.000; 0,44). Una puja
+    perdida no cuesta nada y en el libro de la ronda (03/12-23/12) ningun
+    candidato se freno por credito (DISPONIBLE, COLCHON, HUECO), solo por
+    el tope por viaje. Las que justifican la regla estan muy por debajo
+    de 1 de cada 5: Rudiger 0,02, Castrin 0,05, Kochorashvili 0,05,
+    Drkusic 0,08, Gerenabarrena 0,09.
+
+    TODAS NUESTRAS PUJAS, con el maximo = lo que pujamos de verdad (muchas
+    de otros motores, por encima de lo que pujaria la ronda o de jugadores
+    que la ronda no puja: eso no lo cambia el interruptor): desde el 20/10
+    (45 medibles) ganadas 23 -> 23, de mas sobre la segunda 2,74 M ->
+    1,62 M y 5 perdidas ahorradas (10,7 M). Casi todo lo de mas es de
+    pujas que la ronda no hace (Fofana a 7.309.900, 6 M de precio; Guridi
+    a 1.019.900, cuando la ronda pujo 969.900).
 
 LO QUE NO HACE
 
@@ -112,6 +142,7 @@ from pathlib import Path
 NOSOTROS = 14175949
 
 UMBRAL_DE_RIVAL = 0.5           # P(alguien mas puja) desde la que se espera rival
+UMBRAL_DE_NO_PUJAR = 0.2        # P(ganar con el maximo) por debajo de la que no se puja (el p20)
 MINIMO_EFECTIVO = 8.0           # subastas efectivas para dar una estimacion
 SIGMA_PRECIO = math.log(2.0)    # la campana del precio (en logaritmo)
 SIGMA_SUBIDA = 0.015            # la del % de subida (1,5 puntos)
@@ -385,12 +416,12 @@ def las_subastas(escaparates, eventos, *, precios=None, libro_de_la_ronda=None,
     Una subasta por jugador y dia del escaparate que el tablon ya
     resolvio:
 
-        {dia, pid, precio, sube, pct, ppp, posicion, pujas}
+        {dia, pid, precio, sube, pct, ppp, partidos, posicion, pujas}
 
     `precio` el del escaparate (el de la ficha ese dia); `sube` lo que
     subio en el reset (None si no se sabe) y `pct` sobre el precio de la
     vispera; `ppp` puntos por partido de la temporada ese dia (None sin
-    partidos); `pujas` `[(manager, importe)]` de mayor a menor (vacia si
+    partidos) y `partidos` los jugados; `pujas` `[(manager, importe)]` de mayor a menor (vacia si
     nadie lo compro). Nunca lanza.
     """
     salida = []
@@ -430,6 +461,7 @@ def las_subastas(escaparates, eventos, *, precios=None, libro_de_la_ronda=None,
                     "dia": dia, "pid": pid, "precio": precio, "sube": sube,
                     "pct": (sube / previo) if sube is not None and previo else None,
                     "ppp": (puntos / partidos) if partidos and puntos is not None else None,
+                    "partidos": partidos,
                     "posicion": _int(p.get("position")),
                     "pujas": list(ventas.get((dia, pid)) or []),
                 })
@@ -559,12 +591,13 @@ def estimar(subastas, *, precio, sube=None, ppp=None, puntos=None, partidos=None
     La puja rival mas alta que cabe esperar por un jugador del Computer
     que vale `precio`:
 
-        {"p_rival", "se_espera_rival", "n_rivales", "p50", "p75", "p90",
-         "p50_si_hay", "p75_si_hay", "p90_si_hay", "n", "n_efectivo",
+        {"p_rival", "se_espera_rival", "n_rivales", "p20", "p50", "p75",
+         "p90", "p50_si_hay", "p75_si_hay", "p90_si_hay", "n", "n_efectivo",
          "desde", "hasta"}
 
-    `p50`/`p75`/`p90`: multiplos del precio, contando las subastas sin
-    rival como 0. `sube`: lo que sube hoy (euros; > 0 sube); sin saber
+    `p20`/`p50`/`p75`/`p90`: multiplos del precio, contando las subastas
+    sin rival como 0 (el `p20` es el cuantil `UMBRAL_DE_NO_PUJAR`: una
+    puja que no lo pasa gana menos de 1 de cada 5). `sube`: lo que sube hoy (euros; > 0 sube); sin saber
     si sube, None (el que sube lo puja casi siempre alguien y el que no,
     casi nadie: mezclarlos no dice nada). `ppp` o
     `puntos` y `partidos`: puntos por partido. `hasta` (`AAAA-MM-DD`):
@@ -595,6 +628,7 @@ def estimar(subastas, *, precio, sube=None, ppp=None, puntos=None, partidos=None
             "p_rival": round(p_rival, 4),
             "se_espera_rival": p_rival >= UMBRAL_DE_RIVAL,
             "n_rivales": round(sum(n * w for _, n, w, _ in filas) / total, 2),
+            "p20": _r(_cuantil(todos, UMBRAL_DE_NO_PUJAR)),
             "p50": _r(_cuantil(todos, 0.50)), "p75": _r(_cuantil(todos, 0.75)),
             "p90": _r(_cuantil(todos, 0.90)),
             "p50_si_hay": _r(_cuantil(con, 0.50)) if con else None,
@@ -637,19 +671,22 @@ def decidir_la_puja(estimacion, *, precio, maximo, minimo=None) -> dict:
     y la puja mas baja `minimo` (por defecto `maximo`):
 
         {"accion": "PUJAR" | "NO_PUJAR", "importe", "regla", "maximo",
-         "minimo", "p_rival", "rival_p50", "rival_p75", "frase"}
+         "minimo", "p_rival", "rival_p20", "rival_p50", "rival_p75", "frase"}
 
-    `rival_p50`/`rival_p75` en euros (0: sin rival). Las reglas:
-    SIN_DATOS (estimacion None: `maximo`, lo de siempre), SIN_RIVAL
-    (`minimo`), RIVAL_POR_ENCIMA (no se puja: el p50 rival pasa de
-    `maximo`), POR_ENCIMA_DEL_P75 (la primera en 9.900 por encima del p75
+    `rival_p20`/`rival_p50`/`rival_p75` en euros (0: sin rival). Las
+    reglas: SIN_DATOS (estimacion None o sin `p20`, `p50` y `p75`:
+    `maximo`, lo de siempre), SIN_RIVAL (`minimo`), RIVAL_POR_ENCIMA (no
+    se puja: el p20 rival llega a `maximo`, con el se ganaria menos de 1
+    de cada 5), POR_ENCIMA_DEL_P75 (la primera en 9.900 por encima del p75
     rival) y HASTA_EL_MAXIMO (el p75 rival pasa de `maximo`: `maximo`). El
     importe, siempre entre `minimo` y `maximo`. Con basura en `maximo`,
-    NO_PUJAR. Pura. Nunca lanza.
+    NO_PUJAR; si algo falla por dentro con un `maximo` bueno, SIN_DATOS
+    (`maximo`). Pura. Nunca lanza.
     """
     salida = {"accion": "NO_PUJAR", "importe": None, "regla": REGLA_SIN_DATOS,
               "maximo": _int(maximo), "minimo": _int(minimo), "p_rival": None,
-              "rival_p50": None, "rival_p75": None, "frase": None}
+              "rival_p20": None, "rival_p50": None, "rival_p75": None, "frase": None}
+    tope = None
     try:
         tope = _int(maximo)
         if tope is None or tope <= 0:
@@ -661,22 +698,25 @@ def decidir_la_puja(estimacion, *, precio, maximo, minimo=None) -> dict:
         p = _num(precio)
         est = estimacion if isinstance(estimacion, dict) else None
         if est is None or p is None or p <= 0 or _num(est.get("p50")) is None \
-                or _num(est.get("p75")) is None:
+                or _num(est.get("p75")) is None or _num(est.get("p20")) is None:
             salida.update(accion="PUJAR", importe=tope, regla=REGLA_SIN_DATOS,
                           frase="Sin datos de la segunda puja: la puja de siempre.")
             return salida
+        r20 = int(round(_num(est["p20"]) * p))
         r50 = int(round(_num(est["p50"]) * p))
         r75 = int(round(_num(est["p75"]) * p))
-        salida.update(p_rival=_num(est.get("p_rival")), rival_p50=r50, rival_p75=r75)
+        salida.update(p_rival=_num(est.get("p_rival")), rival_p20=r20, rival_p50=r50,
+                      rival_p75=r75)
         if not est.get("se_espera_rival") or r50 <= 0:
             salida.update(accion="PUJAR", importe=suelo, regla=REGLA_SIN_RIVAL,
                           frase=(f"No se espera rival (P {_num(est.get('p_rival'), 0):.2f}); "
                                  f"lo minimo ({suelo:,}).".replace(",", ".")))
             return salida
-        if r50 > tope:
+        if r20 >= tope:
             salida.update(regla=REGLA_RIVAL_POR_ENCIMA,
-                          frase=(f"La puja rival esperada (p50 {r50:,}) pasa del maximo "
-                                 f"({tope:,}): no se puja.".replace(",", ".")))
+                          frase=(f"La puja rival esperada pasa del maximo ({tope:,}) en mas "
+                                 f"de 4 de cada 5 parecidos (p20 {r20:,}, p50 {r50:,}): "
+                                 f"no se puja.".replace(",", ".")))
             return salida
         objetivo = por_encima_en_9900(r75) or tope
         importe = min(tope, max(suelo, objetivo))
@@ -686,6 +726,11 @@ def decidir_la_puja(estimacion, *, precio, maximo, minimo=None) -> dict:
                              f"{importe:,}.".replace(",", ".")))
         return salida
     except Exception:                               # noqa: BLE001
+        # Con un maximo bueno, lo de siempre (estimacion con basura que
+        # desborda, p. ej.); sin el, no se puja.
+        if tope is not None and tope > 0:
+            return {**salida, "accion": "PUJAR", "importe": tope, "regla": REGLA_SIN_DATOS,
+                    "frase": "Sin datos de la segunda puja: la puja de siempre."}
         return {**salida, "accion": "NO_PUJAR", "importe": None, "regla": REGLA_SIN_DATOS}
 
 

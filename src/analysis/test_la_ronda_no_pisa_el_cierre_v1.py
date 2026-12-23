@@ -83,8 +83,9 @@ LIMPIO = {ENV: None, ENV_COLCHON: None, ENV_PRIMAS: None, ENV_FASE: None,
           "BORDALAS_LA_CAJA_VE_LA_ORDEN": None,
           # LA PUJA SEGUN LA SEGUNDA (23/12/2026): con ella puesta la ronda
           # estima la puja rival con los libros de verdad y cambia lo que
-          # puja; esta guardia mide la caja del cierre: se quita.
-          R.ENV_SEGUNDA: None}
+          # puja; esta guardia mide la caja del cierre: se quita. Su sombra
+          # no cambia lo que puja, pero lee los libros: tambien se quita.
+          R.ENV_SEGUNDA: None, R.ENV_SEGUNDA_EN_SOMBRA: None}
 
 
 class _Entorno:

@@ -713,10 +713,12 @@ TESTS = [
     "src.analysis.test_la_ronda_no_pisa_el_cierre_v1",
 
     # La puja segun la segunda (23/12/2026, V5): con el escaparate y el
-    # tablon la ronda estima la puja rival mas alta (p50, p75) de los
-    # parecidos; si su p50 pasa de lo que pujaria hoy, no puja (credito
-    # libre); sin rival, precio + 1 %; si no, por encima del p75 hasta lo
-    # de hoy. Nunca mas que hoy. Apagado, la ronda de main byte a byte.
+    # tablon la ronda estima la puja rival mas alta (p20, p50, p75) de los
+    # parecidos; si con lo que pujaria hoy ganaria menos de 1 de cada 5,
+    # no puja (credito libre); sin rival, precio + 1 % en 9.900; si no, por
+    # encima del p75 hasta lo de hoy. Nunca mas que hoy por jugador. Con su
+    # sombra solo apunta. Apagado (y en sombra), la ronda de main byte a
+    # byte.
     "src.analysis.test_la_puja_segun_la_segunda_v1",
 
     # La veda del aplazado (03/12/2026, estudio de puntos perdidos): entre

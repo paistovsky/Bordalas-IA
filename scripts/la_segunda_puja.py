@@ -8,11 +8,12 @@ QUE HACE
     mas alta que cabe esperar (p50, p75, p90, en euros), cuantos rivales
     pujaran y la puja sugerida (`src/gestor/la_segunda_puja.py`):
 
-        sin rival esperado     precio + 1 % (lo minimo de la ronda)
+        sin rival esperado     precio + 1 % terminado en 9.900 (lo minimo
+                               de la ronda)
         con rival              la primera en 9.900 por encima del p75 rival
         con la orden puesta    lo mismo, sin pasar de lo que dice la orden;
-                               si el p50 rival ya pasa de la orden, lo dice
-                               (con esa puja lo normal es perder)
+                               si con la orden se ganaria menos de 1 de cada
+                               5 (el p20 rival ya llega), lo dice
 
     Y la probabilidad de ganar con la sugerida y con la del p90 (para
     asegurarla).
@@ -111,18 +112,20 @@ def la_orden(pid, ruta=ORDEN):
 
 
 def la_sugerencia(subastas, ficha, maximo=None) -> dict:
-    """{estimacion, decision, asegurarla, p_ganar, p_ganar_asegurada}."""
-    from src.actions.la_ronda_de_la_manana import la_puja
+    """{estimacion, decision, asegurarla, p_ganar, p_ganar_asegurada}. El
+    minimo, el de la ronda: precio + 1 % terminado en 9.900."""
+    from src.actions.la_ronda_de_la_manana import en_9900, la_puja
 
     precio = ficha["precio"]
+    suelo = en_9900(la_puja(precio))
     clase = dict(sube=ficha.get("sube"), puntos=ficha.get("puntos"),
                  partidos=ficha.get("partidos"), posicion=ficha.get("posicion"))
     est = LSP.estimar(subastas, precio=precio, **clase)
     asegurarla = None
     if est and est.get("p90"):
-        asegurarla = max(la_puja(precio), LSP.por_encima_en_9900(est["p90"] * precio) or 0)
-    tope = maximo or max(asegurarla or 0, la_puja(precio))
-    dec = LSP.decidir_la_puja(est, precio=precio, maximo=tope, minimo=la_puja(precio))
+        asegurarla = max(suelo, LSP.por_encima_en_9900(est["p90"] * precio) or 0)
+    tope = maximo or max(asegurarla or 0, suelo)
+    dec = LSP.decidir_la_puja(est, precio=precio, maximo=tope, minimo=min(tope, suelo))
     return {
         "estimacion": est, "decision": dec, "asegurarla": asegurarla,
         "p_ganar": LSP.p_ganar(subastas, dec["importe"], precio=precio, **clase)
@@ -183,7 +186,8 @@ def main(argv=None) -> int:
     print()
     print(f"  P(alguien mas puja) {est['p_rival']:.2f}; rivales de media {est['n_rivales']:.1f} "
           f"(el tablon ensena tres pujas como mucho)")
-    print(f"  puja rival mas alta esperada (contando que no haya): p50 {euros(est['p50'] * precio)} "
+    print(f"  puja rival mas alta esperada (contando que no haya): p20 {euros(est['p20'] * precio)} "
+          f"(x{est['p20']:.3f}), p50 {euros(est['p50'] * precio)} "
           f"(x{est['p50']:.3f}), p75 {euros(est['p75'] * precio)} (x{est['p75']:.3f}), "
           f"p90 {euros(est['p90'] * precio)} (x{est['p90']:.3f})")
     if est.get("p50_si_hay"):
