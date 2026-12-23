@@ -355,6 +355,20 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
 
 ## Bitacora de despertares
 
+- **23/12 10:47 ENCENDIDOS BORDALAS_LA_CAJA_DE_LA_VUELTA y
+  BORDALAS_LA_VUELTA_CON_TURNO** (cola del plan, 6; hito 6, en sombra; van
+  en pareja: la sombra de la segunda necesita la caja abierta por la
+  primera). Cada vuelta abre un libro de caja (saldo, pujas vivas, plazos;
+  data/trading/la_caja_de_la_vuelta.json, no va a git) y archiva la anterior
+  en libro_de_la_caja.jsonl (va a git desde la segunda vuelta); cada
+  escritura a Biwenger queda en escrituras.jsonl con su motor, su resultado
+  y, si es una puja, si dejaria la caja del proximo plazo por debajo de 1 M.
+  No cambian ni frenan nada y un fallo suyo no para la vuelta. Revision de 2
+  (wf_c422e4db-d78); ensayo #51302770936 verde (266/266, ninguna escritura,
+  write_used NO). Hoy la caja esta en 3.204.749 sin pujas (Castrin y
+  Kochorashvili perdidos en el reparto). Mirar: primera vuelta verde y
+  libro_de_la_caja.jsonl en la segunda. Marcha atras: quitar las dos lineas.
+
 - **22/12 18:13 EL MARCADOR (J17 pagada a las 16:10).** J17: Pollo 71,
   Manzagool 71, Luismi 70, Pepe 70 (+2,1 M de premio). Total: Pollo 1002,
   Luismi 928, Pepe 907 (3.o): -95 frente a Pollo (-1 en la semana) y -21

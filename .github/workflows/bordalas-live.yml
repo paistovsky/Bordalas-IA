@@ -734,6 +734,21 @@ jobs:
       # a los de `conservar` que V10.6 quiera vender).
       BORDALAS_SIN_COMPRA_V10: "1"
 
+      # ENCENDIDOS 23/12 — la caja de la vuelta y la vuelta con turno (plan del
+      # gestor, cola de encendidos 6; hito 6, en sombra). Van en pareja: la
+      # primera abre en cada vuelta un libro de caja (saldo, pujas vivas,
+      # plazos) en data/trading/la_caja_de_la_vuelta.json y archiva la de la
+      # vuelta anterior en data/trading/libro_de_la_caja.jsonl; la segunda
+      # apunta en data/trading/escrituras.jsonl cada puja, venta, aceptacion,
+      # cancelacion u once enviado, con el motor que la mando, su resultado y
+      # si la puja dejaria la caja del proximo plazo por debajo de 1 M. Solo
+      # apuntan: no cambian ni frenan ninguna escritura, y un fallo suyo no
+      # para la vuelta (lo capturan). Revision de 2 (wf_c422e4db-d78); ensayo
+      # #51302770936 (266/266, ninguna escritura); paso 0 en el arbol final.
+      # Marcha atras: quitar estas dos lineas.
+      BORDALAS_LA_CAJA_DE_LA_VUELTA: "1"
+      BORDALAS_LA_VUELTA_CON_TURNO: "1"
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
