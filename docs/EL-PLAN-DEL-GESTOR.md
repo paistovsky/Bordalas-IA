@@ -182,6 +182,17 @@ Rehacer el núcleo POR ETAPAS, sin parar la vuelta horaria:
 - 05/12: la mejora del once, APAGADA (su primera puja en 72+ vueltas fue
   Barrios por 8,76 M para +0,64 pts y dejaba la caja en rojo). Ficha la
   orden con el criterio del H2 hasta que la sustituya la mejora nueva (H7).
+- 23/12, el dueño: «Haz lo que sea necesario para ganar la liga. Confío en
+  ti.» Cuentas: quedan 21 jornadas (J18-J38); a Pollo hay que sacarle +4,5
+  por jornada (hoy nos saca ~6) con la mitad de patrimonio; a Luismi, +1.
+  Para llegar hace falta subir la plantilla, no solo afinar: el parón
+  (hasta la J18 del sáb 02/01) es la mejor ventana. Siguen en pie las
+  reglas de siempre (Yamal no se vende; once con 11; caja - pujas >= 0 en
+  el primer partido, mejor >= 1 M; «conservar» solo con aviso de 6 h; nada
+  con la ronda empezada). Cada mañana, además del portero y el medio del
+  H2, se mira si hay en el Computer una mejora clara en cualquier línea
+  frente al peor titular de esa línea, pagada con caja propia o con
+  vender_si_ficha del sustituido.
 
 ## Versiones (encargo del dueño del 05/12: «nuevas versiones cada 3 días o
 ## al menos una semana»)
@@ -468,8 +479,11 @@ Cola de encendidos (uno por ráfaga, en este orden; se tacha al hacerlo):
    hueco del mié 16/12 y entra en el primer hueco libre del parón; la
    medida de EL_CERO_DE_FF pasa a J18-J20. A la mañana siguiente: páginas
    de los 20 equipos y de toda la plantilla, y ff igual.
-6. mar 22/12 por la tarde o mié 23/12 (parón) BORDALAS_LA_CAJA_DE_LA_VUELTA +
-   BORDALAS_LA_VUELTA_CON_TURNO (sombra).
+6. HECHO mié 23/12 11:44 (19c00ec5) BORDALAS_LA_CAJA_DE_LA_VUELTA +
+   BORDALAS_LA_VUELTA_CON_TURNO (sombra, en pareja; revisión de 2
+   wf_c422e4db-d78; ensayo #51302770936; primera vuelta 12:07 verde,
+   write_used NO). Mirar en la de las 13:07 la primera línea de
+   libro_de_la_caja.jsonl.
 7. mié 23/12 BORDALAS_EL_ADELANTO_JP (sombra), tras la corrida a mano.
 8. sáb 26/12 BORDALAS_LAS_ALARMAS (después del adelanto: sin él avisan en
    cada vuelta de que no pudieron mirar JP), si la repetición hacia atrás

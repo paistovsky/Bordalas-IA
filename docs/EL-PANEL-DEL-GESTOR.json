@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-23T12:16+01:00",
+   "tipo": "hecho",
+   "titulo": "Caja de la vuelta y vuelta con turno, encendidas",
+   "texto": "Desde las 11:44, cada vuelta abre un libro de caja (saldo, pujas y plazos) y apunta cada escritura a Biwenger con el motor que la mandó. Solo apuntan: no cambian ni frenan nada. La vuelta de las 12:07 salió verde y sin escrituras."
+  },
+  {
    "fecha": "2026-12-23T10:44+01:00",
    "tipo": "mercado",
    "titulo": "Reparto del 23/12",
@@ -233,12 +239,6 @@
    "tipo": "once",
    "titulo": "Cabrera, en duda para la J17",
    "texto": "FutbolFantasy (15/12 14:38) le baja al 40 % de jugar la J17 (antes 80 %) tras ser suplente en la J16; el analista de Jornada Perfecta (15/12 09:33 y 11:51) recomienda venderlo. Marc Santos y Javi, al 80 %. Pepe rehace el once con la foto de FF. Propuesta al dueño: venderlo para pagar la J17 (no antes de las 21:15)."
-  },
-  {
-   "fecha": "2026-12-15T13:47+01:00",
-   "tipo": "lab",
-   "titulo": "Probado, apagado: el once solo mira si el rival es de los 3 primeros",
-   "texto": "Con los puntos reales de toda la liga, bajar a quien juega contra uno de los 3 primeros (defensas al 65 %, medios al 85 %, delanteros al 75 %) acierta más que la regla de casa/fuera: +0,93 puntos por cada decisión que cambia. En la J17 no cambia nuestro once; en la J18 sí (Cabrera, Roberto, Ciss e Isi juegan contra Barça o Atlético). Va en la versión del 22/12 y se enciende el 29 o 30/12."
   }
  ]
 }
