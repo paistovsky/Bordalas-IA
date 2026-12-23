@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-23T04:59:42.450170",
+  "updated_at": "2026-12-23T07:24:34.132160",
   "jornadas": {
     "4899": {
       "round_id": 4899,
@@ -4688,49 +4688,49 @@
       "clave": "RONDA_DE_BIWENGER",
       "ronda_de_biwenger": 4915,
       "escritura": 2,
-      "visto": "2026-12-23T04:59:42.450170",
-      "datos_de": "2026-12-23T04:59:12.392347+00:00",
-      "escrito_en": "2026-12-23T04:59:42.450170",
+      "visto": "2026-12-23T07:24:34.132160",
+      "datos_de": "2026-12-23T07:24:27.701510+00:00",
+      "escrito_en": "2026-12-23T07:24:34.132160",
       "clasificacion": [
         {
           "user_id": 14145555,
           "name": "Pollo17",
-          "points": 931
+          "points": 1002
         },
         {
           "user_id": 14156489,
           "name": "Luismi_Haz",
-          "points": 858
+          "points": 928
         },
         {
           "user_id": 14175949,
           "name": "Pepe Bordalás",
-          "points": 837
+          "points": 907
         },
         {
           "user_id": 14176382,
           "name": "Manzagool",
-          "points": 769
+          "points": 840
         },
         {
           "user_id": 14178736,
           "name": "Mex",
-          "points": 743
+          "points": 804
         },
         {
           "user_id": 14151726,
           "name": "DiosMande a Rodri al Palancas",
-          "points": 661
+          "points": 711
         },
         {
           "user_id": 14154203,
           "name": "Prinzipote",
-          "points": 624
+          "points": 670
         },
         {
           "user_id": 14456960,
           "name": "Alvaro Retamosa Sanguino",
-          "points": 530
+          "points": 573
         }
       ],
       "mi_user_id": 14175949,
@@ -4769,7 +4769,7 @@
           35678
         ],
         "guardado": "2026-12-21T23:13:36+00:00",
-        "visto_en": "2026-12-23T04:59:12.392347+00:00"
+        "visto_en": "2026-12-23T07:24:27.701510+00:00"
       },
       "plantilla": [
         {
