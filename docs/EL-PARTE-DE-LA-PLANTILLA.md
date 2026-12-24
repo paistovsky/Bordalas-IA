@@ -45,6 +45,22 @@ Ventanas de la J12 (vie 06/11 21:00): la mejora y la orden con venta
 emparejada pujan hasta la vuelta del jue 05/11 04:50 (40 h). Despues, solo
 lo que pague la caja entera.
 
+## 24/12/2026, 18:37 de Madrid (parón; J18 sáb 02/01 14:00, Rayo-Atlético)
+
+Datos de Pepe (vuelta de las 18:07) y FF (Barcelona y Racing, 18:38). Saldo
+3.204.749 con una puja viva de la ronda por Robbie Ure (1.229.900; se resuelve
+el vie 07:00): libre 1,97 M. 15 de 16 en «proteger» hasta el final de la J18.
+- POR: Soria TITULAR 95; Herrera 95 (suplente nuestro).
+- DEF: Kike 95 e Iglesias 95 (apercibido) TITULARES; Javi 80; Marc Santos 80;
+  **Abde SANCIONADO** (1 partido; Pepe ya lo tiene como defensa).
+- MED: **Fofana 95** (pruebas en Dubái por molestias de rodilla que arrastra,
+  revisión prevista, sin lesión nueva ni plazo: FF 24/12 11:00; el Sevilla juega
+  el dom 03/01 14:00); Olasagasti 90; Ciss 90; Guido 90; Guridi 80; Iván 70.
+- DEL: Roberto 90 (MARCA: oferta de la Premier inminente; rumor); Isi 80;
+  **Yamal DUDA 70** (FF 12:49: «trabaja con balón en Dubái con el derbi en el
+  horizonte»; sigue «baja hasta finales de diciembre»).
+Nada que hacer hoy: Yamal o Isi se decide el sáb 02/01 antes de las 13:45.
+
 ## 23/12/2026, 18:37 de Madrid (parón; J18 sáb 02/01 14:00, Rayo-Atlético)
 
 Datos de Pepe (vuelta de las 18:07), Biwenger (18:38) y FF (Barcelona y
@@ -259,19 +275,4 @@ Once guardado 5-3-2 y es el recomendado.
 - DEL: Roberto TITULAR 90 (contusion, disponible); Abde TITULAR 80
   (apercibido); Yamal LESIONADO (enero).
 **Hecho: nada.** Segunda mirada a las 20:12 con el once oficial del Sevilla.
-
-## 10/12/2026, 18:37 de Madrid (J16 vie 11/12 21:00; J8 cerrada: Pepe 47)
-
-Datos de Pepe (vuelta de las 18:07) y FF (18:40). Saldo 4.832.149 (con el
-premio de la J8, 1,41 M), sin pujas vivas. Plantilla de 13: llega Fofana;
-salen Remiro, Dani y Boyé. Once guardado 5-3-2 y es el recomendado.
-- POR: David Soria TITULAR 95 (J16 en Anoeta). Sin portero suplente.
-- DEF: Kike 95 e Iglesias 95 (apercibido) TITULARES (J16 en Elche, vie
-  21:00); Cabrera TITULAR 80; **Javi Rodriguez DUDA 60** (FF 18:03: de 70 a
-  60, sigue titular; Celta-Espanyol el lun 14/12 21:00); Marc Santos TITULAR 70.
-- MED: Fofana TITULAR 90 (entrena con el grupo; García Plaza lo da
-  disponible); Olasagasti TITULAR 90; Ivan TITULAR 80; Ramon SUPLENTE 40.
-- DEL: Roberto TITULAR 90; Abde TITULAR 80 (apercibido); Yamal LESIONADO
-  (enero).
-**Hecho: nada.** Javi se mira el lunes con el once de FF (su partido cierra la J16).
 

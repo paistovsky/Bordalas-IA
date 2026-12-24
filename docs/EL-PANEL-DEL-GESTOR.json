@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-24T18:38+01:00",
+   "tipo": "once",
+   "titulo": "Parte del 24/12",
+   "texto": "J18 (sáb 02/01 14:00): Yamal sigue en duda (70 %), pero FF (12:49) ya lo ve trabajando con balón en Dubái pensando en el derbi; Abde, sancionado. Fofana (95 %) se revisa la rodilla en Dubái, sin lesión nueva. Nada que hacer hoy."
+  },
+  {
    "fecha": "2026-12-24T14:38+01:00",
    "tipo": "once",
    "titulo": "Fofana y Roberto, a vigilar",
@@ -233,12 +239,6 @@
    "tipo": "mercado",
    "titulo": "Mañana del 16/12: caja de la J17 cubierta",
    "texto": "Caja +1,51 M sin pujas vivas (Cabrera vendido; la puja de la ronda por Ruibal, retirada): el plazo del sáb 14:00 está cubierto sin vender titulares. Portero/medio: Ruibal (Betis, 1,41 M, 5,25 en los últimos 4) cumple la forma, pero la caja no lo paga sin bajar de 1 M; no se ficha. Leo Román lo vende un manager (solo fichamos del Computer)."
-  },
-  {
-   "fecha": "2026-12-16T07:37+01:00",
-   "tipo": "mercado",
-   "titulo": "Cabrera, vendido",
-   "texto": "A las 07:15 Pepe vendió a Cabrera al Computer por 4.856.000 (hoy bajó 270 mil). La caja pasa a +1,51 M sin vender titulares. La ronda pujó 1,43 M por Ruibal y dejaba la caja bajo 1 M: se retira la puja en la vuelta de las 08:07. En defensa entra Javi o Marc Santos."
   }
  ]
 }
