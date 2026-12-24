@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-24T14:38+01:00",
+   "tipo": "once",
+   "titulo": "Fofana y Roberto, a vigilar",
+   "texto": "Fofana: FútbolFantasy (11:00) cuenta que se hace en Dubái pruebas de las molestias de rodilla que arrastra; revisión prevista, sin lesión nueva ni plazo de baja (Biwenger: ok). El Sevilla juega la J18 el dom 03/01 14:00 en Villarreal: se mira cada parte. Roberto: MARCA (11:06) dice que un club de la Premier va a hacer una oferta formal; sigue siendo rumor y el mercado abre el 02/01. Si se fuera, fichar delantero pasa a ser urgente."
+  },
+  {
    "fecha": "2026-12-24T08:24+01:00",
    "tipo": "mercado",
    "titulo": "Mañana del 24/12",
@@ -233,12 +239,6 @@
    "tipo": "mercado",
    "titulo": "Cabrera, vendido",
    "texto": "A las 07:15 Pepe vendió a Cabrera al Computer por 4.856.000 (hoy bajó 270 mil). La caja pasa a +1,51 M sin vender titulares. La ronda pujó 1,43 M por Ruibal y dejaba la caja bajo 1 M: se retira la puja en la vuelta de las 08:07. En defensa entra Javi o Marc Santos."
-  },
-  {
-   "fecha": "2026-12-15T22:13+01:00",
-   "tipo": "mercado",
-   "titulo": "Cabrera, a la venta",
-   "texto": "A las 22:12 Pepe puso a Cabrera a la venta por 5.030.000 (FF le da un 40 % para la J17). Mañana mié desde las 07:15 acepta la oferta del Computer si es de al menos 4.655.000; con eso la caja de la J17 llega sin vender a Guido ni a Isi, y en defensa entra Javi o Marc Santos."
   }
  ]
 }
