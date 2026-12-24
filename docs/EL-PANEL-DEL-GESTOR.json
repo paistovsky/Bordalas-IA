@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-24T08:24+01:00",
+   "tipo": "mercado",
+   "titulo": "Mañana del 24/12",
+   "texto": "Mejoras: no salió ninguna (en el Computer no hay delantero de 5,5 por partido ni defensa o medio de 5; Joan García, 5,95 M, pasa del tope). La ronda puja por Robbie Ure (DEL Sevilla, 1.229.900, para revender; se resuelve mañana a las 07:00). Caja 3,20 M con 1,23 M en pujas: queda 1,97 M para la J18."
+  },
+  {
    "fecha": "2026-12-23T20:49+01:00",
    "tipo": "lab",
    "titulo": "Rivales, 23/12",
@@ -233,12 +239,6 @@
    "tipo": "mercado",
    "titulo": "Cabrera, a la venta",
    "texto": "A las 22:12 Pepe puso a Cabrera a la venta por 5.030.000 (FF le da un 40 % para la J17). Mañana mié desde las 07:15 acepta la oferta del Computer si es de al menos 4.655.000; con eso la caja de la J17 llega sin vender a Guido ni a Isi, y en defensa entra Javi o Marc Santos."
-  },
-  {
-   "fecha": "2026-12-15T20:48+01:00",
-   "tipo": "lab",
-   "titulo": "Rivales, 15/12",
-   "texto": "Hoy ni Pollo ni Luismi compraron ni vendieron en el mercado del Computer. Pollo perdió con nosotros a Pathé Ciss (2.817.000 frente a nuestros 2.819.900, +1 %). Patrimonio: Pollo 154,7 M, Luismi 128,7 M, Pepe 74,4 M. Sin encuestas ni cambios de reglas en la liga."
   }
  ]
 }
