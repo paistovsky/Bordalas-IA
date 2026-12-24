@@ -295191,5 +295191,61 @@
         ]
       }
     ]
+  },
+  {
+    "event_id": "1b8a2e033b3aabbaf8a578c9",
+    "date": 1798091645,
+    "type": "transfer",
+    "fixed": false,
+    "title": "",
+    "author": null,
+    "content": [
+      {
+        "player": 24734,
+        "from": {
+          "id": 14156489,
+          "name": "Luismi_Haz",
+          "icon": "icons/11.png"
+        },
+        "amount": 338700
+      },
+      {
+        "player": 17756,
+        "from": {
+          "id": 14156489,
+          "name": "Luismi_Haz",
+          "icon": "icons/11.png"
+        },
+        "amount": 8546200
+      },
+      {
+        "player": 41566,
+        "from": {
+          "id": 14156489,
+          "name": "Luismi_Haz",
+          "icon": "icons/11.png"
+        },
+        "amount": 2482000
+      }
+    ]
+  },
+  {
+    "event_id": "d09949f3f6ec6c289c713733",
+    "date": 1798092305,
+    "type": "market",
+    "fixed": false,
+    "title": "",
+    "author": null,
+    "content": [
+      {
+        "player": 38216,
+        "to": {
+          "id": 14156489,
+          "name": "Luismi_Haz",
+          "icon": "icons/11.png"
+        },
+        "amount": 290001
+      }
+    ]
   }
 ]
