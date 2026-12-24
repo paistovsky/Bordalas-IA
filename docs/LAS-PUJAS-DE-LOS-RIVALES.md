@@ -1,33 +1,33 @@
 # LAS PUJAS DE LOS RIVALES
 
-Actualizado con el tablon hasta el 23/12/2026 07:04 (hora de Madrid, invierno). Lo escribe `scripts/las_pujas_de_los_rivales.py` (el laboratorio, dos veces al dia). Prima = puja sobre el precio del dia que el jugador salio al mercado del Computer. Solo subastas del Computer (Biwenger enseña todas las pujas); las ventas entre managers no se ven.
+Actualizado con el tablon hasta el 24/12/2026 07:05 (hora de Madrid, invierno). Lo escribe `scripts/las_pujas_de_los_rivales.py` (el laboratorio, dos veces al dia). Prima = puja sobre el precio del dia que el jugador salio al mercado del Computer. Solo subastas del Computer (Biwenger enseña todas las pujas); las ventas entre managers no se ven.
 
 ## Lo que hace falta para ganar (subastas con dos o mas pujadores)
 
 | Tramo | Subastas | Prima ganadora mediana | p75 | p90 | Ultimos 14 dias (mediana) |
 |---|---|---|---|---|---|
 | <1 M | 7 | +9.2 % | +12.8 % | +14.8 % | +0.0 % (1) |
-| 1-3 M | 30 | +6.7 % | +18.1 % | +47.5 % | +4.3 % (13) |
-| 3-8 M | 30 | +12.7 % | +18.0 % | +25.8 % | +12.7 % (10) |
+| 1-3 M | 30 | +6.7 % | +18.1 % | +47.5 % | +4.3 % (12) |
+| 3-8 M | 30 | +12.7 % | +18.0 % | +25.8 % | +12.7 % (9) |
 | >=8 M | 9 | +22.5 % | +30.6 % | +34.0 % | +34.0 % (2) |
 
 ## Por manager
 
 | Manager | Pujas | Ganadas | % gana | Prima mediana | p90 | Por los que suben | Pujas >=8 M | Ultimos 14 dias (pujas / ganadas) |
 |---|---|---|---|---|---|---|---|---|
-| Luismi_Haz | 95 | 50 | 53 % | +2.3 % | +18.0 % | 86 % | 11 | 24 / 12 |
-| Pollo17 | 76 | 41 | 54 % | +4.1 % | +22.5 % | 95 % | 9 | 26 / 11 |
+| Luismi_Haz | 95 | 50 | 53 % | +1.7 % | +18.0 % | 86 % | 11 | 23 / 12 |
+| Pollo17 | 76 | 41 | 54 % | +4.1 % | +22.5 % | 95 % | 9 | 24 / 11 |
 | Pepe Bordalás | 35 | 20 | 57 % | +2.6 % | +14.8 % | 91 % | 1 | 10 / 6 |
-| Manzagool | 30 | 18 | 60 % | +13.7 % | +25.3 % | 93 % | 6 | 8 / 6 |
+| Manzagool | 30 | 18 | 60 % | +13.7 % | +25.3 % | 93 % | 6 | 7 / 5 |
 | DiosMande a Rodri al Palancas | 9 | 5 | 56 % | +0.0 % | +42.1 % | 67 % | 0 | 4 / 1 |
 | Mex | 4 | 4 | 100 % | +9.3 % | +34.9 % | 75 % | 0 | 2 / 2 |
-| Prinzipote | 3 | 3 | 100 % | +2.3 % | +3.7 % | 50 % | 0 | 0 / 0 |
+| Prinzipote | 2 | 2 | 100 % | +3.0 % | +3.7 % | 50 % | 0 | 0 / 0 |
 
 ## Luismi_Haz
 
 | Tramo | Pujas | Ganadas | Prima mediana | p75 | p90 | Prima cuando gana (mediana) |
 |---|---|---|---|---|---|---|
-| <1 M | 15 | 9 | +1.4 % | +7.6 % | +13.3 % | +1.7 % |
+| <1 M | 15 | 9 | +0.6 % | +7.6 % | +13.3 % | +0.5 % |
 | 1-3 M | 37 | 19 | +0.9 % | +6.4 % | +20.3 % | +0.9 % |
 | 3-8 M | 32 | 16 | +2.4 % | +7.0 % | +15.8 % | +2.4 % |
 | >=8 M | 11 | 6 | +9.6 % | +18.3 % | +30.6 % | +10.3 % |
@@ -36,6 +36,7 @@ Ultimas 10 pujas:
 
 | Dia | Jugador | Precio | Puja | Prima | Sube | Resultado |
 |---|---|---|---|---|---|---|
+| 24/12 | Roony | 290.000 | 290.001 | +0.0 % | no | GANA |
 | 23/12 | Deossa | 3.080.000 | 3.206.000 | +4.1 % | si | pierde (gano +12.7 %) |
 | 23/12 | Castrín | 2.640.000 | 3.025.000 | +14.6 % | si | pierde (gano +17.7 %) |
 | 23/12 | Espart | 3.310.000 | 3.556.000 | +7.4 % | si | pierde (gano +17.5 %) |
@@ -45,7 +46,6 @@ Ultimas 10 pujas:
 | 21/12 | Valverde | 13.920.000 | 18.656.000 | +34.0 % | si | GANA |
 | 21/12 | Camello | 8.320.000 | 8.320.001 | +0.0 % | si | GANA |
 | 20/12 | Gerenabarrena | 2.070.000 | 3.120.000 | +50.7 % | si | GANA |
-| 20/12 | Rüdiger | 2.970.000 | 3.821.000 | +28.7 % | si | GANA |
 
 ## Pollo17
 

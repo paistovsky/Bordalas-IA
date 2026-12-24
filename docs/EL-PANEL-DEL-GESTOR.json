@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-24T20:48+01:00",
+   "tipo": "lab",
+   "titulo": "Rivales, 24/12",
+   "texto": "Luismi vende para salir del rojo: Camello (DEL, 113 pts) por 8.546.200 (lo había fichado el 21/12 por 8,32 M), Gerenabarrena (lesionado) por 2.482.000 y Jesús Vázquez (lesionado) por 338.700; ficha a Roony por 290.001. Sigue en -7,7 M: tiene que vender unos 7,7 M antes del sáb 02/01 14:00. Pollo, quieto (caja 6,0 M). Patrimonio: Pollo 162,7 M, Luismi 129,3 M, Pepe 79,8 M. Sin encuestas ni cambios de reglas."
+  },
+  {
    "fecha": "2026-12-24T18:38+01:00",
    "tipo": "once",
    "titulo": "Parte del 24/12",
@@ -233,12 +239,6 @@
    "tipo": "hecho",
    "titulo": "Encendido: el colchón del cierre",
    "texto": "Desde hoy, antes de cada jornada el cierre deja al menos 1 M en caja, no solo 0. Para la J17 no tiene que vender nada: la caja ya está en +1,51 M."
-  },
-  {
-   "fecha": "2026-12-16T08:23+01:00",
-   "tipo": "mercado",
-   "titulo": "Mañana del 16/12: caja de la J17 cubierta",
-   "texto": "Caja +1,51 M sin pujas vivas (Cabrera vendido; la puja de la ronda por Ruibal, retirada): el plazo del sáb 14:00 está cubierto sin vender titulares. Portero/medio: Ruibal (Betis, 1,41 M, 5,25 en los últimos 4) cumple la forma, pero la caja no lo paga sin bajar de 1 M; no se ficha. Leo Román lo vende un manager (solo fichamos del Computer)."
   }
  ]
 }
