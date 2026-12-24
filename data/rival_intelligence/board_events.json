@@ -294814,6 +294814,15 @@
     "content": "<p><a href=\"https://biwenger.as.com/join/copa-del-rey?utm_source=tablon&amp;utm_medium=app&amp;utm_campaign=copa-del-rey-27\"><img src=\"https://cdn.biwenger.com/cdn-cgi/image/f=avif/campaigns/2026/football/copa-rey-27/tablon.jpg\" alt=\"\"></a></p>\r\n<p style=\"text-align: center;\">[button url=\"https://biwenger.as.com/add/create?competition=59&amp;utm_source=tablon&amp;utm_medium=app&amp;utm_campaign=crear-copa-del-rey-27\"]Crear liga [/button]&nbsp; &nbsp; [button url=\"https://biwenger.as.com/join/copa-del-rey?utm_source=tablon&amp;utm_medium=app&amp;utm_campaign=copa-del-rey-27\"]unirse liga oficial[/button]</p>"
   },
   {
+    "event_id": "e4744cc672b0f0f6812cf2f9",
+    "date": 1797942720,
+    "type": "adminText",
+    "fixed": false,
+    "title": "¡La Copa del Rey ya está aquí!",
+    "author": null,
+    "content": "<p><a href=\"https://biwenger.as.com/join/copa-del-rey?utm_source=tablon&amp;utm_medium=app&amp;utm_campaign=copa-del-rey-27\"><img src=\"https://cdn.biwenger.com/cdn-cgi/image/f=avif/campaigns/2026/football/copa-rey-27/tablon.jpg\" alt=\"\"></a></p>\r\n<p style=\"text-align: center;\">[button url=\"https://biwenger.as.com/add/create?competition=59&amp;utm_source=tablon&amp;utm_medium=app&amp;utm_campaign=crear-copa-del-rey-27\"]Crear liga [/button]&nbsp; &nbsp; [button url=\"https://biwenger.as.com/join/copa-del-rey?utm_source=tablon&amp;utm_medium=app&amp;utm_campaign=copa-del-rey-27\"]unirse liga oficial[/button]</p>"
+  },
+  {
     "event_id": "8f0440ae47a582bc0d38b445",
     "date": 1797955813,
     "type": "roundFinished",
@@ -295245,6 +295254,52 @@
           "icon": "icons/11.png"
         },
         "amount": 290001
+      }
+    ]
+  },
+  {
+    "event_id": "ad4b5d909d5609c5f3c3e552",
+    "date": 1798140060,
+    "type": "adminText",
+    "fixed": true,
+    "title": "¡Feliz Navidad y próspero 2027!",
+    "author": null,
+    "content": "<p dir=\"ltr\">El equipo de<strong> Biwenger Fantasy</strong> te desea <strong>feliz Navidad y un 2027 lleno de alegr&iacute;as </strong>👏</p>\r\n<p dir=\"ltr\"><strong>Gracias</strong> por vuestro apoyo durante este a&ntilde;o. <strong>Sois los mejores m&aacute;nager</strong> 🤩</p>\r\n<p dir=\"ltr\">El d&iacute;a 2 vuelve LaLiga, pero atenci&oacute;n al<strong> REGALAZO que tenemos para ti pr&oacute;ximamente&hellip;</strong> &iexcl;Biwenger Fantasy siempre te da m&aacute;s diversi&oacute;n! 🎁</p>\r\n<p dir=\"ltr\"><strong>🎄 &iexcl;Feliz Navidad, m&aacute;nager! ⚽️🎅</strong></p>\r\n<p dir=\"ltr\"><img src=\"https://cdn.biwenger.com/cdn-cgi/image/f=avif/campaigns/2026/football/navidad-26-27/tablon.jpg\" alt=\"\"></p>"
+  },
+  {
+    "event_id": "4e57d32ac20f57970aa387eb",
+    "date": 1798140404,
+    "type": "playerMovements",
+    "fixed": false,
+    "title": "",
+    "author": null,
+    "content": [
+      {
+        "type": "position",
+        "player": 8503,
+        "from": 3,
+        "to": [
+          3,
+          4
+        ]
+      },
+      {
+        "type": "position",
+        "player": 30802,
+        "from": 4,
+        "to": [
+          4,
+          3
+        ]
+      },
+      {
+        "type": "position",
+        "player": 1683,
+        "from": 2,
+        "to": [
+          2,
+          3
+        ]
       }
     ]
   }
