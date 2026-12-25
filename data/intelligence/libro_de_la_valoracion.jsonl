@@ -5377,3 +5377,6 @@
 {"dia":"2026-12-25","id":43172,"name":"Bouare","value":0,"price":770000,"bid":0,"live_bid":0,"decision":"SIN_VALOR","intent":null,"seller":"COMPUTER"}
 {"dia":"2026-12-25","id":1462,"name":"Moi Gómez","value":2507085,"price":2460000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":"XI_UPGRADE","seller":"MANAGER"}
 {"dia":"2026-12-25","id":11196,"name":"Lemar","value":0,"price":2550000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":null,"seller":"MANAGER"}
+{"dia":"2026-12-25","id":41087,"name":"Konaté","value":5638473,"price":5540000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":"SPECULATION","seller":"MANAGER"}
+{"dia":"2026-12-25","id":37711,"name":"Espí","value":0,"price":1570000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":null,"seller":"MANAGER"}
+{"dia":"2026-12-25","id":37724,"name":"Mendoza","value":0,"price":310000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":null,"seller":"MANAGER"}

@@ -295442,5 +295442,24 @@
         "reason": "dailyStreak"
       }
     ]
+  },
+  {
+    "event_id": "173f293baaa32ba09d08179f",
+    "date": 1798239029,
+    "type": "transfer",
+    "fixed": false,
+    "title": "",
+    "author": null,
+    "content": [
+      {
+        "player": 33796,
+        "from": {
+          "id": 14156489,
+          "name": "Luismi_Haz",
+          "icon": "icons/11.png"
+        },
+        "amount": 726100
+      }
+    ]
   }
 ]
