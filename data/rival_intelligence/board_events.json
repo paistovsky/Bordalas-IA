@@ -295423,5 +295423,24 @@
         "reason": "dailyStreak"
       }
     ]
+  },
+  {
+    "event_id": "b3e7c3237643bef13bb954e5",
+    "date": 1798215264,
+    "type": "bonus",
+    "fixed": false,
+    "title": "",
+    "author": null,
+    "content": [
+      {
+        "user": {
+          "id": 14145555,
+          "name": "Pollo17",
+          "icon": "icons/13.png"
+        },
+        "amount": 250000,
+        "reason": "dailyStreak"
+      }
+    ]
   }
 ]

@@ -5375,3 +5375,5 @@
 {"dia":"2026-12-25","id":41097,"name":"Ochoa","value":0,"price":150000,"bid":0,"live_bid":0,"decision":"NO_DISPONIBLE","intent":null,"seller":"COMPUTER"}
 {"dia":"2026-12-25","id":41560,"name":"Selu Diallo","value":0,"price":150000,"bid":0,"live_bid":0,"decision":"SIN_VALOR","intent":null,"seller":"COMPUTER"}
 {"dia":"2026-12-25","id":43172,"name":"Bouare","value":0,"price":770000,"bid":0,"live_bid":0,"decision":"SIN_VALOR","intent":null,"seller":"COMPUTER"}
+{"dia":"2026-12-25","id":1462,"name":"Moi Gómez","value":2507085,"price":2460000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":"XI_UPGRADE","seller":"MANAGER"}
+{"dia":"2026-12-25","id":11196,"name":"Lemar","value":0,"price":2550000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":null,"seller":"MANAGER"}
