@@ -5346,3 +5346,5 @@
 {"dia":"2026-12-24","id":11196,"name":"Lemar","value":0,"price":2560000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":null,"seller":"MANAGER"}
 {"dia":"2026-12-24","id":33796,"name":"Endrick","value":0,"price":700000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":null,"seller":"MANAGER"}
 {"dia":"2026-12-24","id":32363,"name":"Isaac Romero","value":0,"price":2300000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":null,"seller":"MANAGER"}
+{"dia":"2026-12-24","id":2253,"name":"Rüdiger","value":3327388,"price":3270000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":"SPECULATION","seller":"MANAGER"}
+{"dia":"2026-12-24","id":30802,"name":"Arnau Ortiz","value":688223,"price":620000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":"SPECULATION","seller":"MANAGER"}
