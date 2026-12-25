@@ -45,6 +45,22 @@ Ventanas de la J12 (vie 06/11 21:00): la mejora y la orden con venta
 emparejada pujan hasta la vuelta del jue 05/11 04:50 (40 h). Despues, solo
 lo que pague la caja entera.
 
+## 25/12/2026, 18:37 de Madrid (parón; J18 sáb 02/01 14:00, Rayo-Atlético)
+
+Datos de Pepe (vuelta de las 18:07) y FF (Barcelona, 18:38). Saldo 2.969.449
+con una puja viva de la orden por Lago (Celta, DEF, 1.489.900; se resuelve el
+sáb 07:00): libre 1,48 M. Hoy: Ure ganado (ronda, en venta a 1,22 M) y Marc
+Santos vendido (744.600). Para la J18 quedan 3 defensas sanos: Lago es el recambio.
+- POR: Soria TITULAR 95; Herrera 95 (suplente nuestro).
+- DEF: Kike 95 e Iglesias 95 (apercibido) TITULARES; Javi 80 (Celta, juega
+  el dom 03/01 21:00); **Abde SANCIONADO** (J18).
+- MED: Fofana 95 (revisión de rodilla en Dubái, sin lesión nueva); Olasagasti 90;
+  Ciss 90; Guido 90; Guridi 80; Iván 70.
+- DEL: Roberto 90; Isi 80; **Yamal DUDA 70** (FF: «baja hasta finales de
+  diciembre», trabajo parcial con el grupo, sin alta); Ure sin dato (es de la
+  ronda, para vender; no entra en el once).
+Nada que hacer hoy: Yamal o Isi se decide el sáb 02/01 antes de las 13:45.
+
 ## 24/12/2026, 18:37 de Madrid (parón; J18 sáb 02/01 14:00, Rayo-Atlético)
 
 Datos de Pepe (vuelta de las 18:07) y FF (Barcelona y Racing, 18:38). Saldo
@@ -260,19 +276,4 @@ protegidos). Veredicto para la J17:
   para la J16); Yamal LESIONADO (enero).
 **Hecho: nada** (J16 en juego; el once de la J17 se rehace al acabar la J16 y
 lo mira el guardián del once).
-
-## 11/12/2026, 18:37 de Madrid (J16 HOY 21:00, Elche-Sevilla)
-
-Datos de Pepe (vuelta de las 18:07) y FF (18:40). Saldo 4.832.149; puja viva
-por Sergio Herrera (1.579.900, se resuelve el sab 07:00): colchon 3,25 M.
-Once guardado 5-3-2 y es el recomendado.
-- POR: David Soria TITULAR 95 (Real Sociedad-Getafe, dom 18:30).
-- DEF: Kike 95 e Iglesias 95 (apercibido) TITULARES (Elche-Sevilla, hoy
-  21:00); Cabrera TITULAR 80; **Javi Rodriguez DUDA 60** (FF; Caceres
-  lesionado le abre sitio; Espanyol-Celta el lun 21:00); Marc Santos TITULAR 70.
-- MED: Fofana TITULAR 90 (hoy); Olasagasti TITULAR 90; Ivan TITULAR 80;
-  Ramon SUPLENTE 40.
-- DEL: Roberto TITULAR 90 (contusion, disponible); Abde TITULAR 80
-  (apercibido); Yamal LESIONADO (enero).
-**Hecho: nada.** Segunda mirada a las 20:12 con el once oficial del Sevilla.
 
