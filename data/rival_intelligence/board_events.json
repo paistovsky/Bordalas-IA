@@ -295396,5 +295396,23 @@
         "amount": 2746700
       }
     ]
+  },
+  {
+    "event_id": "4d9379cbc77797795b52a258",
+    "date": 1798194372,
+    "type": "bonus",
+    "fixed": false,
+    "title": "",
+    "author": null,
+    "content": [
+      {
+        "user": {
+          "id": 14178736,
+          "name": "Mex"
+        },
+        "amount": 250000,
+        "reason": "dailyStreak"
+      }
+    ]
   }
 ]
