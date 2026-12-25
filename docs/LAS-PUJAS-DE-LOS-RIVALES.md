@@ -1,24 +1,24 @@
 # LAS PUJAS DE LOS RIVALES
 
-Actualizado con el tablon hasta el 24/12/2026 07:05 (hora de Madrid, invierno). Lo escribe `scripts/las_pujas_de_los_rivales.py` (el laboratorio, dos veces al dia). Prima = puja sobre el precio del dia que el jugador salio al mercado del Computer. Solo subastas del Computer (Biwenger enseña todas las pujas); las ventas entre managers no se ven.
+Actualizado con el tablon hasta el 25/12/2026 07:07 (hora de Madrid, invierno). Lo escribe `scripts/las_pujas_de_los_rivales.py` (el laboratorio, dos veces al dia). Prima = puja sobre el precio del dia que el jugador salio al mercado del Computer. Solo subastas del Computer (Biwenger enseña todas las pujas); las ventas entre managers no se ven.
 
 ## Lo que hace falta para ganar (subastas con dos o mas pujadores)
 
 | Tramo | Subastas | Prima ganadora mediana | p75 | p90 | Ultimos 14 dias (mediana) |
 |---|---|---|---|---|---|
 | <1 M | 7 | +9.2 % | +12.8 % | +14.8 % | +0.0 % (1) |
-| 1-3 M | 30 | +6.7 % | +18.1 % | +47.5 % | +4.3 % (12) |
-| 3-8 M | 30 | +12.7 % | +18.0 % | +25.8 % | +12.7 % (9) |
-| >=8 M | 9 | +22.5 % | +30.6 % | +34.0 % | +34.0 % (2) |
+| 1-3 M | 29 | +6.5 % | +18.1 % | +47.5 % | +4.3 % (12) |
+| 3-8 M | 30 | +12.7 % | +18.0 % | +25.8 % | +12.7 % (8) |
+| >=8 M | 9 | +22.5 % | +30.6 % | +34.0 % | +34.0 % (1) |
 
 ## Por manager
 
 | Manager | Pujas | Ganadas | % gana | Prima mediana | p90 | Por los que suben | Pujas >=8 M | Ultimos 14 dias (pujas / ganadas) |
 |---|---|---|---|---|---|---|---|---|
-| Luismi_Haz | 95 | 50 | 53 % | +1.7 % | +18.0 % | 86 % | 11 | 23 / 12 |
-| Pollo17 | 76 | 41 | 54 % | +4.1 % | +22.5 % | 95 % | 9 | 24 / 11 |
-| Pepe Bordalás | 35 | 20 | 57 % | +2.6 % | +14.8 % | 91 % | 1 | 10 / 6 |
-| Manzagool | 30 | 18 | 60 % | +13.7 % | +25.3 % | 93 % | 6 | 7 / 5 |
+| Luismi_Haz | 93 | 48 | 52 % | +1.7 % | +18.0 % | 86 % | 11 | 22 / 11 |
+| Pollo17 | 75 | 41 | 55 % | +4.3 % | +22.5 % | 95 % | 9 | 22 / 11 |
+| Pepe Bordalás | 36 | 21 | 58 % | +2.1 % | +14.8 % | 92 % | 1 | 10 / 6 |
+| Manzagool | 30 | 18 | 60 % | +13.7 % | +25.3 % | 93 % | 6 | 6 / 4 |
 | DiosMande a Rodri al Palancas | 9 | 5 | 56 % | +0.0 % | +42.1 % | 67 % | 0 | 4 / 1 |
 | Mex | 4 | 4 | 100 % | +9.3 % | +34.9 % | 75 % | 0 | 2 / 2 |
 | Prinzipote | 2 | 2 | 100 % | +3.0 % | +3.7 % | 50 % | 0 | 0 / 0 |
@@ -28,8 +28,8 @@ Actualizado con el tablon hasta el 24/12/2026 07:05 (hora de Madrid, invierno). 
 | Tramo | Pujas | Ganadas | Prima mediana | p75 | p90 | Prima cuando gana (mediana) |
 |---|---|---|---|---|---|---|
 | <1 M | 15 | 9 | +0.6 % | +7.6 % | +13.3 % | +0.5 % |
-| 1-3 M | 37 | 19 | +0.9 % | +6.4 % | +20.3 % | +0.9 % |
-| 3-8 M | 32 | 16 | +2.4 % | +7.0 % | +15.8 % | +2.4 % |
+| 1-3 M | 36 | 18 | +0.9 % | +6.4 % | +20.3 % | +0.9 % |
+| 3-8 M | 31 | 15 | +2.4 % | +7.0 % | +15.8 % | +2.4 % |
 | >=8 M | 11 | 6 | +9.6 % | +18.3 % | +30.6 % | +10.3 % |
 
 Ultimas 10 pujas:
@@ -52,7 +52,7 @@ Ultimas 10 pujas:
 | Tramo | Pujas | Ganadas | Prima mediana | p75 | p90 | Prima cuando gana (mediana) |
 |---|---|---|---|---|---|---|
 | <1 M | 4 | 3 | +9.2 % | +200.0 % | +200.0 % | +9.2 % |
-| 1-3 M | 29 | 18 | +3.9 % | +7.1 % | +19.0 % | +4.3 % |
+| 1-3 M | 28 | 18 | +4.3 % | +8.2 % | +19.0 % | +4.3 % |
 | 3-8 M | 34 | 15 | +2.1 % | +9.6 % | +11.9 % | +1.6 % |
 | >=8 M | 9 | 5 | +22.5 % | +23.1 % | +32.3 % | +22.5 % |
 

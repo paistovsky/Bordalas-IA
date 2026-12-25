@@ -529,6 +529,15 @@ Cola de encendidos (uno por ráfaga, en este orden; se tacha al hacerlo):
 4e. BORDALAS_CONSERVAR_SE_RESPETA: tras la V6 (cierre en dos pasadas) y
    ANTES de sacar a nadie de «proteger» (después de la J18). Antes:
    revisión de 2 y ensayo con la orden sin los de conservar en proteger.
+4f. MULTIPOSICIÓN (visto el 25/12 en el lab): el catálogo de Biwenger trae
+   `altPositions` en 163 jugadores; de los nuestros, Ciss (MED, alt DEF), Isi
+   (DEL, alt MED) y Abde (DEF, alt MED y DEL). El 24/12 20:26 llegó un evento
+   playerMovements con posiciones dobles. Pepe solo usa la posición principal
+   (Position Policy V1, lineup_engine) y en octubre la liga no tenía
+   multiposición. En la V6 (sáb 26/12): comprobar con la API autenticada si
+   nuestra liga deja alinear a un jugador en su posición alternativa. Si deja,
+   Ciss cubre defensa y el recambio de defensa (Lago) deja de hacer falta:
+   pieza apagada que use altPositions en el once, con revisión de 2.
 5. HECHO mié 16/12 11:00 BORDALAS_EL_CIERRE_DEJA_EL_COLCHON (remedio de caja
    de la J17; ensayo #49767804414 verde). La caja ya estaba en +1,51 M
    (Cabrera vendido): sin plan B de viajes ni aviso de emergencia.

@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-25T20:49+01:00",
+   "tipo": "lab",
+   "titulo": "Rivales, 25/12",
+   "texto": "Luismi vende a Gerard Martín (6.656.600) y sigue en -1,02 M: le falta muy poco para salir del rojo antes del sáb 02/01. Pollo, quieto (caja 6,29 M). Patrimonio: Pollo 164,3 M, Luismi 130,4 M, Pepe 80,6 M. Racha diaria de 250.000 cobrada hoy (Pepe, Pollo y Mex). Sin encuestas ni cambios de reglas. Novedad: Biwenger muestra posiciones dobles (Ciss también defensa); se comprueba el sábado si nuestra liga las permite."
+  },
+  {
    "fecha": "2026-12-25T18:38+01:00",
    "tipo": "once",
    "titulo": "Parte del 25/12",
@@ -233,12 +239,6 @@
    "tipo": "lab",
    "titulo": "Rivales 16/12",
    "texto": "Pollo ganó a Pepelu por 4,17 M (sin prima) y perdió a Mikautadze y Camavinga contra Mex; vendió a Belocian (el que nos quitó el 15/12) por 158.100 € menos de lo que pagó. Luismi, sin movimientos, está en −3,4 M: si no lo arregla antes del sáb 14:00, su once de la J17 hace 0. Patrimonio: Pollo 155,6 M, Luismi 128,9 M, Pepe 74,4 M. Sin encuestas ni cambios de reglas."
-  },
-  {
-   "fecha": "2026-12-16T18:38+01:00",
-   "tipo": "once",
-   "titulo": "Parte 16/12",
-   "texto": "J17: 14 de 16 sanos; Yamal lesionado. En duda: Iván 50 % (va en el once por puntuación), Ramón 50 % y Abde 60 % (suplentes). Caja 1,51 M sin pujas vivas. Nada que cambiar hoy; el guardián mira el once el vie 20:14 y el sáb 13:14."
   }
  ]
 }
