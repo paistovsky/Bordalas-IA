@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-25T08:31+01:00",
+   "tipo": "mercado",
+   "titulo": "Mañana del 25/12",
+   "texto": "Ganada la ronda por Robbie Ure (1.229.900; ya en venta a 1,22 M). Vendido Marc Santos al Computer (744.600). Con Abde sancionado, para la J18 quedan justo 3 defensas, sin recambio: se puja por Lago (Celta, 4,1 pts/partido) a 1.489.900; se resuelve el sáb 26/12 a las 07:00. Caja: 2.969.449; ganado, quedan 1,48 M (por encima de 1 M en la J18). Mejoras de titular: no salió ninguna."
+  },
+  {
    "fecha": "2026-12-24T20:48+01:00",
    "tipo": "lab",
    "titulo": "Rivales, 24/12",
@@ -233,12 +239,6 @@
    "tipo": "lab",
    "titulo": "Versión 4 lista (sale el mar 22/12)",
    "texto": "Medido del 09 al 16/12: el once de la J16 fue el mejor posible; perdemos por plantilla. Pagamos 651.000 € de más sobre la segunda puja (593.000 en Fofana). La V4 trae, apagado: la ronda no puja cerca de la jornada si deja menos de 1 M; el once pesa la probabilidad de ser titular (+1 punto en 7 jornadas, se vuelve a medir); el calendario solo frena contra los 3 primeros. Tres revisiones y tres ensayos en verde."
-  },
-  {
-   "fecha": "2026-12-16T10:55+01:00",
-   "tipo": "hecho",
-   "titulo": "Encendido: el colchón del cierre",
-   "texto": "Desde hoy, antes de cada jornada el cierre deja al menos 1 M en caja, no solo 0. Para la J17 no tiene que vender nada: la caja ya está en +1,51 M."
   }
  ]
 }
