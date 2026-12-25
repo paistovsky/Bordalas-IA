@@ -295340,5 +295340,43 @@
         "amount": 6656600
       }
     ]
+  },
+  {
+    "event_id": "546c7c315ebb53c6ec5e31fe",
+    "date": 1798178854,
+    "type": "market",
+    "fixed": false,
+    "title": "",
+    "author": null,
+    "content": [
+      {
+        "player": 41807,
+        "to": {
+          "id": 14175949,
+          "name": "Pepe Bordalás",
+          "icon": "i/u/14175949.png"
+        },
+        "amount": 1229900
+      }
+    ]
+  },
+  {
+    "event_id": "c69741924ca5e20c5ddd8bfc",
+    "date": 1798179861,
+    "type": "transfer",
+    "fixed": false,
+    "title": "",
+    "author": null,
+    "content": [
+      {
+        "player": 42277,
+        "from": {
+          "id": 14175949,
+          "name": "Pepe Bordalás",
+          "icon": "i/u/14175949.png"
+        },
+        "amount": 744600
+      }
+    ]
   }
 ]
