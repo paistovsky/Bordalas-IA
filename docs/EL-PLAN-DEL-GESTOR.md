@@ -529,7 +529,10 @@ Cola de encendidos (uno por ráfaga, en este orden; se tacha al hacerlo):
    antes de la J18 (sáb 02/01 14:00). Antes: la V4 en main, ensayo con
    él, tabla de LaLiga de menos de 7 días, y el once de la J18 mirado con
    Abde ya defensa. Primera vuelta: lineup.players[].fixture_multiplier.
-4d. sáb 26/12, tras publicar la V5: BORDALAS_LA_PUJA_SEGUN_LA_SEGUNDA_EN_SOMBRA
+4d. HECHO sáb 26/12 (commit 2d9accbb; ensayo #51942901546 verde; paso 0 con
+   97; primera vuelta #51945375303 verde, 268/268, sombra = true, Write used
+   NO; hoy sin candidatos, así que aún no hay filas «segunda»):
+   BORDALAS_LA_PUJA_SEGUN_LA_SEGUNDA_EN_SOMBRA
    (solo apunta). Primera vuelta: la_puja_segun_la_segunda.sombra = true y
    «segunda» en las filas del libro de la ronda. Se mide el sáb 02/01 y el
    mar 05/01 con scripts/la_prueba_de_la_segunda_puja.py --sombra (V6).

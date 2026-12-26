@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-26T13:16+01:00",
+   "tipo": "hecho",
+   "titulo": "La puja nueva, en prueba",
+   "texto": "Desde las 13:07 Pepe calcula en cada vuelta cuánto pujaría el rival más fuerte y qué puja haría él con la regla nueva, pero solo lo apunta: sigue pujando como siempre. Primera vuelta en verde y sin escrituras. Hoy no había nada que pujar. Se mide una semana y el mar 05/01 se decide si la puja nueva manda (solo si no habría perdido ninguna subasta que hoy gana)."
+  },
+  {
    "fecha": "2026-12-26T10:38+01:00",
    "tipo": "once",
    "titulo": "Yamal, camino de la J18",
@@ -233,12 +239,6 @@
    "tipo": "once",
    "titulo": "Parte 18/12",
    "texto": "J17 mañana 14:00: 14 sanos de 16, Yamal lesionado. En duda Iván 50 % (va en el once), Ramón 50 % y Abde 60 % (suplentes). Caja 1,51 M sin pujas: la jornada empieza en verde. El guardián mira el once hoy 20:14 y mañana 13:14 con el acta."
-  },
-  {
-   "fecha": "2026-12-18T08:23+01:00",
-   "tipo": "mercado",
-   "titulo": "Mañana del 18/12",
-   "texto": "Portero/medio: no salió ninguno (Bouare hace 4 de media pero FF le da 50 %). Caja 1,51 M sin pujas; el cierre, en positivo toda la noche: la J17 empieza con más de 1 M. Pollo se llevó a De Jong, lesionado, por 4,53 M."
   }
  ]
 }
