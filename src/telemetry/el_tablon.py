@@ -406,27 +406,33 @@ QUE_HACE = {
         "el 16/12); de esas se ocupan el colchon del cierre y los limites de la "
         "cartera. Sin calendario no puja; fuera de esa ventana, nada cambia.",
     "BORDALAS_LA_PUJA_SEGUN_LA_SEGUNDA":
-        "La ronda puja segun la puja rival que espera, no con una prima fija: con "
-        "las subastas del Computer de jugadores parecidos (precio, cuanto suben, "
-        "puntos por partido, posicion) estima la puja rival mas alta. Si con lo que "
-        "la ronda pagaria hoy ganaria menos de 1 de cada 5, no puja y deja el credito "
-        "libre (Castrin, Kochorashvili, Drkusic y Rudiger se perdieron muy por "
-        "debajo); si no se espera rival, puja lo minimo, precio + 1 % terminado en "
-        "9.900; si no, puja justo por encima de su p75, sin pasar de lo de hoy. Lo "
-        "que propone termina siempre en 9.900 y nunca baja de lo que pide el "
-        "Computer; si no cabe ninguno en 9.900, la puja de siempre. Por "
-        "jugador nunca puja mas que hoy; como puja menos, o no puja, pueden caber "
-        "jugadores que hoy frenan los topes. Los topes, el colchon y la caja son los "
-        "mismos. Sin datos, la puja de siempre.",
+        "La ronda mira la puja rival que espera antes de pujar: con las subastas "
+        "del Computer de jugadores parecidos (precio, cuanto suben, puntos por "
+        "partido, posicion) estima la puja rival mas alta. Si con lo que la ronda "
+        "pagaria hoy ganaria menos de 1 de cada 5, no puja y deja el credito libre "
+        "(Castrin, Kochorashvili, Drkusic y Rudiger se perdieron muy por debajo); si "
+        "puja, puja lo de siempre. Pujar menos que hoy va aparte, con su propio "
+        "interruptor (la puja que baja). Por jugador nunca puja mas que hoy; como no "
+        "puja a alguno, pueden caber jugadores que hoy frenan los topes. Los topes, "
+        "el colchon y la caja son los mismos. Sin datos, la puja de siempre.",
+    "BORDALAS_LA_PUJA_SEGUN_LA_SEGUNDA_BAJA_LA_PUJA":
+        "Con la puja segun la segunda (o su sombra), la ronda tambien puja menos que "
+        "hoy: si no se espera rival, lo minimo (precio + 1 % terminado en 9.900); si "
+        "no, justo por encima de su p75, sin pasar de lo de hoy. Lo que propone "
+        "termina siempre en 9.900 y nunca baja de lo que pide el Computer. Con las "
+        "primas de ahora solo cambia algo por debajo de 1 M y a 64 h o mas de la "
+        "jornada; por eso se mide aparte antes de encenderla. Sola no hace nada.",
     "BORDALAS_LA_PUJA_SEGUN_LA_SEGUNDA_EN_SOMBRA":
         "La puja segun la segunda, en sombra: la ronda estima la puja rival de cada "
-        "candidato del Computer y apunta en su libro lo que habria hecho (no pujar, "
-        "lo minimo o por encima del p75 rival), pero puja lo de siempre: no cambia "
-        "ninguna puja. Apunta tambien la vuelta en que cambia lo que espera de un "
-        "jugador. Es la semana de prueba antes de encender la puja segun la "
-        "segunda: solo cuentan los candidatos que la ronda llego a pujar, y se "
-        "enciende si no deja ni una subasta ganada; si la rama que puja menos no "
-        "se ha dado ni una vez, la prueba avisa de que no la ha probado.",
+        "candidato del Computer y apunta en su libro lo que habria hecho (no pujar "
+        "o, con la puja que baja, pujar menos), pero puja lo de siempre: no cambia "
+        "ninguna puja. Repite la vuelta con la regla, sin escribir nada, para "
+        "apuntar a quien habria pujado de mas con el credito libre. Apunta tambien "
+        "la vuelta en que cambia lo que espera de un jugador. Es la prueba antes de "
+        "encender la puja segun la segunda: solo cuentan los candidatos que la ronda "
+        "llego a pujar, y se enciende si no deja ni una subasta ganada con muestra "
+        "suficiente; si una rama no se ha dado bastante, o hay compras que solo "
+        "caben con la regla, la prueba avisa y no la da por buena.",
     "BORDALAS_LA_VEDA_DEL_APLAZADO":
         "Entre el final de una jornada y el aplazado de una jornada anterior (la J8 "
         "del miercoles 09/12), Pepe no guarda el once: en esa jornada aun puntua "

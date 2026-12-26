@@ -79,12 +79,14 @@ from src.gestor import la_segunda_puja as L          # noqa: E402
 
 ENV = "BORDALAS_LA_PUJA_SEGUN_LA_SEGUNDA"
 ENV_SOMBRA = "BORDALAS_LA_PUJA_SEGUN_LA_SEGUNDA_EN_SOMBRA"
+ENV_BAJA = "BORDALAS_LA_PUJA_SEGUN_LA_SEGUNDA_BAJA_LA_PUJA"
 ENV_PRIMAS = "BORDALAS_LAS_PRIMAS_MEDIDAS"
 
 # Los de la ronda que cambian lo que hace `decidir` o `correr`: cada prueba
 # los pone o los quita ella (doctrina 104: la verja corre con los de
 # produccion encendidos).
-LIMPIO = {ENV: None, ENV_SOMBRA: None, ENV_PRIMAS: None, R.ENV_NO_PISA_EL_CIERRE: None,
+LIMPIO = {ENV: None, ENV_SOMBRA: None, ENV_BAJA: None, ENV_PRIMAS: None,
+          R.ENV_NO_PISA_EL_CIERRE: None,
           R.ENV_CUALQUIER_SUBIDA: None, R.ENV_LIBRO_DE_LA_RONDA: None,
           R.ENV_PUERTA: None, R.ENV_SOLO_LO_QUE_PAGA: None, "BORDALAS_LA_HUCHA": None,
           "BORDALAS_LA_CAJA_VE_LA_ORDEN": None, "BORDALAS_EL_CIERRE_DEJA_EL_COLCHON": None,
@@ -118,13 +120,16 @@ def _no_pujar(acciones):
     return [a for a in acciones if a.get("accion") != "PUJAR"]
 
 
-def _segunda(estimaciones, sombra=False):
+def _segunda(estimaciones, sombra=False, baja=True):
     """Lo que `correr` le pasa a `decidir`, con estimaciones fijas por
-    jugador (o una funcion)."""
+    jugador (o una funcion). `baja`: con el interruptor de bajar la puja
+    (`ENV_BAJA`; `correr` lo pone segun el entorno). Las pruebas de la
+    regla entera lo dan puesto; sin el, solo queda no pujar."""
     if callable(estimaciones):
-        return {"estimar": estimaciones, "decisiones": [], "subastas": 0, "sombra": sombra}
+        return {"estimar": estimaciones, "decisiones": [], "subastas": 0, "sombra": sombra,
+                "baja_la_puja": baja}
     return {"estimar": lambda pid, precio, ficha: estimaciones.get(pid),
-            "decisiones": [], "subastas": 0, "sombra": sombra}
+            "decisiones": [], "subastas": 0, "sombra": sombra, "baja_la_puja": baja}
 
 
 def _est(p_rival, p50, p75, p90=None, p20=None):
@@ -151,9 +156,11 @@ def _los_del_yaml():
 
 def test_nace_apagado_un_lector_su_frase_la_verja_y_no_el_yaml():
     assert R.ENV_SEGUNDA == ENV and R.ENV_SEGUNDA_EN_SOMBRA == ENV_SOMBRA
+    assert R.ENV_SEGUNDA_BAJA == ENV_BAJA
     for nombre, lector in ((ENV, R.la_puja_segun_la_segunda_activa),
-                           (ENV_SOMBRA, R.la_puja_segun_la_segunda_en_sombra)):
-        with _Entorno(**{ENV: None, ENV_SOMBRA: None}):
+                           (ENV_SOMBRA, R.la_puja_segun_la_segunda_en_sombra),
+                           (ENV_BAJA, R.la_puja_segun_la_segunda_baja_la_puja)):
+        with _Entorno(**{ENV: None, ENV_SOMBRA: None, ENV_BAJA: None}):
             assert lector() is False, nombre
         for v in ("", "0", "no", "false", "off", "2", "sí"):
             with _Entorno(**{nombre: v}):
@@ -166,6 +173,11 @@ def test_nace_apagado_un_lector_su_frase_la_verja_y_no_el_yaml():
         assert R.la_puja_segun_la_segunda_en_sombra() is False
     with _Entorno(**{ENV: None, ENV_SOMBRA: "1"}):
         assert R.la_puja_segun_la_segunda_activa() is False
+    with _Entorno(**{ENV: "1", ENV_SOMBRA: "1", ENV_BAJA: None}):
+        assert R.la_puja_segun_la_segunda_baja_la_puja() is False
+    with _Entorno(**{ENV: None, ENV_SOMBRA: None, ENV_BAJA: "1"}):
+        assert not R.la_puja_segun_la_segunda_activa()
+        assert not R.la_puja_segun_la_segunda_en_sombra()
     from src.telemetry.el_tablon import QUE_HACE
     frase = QUE_HACE.get(ENV) or ""
     assert len(frase) > 40, frase
@@ -174,6 +186,10 @@ def test_nace_apagado_un_lector_su_frase_la_verja_y_no_el_yaml():
     assert "Sin datos, la puja de siempre" in frase and "Guridi" not in frase, frase
     sombra = QUE_HACE.get(ENV_SOMBRA) or ""
     assert len(sombra) > 40 and "no cambia ninguna puja" in sombra, sombra
+    # Sin el de bajar la puja, la frase no promete pujar menos.
+    assert "aparte" in frase and "p75" not in frase, frase
+    baja = QUE_HACE.get(ENV_BAJA) or ""
+    assert len(baja) > 40 and "por debajo de 1 M" in baja and "Sola no hace nada" in baja, baja
     lectores = []
     for camino in (RAIZ / "src").rglob("*.py"):
         if camino.name.startswith("test_") or "PRE_" in camino.name or "BACKUP" in camino.name:
@@ -185,12 +201,14 @@ def test_nace_apagado_un_lector_su_frase_la_verja_y_no_el_yaml():
     ruta = RAIZ / "src" / "actions" / "la_ronda_de_la_manana.py"
     assert cuando_se_lee(ruta).get(ENV) == "AL_LLAMARSE", cuando_se_lee(ruta)
     assert cuando_se_lee(ruta).get(ENV_SOMBRA) == "AL_LLAMARSE", cuando_se_lee(ruta)
-    assert ENV in inventario() and ENV_SOMBRA in inventario()
+    assert cuando_se_lee(ruta).get(ENV_BAJA) == "AL_LLAMARSE", cuando_se_lee(ruta)
+    assert ENV in inventario() and ENV_SOMBRA in inventario() and ENV_BAJA in inventario()
     verja = (RAIZ / "scripts" / "run_validation_gate.py").read_text(encoding="utf-8")
     assert '"src.analysis.test_la_puja_segun_la_segunda_v1"' in verja
     yaml = _los_del_yaml()
     assert ENV not in yaml, "nace apagado: no va en el YAML"
     assert ENV_SOMBRA not in yaml, "la sombra nace apagada: no va en el YAML"
+    assert ENV_BAJA not in yaml, "el de bajar la puja nace apagado: no va en el YAML"
     assert inspect.signature(R.decidir).parameters["segunda_puja"].default is None
     # El paquete del gestor: ni escritor ni red.
     fuente = (RAIZ / "src" / "gestor" / "la_segunda_puja.py").read_text(encoding="utf-8")
@@ -319,12 +337,29 @@ def test_correr_en_sombra_puja_y_dice_lo_de_siempre():
         assert fila["segunda"]["accion"] == "NO_PUJAR", fila
         assert fila["segunda"]["rival_p20"] == int(round(1.10 * 1_500_000)), fila
         json.dumps(r)
-    # Mas baja en sombra: se puja lo de siempre y el ahorro es el que habria.
-    with _Entorno(**{**claves, ENV_SOMBRA: "1"}), tempfile.TemporaryDirectory() as d:
+    # Mas baja en sombra (con el de bajar la puja): se puja lo de siempre y
+    # el ahorro es el que habria.
+    with _Entorno(**{**claves, ENV_SOMBRA: "1", ENV_BAJA: "1"}), \
+            tempfile.TemporaryDirectory() as d:
         r = _correr(d, {SUBE: _est(0.1, 0.0, 0.0)})
         assert _pujas(r["acciones"]) == {SUBE: 1_569_900}, r["acciones"]
         s = r["la_puja_segun_la_segunda"]
         assert s["no_pujadas"] == 0 and s["ahorro"] == 1_569_900 - 1_519_900, s
+        assert (s["cuentan"], s["mas_bajas"], s["nuevas_que_caben"]) == (1, 1, 0), s
+    # Sin el de bajar la puja, la sombra mide lo que haria el interruptor
+    # tal como esta: el maximo (lo que proponia, en `propuesta`).
+    with _Entorno(**{**claves, ENV_SOMBRA: "1"}), tempfile.TemporaryDirectory() as d:
+        r = _correr(d, {SUBE: _est(0.1, 0.0, 0.0)})
+        assert _pujas(r["acciones"]) == {SUBE: 1_569_900}, r["acciones"]
+        s = r["la_puja_segun_la_segunda"]
+        assert s["ahorro"] == 0 and s["mas_bajas"] == 0, s
+        d0 = s["decisiones"][0]
+        assert d0["importe"] == 1_569_900 and d0["propuesta"] == 1_519_900, d0
+        assert d0["regla"] == L.REGLA_SIN_RIVAL and "Sin bajar la puja" in d0["frase"], d0
+        lineas = (Path(d) / "libro_de_la_ronda.jsonl").read_text().splitlines()
+        fila = {m["id"]: m for m in json.loads(lineas[-1])["mercado"]}[SUBE]
+        assert fila["segunda"]["propuesta"] == 1_519_900, fila
+        assert fila["de_siempre"] is True and fila["con_la_regla"] == 1_569_900, fila
     # Con las dos, manda el interruptor (no se puja).
     with _Entorno(**{**claves, ENV: "1", ENV_SOMBRA: "1"}), tempfile.TemporaryDirectory() as d:
         r = _correr(d, no_pujar)
@@ -980,12 +1015,18 @@ def test_correr_encendido_cuenta_lo_que_decide_y_no_escribe_lo_que_no_puja():
         assert s["decisiones"][0]["regla"] == L.REGLA_RIVAL_POR_ENCIMA, s
         assert not any("amount" in k or "importe" in k for k in _Escritor.llamadas)
         json.dumps(r)                                   # la salida se puede apuntar
-    with _Entorno(**claves), tempfile.TemporaryDirectory() as d:
+    with _Entorno(**{**claves, ENV_BAJA: "1"}), tempfile.TemporaryDirectory() as d:
         r = _correr(d, {SUBE: _est(0.1, 0.0, 0.0)})
         assert _pujas(r["acciones"]) == {SUBE: R.en_9900(R.la_puja(1_500_000))}, r["acciones"]
         assert r["motivo"] == "EJECUTADA", r["motivo"]
         assert r["la_puja_segun_la_segunda"]["ahorro"] == 1_569_900 - 1_519_900
         assert json.loads((Path(d) / "la_ronda.json").read_text())[str(SUBE)] == 1_519_900
+    # Sin el de bajar la puja: solo no pujar; si puja, lo de siempre.
+    with _Entorno(**claves), tempfile.TemporaryDirectory() as d:
+        r = _correr(d, {SUBE: _est(0.1, 0.0, 0.0)})
+        assert _pujas(r["acciones"]) == {SUBE: 1_569_900}, r["acciones"]
+        s = r["la_puja_segun_la_segunda"]
+        assert s["ahorro"] == 0 and s["decisiones"][0]["propuesta"] == 1_519_900, s
     # Sin datos (la estimacion None): la puja de siempre.
     with _Entorno(**claves), tempfile.TemporaryDirectory() as d:
         r = _correr(d, {})
@@ -1268,14 +1309,38 @@ def test_la_sombra_solo_cuenta_el_freno_puja_y_escribe_el_criterio():
     assert por[1]["at"] == "2026-12-28T07:15:00+01:00", por[1]
     r = P.el_resumen_de_la_sombra(filas)
     assert (r["apuntadas"], r["resueltas"], r["cuentan"]) == (3, 3, 1), r
-    assert r["fuera_por_freno"] == {"HUCHA": 1, "TOPE_POR_VIAJE": 1}, r
+    assert r["fuera_por_freno"] == {"TOPE_POR_VIAJE": 1}, r
     # Sin el filtro, el 3 (ganado con 1.569.900 y perdido con 1.519.900 frente
     # a 1.520.000) seria una ganada dejada: no cuenta, la hucha lo frenaba.
     assert (r["no_pujar"], r["no_pujar_perdidas_igual"], r["mas_bajas"]) == (1, 1, 0), r
     assert r["ganadas_dejadas"] == [] and r["mas_bajas_pierden"] == [], r
+    # Pero el 3 es de LOS QUE SOLO CABEN CON LA REGLA: la hucha frenaba la
+    # de siempre (1.569.900) y la regla pujaba menos (1.519.900). Se cruza
+    # con el tablon (con 1.519.900 frente a 1.520.000 no se gana) y el
+    # criterio avisa y no lo da por bueno.
+    assert [x["pid"] for x in r["nuevas"]] == [3] and r["nuevas_ganadas"] == [], r
     c = r["criterio"]
-    assert c["cumple"] and c["veredicto"] == "ENCENDER_SIN_PROBAR", c
-    assert "rama que BAJA la puja no se ha dado" in c["frase"], c
+    assert not c["cumple"] and c["veredicto"] not in ("ENCENDER", "ENCENDER_SOLO_NO_PUJAR"), c
+    assert c["nuevas_que_caben"] == 1, c
+    assert any("solo caben con la regla no se mide (1 candidato)" in a for a in c["avisos"]), c
+    # Con muestra de sobra, el 3 es lo unico que impide encender: sin el,
+    # ENCENDER_SOLO_NO_PUJAR (la rama que baja no se ha dado).
+    mas = [{"dia": "2026-12-27", "at": f"2026-12-27T{7 + k:02d}:15:00+01:00", "mercado": [
+        _fila(100 + k, "NO_PUJAR" if k < 3 else "PUJAR", 1_009_900,
+              None if k < 3 else 1_009_900)]} for k in range(10)]
+    ventas = [_venta(100 + k, POLLO, 1_200_000, (NOS, 1_009_900)) if k < 3
+              else _venta(100 + k, NOS, 1_009_900) for k in range(10)]
+    eventos_mas = [{"type": "market", "date": _epoch("2026-12-28"), "content": ventas},
+                   *eventos]
+    r = P.el_resumen_de_la_sombra(P.la_sombra(mas + libro, eventos_mas))
+    assert r["cuentan"] == 11 and r["ganadas_dejadas"] == [] and len(r["nuevas"]) == 1, r
+    c = r["criterio"]
+    assert c["veredicto"] == "ENCENDER_SIN_PROBAR" and not c["cumple"], c
+    assert "solo caben con la regla" in c["frase"], c
+    sin_el_3 = [dict(x, mercado=[m for m in x["mercado"] if m["id"] != 3]) for x in mas + libro]
+    c = P.el_resumen_de_la_sombra(P.la_sombra(sin_el_3, eventos_mas))["criterio"]
+    assert c["veredicto"] == "ENCENDER_SOLO_NO_PUJAR" and c["cumple"], c
+    assert not c["baja_la_puja"], c
     # Con una ganada dejada que si cuenta: no se enciende.
     libro.append({"dia": "2026-12-28", "at": "2026-12-28T09:15:00+01:00", "mercado": [
         _fila(4, "PUJAR", 1_679_900, 1_609_900)]})
@@ -1296,28 +1361,72 @@ def test_la_sombra_solo_cuenta_el_freno_puja_y_escribe_el_criterio():
     texto = texto.getvalue()
     assert "EL CRITERIO DE ENCENDIDO" in texto and "VEREDICTO: NO_ENCENDER" in texto, texto
     assert "No cuentan" in texto and "TOPE_POR_VIAJE" in texto, texto
+    assert "n = 2" in texto and "SOLO CABEN CON LA REGLA 1" in texto, texto
 
 
 def test_el_criterio_de_encendido():
-    """V6 (1): el veredicto puro de la semana de sombra."""
+    """V6 (1), revisado: el veredicto puro de la semana de sombra. Pide
+    muestra (al menos `MINIMO_QUE_CUENTAN` medidas y `MINIMO_POR_RAMA`
+    casos de NO pujar), no se da por bueno con candidatos que solo caben
+    con la regla, y sin la rama que BAJA medida solo enciende el no pujar
+    (ENCENDER_SOLO_NO_PUJAR: la puja segun la segunda sin el de bajar)."""
+    n, rama = L.MINIMO_QUE_CUENTAN, L.MINIMO_POR_RAMA
+    assert n >= 10 and rama >= 3, (n, rama)
     c = L.el_criterio_de_encendido(0, 0, 0, 0)
     assert c["veredicto"] == "SIN_MEDIDA" and not c["cumple"] and len(c["avisos"]) == 2, c
-    c = L.el_criterio_de_encendido(12, [{"pid": 1}], 3, 2)
+    c = L.el_criterio_de_encendido(12, [{"pid": 1}], 3, 3)
     assert c["veredicto"] == "NO_ENCENDER" and not c["cumple"], c
     assert "1 ganada de 12" in c["frase"] and c["avisos"] == [], c
-    c = L.el_criterio_de_encendido(12, 0, 3, 2)
-    assert c["veredicto"] == "ENCENDER" and c["cumple"] and c["avisos"] == [], c
-    c = L.el_criterio_de_encendido(12, 0, 0, 2)
-    assert c["veredicto"] == "ENCENDER_SIN_PROBAR" and c["cumple"], c
-    assert "BAJA" in c["frase"] and "NO la prueba" in c["frase"] and len(c["avisos"]) == 1, c
-    c = L.el_criterio_de_encendido(12, 0, 3, 0)
-    assert c["veredicto"] == "ENCENDER_SIN_PROBAR" and "NO pujar" in c["frase"], c
+    # Todo probado: los dos interruptores.
+    c = L.el_criterio_de_encendido(12, 0, 3, 3)
+    assert c["veredicto"] == "ENCENDER" and c["cumple"] and c["baja_la_puja"], c
+    assert c["avisos"] == [], c
+    # MUESTRA MINIMA: con 1 o 2 medidas (y 0 dejadas) no se enciende, y la
+    # frase dice la n.
+    for medidas, bajas, no in ((1, 0, 1), (2, 1, 1), (n - 1, 3, 3)):
+        c = L.el_criterio_de_encendido(medidas, 0, bajas, no)
+        assert c["veredicto"] == "SIN_MEDIDA_SUFICIENTE" and not c["cumple"], c
+        assert f"n = {medidas}" in c["frase"] and c["medidas"] == medidas, c
+    # Una dejada manda aunque la muestra sea corta.
+    c = L.el_criterio_de_encendido(2, 1, 0, 1)
+    assert c["veredicto"] == "NO_ENCENDER", c
+    # La rama de NO pujar con menos de `MINIMO_POR_RAMA`: sin probar (no cumple).
+    c = L.el_criterio_de_encendido(12, 0, 3, rama - 1)
+    assert c["veredicto"] == "ENCENDER_SIN_PROBAR" and not c["cumple"], c
+    assert "NO pujar" in c["frase"] and "NO la prueba" in c["frase"], c
+    # LA RAMA QUE BAJA sin medir (con las primas medidas, lo normal): solo
+    # el no pujar. Cumple para la puja segun la segunda, no para bajar.
+    for bajas in (0, rama - 1):
+        c = L.el_criterio_de_encendido(12, 0, bajas, 3)
+        assert c["veredicto"] == "ENCENDER_SOLO_NO_PUJAR" and c["cumple"], c
+        assert not c["baja_la_puja"] and "BAJA" in " ".join(c["avisos"]), c
+        assert "_BAJA_LA_PUJA" in c["frase"], c
+    # LAS QUE SOLO CABEN CON LA REGLA: con alguna, el aviso y nunca ENCENDER
+    # (ni el no pujar solo).
+    for bajas, no in ((3, 3), (0, 3), (3, 0)):
+        c = L.el_criterio_de_encendido(12, 0, bajas, no, 2)
+        assert c["veredicto"] == "ENCENDER_SIN_PROBAR" and not c["cumple"], c
+        assert "solo caben con la regla no se mide (2 candidatos)" in c["frase"], c
+        assert c["nuevas_que_caben"] == 2, c
+    c = L.el_criterio_de_encendido(12, 0, 3, 3, [{"pid": 9}])
+    assert c["veredicto"] == "ENCENDER_SIN_PROBAR" and "(1 candidato)" in c["frase"], c
     for basura in (None, "x", float("nan")):
-        c = L.el_criterio_de_encendido(basura, basura, basura, basura)
+        c = L.el_criterio_de_encendido(basura, basura, basura, basura, basura)
         assert c["veredicto"] in ("SIN_MEDIDA",) and not c["cumple"], c
     assert "0 ganadas dejadas" in L.CRITERIO_DE_ENCENDIDO
     assert "freno PUJA" in L.CRITERIO_DE_ENCENDIDO and "BAJA" in L.CRITERIO_DE_ENCENDIDO
+    assert "solo caben con la regla" in L.CRITERIO_DE_ENCENDIDO
+    assert "por debajo de 1 M" in L.CRITERIO_DE_ENCENDIDO
+    assert f"al menos {n} resueltos" in L.CRITERIO_DE_ENCENDIDO
     assert L.FRENOS_QUE_CUENTAN == {"PUJA", R.FRENO_SEGUNDA}
+    assert L.FRENOS_DE_TOPE == {"TOPE_TOTAL", "DISPONIBLE", "HUCHA", "SOLO_CON_CAJA",
+                                "NO_PISA_EL_CIERRE", "COLCHON"}
+    assert L.es_nueva_que_cabe("HUCHA", "PUJAR", 909_900, 959_900)
+    assert not L.es_nueva_que_cabe("TOPE_POR_VIAJE", "PUJAR", 909_900, 959_900)
+    assert not L.es_nueva_que_cabe("HUCHA", "PUJAR", 959_900, 959_900)
+    assert not L.es_nueva_que_cabe("HUCHA", "NO_PUJAR", None, 959_900)
+    assert not L.es_nueva_que_cabe("PUJA", "PUJAR", 909_900, 959_900)
+    assert not L.es_nueva_que_cabe(None, None, "x", None)
 
 
 def test_el_resumen_de_la_ronda_cuenta_solo_lo_que_pujaba():
@@ -1448,8 +1557,11 @@ def test_el_libro_apunta_la_vuelta_en_que_cambia_la_segunda():
         assert R.apuntar_la_ronda(_t((1, a), (2, b), (3, None)), [], hora(6), ruta) is True
         # La misma segunda en la vuelta siguiente: nada.
         assert R.apuntar_la_ronda(_t((1, a), (2, b)), [], hora(7), ruta) is False
-        assert R.las_segundas_del_dia(ruta, "2026-12-28") == {
-            1: json.dumps(a, sort_keys=True), 2: json.dumps(b, sort_keys=True)}
+        huellas = R.las_segundas_del_dia(ruta, "2026-12-28")
+        assert huellas == {1: R._la_huella_de_la_segunda({"segunda": a, "freno": "X"}),
+                           2: R._la_huella_de_la_segunda({"segunda": b})}, huellas
+        assert json.loads(huellas[2]) == {"segunda": b, "freno": None, "de_siempre": None,
+                                          "con_la_regla": None}, huellas
         # Cambia la del 2: se apunta, con la hora y el ciclo.
         with _Entorno(GITHUB_RUN_ID="222"):
             assert R.apuntar_la_ronda(_t((1, a), (2, b2)), [], hora(8), ruta) is True
@@ -1486,6 +1598,206 @@ def test_el_libro_apunta_la_vuelta_en_que_cambia_la_segunda():
         ruta = Path(d) / "l.jsonl"
         ruta.write_text("basura\n{\"dia\": \"2026-12-28\", \"mercado\": \"x\"}\n")
         assert R.las_segundas_del_dia(ruta, "2026-12-28") == {}
+
+
+def test_encendida_se_apunta_la_vuelta_en_que_pasa_a_no_pujarse():
+    """Revision de la V6: encendida, la vuelta en que un candidato pasa de
+    otro freno (COLCHON) a SEGUNDA_PUJA_POR_ENCIMA se apunta aunque su
+    segunda no cambie y nadie puje: el libro compara la segunda Y el freno
+    si es de los que cuentan. A las 07:15 la foto aun no ve el saldo de una
+    oferta aceptada (COLCHON); a las 08:15 pasa todos los topes y la regla
+    no puja. La semana de sombra lo cuenta: el rival pujo 1.290.000 y la de
+    siempre (1.299.900) lo habria ganado: una ganada dejada."""
+    from scripts import la_prueba_de_la_segunda_puja as P
+
+    seg = {"accion": "NO_PUJAR", "regla": "RIVAL_POR_ENCIMA", "maximo": 1_299_900,
+           "importe": None, "p_rival": 0.95, "rival_p20": 1_310_000, "rival_p50": 1_400_000,
+           "rival_p75": 1_500_000}
+
+    def _t(freno):
+        return {"corte": None, "saldo": 900_000, "mercado": [
+            {"id": 9, "precio": 1_250_000, "freno": freno, "puja": 1_299_900,
+             "segunda": dict(seg)},
+            {"id": 8, "precio": 500_000, "freno": "NO_SUBE"}]}
+
+    hora = lambda h: datetime(2026, 12, 28, h, 15, tzinfo=timezone.utc)    # noqa: E731
+    with tempfile.TemporaryDirectory() as d:
+        ruta = Path(d) / "libro_de_la_ronda.jsonl"
+        assert R.apuntar_la_ronda(_t("COLCHON"), [], hora(6), ruta) is True
+        # Lo mismo otra vez: nada.
+        assert R.apuntar_la_ronda(_t("COLCHON"), [], hora(6), ruta) is False
+        # Pasa a no pujarse, con la misma segunda y sin ninguna puja: se apunta.
+        assert R.apuntar_la_ronda(_t(R.FRENO_SEGUNDA), [], hora(7), ruta) is True
+        assert R.apuntar_la_ronda(_t(R.FRENO_SEGUNDA), [], hora(8), ruta) is False
+        libro = [json.loads(x) for x in ruta.read_text().splitlines()]
+    assert [x["segunda_cambia"] for x in libro] == [[9], [9]], libro
+    eventos = [{"type": "market", "date": _epoch("2026-12-29"), "content": [
+        _venta(9, POLLO, 1_290_000)]}]
+    filas = P.la_sombra(libro, eventos)
+    assert len(filas) == 1 and filas[0]["freno"] == R.FRENO_SEGUNDA, filas
+    r = P.el_resumen_de_la_sombra(filas)
+    assert r["cuentan"] == 1 and r["fuera_por_freno"] == {}, r
+    assert [x["pid"] for x in r["ganadas_dejadas"]] == [9], r
+    assert r["criterio"]["veredicto"] == "NO_ENCENDER", r["criterio"]
+    # Sin el freno en la comparacion (lo de antes) la segunda vuelta no se
+    # apuntaba, y la sombra se quedaba con COLCHON: no contaba.
+    r = P.el_resumen_de_la_sombra(P.la_sombra(libro[:1], eventos))
+    assert r["cuentan"] == 0 and r["fuera_por_freno"] == {"COLCHON": 1}, r
+
+
+def test_la_otra_pasada_en_sombra_y_encendida():
+    """Revision de la V6: con la segunda (o su sombra) `correr` repite
+    `decidir` con la otra regla, sin traza ni escritor, y apunta que
+    candidatos puja una y no la otra. El caso: el colchon de la cartera da
+    para uno. La de siempre puja a BARATO (900.000, va primero: 1.009.900)
+    y a SUBE (1.569.900) ya no le cabe (COLCHON). La regla no puja a
+    BARATO (rival esperado por encima) y con el credito que deja libre,
+    SUBE cabe: una compra de mas (sin bajar la puja, al maximo) que la
+    sombra apunta (`con_la_regla`) y la semana de sombra cruza con el
+    tablon (ganada, lo pagado y la caja que quedaria)."""
+    from scripts import la_prueba_de_la_segunda_puja as P
+
+    barato = 777_002
+    claves = {**LIMPIO, "BORDALAS_LA_RONDA_DE_LA_MANANA": "1", R.ENV_CARTERA: "1",
+              R.ENV_LIBRO_DE_LA_RONDA: "1"}
+    estimaciones = {barato: _est(0.95, 1.20, 1.30, p20=1.15), SUBE: _est(0.1, 0.0, 0.0)}
+    foto_de_siempre = _foto
+
+    def _con_barato(saldo=-2_500_000):
+        # Colchon: -2.500.000 + 92 % de 3 M (el de la ronda) = 260.000; BARATO
+        # cuesta 181.900 y SUBE 189.900: cabe uno.
+        f = foto_de_siempre(saldo)
+        f["market"]["sales"].append({"player": {"id": barato}, "user": None,
+                                     "price": 900_000})
+        f["catalog"]["data"]["players"][str(barato)] = _ficha(900_000, 30_000)
+        return f
+
+    def _el_libro(carpeta):
+        return [json.loads(x) for x in
+                (Path(carpeta) / "libro_de_la_ronda.jsonl").read_text().splitlines()]
+
+    eventos = [{"type": "market", "date": _epoch("2026-12-17"), "content": [
+        _venta(barato, POLLO, 1_100_000, (NOS, 1_009_900)),
+        _venta(SUBE, LUISMI, 1_540_000)]}]
+    globals()["_foto"] = _con_barato
+    try:
+        with _Entorno(**claves), tempfile.TemporaryDirectory() as d:
+            hoy = _correr(d, estimaciones)
+            linea = _el_libro(d)[-1]
+        assert _pujas(hoy["acciones"]) == {barato: 1_009_900}, hoy["acciones"]
+        frenos = {m["id"]: m["freno"] for m in linea["mercado"]}
+        assert frenos[SUBE] == "COLCHON", frenos
+        # Apagada, ni la otra pasada ni nada de ella en el libro.
+        assert all("de_siempre" not in m and "con_la_regla" not in m
+                   for m in linea["mercado"]), linea
+        # EN SOMBRA: se puja lo de siempre y se apunta lo de la regla.
+        with _Entorno(**{**claves, ENV_SOMBRA: "1"}), tempfile.TemporaryDirectory() as d:
+            r = _correr(d, estimaciones)
+            libro = _el_libro(d)
+        assert r["acciones"] == hoy["acciones"], r["acciones"]
+        s = r["la_puja_segun_la_segunda"]
+        assert s["con_la_regla_tambien"] == [{"player_id": SUBE, "importe": 1_569_900}], s
+        assert s["nuevas_que_caben"] == 1 and s["desplazadas"] == [], s
+        assert (s["cuentan"], s["no_pujadas"], s["fuera"]) == (1, 1, {}), s
+        dec = {x["player_id"]: x for x in s["decisiones"]}
+        assert dec[barato]["de_siempre"] and dec[barato]["con_la_regla"] is None, dec
+        assert not dec[SUBE]["de_siempre"] and dec[SUBE]["con_la_regla"] == 1_569_900, dec
+        assert dec[SUBE]["final"] == "COLCHON", dec
+        filas = {m["id"]: m for m in libro[-1]["mercado"]}
+        assert filas[SUBE]["freno"] == "COLCHON" and filas[SUBE]["de_siempre"] is False
+        assert filas[SUBE]["con_la_regla"] == 1_569_900, filas[SUBE]
+        assert filas[barato]["de_siempre"] is True and filas[barato]["con_la_regla"] is None
+        # La semana de sombra lo cruza con el tablon: BARATO se perdio igual
+        # (credito libre) y SUBE se habria ganado (1.569.900 frente a
+        # 1.540.000) pagando 1.569.900 de mas.
+        rs = P.el_resumen_de_la_sombra(P.la_sombra(libro, eventos))
+        assert rs["cuentan"] == 1 and rs["no_pujar_perdidas_igual"] == 1, rs
+        assert [x["pid"] for x in rs["nuevas"]] == [SUBE], rs
+        assert [x["pid"] for x in rs["nuevas_ganadas"]] == [SUBE], rs
+        assert rs["nuevas_pagado"] == 1_569_900, rs
+        assert rs["caja_tras_las_nuevas"] == {"2026-12-16": -2_500_000 - 1_569_900}, rs
+        c = rs["criterio"]
+        assert not c["cumple"] and c["nuevas_que_caben"] == 1, c
+        assert any("solo caben con la regla" in a for a in c["avisos"]), c
+        # ENCENDIDA: no se puja a BARATO y se puja a SUBE; la otra pasada (sin
+        # la regla) dice que la de siempre no lo pujaba: no es comparable, es
+        # de las que solo caben con la regla.
+        with _Entorno(**{**claves, ENV: "1"}), tempfile.TemporaryDirectory() as d:
+            r = _correr(d, estimaciones)
+            libro = _el_libro(d)
+        assert _pujas(r["acciones"]) == {SUBE: 1_569_900}, r["acciones"]
+        s = r["la_puja_segun_la_segunda"]
+        assert s["con_la_regla_tambien"] == [{"player_id": SUBE, "importe": 1_569_900}], s
+        assert (s["cuentan"], s["no_pujadas"], s["nuevas_que_caben"]) == (1, 1, 1), s
+        filas = {m["id"]: m for m in libro[-1]["mercado"]}
+        assert filas[SUBE]["freno"] == "PUJA" and filas[SUBE]["de_siempre"] is False, filas
+        assert filas[barato]["freno"] == R.FRENO_SEGUNDA, filas
+        assert filas[barato]["de_siempre"] is True, filas
+        rs = P.el_resumen_de_la_sombra(P.la_sombra(libro, eventos))
+        assert rs["cuentan"] == 1 and [x["pid"] for x in rs["nuevas"]] == [SUBE], rs
+        assert rs["no_pujar_perdidas_igual"] == 1 and rs["ganadas_dejadas"] == [], rs
+    finally:
+        globals()["_foto"] = foto_de_siempre
+
+
+def test_la_otra_pasada_desplazadas_y_con_basura():
+    """`la_otra_pasada` sola: las DESPLAZADAS (la de siempre las puja y la
+    regla, que tambien las queria pujar, no: una nueva le quito el
+    credito), la caja del cierre de antes de decidir (no se toca) y con
+    basura no lanza ni apunta nada. Con 950.000 disponibles: la de siempre
+    no puede con Y (1.009.900) y puja Z (899.900); con la regla y bajar la
+    puja, Y va a lo minimo (909.900), cabe, y a Z ya no le llega."""
+    from scripts import la_prueba_de_la_segunda_puja as P
+
+    y, z = 901, 902
+    fichas = {y: _ficha(900_000, 40_000), z: _ficha(800_000, 30_000)}
+    estado = dict(mercado={y: 900_000, z: 800_000}, fichas=fichas, nuestras_pujas={},
+                  plantilla=set(range(500, 512)), ofertas_del_computer={}, en_venta=set(),
+                  maximo_de_puja=1_950_000, minutos_al_reset=600, horas_jornada=100.0,
+                  libro={}, cartera=True, saldo=5_000_000, de_managers=frozenset())
+    estimaciones = {y: _est(0.1, 0.0, 0.0), z: _est(0.8, 1.0, 1.2)}
+    with _Entorno(**{**LIMPIO, ENV_PRIMAS: None}):
+        assert _pujas(R.decidir(**estado)) == {z: 899_900}
+        pisa = {"dentro": True, "objetivo": 0}
+        antes = json.loads(json.dumps(pisa))
+        segunda, traza = _segunda(estimaciones, sombra=True), {}
+        acciones = R.decidir(**estado, segunda_puja=segunda, no_pisa_el_cierre=pisa,
+                             traza=traza)
+        assert _pujas(acciones) == {z: 899_900}, acciones
+        otra = R.la_otra_pasada({**estado, "no_pisa_el_cierre": pisa}, acciones, segunda,
+                                no_pisa_antes=antes, traza=traza)
+        assert antes == {"dentro": True, "objetivo": 0}, antes
+        assert otra["de_siempre"] == {z: 899_900}, otra
+        assert otra["con_la_regla"] == {y: 909_900}, otra
+        assert otra["nuevas"] == {y: 909_900} and otra["desplazadas"] == [z], otra
+        assert segunda["desplazadas"] == [z], segunda
+        filas = {m["id"]: m for m in traza["mercado"]}
+        assert filas[z]["de_siempre"] is True and filas[z]["con_la_regla"] is None, filas
+        assert filas[y]["freno"] == "DISPONIBLE" and filas[y]["con_la_regla"] == 909_900
+        s = R.el_resumen_de_la_segunda(segunda)
+        assert (s["cuentan"], s["nuevas_que_caben"], s["desplazadas"]) == (1, 1, [z]), s
+        # La semana de sombra: Z se gano con la de siempre; con la regla no se
+        # habria pujado (desplazada): una ganada dejada.
+        libro = [{"dia": "2026-12-28", "at": "2026-12-28T08:15:00+01:00", **traza}]
+        eventos = [{"type": "market", "date": _epoch("2026-12-29"), "content": [
+            _venta(z, NOS, 899_900, (LUISMI, 850_000))]}]
+        rs = P.el_resumen_de_la_sombra(P.la_sombra(libro, eventos))
+        assert rs["desplazadas"] == 1 and [x["pid"] for x in rs["desplazadas_dejadas"]] == [z]
+        assert [x["pid"] for x in rs["ganadas_dejadas"]] == [z], rs
+        assert rs["criterio"]["veredicto"] == "NO_ENCENDER", rs["criterio"]
+        # Sin bajar la puja, Y no cabe tampoco con la regla: ni nuevas ni
+        # desplazadas.
+        segunda = _segunda(estimaciones, sombra=True, baja=False)
+        acciones = R.decidir(**estado, segunda_puja=segunda)
+        otra = R.la_otra_pasada(estado, acciones, segunda)
+        assert otra["nuevas"] == {} and otra["desplazadas"] == [], otra
+        assert R.el_resumen_de_la_segunda(segunda)["nuevas_que_caben"] == 0
+    # Con basura: None y no apunta.
+    for basura in ((None, [], {}), ({}, None, "x"), ("x", "x", {"decisiones": "x"})):
+        assert R.la_otra_pasada(*basura) is None, basura
+    seg = {"decisiones": [{"player_id": 1, "accion": "PUJAR"}], "sombra": True}
+    assert R.la_otra_pasada({"mercado": "x"}, [], seg) is None
+    assert "con_la_regla_tambien" not in seg and "de_siempre" not in seg["decisiones"][0]
 
 
 def test_la_puja_sugerida_de_un_fichaje():

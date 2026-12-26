@@ -44,9 +44,13 @@ QUE HACE
     Dice: cuantas se habrian ganado, cuanto se habria pagado de mas sobre
     la segunda (la mejor rival; sin rival, el precio), cuantas pujas
     perdidas se habrian ahorrado (el credito que habrian dejado libre) y
-    que ganadas se habrian perdido. Y la calibracion hacia delante del
-    estimador sobre todas las subastas de los que subian (que parte de las
-    veces la mejor rival quedo por debajo del p20, p50 y p75 esperados).
+    que ganadas se habrian perdido. El credito liberado NO es ahorro: hoy
+    esas pujas perdidas lo ataban sin gastarlo, y con la regla pasa al
+    siguiente candidato que frenan los topes (exposicion posible, que esta
+    prueba no ve: la mide la semana de sombra con la otra pasada). Y la
+    calibracion hacia delante del estimador sobre todas las subastas de
+    los que subian (que parte de las veces la mejor rival quedo por debajo
+    del p20, p50 y p75 esperados).
 
     Con `--sombra`, LA SEMANA DE SOMBRA (`BORDALAS_LA_PUJA_SEGUN_LA_SEGUNDA_EN_SOMBRA`):
     cruza lo que el libro de la ronda apunto de cada candidato (`segunda`)
@@ -54,14 +58,21 @@ QUE HACE
     habrian perdido igual con el maximo y cuantas ganado; (2) las que se
     habrian pujado mas bajo, cuantas habrian ganado igual y lo ahorrado;
     (3) en que parte la mejor rival quedo en o por debajo del p20, p50 y
-    p75 apuntados. SOLO CUENTAN los candidatos con freno PUJA (la ronda
-    los pujo; con el interruptor, tambien SEGUNDA_PUJA_POR_ENCIMA): a los
-    que freno otra cosa no se les pujaba con regla ni sin ella. Y escribe
-    EL CRITERIO DE ENCENDIDO (`la_segunda_puja.el_criterio_de_encendido`):
-    0 ganadas dejadas; si la rama que BAJA la puja no se ha dado ni una
-    vez, lo dice (la sombra no la prueba). Tambien cuenta en que vuelta
-    cambio la segunda de cada candidato dentro del dia (`segunda_cambia`
-    del libro). Con `--desde`, solo desde ese dia de mercado.
+    p75 apuntados. SOLO CUENTAN los candidatos que la de siempre pujaba
+    (freno PUJA; con el interruptor, tambien SEGUNDA_PUJA_POR_ENCIMA; con
+    LA OTRA PASADA de la ronda, `de_siempre`): a los que freno otra cosa y
+    la regla tampoco puja no se les pujaba con regla ni sin ella. Los que
+    hoy frena un tope y la regla si pujaria (con la puja rebajada o con el
+    credito que deja libre un NO_PUJAR) son LAS QUE SOLO CABEN CON LA
+    REGLA: se cruzan con el tablon (cuantas se ganan, lo pagado y la caja
+    que quedaria). Las que la regla queria pujar y le quito el credito otra
+    (desplazadas) cuentan como no pujadas. Y escribe EL CRITERIO DE
+    ENCENDIDO (`la_segunda_puja.el_criterio_de_encendido`): 0 ganadas
+    dejadas con muestra suficiente (n y casos por rama) y ninguna que solo
+    quepa con la regla; dice si se enciende solo el no pujar o tambien el
+    de bajar la puja. Tambien cuenta en que vuelta cambio la segunda de
+    cada candidato dentro del dia (`segunda_cambia` del libro). Con
+    `--desde`, solo desde ese dia de mercado.
 
     Ni red, ni Biwenger, ni escrituras: solo lee los libros.
 
@@ -484,24 +495,30 @@ def la_sombra(libro_de_la_ronda, eventos, desde=None) -> list:
     """
     Lo que apunto la sombra (o el interruptor) en el libro de la ronda,
     cruzado con el tablon: una fila por dia de mercado y jugador con
-    `segunda`:
+    `segunda` (o que solo puja la regla):
 
-        {dia, pid, accion, regla, maximo, importe, rival_p20, rival_p50,
-         rival_p75, freno, puja, at, vueltas, cambios, resuelta, rival,
-         ganada}
+        {dia, pid, accion, regla, maximo, importe, propuesta, rival_p20,
+         rival_p50, rival_p75, freno, puja, at, saldo, exacta, de_siempre,
+         con_la_regla, vueltas, cambios, resuelta, rival, ganada}
 
     De las lineas del dia, la que manda es la de la vuelta en que la ronda
     lo pujo (freno PUJA: despues ya tiene puja viva y no vuelve a salir);
     con el interruptor, la ultima con SEGUNDA_PUJA_POR_ENCIMA; si no, la
-    ultima. `freno` y `puja`, lo que hizo la ronda en esa vuelta; `at`, la
-    hora de esa vuelta; `vueltas`, [{at, ciclo}] de cada vuelta del dia en
-    que su segunda cambio (`segunda_cambia` del libro; la primera cuenta) y
-    `cambios`, cuantas veces cambio despues de la primera. `resuelta`, que
-    el tablon ya tiene ese reset; `rival`, la mejor puja que no es nuestra
-    (0 si nadie mas pujo); `ganada`, que nos lo llevamos. `desde`
-    (`AAAA-MM-DD`): solo desde ese dia de mercado. Nunca lanza.
+    ultima. Con LA OTRA PASADA (`exacta`: las filas traen `de_siempre` y
+    `con_la_regla`), manda la primera vuelta en que la de siempre lo puja
+    (o, si solo lo puja la regla, la primera en que lo puja ella), y del
+    dia: `de_siempre`, que la de siempre lo puja en alguna vuelta, y
+    `con_la_regla`, lo que puja la regla la primera vez que lo puja (None
+    si no lo puja). `freno` y `puja`, lo que hizo la ronda en esa vuelta;
+    `at`, la hora de esa vuelta; `saldo`, el de esa vuelta; `vueltas`,
+    [{at, ciclo}] de cada vuelta del dia en que su segunda cambio
+    (`segunda_cambia` del libro; la primera cuenta) y `cambios`, cuantas
+    veces cambio despues de la primera. `resuelta`, que el tablon ya tiene
+    ese reset; `rival`, la mejor puja que no es nuestra (0 si nadie mas
+    pujo); `ganada`, que nos lo llevamos. `desde` (`AAAA-MM-DD`): solo
+    desde ese dia de mercado. Nunca lanza.
     """
-    filas, vistas = {}, {}
+    filas, vistas, dias = {}, {}, {}
     prioridad = {"PUJA": 2, "SEGUNDA_PUJA_POR_ENCIMA": 1}
     try:
         for linea in libro_de_la_ronda or []:
@@ -511,32 +528,59 @@ def la_sombra(libro_de_la_ronda, eventos, desde=None) -> list:
             if not dia or (desde is not None and dia < str(desde)[:10]):
                 continue
             for m in linea.get("mercado") or []:
-                seg = m.get("segunda") if isinstance(m, dict) else None
-                pid = LSP._int((m or {}).get("id")) if isinstance(m, dict) else None
-                if not isinstance(seg, dict) or pid is None:
+                if not isinstance(m, dict):
                     continue
+                seg = m.get("segunda")
+                pid = LSP._int(m.get("id"))
+                con = LSP._int(m.get("con_la_regla"))
+                if pid is None or (not isinstance(seg, dict) and con is None):
+                    continue
+                if not isinstance(seg, dict):
+                    # Uno que solo puja la regla y no tiene segunda (el de
+                    # un manager, con el credito que dejo libre otro).
+                    seg = {"accion": "PUJAR", "importe": con}
                 clave = (dia, pid)
                 fila = {
                     "dia": dia, "pid": pid, "accion": seg.get("accion"),
                     "regla": seg.get("regla"), "maximo": LSP._int(seg.get("maximo")),
                     "importe": LSP._int(seg.get("importe")),
+                    "propuesta": LSP._int(seg.get("propuesta")),
                     "rival_p20": LSP._int(seg.get("rival_p20")),
                     "rival_p50": LSP._int(seg.get("rival_p50")),
                     "rival_p75": LSP._int(seg.get("rival_p75")),
                     "freno": m.get("freno"), "puja": LSP._int(m.get("puja")),
-                    "at": linea.get("at")}
+                    "at": linea.get("at"), "saldo": LSP._int(linea.get("saldo")),
+                    "exacta": "de_siempre" in m, "de_siempre": m.get("de_siempre") is True,
+                    "con_la_regla": con}
                 # La vuelta en que cambio su segunda (o la primera del dia):
                 # el libro apunta cada vuelta en que cambia (`segunda_cambia`),
                 # asi que basta con compararla con la de la linea anterior.
-                texto = json.dumps(seg, sort_keys=True, default=str)
+                texto = json.dumps(m.get("segunda"), sort_keys=True, default=str)
                 anterior = vistas.get(clave)
                 if anterior is None or anterior["texto"] != texto:
                     vueltas = (anterior or {}).get("vueltas") or []
                     vueltas = vueltas + [{"at": linea.get("at"), "ciclo": linea.get("ciclo")}]
                     vistas[clave] = {"texto": texto, "vueltas": vueltas}
+                # Lo del dia, con la otra pasada.
+                d = dias.setdefault(clave, {"exacta": False, "de_siempre": None,
+                                            "con_la_regla": None})
+                if fila["exacta"]:
+                    d["exacta"] = True
+                    if fila["de_siempre"] and d["de_siempre"] is None:
+                        d["de_siempre"] = fila
+                    if con is not None and d["con_la_regla"] is None:
+                        d["con_la_regla"] = fila
                 ya = filas.get(clave)
                 if ya is None or prioridad.get(fila["freno"], 0) >= prioridad.get(ya["freno"], 0):
                     filas[clave] = fila
+        # Con la otra pasada manda la vuelta en que puja la de siempre (o,
+        # si solo puja la regla, la primera en que puja ella).
+        for clave, d in dias.items():
+            if d["exacta"]:
+                manda = d["de_siempre"] or d["con_la_regla"] or filas[clave]
+                filas[clave] = {**manda, "exacta": True,
+                                "de_siempre": d["de_siempre"] is not None,
+                                "con_la_regla": (d["con_la_regla"] or {}).get("con_la_regla")}
         ventas = LSP.las_ventas(eventos)
         resueltos = LSP.los_dias_resueltos(eventos)
         for (dia, pid), f in filas.items():
@@ -553,34 +597,77 @@ def la_sombra(libro_de_la_ronda, eventos, desde=None) -> list:
     return [filas[k] for k in sorted(filas)]
 
 
+def _lo_que_cuenta(f) -> tuple:
+    """(cuenta, con_la_regla, nueva) de una fila de `la_sombra`: si la de
+    siempre lo pujaba, lo que pujaria la regla (None: no lo puja) y si es
+    de los que solo caben con la regla. Con la otra pasada (`exacta`), lo
+    exacto; sin ella, por el freno (PUJA o SEGUNDA_PUJA_POR_ENCIMA) y, en
+    las nuevas, los de un tope de credito en que la regla puja menos
+    (`LSP.es_nueva_que_cabe`)."""
+    if f.get("exacta"):
+        cuenta = bool(f.get("de_siempre"))
+        con = f.get("con_la_regla")
+        return cuenta, con, (not cuenta and con is not None)
+    cuenta = f.get("freno") in LSP.FRENOS_QUE_CUENTAN
+    con = f.get("importe") if f.get("accion") == "PUJAR" else None
+    nueva = not cuenta and LSP.es_nueva_que_cabe(f.get("freno"), f.get("accion"),
+                                                 f.get("importe"), f.get("maximo"))
+    return cuenta, con, nueva
+
+
 def el_resumen_de_la_sombra(filas) -> dict:
-    """Los tres chequeos de la semana de sombra sobre `la_sombra`: SOLO las
-    ya resueltas en el tablon con freno PUJA (o SEGUNDA_PUJA_POR_ENCIMA con
-    el interruptor; `LSP.FRENOS_QUE_CUENTAN`); las de otro freno van en
-    `fuera_por_freno` y no cuentan. Con el criterio de encendido
+    """Los chequeos de la semana de sombra sobre `la_sombra`: SOLO las ya
+    resueltas en el tablon que la de siempre pujaba (freno PUJA, o
+    SEGUNDA_PUJA_POR_ENCIMA con el interruptor: `LSP.FRENOS_QUE_CUENTAN`;
+    con la otra pasada, `de_siempre`); las de otro freno que la regla
+    tampoco puja van en `fuera_por_freno` y no cuentan. Las ganadas
+    dejadas: las no pujadas que la de siempre ganaba, las mas bajas que se
+    pierden y la de siempre ganaba, y las DESPLAZADAS (la regla las queria
+    pujar y otra le quito el credito) que la de siempre ganaba.
+
+    LAS QUE SOLO CABEN CON LA REGLA (`nuevas`): las que hoy frena un tope y
+    la regla si pujaria (con la puja rebajada o con el credito que deja
+    libre un NO_PUJAR). Son compras de mas: se cruzan con el tablon
+    (`nuevas_ganadas`, `nuevas_pagado` y `caja_tras_las_nuevas`, {dia: el
+    saldo de esa vuelta menos lo que se habria pagado}) y el criterio no
+    se da por bueno mientras haya alguna. Con el criterio de encendido
     (`criterio`, de `LSP.el_criterio_de_encendido`) y los cambios de la
     segunda dentro del dia (`con_cambios`)."""
     resueltas = [f for f in filas if f.get("resuelta") and f.get("rival") is not None]
-    r = [f for f in resueltas if f.get("freno") in LSP.FRENOS_QUE_CUENTAN]
-    fuera = {}
+    r, fuera = [], {}
     for f in resueltas:
-        if f.get("freno") not in LSP.FRENOS_QUE_CUENTAN:
+        cuenta, _, nueva = _lo_que_cuenta(f)
+        if cuenta:
+            r.append(f)
+        elif not nueva:
             fuera[str(f.get("freno"))] = fuera.get(str(f.get("freno")), 0) + 1
-    no = [f for f in r if f["accion"] != "PUJAR"]
+    con_de = {id(f): _lo_que_cuenta(f)[1] for f in filas}
+    no = [f for f in r if con_de[id(f)] is None and f.get("accion") != "PUJAR"]
+    desplazadas = [f for f in r if con_de[id(f)] is None and f.get("accion") == "PUJAR"]
     no_perdidas = [f for f in no if not _gana(f["maximo"], f["rival"] or None)]
     no_ganadas = [f for f in no if _gana(f["maximo"], f["rival"] or None)]
-    bajas = [f for f in r if f["accion"] == "PUJAR" and f["importe"] and f["maximo"]
-             and f["importe"] < f["maximo"]]
-    bajas_ganan = [f for f in bajas if _gana(f["importe"], f["rival"] or None)]
-    bajas_pierden = [f for f in bajas if not _gana(f["importe"], f["rival"] or None)
+    desplazadas_ganadas = [f for f in desplazadas if _gana(f["maximo"], f["rival"] or None)]
+    bajas = [f for f in r if con_de[id(f)] is not None and f.get("maximo")
+             and con_de[id(f)] < f["maximo"]]
+    bajas_ganan = [f for f in bajas if _gana(con_de[id(f)], f["rival"] or None)]
+    bajas_pierden = [f for f in bajas if not _gana(con_de[id(f)], f["rival"] or None)
                      and _gana(f["maximo"], f["rival"] or None)]
     con = [f for f in r if f.get("rival_p50") is not None and f.get("rival_p75") is not None]
+    # Las que solo caben con la regla: todas las apuntadas (resueltas o no)
+    # cuentan para el criterio; con el tablon, cuantas se ganan y lo pagado.
+    nuevas = [f for f in filas if _lo_que_cuenta(f)[2]]
+    nuevas_resueltas = [f for f in nuevas if f.get("resuelta") and f.get("rival") is not None]
+    nuevas_ganadas = [f for f in nuevas_resueltas if _gana(con_de[id(f)], f["rival"] or None)]
+    caja = {}
+    for f in nuevas_ganadas:
+        if f.get("saldo") is not None:
+            caja[f["dia"]] = caja.get(f["dia"], f["saldo"]) - (con_de[id(f)] or 0)
 
     def _parte(clave):
         vale = [f for f in con if f.get(clave) is not None]
         return (sum(1 for f in vale if f["rival"] <= f[clave]) / len(vale)) if vale else None
 
-    dejadas = no_ganadas + bajas_pierden
+    dejadas = no_ganadas + bajas_pierden + desplazadas_ganadas
     return {
         "apuntadas": len(filas), "resueltas": len(resueltas), "cuentan": len(r),
         "fuera_por_freno": dict(sorted(fuera.items())),
@@ -588,13 +675,19 @@ def el_resumen_de_la_sombra(filas) -> dict:
         "credito_liberado": sum(f["maximo"] or 0 for f in no_perdidas),
         "no_pujar_dejadas": no_ganadas,
         "mas_bajas": len(bajas), "mas_bajas_ganan": len(bajas_ganan),
-        "ahorro": sum(f["maximo"] - f["importe"] for f in bajas_ganan),
+        "ahorro": sum(f["maximo"] - con_de[id(f)] for f in bajas_ganan),
         "mas_bajas_pierden": bajas_pierden,
+        "desplazadas": len(desplazadas), "desplazadas_dejadas": desplazadas_ganadas,
         "ganadas_dejadas": dejadas,
+        "nuevas": nuevas, "nuevas_resueltas": len(nuevas_resueltas),
+        "nuevas_ganadas": nuevas_ganadas,
+        "nuevas_pagado": sum(con_de[id(f)] or 0 for f in nuevas_ganadas),
+        "caja_tras_las_nuevas": dict(sorted(caja.items())),
         "calibradas": len(con), "bajo_p20": _parte("rival_p20"),
         "bajo_p50": _parte("rival_p50"), "bajo_p75": _parte("rival_p75"),
         "con_cambios": [f for f in filas if f.get("cambios")],
-        "criterio": LSP.el_criterio_de_encendido(len(r), dejadas, len(bajas), len(no)),
+        "criterio": LSP.el_criterio_de_encendido(len(r), dejadas, len(bajas), len(no),
+                                                 len(nuevas)),
     }
 
 
@@ -639,6 +732,14 @@ def _imprimir(titulo, r, de_siempre="importe") -> None:
     print(f"  no se pujan {r['no_pujadas']}: pujas perdidas ahorradas {r['perdidas_ahorradas']} "
           f"(credito liberado {euros(r['credito_liberado'])}); perdidas que se pujan igual "
           f"{r['perdidas_igual']} ({euros(r['credito_aun_perdido'])})")
+    if r["credito_liberado"]:
+        # El credito liberado no es ahorro: hoy esas pujas perdidas lo
+        # ataban sin gastarlo; con la regla pasa al siguiente candidato que
+        # frenan los topes, que puede ganar (esta prueba no lo ve; la
+        # semana de sombra lo mide con la otra pasada).
+        print(f"  OJO: esos {euros(r['credito_liberado'])} no son ahorro sino EXPOSICION "
+              f"POSIBLE: con la regla quedan para otros candidatos que hoy frena un tope "
+              f"(compras de mas que aqui no se miden).")
     dejadas = r["ganadas_dejadas"]
     print(f"  ganadas que se dejarian: {len(dejadas)}"
           + (" -> " + ", ".join(f"{x['nombre']} {x['dia']} ({euros(x.get('maximo') or x['importe'])})"
@@ -656,16 +757,28 @@ def _los_grupos(filas, desde=DESDE):
 
 def _imprimir_la_sombra(r, desde=None) -> None:
     """Lo que imprime `--sombra` con el resumen `r` de
-    `el_resumen_de_la_sombra`: los tres chequeos (solo freno PUJA), los
-    cambios de la segunda dentro del dia y EL CRITERIO DE ENCENDIDO."""
+    `el_resumen_de_la_sombra`: los tres chequeos (solo lo que la de siempre
+    pujaba), las que solo caben con la regla, los cambios de la segunda
+    dentro del dia y EL CRITERIO DE ENCENDIDO (con la n)."""
     print("LA SEMANA DE SOMBRA DE LA SEGUNDA PUJA"
           + (f" (desde el {desde})" if desde else ""))
     print("=" * 78)
     print(f"Candidatos con la segunda apuntada en el libro de la ronda: {r['apuntadas']} "
           f"(ya resueltos en el tablon: {r['resueltas']}; de ellos, con freno PUJA, los que "
-          f"cuentan: {r['cuentan']}).")
+          f"cuentan: n = {r['cuentan']}, minimo {LSP.MINIMO_QUE_CUENTAN}).")
     if r["fuera_por_freno"]:
         print(f"No cuentan (otro freno los paraba con regla o sin ella): {r['fuera_por_freno']}")
+    if r["nuevas"]:
+        caja = r["caja_tras_las_nuevas"]
+        print(f"SOLO CABEN CON LA REGLA {len(r['nuevas'])} (hoy los frena un tope; la regla "
+              f"los pujaria con la puja rebajada o con el credito que deja libre un NO_PUJAR: "
+              f"compras de mas, no ganadas dejadas): resueltas {r['nuevas_resueltas']}, se "
+              f"habrian ganado {len(r['nuevas_ganadas'])} pagando "
+              f"{euros(r['nuevas_pagado'])}"
+              + (f"; la caja de esa vuelta tras pagarlas, como poco "
+                 f"{euros(min(caja.values()))}" if caja else "")
+              + " -> " + ", ".join(f"{x['pid']} {x['dia']} ({euros(x.get('con_la_regla') or x.get('importe'))})"
+                                   for x in r["nuevas"][:12]))
     if r["cuentan"]:
         print(f"(1) No se habrian pujado {r['no_pujar']}: con el maximo se habrian perdido "
               f"igual {r['no_pujar_perdidas_igual']} (credito libre "
@@ -678,6 +791,12 @@ def _imprimir_la_sombra(r, desde=None) -> None:
               f"menos {len(r['mas_bajas_pierden'])}"
               + (" -> " + ", ".join(f"{x['pid']} {x['dia']}" for x in r["mas_bajas_pierden"])
                  if r["mas_bajas_pierden"] else ""))
+        if r["desplazadas"]:
+            print(f"    Desplazadas {r['desplazadas']} (la regla las queria pujar y otra le quito "
+                  f"el credito): ganadas que se dejarian {len(r['desplazadas_dejadas'])}"
+                  + (" -> " + ", ".join(f"{x['pid']} {x['dia']}"
+                                        for x in r["desplazadas_dejadas"])
+                     if r["desplazadas_dejadas"] else ""))
         if r["calibradas"]:
             print(f"(3) Calibracion (n = {r['calibradas']}): la mejor rival en o por debajo del "
                   f"p20 apuntado el {100 * (r['bajo_p20'] or 0):.0f} % (deberia 20 %), del p50 "
@@ -693,7 +812,9 @@ def _imprimir_la_sombra(r, desde=None) -> None:
     print()
     c = r["criterio"]
     print(f"EL CRITERIO DE ENCENDIDO: {LSP.CRITERIO_DE_ENCENDIDO}")
-    print(f"  VEREDICTO: {c['veredicto']}. {c['frase']}")
+    print(f"  VEREDICTO: {c['veredicto']} (n = {c['medidas']}; sin pujar {c['rama_de_no_pujar']}, "
+          f"mas bajas {c['rama_que_baja']}, solo caben con la regla {c['nuevas_que_caben']}). "
+          f"{c['frase']}")
     for aviso in c["avisos"]:
         if aviso not in (c["frase"] or ""):
             print(f"  OJO: {aviso}")

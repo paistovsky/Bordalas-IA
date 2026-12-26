@@ -11,7 +11,12 @@ interruptores de `src/actions/la_ronda_de_la_manana.py` puestos A LA VEZ:
     BORDALAS_LA_RONDA_NO_PISA_EL_CIERRE   dentro de la ventana del cierre,
                                           la caja se queda en su objetivo
 
-Cada uno tiene su guardia; esta mira que juntos no se pisen.
+Cada uno tiene su guardia; esta mira que juntos no se pisen. La puja
+segun la segunda va con su interruptor de bajar la puja
+(BORDALAS_LA_PUJA_SEGUN_LA_SEGUNDA_BAJA_LA_PUJA, revision de la V6): en
+`decidir`, cada estado con el y sin el (sin el, ninguna puja baja del
+maximo); en `correr`, con el (la regla entera) y el
+caso del cierre tambien sin el.
 
 QUE SE COMPRUEBA
 
@@ -60,6 +65,7 @@ from src.analysis.test_la_ronda_no_pisa_el_cierre_v1 import (  # noqa: E402
 
 ENV_SEGUNDA = "BORDALAS_LA_PUJA_SEGUN_LA_SEGUNDA"
 ENV_SOMBRA = "BORDALAS_LA_PUJA_SEGUN_LA_SEGUNDA_EN_SOMBRA"
+ENV_BAJA = "BORDALAS_LA_PUJA_SEGUN_LA_SEGUNDA_BAJA_LA_PUJA"
 ENV_CONSERVAR = "BORDALAS_CONSERVAR_SE_RESPETA"
 ENV_NO_PISA = "BORDALAS_LA_RONDA_NO_PISA_EL_CIERRE"
 ENV_COLCHON = "BORDALAS_EL_CIERRE_DEJA_EL_COLCHON"
@@ -132,9 +138,11 @@ def _est(p_rival, p50, p75, p20=0.0):
             "n_efectivo": 30.0}
 
 
-def _segunda(estimar, sombra=False):
-    """Lo que `correr` le pasa a `decidir` con la puja segun la segunda."""
-    return {"estimar": estimar, "decisiones": [], "subastas": 0, "sombra": sombra}
+def _segunda(estimar, sombra=False, baja=True):
+    """Lo que `correr` le pasa a `decidir` con la puja segun la segunda
+    (`baja`: con el de bajar la puja; `correr` lo pone segun el entorno)."""
+    return {"estimar": estimar, "decisiones": [], "subastas": 0, "sombra": sombra,
+            "baja_la_puja": baja}
 
 
 def _al_azar(semilla):
@@ -214,10 +222,14 @@ def test_los_tres_a_la_vez_en_los_estados_de_mentira():
                                 {"dentro": True, "objetivo": MILLON},
                                 {"dentro": False, "objetivo": MILLON},
                                 {"dentro": None, "objetivo": 0}):
-                    seg = _segunda(_al_azar(i))
-                    a = R.decidir(**estado, segunda_puja=seg, no_se_vende=cons,
-                                  no_pisa_el_cierre=no_pisa)
-                    _el_cruce(i, estado, cons, hoy, solo_conservar, seg, no_pisa, a, vistas)
+                    # Con el de bajar la puja y sin el.
+                    for baja in (True, False):
+                        pisa_aqui = dict(no_pisa)
+                        seg = _segunda(_al_azar(i), baja=baja)
+                        a = R.decidir(**estado, segunda_puja=seg, no_se_vende=cons,
+                                      no_pisa_el_cierre=pisa_aqui)
+                        _el_cruce(i, estado, cons, hoy, solo_conservar, seg, pisa_aqui, a,
+                                  vistas)
                     # La sombra, en el cruce, no cambia nada.
                     pisa = {k: v for k, v in no_pisa.items() if k in ("dentro", "objetivo")}
                     sombra = R.decidir(**estado, segunda_puja=_segunda(_al_azar(i), True),
@@ -250,6 +262,8 @@ def _el_cruce(i, estado, cons, hoy, solo_conservar, seg, no_pisa, a, vistas):
         if pid in de_siempre:
             assert d["maximo"] == de_siempre[pid] and importe <= de_siempre[pid], (i, pid, d)
         if importe < d["maximo"]:
+            # Sin el de bajar la puja, ninguna baja del maximo.
+            assert seg.get("baja_la_puja") is True, (i, pid, importe, d)
             vistas["mas_bajas"] += 1
         if pid in cons:
             vistas["conservado_comprado"] += 1
@@ -270,7 +284,8 @@ def _el_cruce(i, estado, cons, hoy, solo_conservar, seg, no_pisa, a, vistas):
     elif no_pisa["dentro"] is None:
         assert pujas == {}, (i, a)
     else:
-        sin_cierre = R.decidir(**estado, segunda_puja=_segunda(_al_azar(i)), no_se_vende=cons)
+        sin_cierre = R.decidir(**estado, segunda_puja=_segunda(
+            _al_azar(i), baja=seg.get("baja_la_puja")), no_se_vende=cons)
         assert a == sin_cierre, (i, a, sin_cierre)
 
 
@@ -349,7 +364,7 @@ def _correr(carpeta, saldo, ventana=None, estimaciones=None, conservados=(),
 
 def test_correr_con_los_tres_a_la_vez():
     base = {"BORDALAS_LA_RONDA_DE_LA_MANANA": "1", R.ENV_CARTERA: "1"}
-    los_tres = {**base, **{k: "1" for k in LOS_TRES}}
+    los_tres = {**base, **{k: "1" for k in LOS_TRES}, ENV_BAJA: "1"}
     # La de siempre de cada uno (con caja de sobra): a 70 h, la prima de la
     # cartera (sin las primas medidas).
     with tempfile.TemporaryDirectory() as d, _Entorno(**base):
@@ -424,20 +439,25 @@ def test_correr_con_los_tres_a_la_vez():
 def test_correr_la_puja_mas_baja_cabe_en_el_cierre_y_la_de_siempre_no():
     """El cruce que importa: dentro de la ventana con el millon y 2.520.000
     de caja. Hoy la ronda puja SUBE_B (1.009.900: va primero, sube mas por
-    euro) y SUBE ya no cabe (1.510.100 - 1.569.900 < 1 M). Con la regla,
-    SUBE_B no se puja (rival esperado por encima; la de siempre pasaba
-    todos los topes: SEGUNDA_PUJA_POR_ENCIMA) y SUBE, sin rival esperado,
-    va a 1.519.900 (precio + 1 % en 9.900): la de siempre (1.569.900)
-    tampoco cabria sola (950.100 < 1 M), la mas baja si (1.000.100). Ni un
-    euro por encima de la de siempre, la caja en el millon y el conservado
-    sin vender."""
+    euro) y SUBE ya no cabe (1.510.100 - 1.569.900 < 1 M). Con la regla y
+    el de bajar la puja, SUBE_B no se puja (rival esperado por encima; la
+    de siempre pasaba todos los topes: SEGUNDA_PUJA_POR_ENCIMA) y SUBE, sin
+    rival esperado, va a 1.519.900 (precio + 1 % en 9.900): la de siempre
+    (1.569.900) tampoco cabria sola (950.100 < 1 M), la mas baja si
+    (1.000.100). Ni un euro por encima de la de siempre, la caja en el
+    millon y el conservado sin vender. SUBE es de LAS QUE SOLO CABEN CON LA
+    REGLA (la otra pasada: la de siempre no la pujaba): no cuenta como
+    comparable, cuenta en `nuevas_que_caben`, y la sombra lo ve igual. Sin
+    el de bajar la puja, solo no se puja a SUBE_B: SUBE no cabe y no se
+    compra nada."""
     base = {"BORDALAS_LA_RONDA_DE_LA_MANANA": "1", R.ENV_CARTERA: "1", ENV_COLCHON: "1",
             ENV_CONSERVAR: "1", ENV_NO_PISA: "1"}
     sin_rival = {SUBE: _est(0.2, 0.0, 0.0), SUBE_B: _est(0.97, 1.3, 1.5, p20=1.2)}
     with tempfile.TemporaryDirectory() as d, _Entorno(**base):
         hoy = _correr(d, 2_520_000, DENTRO, sin_rival, (CONSERVADO,))
     assert _pujas(hoy["acciones"]) == {SUBE_B: 1_009_900}, hoy["acciones"]
-    with tempfile.TemporaryDirectory() as d, _Entorno(**base, **{ENV_SEGUNDA: "1"}):
+    with tempfile.TemporaryDirectory() as d, \
+            _Entorno(**base, **{ENV_SEGUNDA: "1", ENV_BAJA: "1"}):
         r = _correr(d, 2_520_000, DENTRO, sin_rival, (CONSERVADO,))
     assert _pujas(r["acciones"]) == {SUBE: 1_519_900}, r["acciones"]
     assert 2_520_000 - 1_519_900 >= MILLON > 2_520_000 - 1_569_900
@@ -446,8 +466,33 @@ def test_correr_la_puja_mas_baja_cabe_en_el_cierre_y_la_de_siempre_no():
     s = r["la_puja_segun_la_segunda"]
     finales = {dd["player_id"]: dd["final"] for dd in s["decisiones"]}
     assert finales == {SUBE: "PUJA", SUBE_B: R.FRENO_SEGUNDA}, finales
-    assert (s["no_pujadas"], s["cuentan"], s["mas_bajas"]) == (1, 2, 1), s
+    assert (s["no_pujadas"], s["cuentan"], s["mas_bajas"]) == (1, 1, 0), s
+    assert s["nuevas_que_caben"] == 1, s
+    assert s["con_la_regla_tambien"] == [{"player_id": SUBE, "importe": 1_519_900}], s
     assert r["no_pisa_el_cierre"]["motivo"] == "DENTRO_CON_CAJA", r["no_pisa_el_cierre"]
+    # EN SOMBRA (con el de bajar la puja): se puja lo de hoy y la otra pasada
+    # ve que con la regla entraria SUBE. Antes contaba en `fuera` sin aviso.
+    with tempfile.TemporaryDirectory() as d, \
+            _Entorno(**base, **{ENV_SOMBRA: "1", ENV_BAJA: "1"}):
+        r = _correr(d, 2_520_000, DENTRO, sin_rival, (CONSERVADO,))
+    assert _pujas(r["acciones"]) == {SUBE_B: 1_009_900}, r["acciones"]
+    s = r["la_puja_segun_la_segunda"]
+    assert (s["cuentan"], s["fuera"], s["nuevas_que_caben"]) == (1, {}, 1), s
+    assert s["con_la_regla_tambien"] == [{"player_id": SUBE, "importe": 1_519_900}], s
+    # SIN EL DE BAJAR LA PUJA: no se puja a SUBE_B y SUBE, a lo de siempre,
+    # no cabe en el cierre: nada que comprar, y nada que solo quepa con la
+    # regla (ni encendida ni en sombra).
+    for interruptor in (ENV_SEGUNDA, ENV_SOMBRA):
+        with tempfile.TemporaryDirectory() as d, _Entorno(**base, **{interruptor: "1"}):
+            r = _correr(d, 2_520_000, DENTRO, sin_rival, (CONSERVADO,))
+        s = r["la_puja_segun_la_segunda"]
+        if interruptor == ENV_SEGUNDA:
+            assert _pujas(r["acciones"]) == {}, r["acciones"]
+        else:
+            assert _pujas(r["acciones"]) == {SUBE_B: 1_009_900}, r["acciones"]
+        assert s["nuevas_que_caben"] == 0 and s["con_la_regla_tambien"] == [], s
+        dec = {dd["player_id"]: dd for dd in s["decisiones"]}
+        assert dec[SUBE]["importe"] == 1_569_900 and dec[SUBE]["propuesta"] == 1_519_900, dec
 
 
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]

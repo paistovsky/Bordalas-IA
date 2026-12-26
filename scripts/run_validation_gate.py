@@ -730,14 +730,18 @@ TESTS = [
     # pide y el maximo; la semana de sombra solo cuenta el freno PUJA y
     # escribe el criterio de encendido; la prueba hacia atras con el
     # calendario de cada dia; el libro apunta la vuelta en que cambia la
-    # segunda.
+    # segunda. Revision: bajar la puja va aparte (su interruptor nace
+    # apagado; sin el, solo no pujar); el criterio pide muestra minima, avisa
+    # de los que solo caben con la regla y no enciende sin probar; el libro
+    # apunta tambien el paso a SEGUNDA_PUJA_POR_ENCIMA; la otra pasada
+    # apunta lo que compraria la regla y la sombra lo cruza con el tablon.
     "src.analysis.test_la_puja_segun_la_segunda_v1",
 
     # El cruce de la ronda (26/12/2026, V6): la puja segun la segunda,
     # conservar se respeta y no pisa el cierre A LA VEZ. La ronda no lanza,
     # no puja mas que hoy por jugador, no vende a un conservado y no pisa
     # el cierre, en 3.000 estados de `decidir` y en `correr`. Apagados los
-    # tres, la ronda de main byte a byte.
+    # tres, la ronda de main byte a byte. Con el de bajar la puja y sin el.
     "src.analysis.test_la_puja_conservar_y_no_pisa_v1",
 
     # La veda del aplazado (03/12/2026, estudio de puntos perdidos): entre

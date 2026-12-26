@@ -89,6 +89,21 @@ LA DECISION (`decidir_la_puja`)
     de la jornada: la de siempre es precio + 1 % (1.879.000 por 1.860.000)
     y el minimo tambien (precio + 1 % en 9.900, 1.879.900, pasa de ella).
 
+    LA RAMA QUE BAJA LA PUJA SOLO EXISTE POR DEBAJO DE 1 M (26/12/2026, V6).
+    En la ronda el minimo es precio + 1 % en 9.900 y el maximo la prima de
+    la cartera. Con LAS PRIMAS MEDIDAS (las de produccion: +6 % por debajo
+    de 1 M, +1 % de ahi para arriba) los dos coinciden de 1 M para arriba,
+    y a menos de 64 h de la jornada tambien (el maximo es precio + 1 %):
+    ahi SIN_RIVAL y POR_ENCIMA_DEL_P75 pujan el maximo, lo mismo que la de
+    siempre. Solo por debajo de 1 M y a 64 h o mas la regla puede pujar
+    menos que la de siempre (un jugador de 900.000: 909.900 en vez de
+    959.900). En la prueba hacia atras de la ronda (29 pujas) no se dio ni
+    una vez: lo unico medido es NO pujar. Por eso en la ronda pujar menos
+    va detras de un segundo interruptor (el de bajar la puja,
+    `..._BAJA_LA_PUJA` en `la_ronda_de_la_manana`, nace APAGADO): sin el,
+    la regla solo decide no pujar y, si puja, puja el maximo (la decision
+    guarda lo que habria propuesto en `propuesta`).
+
 LO MEDIDO (23/12/2026, `scripts/la_prueba_de_la_segunda_puja.py`)
 
     La muestra es corta: 1.780 subastas resueltas del escaparate (17/09 a
@@ -748,6 +763,11 @@ def decidir_la_puja(estimacion, *, precio, maximo, minimo=None, pide=None) -> di
     `maximo` ni baja de `minimo`. Con basura en `maximo`, o un `maximo`
     que no llega a lo que pide, NO_PUJAR (SIN_DATOS); si algo falla por
     dentro con un `maximo` bueno, SIN_DATOS (`maximo`). Pura. Nunca lanza.
+
+    En la ronda, con LAS PRIMAS MEDIDAS, `minimo` y `maximo` solo se
+    separan por debajo de 1 M y a 64 h o mas de la jornada: de ahi para
+    arriba SIN_RIVAL y POR_ENCIMA_DEL_P75 dan el `maximo` (ver LA RAMA QUE
+    BAJA LA PUJA en la cabecera).
     """
     salida = {"accion": "NO_PUJAR", "importe": None, "regla": REGLA_SIN_DATOS,
               "maximo": _int(maximo), "minimo": _int(minimo), "pide": None, "techo": None,
@@ -829,56 +849,139 @@ def decidir_la_puja(estimacion, *, precio, maximo, minimo=None, pide=None) -> di
 # ============================================================
 #
 #     La sombra de la ronda (su interruptor EN_SOMBRA) decide y
-#     apunta sin cambiar nada; tras una semana se decide la puja de verdad.
-#     Solo cuentan los candidatos a los que la ronda llego a pujar (freno
-#     PUJA; con el interruptor encendido, tambien SEGUNDA_PUJA_POR_ENCIMA:
-#     la de siempre pasaba los mismos topes). Los que freno otra cosa (el
-#     tope por viaje, lo disponible, la hucha, el colchon, el cierre, el
-#     hueco) no se pujaban con regla ni sin ella: no dicen nada.
+#     apunta sin cambiar nada; tras la semana de sombra se decide la puja
+#     de verdad. Cuentan los candidatos a los que la de siempre llego a
+#     pujar (freno PUJA en sombra; con el interruptor, tambien
+#     SEGUNDA_PUJA_POR_ENCIMA: la de siempre pasaba los mismos topes; con
+#     LA OTRA PASADA de la ronda, exactamente los que la de siempre puja).
+#     Los que freno otra cosa y la regla tampoco puja (el tope por viaje, lo
+#     disponible, la hucha, el colchon, el cierre, el hueco) no dicen nada.
+#
+#     LAS QUE SOLO CABEN CON LA REGLA: los que hoy frena un tope y la regla
+#     si pujaria (con la puja rebajada, o con el credito que deja libre un
+#     NO_PUJAR) son compras que la de siempre no hace: no hay «ganada
+#     dejada» que medir, sino gasto de mas. Mientras haya alguna, no se
+#     enciende sin mirarlas (`nuevas_que_caben`).
+#
+#     LAS RAMAS: NO pujar se mide en la ronda (6 casos hacia atras); pujar
+#     MENOS que la de siempre, con LAS PRIMAS MEDIDAS, solo existe por
+#     debajo de 1 M a 64 h o mas de la jornada, y hacia atras no se dio
+#     ni una vez. Por eso va detras de su propio interruptor
+#     (`..._BAJA_LA_PUJA`, nace APAGADO) y el veredicto dice cual se puede
+#     encender: ENCENDER_SOLO_NO_PUJAR (el de la puja segun la segunda, sin
+#     el de bajar) o ENCENDER (los dos).
 
 FRENOS_QUE_CUENTAN = frozenset({"PUJA", "SEGUNDA_PUJA_POR_ENCIMA"})
+# Los frenos de credito: con la puja rebajada (o con el credito que deja
+# libre un NO_PUJAR) el candidato puede pasar a caber. El tope por viaje no:
+# al que no cabe en el la regla ni lo mira.
+FRENOS_DE_TOPE = frozenset({"TOPE_TOTAL", "DISPONIBLE", "HUCHA", "SOLO_CON_CAJA",
+                            "NO_PISA_EL_CIERRE", "COLCHON"})
+# La muestra minima: candidatos resueltos que cuentan (al ritmo medido,
+# unos 6 por semana: dos semanas) y casos de cada rama para darla por
+# probada. Con 0 dejadas de 6, si de verdad se dejara 1 de cada 7, saldria
+# asi el 40 % de las veces.
+MINIMO_QUE_CUENTAN = 10
+MINIMO_POR_RAMA = 3
 
 CRITERIO_DE_ENCENDIDO = (
     "Encender tras la semana de sombra solo si `python scripts/la_prueba_de_la_segunda_puja.py "
     "--sombra` da 0 ganadas dejadas (ni una no pujada que la puja de siempre ganaba, ni una "
-    "pujada mas baja que se pierde y la de siempre ganaba), contando solo los candidatos con "
-    "freno PUJA. Si la rama que BAJA la puja no se ha dado ni una vez, la sombra no la prueba: "
-    "encendida, esa rama sale sin medir.")
+    "pujada mas baja que se pierde y la de siempre ganaba, ni una que la regla queria pujar "
+    "y le quito el credito otra), contando solo los candidatos con freno PUJA (los que la de "
+    f"siempre pujaba), con al menos {MINIMO_QUE_CUENTAN} resueltos y al menos "
+    f"{MINIMO_POR_RAMA} de la rama de NO pujar. Si hay candidatos que hoy frena un tope y "
+    "solo caben con la regla (con la puja rebajada o con el credito que deja libre un "
+    "NO_PUJAR), esa rama no se mide como ganadas dejadas: no se enciende sin mirarla. La "
+    "rama que BAJA la puja va aparte (su interruptor, ..._BAJA_LA_PUJA): con "
+    "las primas medidas solo existe por debajo de 1 M a 64 h o mas de la jornada, y se "
+    f"enciende solo con al menos {MINIMO_POR_RAMA} casos medidos; si no, ENCENDER_SOLO_NO_PUJAR "
+    "(la puja segun la segunda sin bajar la puja).")
 
 
-def el_criterio_de_encendido(medidas, ganadas_dejadas, mas_bajas, no_pujadas) -> dict:
+def es_nueva_que_cabe(freno, accion, importe, maximo) -> bool:
+    """Una decision (o una fila del libro) que hoy frena un tope de credito
+    (`FRENOS_DE_TOPE`, con la puja de siempre) y en la que la regla puja
+    menos que la de siempre: con la regla puede pasar a caber. Pura. Nunca
+    lanza."""
+    try:
+        i, m = _int(importe), _int(maximo)
+        return (freno in FRENOS_DE_TOPE and accion == "PUJAR" and i is not None
+                and m is not None and i < m)
+    except Exception:                               # noqa: BLE001
+        return False
+
+
+def el_criterio_de_encendido(medidas, ganadas_dejadas, mas_bajas, no_pujadas,
+                             nuevas_que_caben=0) -> dict:
     """
-    El veredicto de la semana de sombra, con lo que cuenta (solo freno
-    PUJA): `medidas` resueltas en el tablon, `ganadas_dejadas` (cuantas o
-    la lista), `mas_bajas` (la rama que BAJA la puja: pujar menos que la de
-    siempre) y `no_pujadas` (la rama de no pujar):
+    El veredicto de la semana de sombra, con lo que cuenta (los candidatos
+    que la de siempre pujaba): `medidas` resueltas en el tablon,
+    `ganadas_dejadas` (cuantas o la lista), `mas_bajas` (la rama que BAJA
+    la puja: pujar menos que la de siempre), `no_pujadas` (la rama de no
+    pujar) y `nuevas_que_caben` (los que hoy frena un tope y la regla si
+    pujaria: con la puja rebajada o con el credito que deja libre un
+    NO_PUJAR):
 
-        {"veredicto", "cumple", "frase", "avisos", "rama_que_baja",
-         "rama_de_no_pujar"}
+        {"veredicto", "cumple", "baja_la_puja", "frase", "avisos", "medidas",
+         "rama_que_baja", "rama_de_no_pujar", "nuevas_que_caben"}
 
-    `veredicto`: SIN_MEDIDA (nada resuelto que cuente), NO_ENCENDER (deja
-    alguna ganada), ENCENDER (0 dejadas y las dos ramas probadas) o
-    ENCENDER_SIN_PROBAR (0 dejadas, pero una rama no se ha dado: los
-    `avisos` dicen cual). `cumple`: 0 ganadas dejadas con algo medido.
-    Pura. Nunca lanza.
+    `veredicto`, de menos a mas:
+
+        SIN_MEDIDA              nada resuelto que cuente
+        NO_ENCENDER             deja alguna ganada
+        SIN_MEDIDA_SUFICIENTE   menos de `MINIMO_QUE_CUENTAN` medidas
+        ENCENDER_SIN_PROBAR     0 dejadas, pero la rama de NO pujar tiene
+                                menos de `MINIMO_POR_RAMA` casos, o hay
+                                nuevas que solo caben con la regla: el
+                                interruptor ejecutaria algo sin medir
+        ENCENDER_SOLO_NO_PUJAR  0 dejadas y NO pujar probado, pero la rama
+                                que BAJA tiene menos de `MINIMO_POR_RAMA`
+                                casos: se enciende la puja segun la segunda
+                                sin `..._BAJA_LA_PUJA`
+        ENCENDER                todo probado: los dos interruptores
+
+    `cumple`: se puede encender la puja segun la segunda (solo
+    ENCENDER_SOLO_NO_PUJAR y ENCENDER); `baja_la_puja`: tambien el de bajar
+    la puja (solo ENCENDER). Los `avisos` dicen que rama falta. Pura. Nunca
+    lanza.
     """
+    def _veces(k):
+        return f"{k} vez" if k == 1 else f"{k} veces"
+
     def _n(x):
-        if isinstance(x, (list, tuple, set)):
+        if isinstance(x, (list, tuple, set, dict)):
             return len(x)
         return max(0, _int(x, 0) or 0)
 
-    salida = {"veredicto": "SIN_MEDIDA", "cumple": False, "frase": None, "avisos": [],
-              "rama_que_baja": 0, "rama_de_no_pujar": 0}
+    salida = {"veredicto": "SIN_MEDIDA", "cumple": False, "baja_la_puja": False,
+              "frase": None, "avisos": [], "medidas": 0, "rama_que_baja": 0,
+              "rama_de_no_pujar": 0, "nuevas_que_caben": 0}
     try:
         n, dejadas, bajas, no = _n(medidas), _n(ganadas_dejadas), _n(mas_bajas), _n(no_pujadas)
-        salida.update(rama_que_baja=bajas, rama_de_no_pujar=no)
-        if bajas == 0:
+        nuevas = _n(nuevas_que_caben)
+        salida.update(medidas=n, rama_que_baja=bajas, rama_de_no_pujar=no,
+                      nuevas_que_caben=nuevas)
+        # Lo que impide encender la puja segun la segunda (`razones`) y lo
+        # que solo impide encender tambien el de bajar la puja.
+        razones = []
+        if nuevas > 0:
+            razones.append(
+                f"La rama de pujas que solo caben con la regla no se mide ({nuevas} "
+                f"candidato{'s' if nuevas != 1 else ''}): hoy los frena un tope y la regla "
+                "si los pujaria (con la puja rebajada o con el credito que deja libre un "
+                "NO_PUJAR). Son compras de mas, no ganadas dejadas.")
+        if no < MINIMO_POR_RAMA:
+            razones.append(
+                f"La rama de NO pujar se ha dado {_veces(no)} (minimo "
+                f"{MINIMO_POR_RAMA}): la sombra NO la prueba.")
+        salida["avisos"].extend(razones)
+        if bajas < MINIMO_POR_RAMA:
             salida["avisos"].append(
-                "La rama que BAJA la puja no se ha dado ni una vez: la sombra NO la prueba "
-                "(encendida, pujar menos que la de siempre sale sin medir).")
-        if no == 0:
-            salida["avisos"].append(
-                "La rama de NO pujar no se ha dado ni una vez: la sombra NO la prueba.")
+                f"La rama que BAJA la puja se ha dado {_veces(bajas)} "
+                f"(minimo {MINIMO_POR_RAMA}): la sombra NO la prueba (encendida con "
+                "el interruptor de bajar la puja (..._BAJA_LA_PUJA), pujar menos que la de siempre "
+                "sale sin medir; con las primas medidas solo existe por debajo de 1 M).")
         if n == 0:
             salida["frase"] = ("SIN MEDIDA: ningun candidato con freno PUJA resuelto en el "
                                "tablon. No se enciende.")
@@ -888,14 +991,29 @@ def el_criterio_de_encendido(medidas, ganadas_dejadas, mas_bajas, no_pujadas) ->
                           frase=(f"NO SE ENCIENDE: deja {dejadas} ganada"
                                  f"{'s' if dejadas != 1 else ''} de {n} medidas."))
             return salida
-        salida["cumple"] = True
-        if bajas and no:
-            salida.update(veredicto="ENCENDER",
-                          frase=f"SE PUEDE ENCENDER: 0 ganadas dejadas en {n} medidas.")
-        else:
+        if n < MINIMO_QUE_CUENTAN:
+            salida.update(veredicto="SIN_MEDIDA_SUFICIENTE",
+                          frase=(f"SIN MEDIDA SUFICIENTE: 0 ganadas dejadas, pero en solo {n} "
+                                 f"medida{'s' if n != 1 else ''} (n = {n}; minimo "
+                                 f"{MINIMO_QUE_CUENTAN}). No se enciende."))
+            return salida
+        if razones:
             salida.update(veredicto="ENCENDER_SIN_PROBAR",
-                          frase=(f"0 ganadas dejadas en {n} medidas, PERO "
-                                 + " ".join(salida["avisos"])))
+                          frase=(f"0 ganadas dejadas en {n} medidas, PERO " + " ".join(razones)
+                                 + " No se enciende."))
+            return salida
+        salida["cumple"] = True
+        if bajas >= MINIMO_POR_RAMA:
+            salida.update(veredicto="ENCENDER", baja_la_puja=True,
+                          frase=(f"SE PUEDE ENCENDER: 0 ganadas dejadas en {n} medidas, con "
+                                 f"{no} sin pujar y {bajas} mas bajas."))
+        else:
+            salida.update(veredicto="ENCENDER_SOLO_NO_PUJAR",
+                          frase=(f"SE PUEDE ENCENDER SOLO NO PUJAR: 0 ganadas dejadas en {n} "
+                                 f"medidas, con {no} sin pujar; la rama que BAJA la puja se ha "
+                                 f"dado {_veces(bajas)}: "
+                                 "se enciende la puja segun la segunda, no el de bajar la "
+                                 "puja (..._BAJA_LA_PUJA)."))
         return salida
     except Exception:                               # noqa: BLE001
         return salida
