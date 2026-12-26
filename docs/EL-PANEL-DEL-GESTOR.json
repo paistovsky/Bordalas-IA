@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-26T10:38+01:00",
+   "tipo": "once",
+   "titulo": "Yamal, camino de la J18",
+   "texto": "Jornada Perfecta (10:00) ya lo pronostica titular para la J18 («todo indica que podría volver durante el parón»), y El Nacional (08:00) dice que el Barça lo recupera para el derbi. FF sigue con «baja hasta finales de diciembre». Biwenger: duda. Se decide el sáb 02/01 antes de las 13:45."
+  },
+  {
    "fecha": "2026-12-26T10:23+01:00",
    "tipo": "mercado",
    "titulo": "Raphinha, sin puja",
@@ -233,12 +239,6 @@
    "tipo": "mercado",
    "titulo": "Mañana del 18/12",
    "texto": "Portero/medio: no salió ninguno (Bouare hace 4 de media pero FF le da 50 %). Caja 1,51 M sin pujas; el cierre, en positivo toda la noche: la J17 empieza con más de 1 M. Pollo se llevó a De Jong, lesionado, por 4,53 M."
-  },
-  {
-   "fecha": "2026-12-17T20:48+01:00",
-   "tipo": "lab",
-   "titulo": "Rivales 17/12",
-   "texto": "Pollo ganó a Chust (defensa en forma: 6, 7, 7, 6, 5) por 4,78 M, +10 % sobre el precio; Manzagool, a Ruibal (+14 %). Luismi sigue sin mover y en −3,4 M: si no vende antes del sáb 14:00, su once de la J17 hace 0. Patrimonio: Pollo 155,8 M, Luismi 129,0 M, Pepe 74,6 M. Sin encuestas ni cambios de reglas."
   }
  ]
 }
