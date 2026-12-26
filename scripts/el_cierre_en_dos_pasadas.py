@@ -17,6 +17,14 @@ QUE MIDE
     (`--horas`, 30) y a 40 h o mas (50): a menos de 40 h el cierre ya retiro
     las pujas especulativas, asi que el rojo se modela como saldo.
 
+    ENCADENADO (revision de la V6). Cada hora de arriba se decide desde cero,
+    pero en produccion la vuelta de 50 h vende de verdad antes de que llegue
+    la de 30 h. Por eso, por caja, tambien la cadena (`--encadenado`, 50 y
+    30): se decide a 50 h, sus ACEPTAR_OFERTA_DEL_COMPUTER pasan a
+    `vendidos` (fuera de la plantilla y cobrados en la caja) y se decide a
+    30 h; el total vendido y la caja final, frente a decidir solo a 30 h,
+    sin y con el arreglo.
+
 DE DONDE SALE CADA COSA (solo lee; ni red, ni escrituras, ni `data/`)
 
     la orden          `config/la_orden_del_gestor.json`
@@ -43,7 +51,7 @@ DE DONDE SALE CADA COSA (solo lee; ni red, ni escrituras, ni `data/`)
 USO
 
     python scripts/el_cierre_en_dos_pasadas.py [--antes REF] [--horas 30 50]
-        [--cajas 0 -500000 ...] [--ronda ID ID ...]
+        [--cajas 0 -500000 ...] [--ronda ID ID ...] [--encadenado 50 30]
 """
 
 from __future__ import annotations
@@ -75,6 +83,8 @@ CAJA = RAIZ / "data" / "trading" / "libro_de_la_caja.jsonl"
 ANTES = "6e3ec541"
 CIERRE = "src/actions/el_cierre_de_la_jornada.py"
 HORAS = (30.0, 50.0)
+# La cadena de vueltas: la primera vende de verdad antes de la siguiente.
+ENCADENADO = (50.0, 30.0)
 # Cajas al empezar la ronda (ademas de la de hoy).
 CAJAS = (500_000, 0, -500_000, -1_000_000, -2_000_000, -3_000_000, -5_000_000,
          -8_000_000)
@@ -222,12 +232,38 @@ def el_cierre_de(ref) -> object | None:
 # LA MEDIDA (pura, con los datos ya leidos)
 # ============================================================
 
-def medir(datos, antes=None, ahora=None, horas=HORAS, cajas=CAJAS) -> dict:
+def encadenar(modulo, base, conservados, horas=ENCADENADO) -> dict:
+    """
+    Las vueltas de `horas`, una tras otra, con el `decidir` de `modulo`:
+    lo que acepta cada una (ACEPTAR_OFERTA_DEL_COMPUTER) pasa a `vendidos` de
+    la siguiente (fuera de la plantilla, cobrado en la caja).
+    `{"vendidos", "por_vuelta", "caja_final"}`; la caja final es el saldo de
+    `base` (sin pujas) mas lo cobrado.
+    """
+    vendidos, por_vuelta = {}, []
+    for h in horas:
+        d = modulo.decidir(**{**base, "horas": float(h), "vendidos": dict(vendidos)},
+                           conservados=conservados)
+        esta = []
+        for a in d.get("acciones") or []:
+            pid = _int(a.get("player_id"))
+            if (a.get("accion") == "ACEPTAR_OFERTA_DEL_COMPUTER" and pid is not None
+                    and pid not in vendidos):
+                vendidos[pid] = _int(a.get("importe"), 0) or 0
+                esta.append(pid)
+        por_vuelta.append({"horas": h, "vende": esta})
+    return {"vendidos": sorted(vendidos), "por_vuelta": por_vuelta,
+            "caja_final": (_int(base.get("saldo"), 0) or 0) + sum(vendidos.values())}
+
+
+def medir(datos, antes=None, ahora=None, horas=HORAS, cajas=CAJAS,
+          encadenado=ENCADENADO) -> dict:
     """
     `datos`: {"orden", "marcador", "ronda" ({"ids", ...}), "puntos",
     "precios", "estados", "saldo", "plazo"}. `antes` y `ahora`: los modulos
     del cierre (sin el arreglo y con el). Lo que decide cada uno por caja y
-    hora.
+    hora y, por caja, la cadena `encadenado` frente a su ultima hora sola
+    (`encadenadas`).
     """
     from src.actions import el_cierre_de_la_jornada as este
 
@@ -244,20 +280,35 @@ def medir(datos, antes=None, ahora=None, horas=HORAS, cajas=CAJAS) -> dict:
     ofertas = {f["id"]: {"offer_id": 1_000_000 + f["id"], "amount": int(f["price"] * OFERTA)}
                for f in fichas if f["price"]}
     saldo = _int(datos.get("saldo"), 0) or 0
-    filas = []
+    conservados = frozenset(orden["conservados"])
+    filas, encadenadas = [], []
     for caja in [saldo] + [c for c in cajas if c != saldo]:
+        base = dict(plantilla=fichas, ctx=ctx, saldo=caja, pujas={},
+                    ofertas=ofertas, intocables={"yamal"},
+                    protegidos=set(orden["protegidos"]), once_escrito=once_escrito,
+                    inventario=inventario, especulativas=inventario, cartera=True,
+                    objetivo=este.COLCHON_DEL_CIERRE)
+        if encadenado:
+            cadena = {"caja": caja, "hoy": caja == saldo, "horas": list(encadenado)}
+            for clave, modulo in (("sin", antes), ("con", ahora)):
+                if modulo is None:
+                    cadena[clave] = None
+                    continue
+                junto = encadenar(modulo, base, conservados, encadenado)
+                solo = encadenar(modulo, base, conservados, encadenado[-1:])
+                cadena[clave] = {**junto, "directo": solo["vendidos"],
+                                 "caja_directo": solo["caja_final"],
+                                 "igual": (junto["vendidos"] == solo["vendidos"]
+                                           and junto["caja_final"] == solo["caja_final"])}
+            encadenadas.append(cadena)
         for h in horas:
-            base = dict(plantilla=fichas, ctx=ctx, horas=float(h), saldo=caja, pujas={},
-                        ofertas=ofertas, intocables={"yamal"},
-                        protegidos=set(orden["protegidos"]), once_escrito=once_escrito,
-                        inventario=inventario, especulativas=inventario, cartera=True,
-                        objetivo=este.COLCHON_DEL_CIERRE)
+            base = {**base, "horas": float(h)}
             fila = {"caja": caja, "horas": h, "hoy": caja == saldo}
             for clave, modulo in (("sin", antes), ("con", ahora)):
                 if modulo is None:
                     fila[clave] = None
                     continue
-                d = modulo.decidir(**base, conservados=frozenset(orden["conservados"]))
+                d = modulo.decidir(**base, conservados=conservados)
                 fila[clave] = {
                     "motivo": d.get("motivo"), "vender": list(d.get("vender") or []),
                     "hasta_0": list(d.get("vender_hasta_0") or []),
@@ -268,7 +319,8 @@ def medir(datos, antes=None, ahora=None, horas=HORAS, cajas=CAJAS) -> dict:
                     "once": list((d.get("once") or {}).get("ids") or []),
                 }
             filas.append(fila)
-    return {"filas": filas, "nombres": nombres, "conservados": orden["conservados"],
+    return {"filas": filas, "encadenadas": encadenadas, "nombres": nombres,
+            "conservados": orden["conservados"],
             "protegidos": orden["protegidos"], "inventario": sorted(inventario),
             "once_escrito": sorted(once_escrito - {None}), "saldo": saldo,
             "plazo": datos.get("plazo"), "ronda": datos.get("ronda") or {},
@@ -316,6 +368,23 @@ def informe(m) -> str:
                           + (f"; para_el_0 {quien(d['para_el_0'])}" if d["para_el_0"] else ""))
             if d.get("segunda"):
                 lineas.append(f"          segunda pasada: {d['segunda'].get('motivo')}")
+    for c in m.get("encadenadas") or []:
+        if c is m["encadenadas"][0]:
+            horas = " h -> ".join(f"{h:.0f}" for h in c["horas"])
+            lineas += ["", f"  ENCADENADO {horas} h (lo que acepta una vuelta ya no esta en "
+                           f"la siguiente) frente a {c['horas'][-1]:.0f} h directo:"]
+        lineas.append(f"  caja {_euros(c['caja'])}{' (HOY)' if c['hoy'] else ''}")
+        for clave, titulo in (("sin", "SIN el arreglo (V5)"), ("con", "CON el arreglo")):
+            d = c.get(clave)
+            if d is None:
+                lineas.append(f"      {titulo}: no se pudo leer de git")
+                continue
+            vueltas = "; ".join(f"{v['horas']:.0f} h: {quien(v['vende'])}"
+                                for v in d["por_vuelta"])
+            lineas.append(f"      {titulo}: encadenado vende {quien(d['vendidos'])} ({vueltas}), "
+                          f"caja final {_euros(d['caja_final'])}; directo vende "
+                          f"{quien(d['directo'])}, caja final {_euros(d['caja_directo'])}: "
+                          + ("IGUAL" if d["igual"] else "DIFIERE"))
     return "\n".join(lineas)
 
 
@@ -344,8 +413,10 @@ def main() -> int:
     p.add_argument("--horas", type=float, nargs="*", default=list(HORAS))
     p.add_argument("--cajas", type=int, nargs="*", default=list(CAJAS))
     p.add_argument("--ronda", type=int, nargs="*", default=None)
+    p.add_argument("--encadenado", type=float, nargs="*", default=list(ENCADENADO))
     a = p.parse_args()
-    m = medir(los_datos(a.ronda), antes=el_cierre_de(a.antes), horas=a.horas, cajas=a.cajas)
+    m = medir(los_datos(a.ronda), antes=el_cierre_de(a.antes), horas=a.horas, cajas=a.cajas,
+              encadenado=tuple(a.encadenado))
     print(informe(m))
     return 0
 

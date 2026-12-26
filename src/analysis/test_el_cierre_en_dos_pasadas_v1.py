@@ -33,8 +33,23 @@ QUE SE COMPRUEBA
        ya publicado es a mano y opcional.
     8. Nunca lanza, con basura.
     9. La medida, con datos de mentira: el libro de la ronda (de su fichero
-       o de `libro_de_la_ronda.jsonl`), conservar fuera de proteger, y sin
-       y con el arreglo por caja y hora.
+       o de `libro_de_la_ronda.jsonl`), conservar fuera de proteger, sin y
+       con el arreglo por caja y hora, y la cadena 50 h -> 30 h frente a
+       30 h directo (con un cierre de mentira donde difieren).
+   10. LA REVISION DE LA V6 (un bloqueante y cinco menores):
+       - encadenar 50 h -> 30 h (las ACEPTAR pasan a `vendidos`) vende lo
+         mismo que decidir solo a 30 h: el caso del portero (el unico, de
+         la cartera y titular escrito) y el del F2, con 0 y con 1 M; a
+         50 h ni un conservado ni `para_el_0`;
+       - el once rehecho sin el conservado vendido no publica al relevo
+         apartado que entra en el;
+       - si ni con todos los conservados se llega a 0, el plan y el parte
+         lo dicen (no "el minimo que lo cubre");
+       - a 40 h o mas el conservado de la cartera que se venderia se
+         publica (sin aceptar); a 38 h se acepta con `para_el_0`;
+       - EL RELEVO PRIMERO: lo que cubre el relevo no conservado a menos de
+         20 h no lo cubre un conservado; el de la cartera que es relevo,
+         solo a menos de 20 h.
 """
 
 from __future__ import annotations
@@ -546,9 +561,44 @@ def test_la_medida_con_datos_de_mentira():
     assert m["protegidos"] == [9] and m["conservados"] == [9, 11, 13, 14, 15, 16], m
     texto = M.informe(m)
     assert "SIN el arreglo" in texto and "CON el arreglo" in texto and "(HOY)" in texto
+    # LA CADENA (revision de la V6): por caja, 50 h y luego 30 h con lo
+    # vendido a 50 h ya fuera, frente a 30 h directo.
+    cadenas = {c["caja"]: c for c in m["encadenadas"]}
+    assert set(cadenas) == {2_000_000, -200_000}, cadenas
+    for c in cadenas.values():
+        assert c["horas"] == [50.0, 30.0] and c["con"]["igual"] is True, c
+        assert [v["horas"] for v in c["con"]["por_vuelta"]] == [50.0, 30.0], c
+    assert cadenas[2_000_000]["con"]["vendidos"] == [], cadenas
+    con = cadenas[-200_000]["con"]
+    assert con["vendidos"] == con["directo"] and con["vendidos"], con
+    assert con["caja_final"] == -200_000 + sum(int(p["price"] * 0.95) for p in T.PLANTILLA
+                                               if p["id"] in con["vendidos"]), con
+    assert "ENCADENADO 50 h -> 30 h" in texto and "IGUAL" in texto, texto
+    # Un cierre de mentira que vende de mas en la primera vuelta: la cadena
+    # vende al 11 a 50 h y al 13 a 30 h; directo a 30 h, solo al 13.
+
+    class _DeMasEnLaPrimera:
+        @staticmethod
+        def decidir(**k):
+            vendidos = k.get("vendidos") or {}
+            quien = [11] if k["horas"] >= 40 else [13]
+            return {"motivo": "EN_ROJO_SE_VENDE", "vender": quien, "once": {"ids": []},
+                    "acciones": [{"accion": "ACEPTAR_OFERTA_DEL_COMPUTER", "player_id": p,
+                                  "importe": 1_000 * p} for p in quien if p not in vendidos]}
+
+    m = M.medir(datos, antes=_DeMasEnLaPrimera, horas=(30.0,), cajas=(-200_000,))
+    sin = {c["caja"]: c for c in m["encadenadas"]}[-200_000]["sin"]
+    assert sin["vendidos"] == [11, 13] and sin["directo"] == [13], sin
+    assert sin["caja_final"] == -200_000 + 24_000 and sin["caja_directo"] == -200_000 + 13_000
+    assert sin["igual"] is False, sin
+    assert "DIFIERE" in M.informe(m), M.informe(m)
     # Sin el cierre de antes (un clon sin el commit), lo dice.
     m = M.medir(datos, antes=None, horas=(30.0,), cajas=())
     assert m["filas"][0]["sin"] is None and "no se pudo leer de git" in M.informe(m)
+    assert m["encadenadas"][0]["sin"] is None, m["encadenadas"]
+    # Sin cadena, ni la seccion.
+    m = M.medir(datos, antes=cierre, horas=(30.0,), cajas=(), encadenado=())
+    assert m["encadenadas"] == [] and "ENCADENADO" not in M.informe(m)
 
 
 def test_la_medida_no_escribe_ni_llama_a_nadie():
@@ -556,6 +606,170 @@ def test_la_medida_no_escribe_ni_llama_a_nadie():
     for prohibido in ("requests", "urllib", "write_text", "open(", "BORDALAS_",
                       "biwenger.com", "api.github"):
         assert prohibido not in fuente, prohibido
+
+
+# ============================================================
+# 10. LA REVISION DE LA V6
+# ============================================================
+
+def _encadenado(T, horas, **k):
+    """Las vueltas de `horas`, una tras otra: lo que acepta cada una pasa a
+    `vendidos` de la siguiente. (lo vendido, la ultima decision)."""
+    vendidos, d = {}, None
+    for h in horas:
+        d = _decidir(T, horas=h, vendidos=dict(vendidos), **k)
+        for a in _ventas(d):
+            vendidos.setdefault(a["player_id"], a["importe"])
+    return vendidos, d
+
+
+def _escrituras(d, pid) -> list:
+    return [a["accion"] for a in d["acciones"] if a.get("player_id") == pid
+            and a["accion"] in ("PONER_A_LA_VENTA", "ACEPTAR_OFERTA_DEL_COMPUTER", "NADA")]
+
+
+# El portero: el P1 (1, el unico portero) y el D1 (2) son de la cartera y
+# titulares del once escrito (su ultimo recurso), el B2 (14) tambien es de la
+# cartera; conservados, el B1 (protegido), el lesionado (16) y los del once.
+PORTERO = dict(saldo=-10_000_000, cartera=True, inventario={1, 2, 14},
+               conservados={3, 7, 8, 10, 13, 16}, protegidos={9, 13}, once_escrito=None)
+# El F2: sin conservados no se llega a 0 (el B1 y el B3 son conservados).
+F2 = dict(saldo=-10_000_000, conservados={13, 15})
+
+
+def test_encadenar_50_y_30_vende_lo_mismo_que_30_directo():
+    """El bloqueante de la revision: la primera vuelta en rojo (a 40 h o mas)
+    vendia todo lo que no es conservado, ultimo recurso de la cartera
+    incluido (el portero), y a 30 h ademas al conservado. Ahora la cadena
+    vende lo mismo que decidir solo a 30 h (y lo que se vende a 50 h, nada de
+    conservar ni `para_el_0`)."""
+    T = _T()
+    for nombre, caso in (("portero", PORTERO), ("F2", F2)):
+        caso = dict(caso)
+        if "once_escrito" in caso:
+            caso["once_escrito"] = set(T.ONCE)
+        for objetivo in (0, 1_000_000):
+            k = dict(caso, objetivo=objetivo)
+            cadena, _ = _encadenado(T, (50.0, 30.0), **k)
+            directo, d30 = _encadenado(T, (30.0,), **k)
+            assert set(cadena) == set(directo), (nombre, objetivo, cadena, directo)
+            assert sum(cadena.values()) == sum(directo.values()), (nombre, objetivo)
+            d50 = _decidir(T, horas=50.0, **k)
+            assert not set(a["player_id"] for a in _ventas(d50)) & k["conservados"], d50
+            assert not any("para_el_0" in a for a in d50["acciones"]), d50["acciones"]
+            assert d50["la_segunda_pasada"]["se_venden"] is False, d50["la_segunda_pasada"]
+            assert "no se vende ya" in d50["la_segunda_pasada"]["motivo"], d50
+            assert d30["la_segunda_pasada"]["se_venden"] is True, d30["la_segunda_pasada"]
+            if nombre == "portero":
+                # El unico portero, titular escrito, no se vende en ningun camino.
+                assert 1 not in cadena and 1 not in directo, (objetivo, cadena)
+    # Regla 24: sin el arreglo (un cierre que a 50 h vende sin contar con los
+    # conservados de 30 h) el portero se vendia a 50 h; aqui la cartera
+    # sigue siendo el ultimo recurso de la primera pasada a 30 h.
+    d = _decidir(_T(), horas=30.0, **dict(PORTERO, once_escrito=set(T.ONCE), objetivo=0))
+    assert d.get("ultimo_recurso") == [1, 2] and 2 in d["vender"], d
+
+
+def test_el_once_rehecho_no_publica_al_relevo_apartado():
+    """Se vende al F1 (10, de la cartera, conservado, en el once) y el once
+    se rehace con el F2 (11), que era un relevo apartado: no se publica ni
+    se vende. Igual si el relevo es conservado."""
+    T = _T()
+    k = dict(horas=30.0, saldo=-20_000_000, cartera=True, inventario={10},
+             once_escrito=set(T.ONCE), objetivo=0, relevos={11})
+    for conservados in ({10}, {10, 11}):
+        d = _decidir(T, conservados=conservados, **k)
+        assert d["once"]["sin_los_conservados_vendidos"] == [10], d["once"]
+        assert 11 in d["once"]["ids"], d["once"]
+        assert _escrituras(d, 11) == [], (conservados, d["acciones"])
+        assert 11 not in d.get("relevos_aparte", []), d
+        publicados = {a["player_id"] for a in d["acciones"]
+                      if a["accion"] in ("PONER_A_LA_VENTA", "NADA")}
+        assert not publicados & set(d["once"]["ids"]), (publicados, d["once"])
+
+
+def test_si_ni_con_todos_se_llega_lo_dice():
+    """Con solo el F1 conservado (de la cartera) no se llega a 0: el plan y
+    el parte dicen que se vende a todos los que se pueden y lo que aun
+    falta, no "el minimo que lo cubre"."""
+    from src.actions import el_cierre_de_la_jornada as cierre
+
+    T = _T()
+    d = _decidir(T, horas=30.0, saldo=-20_000_000, cartera=True, inventario={10},
+                 once_escrito=set(T.ONCE), objetivo=0, conservados={10})
+    segunda = d["la_segunda_pasada"]
+    falta = segunda["falta_con_conservados"]
+    assert falta > 0 and d["motivo"] == "FALTA" and d["falta"] == falta, d
+    assert segunda["se_venden"] is True and segunda["conservados"] == [10], segunda
+    assert "el minimo que lo cubre" not in segunda["motivo"], segunda
+    assert f"todos los que se pueden, y aun faltan {falta}" in segunda["motivo"], segunda
+    plan = cierre._el_plan(d, {"dentro": True}, datetime(2026, 10, 16, 7, 0, tzinfo=timezone.utc))
+    texto = "\n".join(cierre.el_parte({"motivo": d["motivo"], "decision": d, "plan": plan}))
+    assert f"todos los que se pueden, y aun faltan {falta}" in texto, texto
+    # Si llega, el de siempre.
+    d = _decidir(T, horas=30.0, conservados={11, 13, 14, 15, 16})
+    assert d["la_segunda_pasada"]["motivo"].endswith("el minimo que lo cubre"), d
+
+
+def test_a_40_h_o_mas_se_publica_el_de_la_cartera():
+    """El F1 (10, de la cartera, conservado, en el once) se venderia a menos
+    de 40 h: a 48,9 h ya se publica (sin elegirlo ni aceptar su oferta); a
+    38 h se acepta con `para_el_0`. Apagado, como siempre."""
+    T = _T()
+    k = dict(saldo=-20_000_000, cartera=True, inventario={10}, once_escrito=set(T.ONCE),
+             objetivo=0, conservados={10})
+    d = _decidir(T, horas=48.9, **k)
+    assert _escrituras(d, 10) == ["PONER_A_LA_VENTA"], d["acciones"]
+    poner = next(a for a in d["acciones"] if a["player_id"] == 10)
+    assert poner["elegido"] is False and 10 not in d["vender"], poner
+    assert d["la_segunda_pasada"]["se_publican"] == [10], d["la_segunda_pasada"]
+    assert 10 in d["once"]["ids"], d["once"]
+    # Ya publicado: ni se vuelve a publicar ni se acepta.
+    d = _decidir(T, horas=48.9, en_venta={10}, **k)
+    assert _escrituras(d, 10) == [], d["acciones"]
+    d = _decidir(T, horas=38.0, **k)
+    venta = [a for a in _ventas(d) if a["player_id"] == 10]
+    assert venta and venta[0]["para_el_0"] is True, d["acciones"]
+    # Del banquillo, nada nuevo: ya se publicaban.
+    d = _decidir(T, horas=48.9, conservados={13, 15}, saldo=-10_000_000, objetivo=0)
+    assert "se_publican" not in d["la_segunda_pasada"], d["la_segunda_pasada"]
+
+
+def test_el_relevo_primero():
+    """(a) El F2 (11) es un relevo que no es conservado: a 30 h no se puede
+    vender, pero a menos de 20 h si, y lo que cubre no lo cubre un
+    conservado. (b) El F1 (10), de la cartera, conservado y relevo: solo a
+    menos de 20 h."""
+    T = _T()
+    k = dict(relevos={11}, conservados={13, 15}, objetivo=0)
+    d = _decidir(T, horas=30.0, saldo=-9_000_000, **k)
+    assert not {a["player_id"] for a in _ventas(d)} & {13, 15}, d
+    assert not any(a.get("para_el_0") for a in d["acciones"]), d["acciones"]
+    segunda = d["la_segunda_pasada"]
+    assert segunda["se_venden"] is False and segunda["relevo_primero"] == [11], segunda
+    assert "no se vende a ningun conservado" in segunda["motivo"], segunda
+    d = _decidir(T, horas=15.0, saldo=-9_000_000, **k)
+    assert sorted(d["vender"]) == [11, 14, 16] and d["falta"] == 0, d
+    # Si el relevo cubre solo una parte, el conservado cubre el resto (el B3,
+    # no el B1), y la cadena 30 h -> 15 h vende lo mismo que 15 h directo.
+    d = _decidir(T, horas=30.0, saldo=-9_700_000, **k)
+    assert d["la_segunda_pasada"]["conservados"] == [15], d["la_segunda_pasada"]
+    assert 13 not in d["vender"], d
+    cadena, _ = _encadenado(T, (30.0, 15.0), saldo=-9_700_000, **k)
+    directo, _ = _encadenado(T, (15.0,), saldo=-9_700_000, **k)
+    assert set(cadena) == set(directo) and 13 not in cadena, (cadena, directo)
+    # (b)
+    k = dict(cartera=True, inventario={7, 8, 10}, relevos={9, 10}, conservados={10},
+             once_escrito=set(T.ONCE), saldo=-15_000_000, objetivo=0)
+    d = _decidir(T, horas=30.0, **k)
+    assert 10 not in d["vender"] and 10 in d["once"]["ids"], d
+    assert _escrituras(d, 10) == [], d["acciones"]
+    assert "a menos de 20 h, tambien los relevos conservados [10]" in \
+        d["la_segunda_pasada"]["motivo"], d["la_segunda_pasada"]
+    d = _decidir(T, horas=15.0, **k)
+    assert d["la_segunda_pasada"]["niveles"] == ["relevos"], d["la_segunda_pasada"]
+    assert 10 in d["ultimo_recurso_relevo"] and 10 not in d["once"]["ids"], d
+    assert [a["para_el_0"] for a in _ventas(d) if a["player_id"] == 10] == [True], d
 
 
 # ============================================================

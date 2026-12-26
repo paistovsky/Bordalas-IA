@@ -134,7 +134,11 @@ QUE HACE, ENCENDIDO
          primer partido no vende a ningun conservado (ni marca
          `para_el_0`): la caja en rojo puede ser de pujas especulativas que
          el propio cierre retira a menos de 40 h; el plan dice a cuales
-         venderia (`la_segunda_pasada`). Un titular del once escrito que
+         venderia (`la_segunda_pasada`), y ya cuenta con ellos: lo de la
+         primera pasada que a menos de 40 h sobraria no lo vende antes,
+         y el de la cartera se publica (sin aceptar su oferta). Lo que
+         cubriria a menos de 20 h el relevo que no es conservado no lo
+         cubre un conservado. Un titular del once escrito que
          puede jugar y no es de la cartera no lo vende nunca (como
          siempre). Y si el que sale de un cambio vivo de la mejora es
          conservado (el escritor le frena la venta a la mejora), sale de

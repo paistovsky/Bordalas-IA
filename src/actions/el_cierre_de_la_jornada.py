@@ -245,19 +245,40 @@ CONSERVAR SE RESPETA (23/12/2026, V5; LAS DOS PASADAS, V6)
         2. Solo si aun falta para llegar a 0: el minimo de conservados que
            lo cubre, por niveles (los del banquillo; si no llegan, los de
            la cartera que estan en el once del cierre o en el escrito; a
-           menos de 20 h, los relevos conservados). Con ellos dentro, lo de
-           la primera pasada se vuelve a elegir para lo que quede: lo que
-           sobre no se vende. Si se vende a uno del once del cierre, el
-           once se rehace sin el (`sin_los_conservados_vendidos`).
+           menos de 20 h, los relevos conservados, tambien el de la cartera
+           que es relevo). Con ellos dentro, lo de la primera pasada se
+           vuelve a elegir para lo que quede: lo que sobre no se vende. Si
+           se vende a uno del once del cierre, el once se rehace sin el
+           (`sin_los_conservados_vendidos`) y lo que entra en el, relevos
+           apartados incluidos, no se publica.
 
     A `HORAS_SIN_TIEMPO` (40 h) o mas no se vende a ningun conservado (ni
     se marca `para_el_0`): la caja en rojo puede ser de pujas especulativas
     que el propio cierre retira a menos de 40 h. El plan lo dice
     (`la_segunda_pasada`: lo que falta sin los conservados, a cuales se
     vende o se venderia y por que). Los conservados del banquillo se
-    publican como siempre (publicar no es vender); los de la cartera del
-    once solo cuando la segunda pasada los pone a la venta. Sin
-    conservados (apagado), el cierre de siempre letra a letra.
+    publican como siempre (publicar no es vender). Sin conservados
+    (apagado), el cierre de siempre letra a letra.
+
+    Revision de la V6 (un hallazgo bloqueante y cinco menores, arreglados
+    antes de sacar a nadie de `proteger`):
+
+        - A 40 h o mas la primera pasada tambien se vuelve a elegir
+          contando con los conservados que se venderian a menos de 40 h, y
+          el colchon cuenta lo que cobrarian como ya cubierto (y no elige a
+          quien entraria en el once rehecho sin ellos). Antes, la primera
+          vuelta en rojo (la ventana abre a 64 h) vendia todo lo que no es
+          conservado, ultimo recurso de la cartera incluido (un titular del
+          once escrito), y a menos de 40 h se vendia ademas al conservado:
+          encadenar las vueltas vendia mas que decidir una sola a 30 h.
+        - A 40 h o mas, el conservado de la cartera que se venderia se
+          publica ya (`se_publican`; sin elegirlo ni aceptar su oferta), para
+          que tenga los resets que quedan para recibir oferta.
+        - EL RELEVO PRIMERO: a 20 h o mas, lo que cubriria a menos de 20 h
+          el relevo que no es conservado no lo cubre un conservado; si lo
+          cubre todo, no se vende a ninguno (`relevo_primero`).
+        - Si ni con todos los conservados se llega a 0, el plan lo dice
+          ("todos los que se pueden, y aun faltan").
 
 QUE NO HACE
 
@@ -689,7 +710,8 @@ def a_quien_vender(candidatos, deficit) -> tuple:
         return [], _int(deficit, 0) or 0
 
 
-def _la_segunda_pasada(*, falta, horas, banquillo=(), de_la_cartera=(), relevos=()) -> dict:
+def _la_segunda_pasada(*, falta, horas, banquillo=(), de_la_cartera=(), relevos=(),
+                       relevos_libres=(), en_el_once=frozenset()) -> dict:
     """
     CONSERVAR SE RESPETA, LA SEGUNDA PASADA (V6). Para `decidir`, solo con
     conservados y si tras la primera pasada (la de siempre, sin ellos) aun
@@ -700,67 +722,125 @@ def _la_segunda_pasada(*, falta, horas, banquillo=(), de_la_cartera=(), relevos=
     llegan, tambien los `de_la_cartera` (los de la ronda que la regla de la
     cartera no saco del once por ser conservados: en el once del cierre o en
     el escrito); y si aun no llegan, a menos de `HORAS_SOLVENCIA`, los
-    `relevos` conservados. Cada nivel, solo si el de antes no basta.
+    `relevos` conservados (tambien el de la cartera que es relevo). Cada
+    nivel, solo si el de antes no basta.
+
+    EL RELEVO PRIMERO (revision de la V6). A `HORAS_SOLVENCIA` o mas, los
+    `relevos_libres` (los relevos apartados que no son conservados) aun no
+    se pueden vender, pero a menos de 20 h son el ultimo recurso de la
+    primera pasada: lo que ellos cubran no lo cubre un conservado. Si lo
+    cubren todo, no se vende a ninguno y el plan lo dice. Si solo cubren una
+    parte y para el resto haria falta uno `en_el_once` (el once del cierre),
+    no se cuenta con ellos: venderlo rehace el once y el relevo puede entrar.
 
     A `HORAS_SIN_TIEMPO` (40 h) o mas no se vende a ninguno (`vende`
     False): la caja en rojo puede ser de pujas especulativas que el propio
     cierre retira a menos de 40 h, y `para_el_0` es solo para cuando de
-    verdad hace falta. El plan dice a quien se venderia.
+    verdad hace falta. El plan dice a quien se venderia (`por_elegir`: con
+    ellos `decidir` vuelve a elegir la primera pasada, para no vender ya lo
+    que entonces sobraria) y los de la cartera de entre ellos se publican ya
+    (`por_publicar`: publicar no es vender, y asi tienen los resets que
+    quedan para recibir oferta).
 
-        {"vende", "elegidos", "puestos", "falta", "plan"}
+        {"vende", "elegidos", "por_elegir", "puestos", "por_publicar",
+         "falta", "plan"}
 
-    `elegidos`, los conservados a vender (vacio si no `vende`); `puestos`,
-    los de la cartera y los relevos que pasan a candidatos (solo si
-    `vende`); `falta`, lo que queda para 0 tras los conservados. Nunca
+    `elegidos`, los conservados a vender (vacio si no `vende`);
+    `por_elegir`, los que se venden o se venderian; `puestos`, los de la
+    cartera y los relevos que pasan a candidatos (solo si `vende`);
+    `falta`, lo que queda para 0 tras el relevo y los conservados. Nunca
     lanza: si algo falla, no se vende a ninguno.
     """
     try:
         falta = max(_int(falta, 0) or 0, 0)
         horas = _num(horas)
         a_tiempo = horas is not None and horas < HORAS_SIN_TIEMPO
-        niveles = [("banquillo", _lista(banquillo)), ("cartera", _lista(de_la_cartera))]
-        if horas is not None and horas < HORAS_SOLVENCIA:
+        con_relevo = horas is not None and horas < HORAS_SOLVENCIA
+        libres = [] if con_relevo else [c for c in _lista(relevos_libres)
+                                         if isinstance(c, dict) and _int(c.get("id")) is not None]
+        del_relevo = sum(max(_int(c.get("cobro"), 0) or 0, 0) for c in libres)
+        para_ellos = max(falta - del_relevo, 0)
+        de_la_cartera = _lista(de_la_cartera)
+        niveles = [("banquillo", _lista(banquillo)), ("cartera", de_la_cartera)]
+        if con_relevo:
             niveles.append(("relevos", _lista(relevos)))
-        pool, usados, elegidos, queda = [], [], [], falta
-        for nombre, nivel in niveles:
-            if not nivel or queda <= 0:
-                continue
-            pool = pool + nivel
-            usados.append(nombre)
-            elegidos, queda = a_quien_vender(pool, falta)
+
+        def _por_niveles(cubrir):
+            pool, usados, elegidos, queda = [], [], [], cubrir
+            for nombre, nivel in niveles:
+                if not nivel or queda <= 0:
+                    continue
+                pool = pool + nivel
+                usados.append(nombre)
+                elegidos, queda = a_quien_vender(pool, cubrir)
+            return elegidos, queda, usados
+
+        elegidos, queda, usados = _por_niveles(para_ellos)
+        del_once = _ids(en_el_once) if not isinstance(en_el_once, (str, dict)) else set()
+        if del_relevo and para_ellos and any(c["id"] in del_once for c in elegidos):
+            libres, del_relevo, para_ellos = [], 0, falta
+            elegidos, queda, usados = _por_niveles(para_ellos)
         vende = a_tiempo and bool(elegidos)
         ids = sorted(c["id"] for c in elegidos)
-        if vende:
-            motivo = (f"sin los de conservar faltan {falta} para llegar a 0: se vende "
-                      f"a los conservados {ids}, el minimo que lo cubre")
+        ids_relevo = sorted(_ids(c.get("id") for c in libres))
+        de_la_cartera_ids = _ids(c.get("id") for c in de_la_cartera)
+        por_publicar = [] if vende else [c for c in elegidos if c["id"] in de_la_cartera_ids]
+        cabeza = f"sin los de conservar faltan {falta} para llegar a 0"
+        if del_relevo and not para_ellos:
+            motivo = (f"{cabeza} y lo cubre el relevo {ids_relevo}, que se vende a menos de "
+                      f"{HORAS_SOLVENCIA} h: no se vende a ningun conservado")
+        elif vende and queda > 0:
+            motivo = (f"{cabeza}: se vende a los conservados {ids}, todos los que se "
+                      f"pueden, y aun faltan {queda}")
+        elif vende:
+            motivo = f"{cabeza}: se vende a los conservados {ids}, el minimo que lo cubre"
         elif not elegidos:
-            motivo = (f"sin los de conservar faltan {falta} para llegar a 0 y no hay "
-                      "conservado que se pueda vender")
+            motivo = f"{cabeza} y no hay conservado que se pueda vender"
         else:
-            motivo = (f"sin los de conservar faltan {falta} para llegar a 0, pero a "
-                      f"{HORAS_SIN_TIEMPO} h o mas no se vende a ningun conservado (las "
-                      "pujas especulativas las retira el cierre a menos de "
-                      f"{HORAS_SIN_TIEMPO} h): si entonces aun falta, {ids}")
+            motivo = (f"{cabeza}, pero a {HORAS_SIN_TIEMPO} h o mas no se vende a ningun "
+                      "conservado (las pujas especulativas las retira el cierre a menos de "
+                      f"{HORAS_SIN_TIEMPO} h): si entonces aun falta, {ids}"
+                      + (f", y aun faltarian {queda}" if queda > 0 else "")
+                      + ("; lo de la primera pasada que entonces sobraria no se vende ya"))
+            if por_publicar:
+                motivo += (f"; se publican ya {sorted(c['id'] for c in por_publicar)} "
+                           "(publicar no es vender)")
+        if del_relevo and para_ellos:
+            motivo += (f" (el relevo {ids_relevo} cubre {min(del_relevo, falta)} a menos de "
+                       f"{HORAS_SOLVENCIA} h)")
+        relevos_luego = [] if con_relevo else sorted(_ids(c.get("id") for c in _lista(relevos)))
+        if relevos_luego and queda > 0:
+            motivo += (f"; a menos de {HORAS_SOLVENCIA} h, tambien los relevos conservados "
+                       f"{relevos_luego}")
         puestos = []
         if vende:
             extra = {"cartera", "relevos"} & set(usados)
             puestos = [c for nombre, nivel in niveles if nombre in extra for c in nivel]
+        plan = {
+            "falta_sin_conservados": falta,
+            "conservados": ids,
+            "niveles": usados,
+            "falta_con_conservados": queda,
+            "se_venden": vende,
+            "motivo": motivo,
+        }
+        if del_relevo:
+            plan["relevo_primero"] = ids_relevo
+            plan["lo_cubre_el_relevo"] = min(del_relevo, falta)
+        if por_publicar:
+            plan["se_publican"] = sorted(c["id"] for c in por_publicar)
         return {
             "vende": vende,
             "elegidos": list(elegidos) if vende else [],
+            "por_elegir": list(elegidos),
             "puestos": puestos,
+            "por_publicar": por_publicar,
             "falta": queda,
-            "plan": {
-                "falta_sin_conservados": falta,
-                "conservados": ids,
-                "niveles": usados,
-                "falta_con_conservados": queda,
-                "se_venden": vende,
-                "motivo": motivo,
-            },
+            "plan": plan,
         }
     except Exception as error:                      # noqa: BLE001
-        return {"vende": False, "elegidos": [], "puestos": [], "falta": _int(falta, 0) or 0,
+        return {"vende": False, "elegidos": [], "por_elegir": [], "puestos": [],
+                "por_publicar": [], "falta": _int(falta, 0) or 0,
                 "plan": {"motivo": f"ERROR: {type(error).__name__}: {error}",
                          "se_venden": False}}
 
@@ -872,7 +952,11 @@ def decidir(
                        menos de 20 h, los relevos), y lo de la primera pasada
                        se vuelve a elegir para lo que quede. A 40 h o mas,
                        ninguno (`la_segunda_pasada` dice a cuales se
-                       venderia). Su venta lleva `para_el_0` (el escritor
+                       venderia), pero la primera pasada y el colchon ya
+                       cuentan con ellos y los de la cartera se publican. Lo
+                       que cubre el relevo que no es conservado a menos de
+                       20 h no lo cubre un conservado. Su venta lleva
+                       `para_el_0` (el escritor
                        solo la deja pasar con eso). La adopcion no cambia.
                        Vacio, lo de siempre letra a letra: ni la clave
                        `para_el_0` ni `conservados_solo_para_el_0` ni
@@ -1133,30 +1217,46 @@ def decidir(
         # `para_el_0`): las pujas especulativas que hoy dejan la caja en rojo
         # las retira el propio cierre a menos de 40 h. El plan dice a quien
         # venderia (`la_segunda_pasada`). Sin conservados, ni se mira.
+        #     (Revision de la V6: a 40 h o mas la primera pasada tambien se
+        #     vuelve a elegir contando con los conservados que se venderian
+        #     a menos de 40 h, y el colchon los cuenta como ya cubiertos: si
+        #     no, la primera vuelta en rojo, a 64 h, vendia todo lo que no es
+        #     conservado, ultimo recurso de la cartera incluido, y a menos de
+        #     40 h se vendia ademas al conservado. Lo que cubre el relevo que
+        #     no es conservado a menos de 20 h no lo cubre un conservado.)
+        aplazado, el_once_de_luego = 0, set()
         if conservados and falta > 0:
             # Los de la cartera que la regla de la cartera no saco del once
             # por ser conservados: en el once del cierre o en el escrito.
-            # Nunca un protegido, Yamal ni lo que vende otro.
+            # Nunca un protegido, Yamal ni lo que vende otro. El que ademas
+            # es relevo va con los relevos: solo a menos de `HORAS_SOLVENCIA`.
             de_la_cartera_conservados = [
                 {"id": pid, "name": por_id[pid].get("name"), "valor": por_id[pid]["valor"],
                  "cobro": int(por_id[pid]["valor"] * VENTA),
-                 "quedarse": round(por_id[pid]["quedarse"], 3)}
+                 "quedarse": round(por_id[pid]["quedarse"], 3),
+                 **({"relevo": True} if pid in relevos else {})}
                 for pid in sorted((xi | set(titulares)) & inventario & conservados)
                 if pid in por_id and pid not in protegidos and pid not in no_vender
                 and _nombre(por_id[pid]) not in nunca
             ] if cartera else []
             segunda = _la_segunda_pasada(
                 falta=falta, horas=horas, banquillo=de_conservar,
-                de_la_cartera=de_la_cartera_conservados, relevos=de_conservar_aparte)
+                de_la_cartera=[c for c in de_la_cartera_conservados if not c.get("relevo")],
+                relevos=de_conservar_aparte + [c for c in de_la_cartera_conservados
+                                               if c.get("relevo")],
+                relevos_libres=aparte, en_el_once=xi)
             salida["la_segunda_pasada"] = segunda["plan"]
-            if segunda["vende"]:
+            por_elegir = list(segunda["por_elegir"])
+            if por_elegir:
                 # Lo de la primera pasada, otra vez, para lo que no cubren
-                # los conservados, con los mismos ultimos recursos y solo si
-                # aun hacen falta: lo que sobre no se vende.
+                # los conservados (los que se venden ahora o, a 40 h o mas,
+                # los que se venderian), con los mismos ultimos recursos y
+                # solo si aun hacen falta: lo que sobre no se vende.
                 candidatos, titulares, aparte = (list(x) for x in antes_de_la_primera)
+                salida["titulares_que_no_se_venden"] = sorted(titulares)
                 salida.pop("ultimo_recurso", None)
                 salida.pop("ultimo_recurso_relevo", None)
-                necesita = max(0, hasta_0 - sum(c["cobro"] for c in segunda["elegidos"]))
+                necesita = max(0, hasta_0 - sum(c["cobro"] for c in por_elegir))
                 elegidos, falta = a_quien_vender(candidatos, necesita)
                 if cartera and falta > 0:
                     if _ultimo_recurso_de_la_cartera():
@@ -1166,6 +1266,22 @@ def decidir(
                     salida["ultimo_recurso_relevo"] = sorted(c["id"] for c in aparte)
                     aparte = []
                     elegidos, falta = a_quien_vender(candidatos, necesita)
+            if por_elegir and not segunda["vende"]:
+                # A 40 h o mas: ni se venden ni llevan `para_el_0`, pero lo que
+                # cobrarian ya no se pide a la primera pasada ni al colchon
+                # (`aplazado`), y los de la cartera se publican ya (publicar
+                # no es vender: el escritor frena cualquier aceptacion sin
+                # `para_el_0`), para que tengan oferta a menos de 40 h.
+                aplazado = sum(c["cobro"] for c in por_elegir)
+                candidatos = candidatos + list(segunda["por_publicar"])
+                # Si entre ellos hay uno del once del cierre, a menos de 40 h
+                # el once se rehara sin el (abajo): lo que entonces entre en
+                # el no se vende ahora para el colchon.
+                if {c["id"] for c in por_elegir} & xi:
+                    fuera = set(de_la_cartera) | {c["id"] for c in elegidos + por_elegir}
+                    el_once_de_luego = set(el_mejor_once(
+                        [f for f in pueden if f["id"] not in fuera], intocables)["ids"])
+            if segunda["vende"]:
                 elegidos = list(elegidos) + list(segunda["elegidos"])
                 # Los de la cartera y los relevos conservados que la segunda
                 # pasada pone a la venta pasan a candidatos (se publican).
@@ -1181,7 +1297,8 @@ def decidir(
                 # Si se vende a uno del once del cierre (solo puede ser uno de
                 # la cartera), el once se rehace sin lo que se vende y, como
                 # con la regla de la cartera, sin lo de la cartera que no es
-                # conservado; lo que entra en el ya no se publica.
+                # conservado; lo que entra en el ya no se publica, tampoco un
+                # relevo apartado.
                 del_once = {c["id"] for c in segunda["elegidos"]} & xi
                 if del_once:
                     vendidos_ya = {c["id"] for c in elegidos}
@@ -1201,6 +1318,11 @@ def decidir(
                             for pid in once["ids"] if pid in por_id
                         ]}
                     de_conservar = [c for c in de_conservar if c["id"] not in xi]
+                    aparte = [c for c in aparte if c["id"] not in xi]
+                    de_conservar_aparte = [c for c in de_conservar_aparte if c["id"] not in xi]
+                    if "relevos_aparte" in salida:
+                        salida["relevos_aparte"] = [p for p in salida["relevos_aparte"]
+                                                    if p not in xi]
                 # Nada del once se publica sin venderse (como siempre).
                 vendidos_ya = {c["id"] for c in elegidos}
                 candidatos = [c for c in candidatos
@@ -1216,17 +1338,21 @@ def decidir(
         # (sin los relevos) se elige lo que aun pide el colchon. Con la
         # cartera, si el banquillo no llega, lo de la ronda del once escrito
         # es tambien aqui el ultimo recurso. `falta` es lo que queda para el
-        # objetivo (para 0: `falta` - `objetivo`).
+        # objetivo (para 0: `falta` - `objetivo`). (CONSERVAR SE RESPETA: a
+        # 40 h o mas, lo que cobrarian los conservados de la segunda pasada,
+        # `aplazado`, cuenta como ya cubierto, y no se elige a quien entraria
+        # en el once rehecho sin ellos, `el_once_de_luego`; sin conservados,
+        # 0 y vacio.)
         para_el_0 = {c["id"] for c in elegidos}
         if objetivo:
             salida["vender_hasta_0"] = [c["id"] for c in elegidos]
-            ya = sum(c["cobro"] for c in elegidos)
+            ya = sum(c["cobro"] for c in elegidos) + aplazado
 
             def _el_colchon():
                 # CONSERVAR SE RESPETA: un conservado, nunca para el colchon.
                 libres = [c for c in candidatos
                           if c["id"] not in para_el_0 and c["id"] not in de_relevo
-                          and c["id"] not in conservados]
+                          and c["id"] not in conservados and c["id"] not in el_once_de_luego]
                 return a_quien_vender(libres, deficit - ya)
 
             mas, falta = _el_colchon()
