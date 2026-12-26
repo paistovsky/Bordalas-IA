@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-26T20:48+01:00",
+   "tipo": "lab",
+   "titulo": "Rivales, 26/12",
+   "texto": "Hoy ni Luismi ni Pollo han movido nada. Patrimonio: Pollo 165,3 M (+1,0 desde ayer), Luismi 131,1 M (+0,7) y Pepe 81,1 M (+0,5). Luismi sigue en negativo (-296.629) y tiene que vender antes del sáb 02/01 para que puntúe su once. Sin encuestas ni cambios de reglas."
+  },
+  {
    "fecha": "2026-12-26T18:38+01:00",
    "tipo": "once",
    "titulo": "Parte del 26/12",
@@ -233,12 +239,6 @@
    "tipo": "once",
    "titulo": "Once comprobado con el acta",
    "texto": "Sevilla-Racing 14:00 (FF, alineaciones confirmadas 12:52): Kike, Iglesias, Fofana e Iván Martín, titulares. El once 3-5-2 guardado en Biwenger es el recomendado, 11/11. Caja 1,51 M sin pujas: la J17 empieza en verde."
-  },
-  {
-   "fecha": "2026-12-19T08:23+01:00",
-   "tipo": "mercado",
-   "titulo": "Mañana del 19/12",
-   "texto": "Portero/medio: no salió ninguno (Gerenabarrena hace 6,75 de media pero FF le da 50 % y cuesta 2,07 M). Caja 1,51 M sin pujas para la J17 de hoy 14:00. Luismi vendió a Iñaki Williams por 5,22 M de madrugada: sale del rojo y su once puntúa."
   }
  ]
 }
