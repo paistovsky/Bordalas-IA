@@ -1299,12 +1299,14 @@ def el_colchon(saldo, nuestras_pujas, libro, plantilla, fichas):
     return colchon
 
 
-def cabe_en_el_colchon(snapshot, player_id, importe, libro_ruta=None) -> dict:
+def cabe_en_el_colchon(snapshot, player_id, importe, libro_ruta=None,
+                       ahora: datetime | None = None) -> dict:
     """
     Para el motor viejo: ¿cabe esta puja en el colchón de la cartera?
     Cuenta entera (colchón - importe >= 0); si ya pujábamos por él, la
     puja vieja deja de contar (la nueva la sustituye). Sin saldo o con
-    basura, no cabe. Nunca lanza.
+    basura, no cabe. `ahora`, el reloj del llamador para la orden de
+    CONSERVAR SE RESPETA (None, la hora de la maquina). Nunca lanza.
     """
 
     salida = {"cabe": False, "colchon": None, "importe": _int(importe, 0) or 0}
@@ -1328,7 +1330,7 @@ def cabe_en_el_colchon(snapshot, player_id, importe, libro_ruta=None) -> dict:
         # CONSERVAR SE RESPETA (23/12/2026): el colchon de la cartera, sin
         # los conservados de su libro (la ronda ya no los vende). Apagado,
         # el libro entero.
-        no_se_vende = _no_se_vende().get("no_se_vende")
+        no_se_vende = _no_se_vende(ahora).get("no_se_vende")
         if no_se_vende and isinstance(libro, dict):
             libro = {k: v for k, v in libro.items() if _int(k) not in no_se_vende}
         colchon = el_colchon(foto.get("saldo"), pujas, libro,
@@ -1902,18 +1904,21 @@ def leer_libro(ruta: Path | str | None = None) -> dict:
         return {}
 
 
-def _no_se_vende() -> dict:
+def _no_se_vende(ahora: datetime | None = None) -> dict:
     """CONSERVAR SE RESPETA (23/12/2026): `{"no_se_vende": ...}` con los de
     `conservar` de la orden (`conservar_se_respeta.los_conservados`), para
     que la salida de la ronda no acepte ni publique a un conservado de su
     libro y el colchon no lo cuente como liquido. Solo eso: los
     `protegidos` de la ronda (freno de compra y traza) no cambian.
-    Apagado, o sin conservados, `{}`: la llamada de siempre. Ver
-    `src/analysis/conservar_se_respeta.py`. Nunca lanza."""
+    `ahora`, el reloj del llamador (la vuelta): con el se mira si la orden
+    ha caducado; None, la hora de la maquina, como `la_orden_del_gestor`
+    (V6: antes la leia siempre por su cuenta). Apagado, o sin conservados,
+    `{}`: la llamada de siempre. Ver `src/analysis/conservar_se_respeta.py`.
+    Nunca lanza."""
     try:
         from src.analysis.conservar_se_respeta import los_conservados
 
-        conservados = set(los_conservados())
+        conservados = set(los_conservados(ahora=ahora))
         return {"no_se_vende": conservados} if conservados else {}
     except Exception:                               # noqa: BLE001
         return {}
@@ -2056,7 +2061,8 @@ def correr(cycle, minutos_al_reset, escritor_factory=None,
                 lo_pujado_antes, orden_vista, nuestras_pujas,
                 del_motor_viejo=_lo_del_motor_viejo(cycle, yo, foto["nuestras_pujas"]))
         # CONSERVAR SE RESPETA (23/12/2026): apagado, `{}` (lo de siempre).
-        con_los_conservados = _no_se_vende()
+        # Con el reloj de la vuelta (V6).
+        con_los_conservados = _no_se_vende(ahora)
         if con_los_conservados:
             de_su_libro = sorted(
                 p for p in (_int(k) for k in (libro or {}))

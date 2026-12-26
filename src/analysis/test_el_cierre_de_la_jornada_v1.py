@@ -583,7 +583,18 @@ def test_un_titular_escrito_en_duda_no_se_vende():
 def test_los_conservar_se_publican_y_solo_se_venden_fuera_del_once_escrito():
     # El modelo del dueño: publicar a los `conservar` esta bien (liquidez);
     # aceptar, solo si no son titulares del once escrito.
-    antes = _entorno(**{ENV: "1", "BORDALAS_LA_ORDEN_DEL_GESTOR": "1", "BORDALAS_LA_CARTERA": None, "BORDALAS_LA_PUJA_EN_9900": None})
+    #     (V6: con CONSERVAR SE RESPETA puesto, a 40 h o mas el cierre no
+    #     vende a ningun conservado: aqui, a 48,9 h, el B1 solo se publica
+    #     y el plan dice que se le venderia; a 38 h, se vende con
+    #     `para_el_0`. Quitado, lo de siempre: se vende a 48,9 h. La guardia
+    #     pone las dos cosas a proposito, para no depender de la verja.)
+    for conservar in (None, "1"):
+        _los_conservar_se_publican(conservar)
+
+
+def _los_conservar_se_publican(conservar):
+    antes = _entorno(**{ENV: "1", "BORDALAS_LA_ORDEN_DEL_GESTOR": "1", "BORDALAS_LA_CARTERA": None, "BORDALAS_LA_PUJA_EN_9900": None,
+                        "BORDALAS_CONSERVAR_SE_RESPETA": conservar})
     try:
         with tempfile.TemporaryDirectory() as carpeta:
             orden = Path(carpeta) / "orden.json"
@@ -606,7 +617,25 @@ def test_los_conservar_se_publican_y_solo_se_venden_fuera_del_once_escrito():
                        escritor_factory=_Escritor, ahora=AHORA,
                        plan_ruta=Path(carpeta) / "plan.json")
             d = r["decision"]
-            assert _acciones(d) == [("ACEPTAR_OFERTA_DEL_COMPUTER", 13)], d["acciones"]
+            assert 48 < r["plan"]["horas"] < 49, r["plan"]["horas"]
+            if conservar:
+                assert _acciones(d) == [("PONER_A_LA_VENTA", 13)], d["acciones"]
+                assert d["la_segunda_pasada"]["se_venden"] is False, d["la_segunda_pasada"]
+                assert d["la_segunda_pasada"]["conservados"] == [13], d["la_segunda_pasada"]
+                r = correr(status=_status_con(once, ONCE | {11}), snapshot=foto, v10={},
+                           libros={}, calendario=CAL, orden_ruta=orden,
+                           escritor_factory=_Escritor,
+                           ahora=datetime(2026, 10, 15, 5, 0, tzinfo=timezone.utc),
+                           plan_ruta=Path(carpeta) / "plan.json")
+                d = r["decision"]
+                assert r["plan"]["horas"] == 38.0, r["plan"]["horas"]
+                assert d["la_segunda_pasada"]["se_venden"] is True, d["la_segunda_pasada"]
+                assert [(a["accion"], a["player_id"], a.get("para_el_0"))
+                        for a in d["acciones"]] == [
+                    ("ACEPTAR_OFERTA_DEL_COMPUTER", 13, True)], d["acciones"]
+            else:
+                assert _acciones(d) == [("ACEPTAR_OFERTA_DEL_COMPUTER", 13)], d["acciones"]
+                assert "la_segunda_pasada" not in d, d
             assert d["titulares_que_no_se_venden"] == [11], d
             # En positivo, al `conservar` de fuera del once se le publica.
             foto = _foto_con(saldo=10_000_000, plantilla=once)

@@ -1118,11 +1118,15 @@ def _el_fixture_del_cierre():
 
 
 def test_el_cierre_solo_vende_a_un_conservado_para_llegar_a_0():
-    """Con el colchon de 1 M: lo que el cierre elige para llegar a 0 no
-    cambia aunque sea conservado (y su venta lleva `para_el_0: True`); el
-    que elegia solo para el colchon, si es conservado, ya no se elige (se
-    elige a otro). Sin conservados, la decision de siempre, letra a letra."""
+    """Con el colchon de 1 M y en dos pasadas (V6). Si sin el conservado se
+    llega a 0, no se vende (se elige a otro, sin `para_el_0` ni segunda
+    pasada). Si sin conservados no se llega, se vende el minimo de
+    conservados que cubre lo que falta, con `para_el_0: True`, y ninguno
+    mas para el colchon. El que el cierre elegia solo para el colchon, si
+    es conservado, ya no se elige. Sin conservados, la decision de siempre,
+    letra a letra."""
     T = _el_fixture_del_cierre()
+    banquillo = {p["id"] for p in T.PLANTILLA} - set(T.ONCE)
     with _Interruptores({}):
         hoy = _el_cierre(T)
         assert _el_cierre(T, conservados=frozenset()) == hoy
@@ -1130,40 +1134,88 @@ def test_el_cierre_solo_vende_a_un_conservado_para_llegar_a_0():
         colchon = set(hoy["vender"]) - hasta_0
         # Regla 24: el caso existe (uno para llegar a 0 y otro solo para el colchon).
         assert hasta_0 and colchon, hoy
+        assert banquillo == {11, 13, 14, 15, 16}, banquillo
         uno_0, uno_colchon = sorted(hasta_0)[0], sorted(colchon)[0]
 
+        # El de llegar a 0 es conservado, pero sin el se llega: no se vende.
         d = _el_cierre(T, conservados={uno_0})
-        assert uno_0 in d["vender_hasta_0"], d
-        venta = next(a for a in d["acciones"] if a["accion"] == "ACEPTAR_OFERTA_DEL_COMPUTER"
-                     and a["player_id"] == uno_0)
-        assert venta["para_el_0"] is True and venta["cierre"] is True, venta
+        assert uno_0 not in d["vender"] and d["vender_hasta_0"], d
+        assert d["caja_proyectada"] >= 0 and "la_segunda_pasada" not in d, d
+        assert ("ACEPTAR_OFERTA_DEL_COMPUTER", uno_0) not in {
+            (a["accion"], a["player_id"]) for a in d["acciones"]}, d["acciones"]
+        assert not any(a.get("para_el_0") for a in d["acciones"]), d["acciones"]
         assert d["conservados_solo_para_el_0"] == [uno_0], d
-        # Los demas no llevan la clave.
-        assert all("para_el_0" not in a for a in d["acciones"] if a["player_id"] != uno_0)
 
+        # Todo el banquillo es conservado: sin ellos no se llega a 0, y se
+        # vende el minimo que lo cubre (el B3, 475.000 para 200.000), con su
+        # permiso; ninguno mas para el colchon (se queda corto).
+        d = _el_cierre(T, conservados=banquillo)
+        assert d["vender"] == d["vender_hasta_0"] == [15], d
+        segunda = d["la_segunda_pasada"]
+        assert segunda["se_venden"] is True and segunda["conservados"] == [15], segunda
+        assert segunda["falta_sin_conservados"] == 200_000, segunda
+        assert segunda["falta_con_conservados"] == 0 and segunda["niveles"] == ["banquillo"]
+        venta = next(a for a in d["acciones"] if a["accion"] == "ACEPTAR_OFERTA_DEL_COMPUTER")
+        assert venta["player_id"] == 15 and venta["para_el_0"] is True, venta
+        assert venta["cierre"] is True, venta
+        assert [a["player_id"] for a in d["acciones"]
+                if a["accion"] == "ACEPTAR_OFERTA_DEL_COMPUTER"] == [15], d["acciones"]
+        assert d["motivo"] == "BAJO_EL_COLCHON" and d["falta"] > 0, d
+
+        # El que solo era para el colchon es conservado: ya no se elige.
         d = _el_cierre(T, conservados={uno_colchon})
         assert uno_colchon not in d["vender"], d
         assert ("ACEPTAR_OFERTA_DEL_COMPUTER", uno_colchon) not in {
             (a["accion"], a["player_id"]) for a in d["acciones"]}, d["acciones"]
         assert set(d["vender_hasta_0"]) == hasta_0, d
     assert "para_el_0" not in json.dumps(hoy), "sin conservados, ni la clave"
+    assert "la_segunda_pasada" not in json.dumps(hoy), "sin conservados, ni la clave"
 
 
-def test_el_cierre_no_saca_del_once_a_un_conservado_de_la_cartera():
+def test_el_cierre_vende_al_conservado_de_la_cartera_solo_si_hace_falta():
     """LA CARTERA: en rojo, el once se hace sin el inventario de la ronda y
     el de la ronda alineado es el ultimo recurso. Un conservado de la ronda
-    (F1, el 10, titular) ya no sale del once ni se vende como ultimo
-    recurso; el que no es conservado, como siempre."""
+    (F1, el 10, titular) no sale del once por la regla de la cartera ni es
+    ultimo recurso; si el banquillo cubre lo que falta, se queda. Solo si
+    sin conservados no se llega a 0, la segunda pasada (V6) lo vende, con
+    `para_el_0`, a menos de 40 h, y el once se rehace sin el; a 40 h o mas,
+    no (el plan dice que lo venderia). El que no es conservado, como
+    siempre."""
     T = _el_fixture_del_cierre()
     with _Interruptores({}):
-        k = dict(cartera=True, inventario={10}, especulativas={10}, saldo=-20_000_000,
-                 objetivo=0, once_escrito=T.ONCE)
-        hoy = _el_cierre(T, **k)
+        k = dict(cartera=True, inventario={10}, especulativas={10}, objetivo=0,
+                 once_escrito=T.ONCE)
+        hoy = _el_cierre(T, saldo=-20_000_000, **k)
         assert 10 not in hoy["once"]["ids"] and hoy["once"].get("sin_la_cartera"), hoy["once"]
         assert 10 in (hoy.get("ultimo_recurso") or []), hoy
-        d = _el_cierre(T, conservados={10}, **k)
+
+        # El banquillo cubre: el conservado de la cartera se queda en el once.
+        d = _el_cierre(T, conservados={10}, saldo=-2_000_000, **k)
+        assert d["falta"] == 0 and d["vender"], d
         assert 10 in d["once"]["ids"] and not d["once"].get("sin_la_cartera"), d["once"]
-        assert 10 not in (d.get("ultimo_recurso") or []) and 10 not in d["vender"], d
+        assert 10 not in d["vender"] and "la_segunda_pasada" not in d, d
+
+        # El banquillo no cubre: la segunda pasada lo vende para llegar a 0.
+        d = _el_cierre(T, conservados={10}, saldo=-20_000_000, **k)
+        segunda = d["la_segunda_pasada"]
+        assert segunda["se_venden"] is True and segunda["conservados"] == [10], segunda
+        assert segunda["niveles"] == ["cartera"], segunda
+        assert segunda["falta_con_conservados"] < segunda["falta_sin_conservados"], segunda
+        assert 10 in d["vender"] and 10 not in (d.get("ultimo_recurso") or []), d
+        venta = next(a for a in d["acciones"] if a["accion"] == "ACEPTAR_OFERTA_DEL_COMPUTER"
+                     and a["player_id"] == 10)
+        assert venta["para_el_0"] is True, venta
+        assert 10 not in d["once"]["ids"], d["once"]
+        assert d["once"]["sin_los_conservados_vendidos"] == [10], d["once"]
+        assert not d["once"].get("sin_la_cartera"), d["once"]
+
+        # A 40 h o mas, no: el plan dice que lo venderia.
+        d = _el_cierre(T, conservados={10}, saldo=-20_000_000, horas=50.0, **k)
+        assert 10 in d["once"]["ids"] and 10 not in d["vender"], d
+        assert d["la_segunda_pasada"]["se_venden"] is False, d["la_segunda_pasada"]
+        assert d["la_segunda_pasada"]["conservados"] == [10], d["la_segunda_pasada"]
+        assert not any(a.get("para_el_0") for a in d["acciones"]), d["acciones"]
+
         # La adopcion no cambia: sigue mirando el inventario entero.
         assert _el_cierre(T, conservados={10}, cartera=True, inventario={10},
                           once_escrito=T.ONCE, saldo=50_000_000)["adoptar"] == [10]

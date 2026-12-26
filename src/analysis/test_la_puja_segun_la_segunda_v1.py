@@ -73,7 +73,11 @@ LIMPIO = {ENV: None, ENV_SOMBRA: None, ENV_PRIMAS: None, R.ENV_NO_PISA_EL_CIERRE
           R.ENV_CUALQUIER_SUBIDA: None, R.ENV_LIBRO_DE_LA_RONDA: None,
           R.ENV_PUERTA: None, R.ENV_SOLO_LO_QUE_PAGA: None, "BORDALAS_LA_HUCHA": None,
           "BORDALAS_LA_CAJA_VE_LA_ORDEN": None, "BORDALAS_EL_CIERRE_DEJA_EL_COLCHON": None,
-          "BORDALAS_LA_FASE_DE_LA_J23": None}
+          "BORDALAS_LA_FASE_DE_LA_J23": None,
+          # CONSERVAR SE RESPETA (V5; V6 lo quita aqui): con el puesto la ronda
+          # lee la orden de verdad y saca de su salida y de su colchon a los
+          # conservados de su libro; esta guardia mide la puja: se quita.
+          "BORDALAS_CONSERVAR_SE_RESPETA": None}
 
 
 class _Entorno:
