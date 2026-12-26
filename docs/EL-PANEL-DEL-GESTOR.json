@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-26T14:34+01:00",
+   "tipo": "lab",
+   "titulo": "Versión 6, construida",
+   "texto": "Medido desde el 23/12: las 5 operaciones salieron bien y la caja cuadra al euro (1.479.549). Un fallo: a Marc Santos lo vendió el motor viejo «por buen precio» sin necesitar el dinero, porque contó a Abde (sancionado) como cuarto defensa; nos obligó a comprar a Lago. Hoy no puede repetirse (todos menos Ure están protegidos) y se arregla en la versión 7. La versión 6 se publica el mar 29/12, todo apagado: el cierre de jornada vende primero a los que no son de «conservar», la prueba de la puja nueva mide mejor, los libros de pujas y jugadas se limpian, y la regla que impide a la ronda pisar el cierre queda lista para encenderla el martes. Dos ensayos en verde, sin escrituras."
+  },
+  {
    "fecha": "2026-12-26T13:16+01:00",
    "tipo": "hecho",
    "titulo": "La puja nueva, en prueba",
@@ -233,12 +239,6 @@
    "tipo": "lab",
    "titulo": "Rivales 18/12",
    "texto": "Pollo se llevó a De Jong (lesionado) por 4,53 M, +1,5 %: especula con su vuelta. Luismi, otro día sin mover y en −3,4 M a 18 h de la J17: si no vende, su once hace 0. Patrimonio: Pollo 156,7 M, Luismi 129,4 M, Pepe 75,0 M. Sin encuestas ni cambios de reglas."
-  },
-  {
-   "fecha": "2026-12-18T18:37+01:00",
-   "tipo": "once",
-   "titulo": "Parte 18/12",
-   "texto": "J17 mañana 14:00: 14 sanos de 16, Yamal lesionado. En duda Iván 50 % (va en el once), Ramón 50 % y Abde 60 % (suplentes). Caja 1,51 M sin pujas: la jornada empieza en verde. El guardián mira el once hoy 20:14 y mañana 13:14 con el acta."
   }
  ]
 }
