@@ -538,7 +538,10 @@ Cola de encendidos (uno por ráfaga, en este orden; se tacha al hacerlo):
 4e. BORDALAS_CONSERVAR_SE_RESPETA: tras la V6 (cierre en dos pasadas) y
    ANTES de sacar a nadie de «proteger» (después de la J18). Antes:
    revisión de 2 y ensayo con la orden sin los de conservar en proteger.
-4f. MULTIPOSICIÓN (visto el 25/12 en el lab): el catálogo de Biwenger trae
+4f. RESUELTO sáb 26/12: la liga tiene lineupMultiPos=false (evento
+   leagueSettings del 11/08, sin cambios después): no se puede alinear a nadie
+   en su posición alternativa. No hay pieza; Lago sigue siendo el recambio.
+   Lo de antes: MULTIPOSICIÓN (visto el 25/12 en el lab): el catálogo de Biwenger trae
    `altPositions` en 163 jugadores; de los nuestros, Ciss (MED, alt DEF), Isi
    (DEL, alt MED) y Abde (DEF, alt MED y DEL). El 24/12 20:26 llegó un evento
    playerMovements con posiciones dobles. Pepe solo usa la posición principal
