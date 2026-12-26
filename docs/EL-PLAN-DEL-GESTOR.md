@@ -431,6 +431,10 @@ médico 18:37; rivales 20:47; construir mié y sáb 11:17; publicar mar 12:43;
 encendido mié 10:47. El dueño da al gestor permiso total para cambiar la
 arquitectura si ve una mejor.
 - V4 y siguientes (parón): el cerebro único (H10), por áreas.
+- V5 PUBLICADA sáb 26/12 09:58 en main (fusión 6e3ec541 de version-2312 =
+  85f10282, todo apagado; ningún interruptor nuevo en el YAML). Verja local
+  268/268. Primera vuelta #51925956316 (10:07): verde, verja 268/268, sin
+  escrituras (ronda y orden NADA_QUE_HACER).
 - V5 CONSTRUIDA mié 23/12 (rama local version-2312 = a14b8ff3; en origin
   claude/ecstatic-turing-j6tgw6 = 85f10282, mismo árbol). SE PUBLICA EL
   SÁB 26/12 12:43 (adelantada: en el parón, una versión cada 3 días; así la

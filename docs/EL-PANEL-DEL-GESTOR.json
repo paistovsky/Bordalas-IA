@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-26T10:16+01:00",
+   "tipo": "hecho",
+   "titulo": "Versión 5 publicada",
+   "texto": "Desde las 09:58 la versión 5 está en el bot, con todo apagado: la puja que mira lo que pagaría el segundo y que nadie venda a los de «conservar». La primera vuelta (10:07) salió bien. A las 12:43 se enciende la puja en modo prueba: calcula, pero no puja."
+  },
+  {
    "fecha": "2026-12-26T08:23+01:00",
    "tipo": "mercado",
    "titulo": "Mañana del 26/12",
@@ -233,12 +239,6 @@
    "tipo": "once",
    "titulo": "Parte 17/12",
    "texto": "J17 igual que ayer: 14 sanos de 16, Yamal lesionado. En duda Iván 50 % (va en el once), Ramón 50 % y Abde 60 % (suplentes). Caja 1,51 M sin pujas. Nada que cambiar; el guardián mira el once el vie 20:14 y el sáb 13:14."
-  },
-  {
-   "fecha": "2026-12-17T08:24+01:00",
-   "tipo": "mercado",
-   "titulo": "Mañana del 17/12",
-   "texto": "Portero/medio: no salió ninguno (los porteros del Computer no juegan; De Jong y Lo Celso, lesionados). Caja 1,51 M sin pujas, por encima de 1 M para la J17. En el reparto de las 07:00, Pollo se llevó a Chust por 4,78 M y Manzagool a Ruibal por 1,61 M."
   }
  ]
 }
