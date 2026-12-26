@@ -18,6 +18,12 @@ QUE HACE
     Y la probabilidad de ganar con la sugerida y con la del p90 (para
     asegurarla).
 
+    LA GUARDIA DEL 9.900 (26/12/2026, V6): la sugerida termina siempre en
+    9.900, nunca baja del precio y nunca pasa de la orden (sin datos, la
+    orden bajada al 9.900 de debajo). Solo si entre el precio y la orden
+    no cabe ninguna en 9.900, la orden tal cual. Si la de asegurarla pasa
+    de la orden, lo dice.
+
     El precio, lo que sube, los puntos, los partidos y la posicion salen
     del ultimo escaparate en que salio, del libro de la ronda y de
     `price_history.json`; cada uno se puede dar a mano. Ni red, ni
@@ -112,8 +118,17 @@ def la_orden(pid, ruta=ORDEN):
 
 
 def la_sugerencia(subastas, ficha, maximo=None) -> dict:
-    """{estimacion, decision, asegurarla, p_ganar, p_ganar_asegurada}. El
-    minimo, el de la ronda: precio + 1 % terminado en 9.900."""
+    """{estimacion, decision, asegurarla, asegurarla_pasa_del_maximo,
+    p_ganar, p_ganar_asegurada}. El minimo, el de la ronda: precio + 1 %
+    terminado en 9.900.
+
+    LA GUARDIA DEL 9.900 (26/12/2026, V6): la sugerida termina siempre en
+    9.900, nunca baja del precio y nunca pasa del `maximo` (la orden).
+    Sin datos, el `maximo` bajado al 9.900 de debajo (si no baja del
+    precio); solo si entre el precio y el `maximo` no cabe ninguna en
+    9.900, el `maximo` (SIN_9900 o SIN_DATOS, y lo dice). La de
+    asegurarla (por encima del p90) puede pasar del `maximo`: se dice
+    (`asegurarla_pasa_del_maximo`)."""
     from src.actions.la_ronda_de_la_manana import en_9900, la_puja
 
     precio = ficha["precio"]
@@ -126,8 +141,15 @@ def la_sugerencia(subastas, ficha, maximo=None) -> dict:
         asegurarla = max(suelo, LSP.por_encima_en_9900(est["p90"] * precio) or 0)
     tope = maximo or max(asegurarla or 0, suelo)
     dec = LSP.decidir_la_puja(est, precio=precio, maximo=tope, minimo=min(tope, suelo))
+    if dec.get("accion") == "PUJAR" and dec.get("regla") == LSP.REGLA_SIN_DATOS:
+        # Sin datos, la ronda puja su maximo tal cual (la de siempre); la
+        # sugerida, el 9.900 de debajo si no baja de lo que pide.
+        techo = LSP.hasta_en_9900(dec["importe"])
+        if techo is not None and techo >= max(dec.get("pide") or 0, dec.get("minimo") or 0):
+            dec = {**dec, "importe": techo}
     return {
         "estimacion": est, "decision": dec, "asegurarla": asegurarla,
+        "asegurarla_pasa_del_maximo": bool(maximo and asegurarla and asegurarla > maximo),
         "p_ganar": LSP.p_ganar(subastas, dec["importe"], precio=precio, **clase)
         if dec.get("importe") else None,
         "p_ganar_asegurada": LSP.p_ganar(subastas, asegurarla, precio=precio, **clase)
@@ -203,7 +225,8 @@ def main(argv=None) -> int:
         print(f"  {dec['frase']}")
     if s["asegurarla"]:
         print(f"  para asegurarla (por encima del p90): {euros(s['asegurarla'])}"
-              + (f" (P(ganar) {s['p_ganar_asegurada']:.2f})" if s["p_ganar_asegurada"] is not None else ""))
+              + (f" (P(ganar) {s['p_ganar_asegurada']:.2f})" if s["p_ganar_asegurada"] is not None else "")
+              + (" -- OJO: pasa del maximo" if s.get("asegurarla_pasa_del_maximo") else ""))
     print()
     print("  Ojo: el estimador se apoya en ~150 subastas de los que subian; con pocas parecidas "
           "(efectivas < 20) la cifra es orientativa.")
