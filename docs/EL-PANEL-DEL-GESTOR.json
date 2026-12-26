@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-26T14:43+01:00",
+   "tipo": "mercado",
+   "titulo": "Roberto, la Premier aprieta",
+   "texto": "Suben los rumores de que Roberto (titular nuestro) se va en enero: Goal (13:02, el Arsenal, 29 M de libras), SPORT (14:14) y La Razón (14:30, dos clubes que pagarían su cláusula). El mercado de LaLiga abre el 02/01, así que la J18 la juega con el Espanyol. De momento solo se vigila; si se confirma, se busca recambio antes de la J19."
+  },
+  {
    "fecha": "2026-12-26T14:34+01:00",
    "tipo": "lab",
    "titulo": "Versión 6, construida",
@@ -233,12 +239,6 @@
    "tipo": "hecho",
    "titulo": "J17: todo listo",
    "texto": "Hoy 14:00 empieza la J17 (Sevilla-Racing). Caja 1,51 M sin pujas, por encima de 1 M. Once 3-5-2 con 11 que juegan, ya guardado en Biwenger. El guardián mira el acta a las 13:14."
-  },
-  {
-   "fecha": "2026-12-18T20:48+01:00",
-   "tipo": "lab",
-   "titulo": "Rivales 18/12",
-   "texto": "Pollo se llevó a De Jong (lesionado) por 4,53 M, +1,5 %: especula con su vuelta. Luismi, otro día sin mover y en −3,4 M a 18 h de la J17: si no vende, su once hace 0. Patrimonio: Pollo 156,7 M, Luismi 129,4 M, Pepe 75,0 M. Sin encuestas ni cambios de reglas."
   }
  ]
 }
