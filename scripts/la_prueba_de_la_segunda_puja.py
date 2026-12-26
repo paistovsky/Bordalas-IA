@@ -72,7 +72,11 @@ QUE HACE
     quepa con la regla; dice si se enciende solo el no pujar o tambien el
     de bajar la puja. Tambien cuenta en que vuelta cambio la segunda de
     cada candidato dentro del dia (`segunda_cambia` del libro). Con
-    `--desde`, solo desde ese dia de mercado.
+    `--desde`, solo desde ese dia de mercado. LAS LINEAS DE ANTES DE LA V6
+    (del 26/12 a la publicacion del 29/12) traen la puja rebajada en
+    `importe`: se leen como las de la V6 sin el de bajar la puja (importe =
+    maximo, lo rebajado en `propuesta`), salvo con `--baja-la-puja` (ver
+    `la_sombra`).
 
     Ni red, ni Biwenger, ni escrituras: solo lee los libros.
 
@@ -83,6 +87,7 @@ USO
     python scripts/la_prueba_de_la_segunda_puja.py --desde 2026-10-20
     python scripts/la_prueba_de_la_segunda_puja.py --sombra      # la semana de sombra
     python scripts/la_prueba_de_la_segunda_puja.py --sombra --desde 2026-12-26
+    python scripts/la_prueba_de_la_segunda_puja.py --sombra --baja-la-puja
 """
 
 from __future__ import annotations
@@ -491,7 +496,7 @@ def calibracion(subastas, desde=DESDE) -> dict:
 # LA SEMANA DE SOMBRA
 # ------------------------------------------------------------------
 
-def la_sombra(libro_de_la_ronda, eventos, desde=None) -> list:
+def la_sombra(libro_de_la_ronda, eventos, desde=None, baja_la_puja=False) -> list:
     """
     Lo que apunto la sombra (o el interruptor) en el libro de la ronda,
     cruzado con el tablon: una fila por dia de mercado y jugador con
@@ -516,7 +521,23 @@ def la_sombra(libro_de_la_ronda, eventos, desde=None) -> list:
     veces cambio despues de la primera. `resuelta`, que el tablon ya tiene
     ese reset; `rival`, la mejor puja que no es nuestra (0 si nadie mas
     pujo); `ganada`, que nos lo llevamos. `desde` (`AAAA-MM-DD`): solo
-    desde ese dia de mercado. Nunca lanza.
+    desde ese dia de mercado.
+
+    LAS LINEAS DE ANTES DE LA V6 (revision del 26/12/2026). Desde el 26/12
+    la sombra de la V5 apunta en `segunda.importe` lo que propone la regla,
+    que puede ser menos que el maximo (SIN_RIVAL o POR_ENCIMA_DEL_P75, por
+    debajo de 1 M y a 64 h o mas). La V6, sin el de bajar la puja (como en
+    produccion), apunta importe = maximo y lo que proponia en `propuesta`.
+    Leida tal cual, una de esas filas de la V5 en que el rival gana por
+    menos que la de siempre contaria como «mas baja que se pierde» (una
+    ganada dejada: NO_ENCENDER), cuando el interruptor tal como se
+    encenderia habria pujado el maximo y ganado. Por eso, con
+    `baja_la_puja` False (por defecto), las lineas sin `segunda_cambia`
+    (la V6 lo pone en toda linea con `segunda`; la V5 nunca) con PUJAR,
+    importe < maximo y sin `propuesta` se leen como las escribiria la V6:
+    propuesta = importe e importe = maximo. Con `baja_la_puja` True (para
+    medir la rama que baja con lo que apunto la V5), tal cual. Las lineas
+    de la V6 siempre tal cual. Nunca lanza.
     """
     filas, vistas, dias = {}, {}, {}
     prioridad = {"PUJA": 2, "SEGUNDA_PUJA_POR_ENCIMA": 1}
@@ -539,12 +560,21 @@ def la_sombra(libro_de_la_ronda, eventos, desde=None) -> list:
                     # Uno que solo puja la regla y no tiene segunda (el de
                     # un manager, con el credito que dejo libre otro).
                     seg = {"accion": "PUJAR", "importe": con}
+                maximo = LSP._int(seg.get("maximo"))
+                importe = LSP._int(seg.get("importe"))
+                propuesta = LSP._int(seg.get("propuesta"))
+                # Una linea de antes de la V6 con la puja rebajada: como la
+                # V6 sin el de bajar la puja (ver el docstring).
+                if (not baja_la_puja and "segunda_cambia" not in linea
+                        and seg.get("accion") == "PUJAR" and propuesta is None
+                        and importe is not None and maximo is not None and importe < maximo):
+                    propuesta, importe = importe, maximo
                 clave = (dia, pid)
                 fila = {
                     "dia": dia, "pid": pid, "accion": seg.get("accion"),
-                    "regla": seg.get("regla"), "maximo": LSP._int(seg.get("maximo")),
-                    "importe": LSP._int(seg.get("importe")),
-                    "propuesta": LSP._int(seg.get("propuesta")),
+                    "regla": seg.get("regla"), "maximo": maximo,
+                    "importe": importe,
+                    "propuesta": propuesta,
                     "rival_p20": LSP._int(seg.get("rival_p20")),
                     "rival_p50": LSP._int(seg.get("rival_p50")),
                     "rival_p75": LSP._int(seg.get("rival_p75")),
@@ -820,9 +850,10 @@ def _imprimir_la_sombra(r, desde=None) -> None:
             print(f"  OJO: {aviso}")
 
 
-def main_sombra(desde=None) -> int:
+def main_sombra(desde=None, baja_la_puja=False) -> int:
     f = LSP.las_fuentes()
-    filas = la_sombra(f["libro_de_la_ronda"], f["eventos"], desde=desde)
+    filas = la_sombra(f["libro_de_la_ronda"], f["eventos"], desde=desde,
+                      baja_la_puja=baja_la_puja)
     r = el_resumen_de_la_sombra(filas)
     _imprimir_la_sombra(r, desde)
     if not r["apuntadas"]:
@@ -836,9 +867,12 @@ def main(argv=None) -> int:
     ap.add_argument("--desde", default=None)
     ap.add_argument("--sombra", action="store_true",
                     help="la semana de sombra: el libro de la ronda frente al tablon")
+    ap.add_argument("--baja-la-puja", action="store_true",
+                    help="con --sombra: las lineas de antes de la V6 con la puja rebajada, "
+                         "tal cual (para medir la rama que baja)")
     args = ap.parse_args(argv)
     if args.sombra:
-        return main_sombra(args.desde)
+        return main_sombra(args.desde, baja_la_puja=args.baja_la_puja)
 
     f = LSP.las_fuentes()
     subastas = LSP.las_subastas(f["escaparates"], f["eventos"], precios=f["precios"],

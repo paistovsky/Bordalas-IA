@@ -513,13 +513,23 @@ def la_caja_libre(saldo, nuestras_pujas):
 #     `TOPE_POR_VIAJE`, hasta unos 9 M). Se resuelve 15 h antes de que abra
 #     la ventana del cierre (mie 30/12 22:00), y el cierre solo tiene las
 #     ofertas de los resets del 31/12, el 01/01 y el 02/01 para cuadrarlo.
-#     Encenderlo el 29/12 no cambia eso: la primera puja que esto puede
-#     frenar es la que se pone despues del reset del 30/12 (se resuelve el
-#     31/12, a 55 h).
+#     Encenderlo el 29/12 NO protege la J18 de ese dia: la primera puja que
+#     esto puede frenar es la que se pone despues del reset del 30/12 (se
+#     resuelve el 31/12, a 55 h). Medido en el arbol de la V6 (revision del
+#     26/12, saldo 1.479.549, LA CARTERA, hueco de 3): el 29/12 la ronda
+#     puede pujar unos 6,6 M (tres pujas) sin que nada la frene; ganadas,
+#     el saldo queda en unos -4,85 M tras el reset del 30/12.
 #     Pedir la caja tambien a la puja que se resuelve en el ultimo reset
 #     antes de la ventana (`HORAS_CIERRE` + 24, 88 h) seria una pieza
-#     aparte, con su prueba (el borde de 88 h y el 29/12 -> 30/12 a 79 h);
-#     hasta entonces, mirar lo que puje la ronda ese dia.
+#     aparte, con su revision y su prueba (el borde de 88 h y el 29/12 ->
+#     30/12 a 79 h): cambia como puja la ronda un dia mas en cada jornada.
+#     HASTA ENTONCES, EL FRENO DEL 29/12 ES A MANO (mirar lo que puje la
+#     ronda no es un freno): ese dia la orden del gestor pone en `no_pujar`
+#     lo que puje la ronda (o, tras el reset de las 07:00, los del mercado
+#     del Computer de ese dia): la orden retira la puja viva en la vuelta
+#     siguiente (CANCELAR_PUJA, como con Ruibal el 16/12) y la ronda no
+#     puja a los vetados (`vetados()` en `correr`). Tiene que estar hecho
+#     antes del reset del mie 30/12 a las 07:00, y se quita el 30/12.
 #
 #     LA CAJA ES LA DE LA FOTO (limite conocido, del lado prudente): la caja
 #     del cierre sale de la foto del principio de la vuelta. Las pujas que se
@@ -541,14 +551,20 @@ def la_caja_libre(saldo, nuestras_pujas):
 #          verja corre en cada vuelta de produccion ANTES de V10 y del
 #          cierre, y su paso no lleva `continue-on-error`: si solo cambia el
 #          YAML, sale roja y la vuelta no corre ni V10, ni el cierre, ni el
-#          once.
+#          once. El comentario de la linea en el YAML nombra el interruptor
+#          (como el del colchon): si no, su marcha atras («quitar esta
+#          linea») deja la prueba roja y para la vuelta de la misma manera
+#          (la trampa que tenia la sombra de la puja segun la segunda hasta
+#          la revision de la V6).
 #       2. En ESE arbol (el YAML y la prueba ya cambiados): la verja entera
 #          SIN `--con` (`--con` no lo caza: no toca el YAML) y, lo ultimo,
 #          `python scripts/run_validation_gate.py --paso-0`, con
-#          `config/paso_0.json` en el mismo commit. El paso 0 del 23/12
-#          (10:32) que ya lo lista entre los probados es de antes de la V5,
-#          que cambio esta ronda (`no_se_vende`, `segunda_puja`), y la guardia
-#          del paso 0 solo mira el nombre: no vale.
+#          `config/paso_0.json` en el mismo commit. Cualquier paso 0 anterior
+#          a la V6 que ya lo liste entre los probados no vale: ni el del
+#          23/12 (10:32) ni el del 26/12 (11:54) que hay hoy en
+#          `config/paso_0.json`, hecho en main antes de juntar la V6, que
+#          cambio esta ronda (la otra pasada, `frena` en `apuntar_la_ronda`,
+#          `_no_se_vende(ahora)`). La guardia del paso 0 solo mira el nombre.
 #       3. El YAML, la prueba y `config/paso_0.json`, por nombre (nunca
 #          `add -A`, nunca `data/`).
 ENV_NO_PISA_EL_CIERRE = "BORDALAS_LA_RONDA_NO_PISA_EL_CIERRE"

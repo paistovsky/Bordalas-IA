@@ -280,6 +280,26 @@ CONSERVAR SE RESPETA (23/12/2026, V5; LAS DOS PASADAS, V6)
         - Si ni con todos los conservados se llega a 0, el plan lo dice
           ("todos los que se pueden, y aun faltan").
 
+    LO QUE NO CUBRE, CON RELEVOS (revision de la V6 juntada, 26/12/2026):
+    entre 20 y 40 h, si aun falta, la segunda pasada vende "todos los que
+    se pueden" del banquillo y de la cartera de conservar sin esperar al
+    nivel de los relevos (que solo cuentan a menos de 20 h). Si uno de esos
+    conservados es de la cartera y esta en el once, al rehacer el once
+    entra un relevo como titular, y a menos de 20 h ya no se puede vender:
+    encadenando las vueltas de 64 h a 1 h se puede acabar en rojo donde la
+    decision directa a 1 h llega a 0 (caso 712 de la revision: -1.728.682
+    frente a 0). Sin relevos no pasa: nunca vende mas que la decision
+    directa ni acaba en rojo pudiendo vender. Hoy `relevos` llega vacio a
+    `decidir` (sale de `la_mejora_del_once.el_relevo`, que pide la mejora
+    del once y su relevo encendidos, y ninguno lo esta). CONDICION: no
+    encender la mejora del once (con su relevo) junto con conservar se
+    respeta hasta arreglarlo. Arreglo posible: entre 20 y 40 h, con
+    relevos por vender, vender solo los conservados que elegiria el
+    conjunto minimo de menos de 20 h (banquillo + cartera + relevos) y no
+    vender al conservado de la cartera que esta en el once si eso vuelve
+    titular a un relevo vendible; con su prueba (el caso 712 encadenado
+    tiene que acabar con caja >= 0).
+
 QUE NO HACE
 
     No compra, no sube pujas, no pone el once (SAVE_LINEUP es del

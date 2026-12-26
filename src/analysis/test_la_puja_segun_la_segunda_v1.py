@@ -59,6 +59,10 @@ QUE SE COMPRUEBA
    12. El libro de la ronda apunta la vuelta (hora y ciclo) en que cambia
        la segunda de un candidato, y la semana de sombra la cuenta; sin la
        segunda, las mismas lineas que antes.
+   13. Revision de la V6: las lineas de la V5 (sin `segunda_cambia`) con la
+       puja rebajada se leen como las de la V6 sin el de bajar la puja (no
+       son ganadas dejadas del no pujar); y la sombra puede quitarse del
+       YAML sin poner roja esta guardia.
 """
 
 import inspect
@@ -211,10 +215,13 @@ def test_nace_apagado_un_lector_su_frase_la_verja_y_no_el_yaml():
     assert '"src.analysis.test_la_puja_segun_la_segunda_v1"' in verja
     yaml = _los_del_yaml()
     assert ENV not in yaml, "nace apagado: no va en el YAML"
-    # La sombra se encendio el 26/12 (cola de encendidos 4d): su linea esta
-    # en el YAML, con el paso 0 (`--paso-0`, config/paso_0.json) en el mismo
-    # commit. La puja de verdad sigue apagada (la guardia de arriba).
-    assert ENV_SOMBRA in yaml, "la sombra, encendida el 26/12: va en el YAML"
+    # La sombra se encendio el 26/12 (cola de encendidos 4d) y su linea esta
+    # en el YAML, pero esta guardia NO exige que siga (revision de la V6,
+    # 26/12/2026): su marcha atras es «quitar esta linea», y exigirla aqui
+    # pondria roja la verja de produccion (va antes de V10, del cierre y del
+    # once, sin `continue-on-error`) justo cuando se quita. Que la sombra
+    # este encendida sin su paso 0 lo vigila `test_el_paso_0_no_se_olvida_v1`.
+    # La puja de verdad y la de bajar la puja siguen apagadas (estas dos).
     assert ENV_BAJA not in yaml, "el de bajar la puja nace apagado: no va en el YAML"
     assert inspect.signature(R.decidir).parameters["segunda_puja"].default is None
     # El paquete del gestor: ni escritor ni red.
@@ -1235,7 +1242,10 @@ def test_la_prueba_hacia_atras_solo_lo_que_pujaria_la_ronda():
 def test_la_semana_de_sombra_contra_el_tablon():
     """`--sombra`: lo que el libro de la ronda apunto de cada candidato
     (`segunda`), con el tablon del reset: no pujadas perdidas igual o
-    ganadas, mas bajas que ganan igual o se pierden, y la calibracion."""
+    ganadas, mas bajas que ganan igual o se pierden, y la calibracion.
+    Las lineas son de la V5 (sin `segunda_cambia`, la puja rebajada en
+    `importe`): se leen tal cual con `baja_la_puja=True` (la rama que baja;
+    sin el, como la V6: `test_las_lineas_de_la_v5_se_leen_como_la_v6`)."""
     from scripts import la_prueba_de_la_segunda_puja as P
 
     def _fila(pid, accion, maximo, importe, r20, r50, r75, freno="PUJA"):
@@ -1262,7 +1272,7 @@ def test_la_semana_de_sombra_contra_el_tablon():
         _venta(1, POLLO, 3_107_000, (NOS, 2_669_900)),
         _venta(2, NOS, 1_679_900, (LUISMI, 1_650_000)),
         _venta(4, LUISMI, 1_540_000, (NOS, 1_569_900))]}]
-    filas = P.la_sombra(libro, eventos)
+    filas = P.la_sombra(libro, eventos, baja_la_puja=True)
     por = {f["pid"]: f for f in filas}
     assert set(por) == {1, 2, 3, 4, 6}, por
     assert por[1]["rival"] == 3_107_000 and not por[1]["ganada"] and por[1]["resuelta"]
@@ -1283,7 +1293,8 @@ def test_la_sombra_solo_cuenta_el_freno_puja_y_escribe_el_criterio():
     (la ronda los pujo); los de otro freno se dicen aparte y no cuentan.
     De las vueltas del dia manda la que pujo. Y escribe el criterio de
     encendido: 0 ganadas dejadas; si la rama que BAJA la puja no se ha dado,
-    lo dice."""
+    lo dice. Lineas con la puja rebajada en `importe` (el 3 y el 4): con
+    `baja_la_puja=True`, como se apuntan con el de bajar la puja."""
     from scripts import la_prueba_de_la_segunda_puja as P
 
     def _fila(pid, accion, maximo, importe, freno="PUJA", r20=0, r50=0, r75=0):
@@ -1310,7 +1321,7 @@ def test_la_sombra_solo_cuenta_el_freno_puja_y_escribe_el_criterio():
         _venta(1, POLLO, 3_107_000, (NOS, 2_669_900)),
         _venta(2, POLLO, 3_100_000),
         _venta(3, NOS, 1_569_900, (LUISMI, 1_520_000))]}]
-    filas = P.la_sombra(libro, eventos)
+    filas = P.la_sombra(libro, eventos, baja_la_puja=True)
     por = {f["pid"]: f for f in filas}
     assert por[1]["freno"] == "PUJA" and por[1]["accion"] == "NO_PUJAR", por[1]
     assert por[1]["at"] == "2026-12-28T07:15:00+01:00", por[1]
@@ -1339,20 +1350,21 @@ def test_la_sombra_solo_cuenta_el_freno_puja_y_escribe_el_criterio():
               else _venta(100 + k, NOS, 1_009_900) for k in range(10)]
     eventos_mas = [{"type": "market", "date": _epoch("2026-12-28"), "content": ventas},
                    *eventos]
-    r = P.el_resumen_de_la_sombra(P.la_sombra(mas + libro, eventos_mas))
+    r = P.el_resumen_de_la_sombra(P.la_sombra(mas + libro, eventos_mas, baja_la_puja=True))
     assert r["cuentan"] == 11 and r["ganadas_dejadas"] == [] and len(r["nuevas"]) == 1, r
     c = r["criterio"]
     assert c["veredicto"] == "ENCENDER_SIN_PROBAR" and not c["cumple"], c
     assert "solo caben con la regla" in c["frase"], c
     sin_el_3 = [dict(x, mercado=[m for m in x["mercado"] if m["id"] != 3]) for x in mas + libro]
-    c = P.el_resumen_de_la_sombra(P.la_sombra(sin_el_3, eventos_mas))["criterio"]
+    c = P.el_resumen_de_la_sombra(
+        P.la_sombra(sin_el_3, eventos_mas, baja_la_puja=True))["criterio"]
     assert c["veredicto"] == "ENCENDER_SOLO_NO_PUJAR" and c["cumple"], c
     assert not c["baja_la_puja"], c
     # Con una ganada dejada que si cuenta: no se enciende.
     libro.append({"dia": "2026-12-28", "at": "2026-12-28T09:15:00+01:00", "mercado": [
         _fila(4, "PUJAR", 1_679_900, 1_609_900)]})
     eventos[0]["content"].append(_venta(4, NOS, 1_679_900, (LUISMI, 1_650_000)))
-    r = P.el_resumen_de_la_sombra(P.la_sombra(libro, eventos))
+    r = P.el_resumen_de_la_sombra(P.la_sombra(libro, eventos, baja_la_puja=True))
     assert r["cuentan"] == 2 and [x["pid"] for x in r["ganadas_dejadas"]] == [4], r
     assert r["criterio"]["veredicto"] == "NO_ENCENDER" and not r["criterio"]["cumple"], r
     assert "NO SE ENCIENDE" in r["criterio"]["frase"], r
@@ -1369,6 +1381,65 @@ def test_la_sombra_solo_cuenta_el_freno_puja_y_escribe_el_criterio():
     assert "EL CRITERIO DE ENCENDIDO" in texto and "VEREDICTO: NO_ENCENDER" in texto, texto
     assert "No cuentan" in texto and "TOPE_POR_VIAJE" in texto, texto
     assert "n = 2" in texto and "SOLO CABEN CON LA REGLA 1" in texto, texto
+
+
+def test_las_lineas_de_la_v5_se_leen_como_la_v6():
+    """Revision de la V6 (26/12/2026): desde el 26/12 la sombra de la V5
+    apunta en `segunda.importe` lo que propone la regla, que puede ser menos
+    que el maximo; la V6, sin el de bajar la puja, apunta el maximo y lo
+    rebajado en `propuesta`. Leida tal cual, una fila de la V5 en que el
+    rival gana por menos que la de siempre era una «mas baja que se pierde»
+    (ganada dejada: NO_ENCENDER), cuando el interruptor tal como se
+    encenderia habria pujado el maximo y ganado. Las lineas sin
+    `segunda_cambia` (la V5) se leen como la V6; con `baja_la_puja=True`, tal
+    cual. Las de la V6 (con `segunda_cambia`), siempre tal cual."""
+    from scripts import la_prueba_de_la_segunda_puja as P
+
+    seg_v5 = {"accion": "PUJAR", "regla": "SIN_RIVAL", "maximo": 349_900,
+              "importe": 339_900, "rival_p20": 0, "rival_p50": 0, "rival_p75": 0}
+    v5 = [{"dia": "2026-12-28", "at": "2026-12-28T07:50:00+01:00", "mercado": [
+        {"id": 41605, "freno": "PUJA", "puja": 349_900, "segunda": seg_v5}]}]
+    v6 = [{"dia": "2026-12-28", "at": "2026-12-28T07:50:00+01:00", "ciclo": None,
+           "segunda_cambia": [41605], "mercado": [
+               {"id": 41605, "freno": "PUJA", "puja": 349_900, "de_siempre": True,
+                "con_la_regla": 349_900,
+                "segunda": {**seg_v5, "importe": 349_900, "propuesta": 339_900}}]}]
+    # El reset del 29/12: la ronda pujo 349.900 y gano; el rival, 345.000.
+    eventos = [{"type": "market", "date": _epoch("2026-12-29"), "content": [
+        _venta(41605, NOS, 349_900, (POLLO, 345_000))]}]
+    # La fila de la V5, leida como la V6: el maximo, y lo rebajado en propuesta.
+    filas = P.la_sombra(v5, eventos)
+    assert len(filas) == 1 and (filas[0]["importe"], filas[0]["propuesta"]) == (
+        349_900, 339_900), filas
+    r = P.el_resumen_de_la_sombra(filas)
+    assert (r["cuentan"], r["mas_bajas"], r["ganadas_dejadas"]) == (1, 0, []), r
+    assert r["criterio"]["veredicto"] == "SIN_MEDIDA_SUFICIENTE", r["criterio"]
+    # La misma vuelta escrita por la V6: lo mismo.
+    r6 = P.el_resumen_de_la_sombra(P.la_sombra(v6, eventos))
+    assert (r6["cuentan"], r6["mas_bajas"], r6["ganadas_dejadas"]) == (1, 0, []), r6
+    assert r6["criterio"]["veredicto"] == "SIN_MEDIDA_SUFICIENTE", r6["criterio"]
+    assert P.el_resumen_de_la_sombra(P.la_sombra(v6, eventos, baja_la_puja=True))[
+        "ganadas_dejadas"] == [], "las lineas de la V6, siempre tal cual"
+    # Con `baja_la_puja=True`, la de la V5 tal cual (la rama que baja): con
+    # 339.900 frente a 345.000 se pierde una que la de siempre ganaba.
+    rb = P.el_resumen_de_la_sombra(P.la_sombra(v5, eventos, baja_la_puja=True))
+    assert (rb["mas_bajas"], [x["pid"] for x in rb["ganadas_dejadas"]]) == (1, [41605]), rb
+    assert rb["criterio"]["veredicto"] == "NO_ENCENDER", rb["criterio"]
+    # Una linea de la V6 con el de bajar la puja puesto (rebajada, sin
+    # propuesta): se lee tal cual, aunque no traiga la otra pasada.
+    v6_baja = [{**v6[0], "mercado": [
+        {"id": 41605, "freno": "PUJA", "puja": 349_900, "segunda": seg_v5}]}]
+    rbaja = P.el_resumen_de_la_sombra(P.la_sombra(v6_baja, eventos))
+    assert [x["pid"] for x in rbaja["ganadas_dejadas"]] == [41605], rbaja
+    # Lo que no es pujar menos no cambia: NO_PUJAR y el maximo, tal cual.
+    otras = [{"dia": "2026-12-28", "mercado": [
+        {"id": 1, "freno": "PUJA", "puja": 1_009_900,
+         "segunda": {"accion": "NO_PUJAR", "maximo": 1_009_900, "importe": None}},
+        {"id": 2, "freno": "PUJA", "puja": 1_009_900,
+         "segunda": {"accion": "PUJAR", "maximo": 1_009_900, "importe": 1_009_900}}]}]
+    por = {f["pid"]: f for f in P.la_sombra(otras, [])}
+    assert (por[1]["importe"], por[1]["propuesta"]) == (None, None), por
+    assert (por[2]["importe"], por[2]["propuesta"]) == (1_009_900, None), por
 
 
 def test_el_criterio_de_encendido():

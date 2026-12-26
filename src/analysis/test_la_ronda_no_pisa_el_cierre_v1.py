@@ -187,7 +187,10 @@ def test_nace_apagado_no_va_en_el_yaml():
     se corre la verja entera SIN `--con` y luego el paso 0. La verja corre
     en cada vuelta de produccion antes de V10 y del cierre: si solo cambia el
     YAML, esta sale roja y la vuelta no corre ni V10, ni el cierre, ni el
-    once. `--con` no lo caza: no toca el YAML.
+    once. `--con` no lo caza: no toca el YAML. Y el comentario de la linea
+    en el YAML nombra el interruptor (como el del colchon): si no, su marcha
+    atras («quitar esta linea») pone roja `test_encendido_va_en_el_yaml` y
+    para la vuelta igual.
     """
     yaml = (RAIZ / ".github" / "workflows" / "bordalas-live.yml").read_text(encoding="utf-8")
     assert ENV not in yaml, (
