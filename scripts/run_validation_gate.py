@@ -893,6 +893,14 @@ TESTS = [
     # de «nos ganan por». Lo decide el tablon del reset y, si no lo sabe,
     # la foto de la vuelta. BORDALAS_EL_LIBRO_DE_PUJAS_LIMPIO, apagado.
     "src.analysis.test_el_libro_de_pujas_limpio_v1",
+
+    # Los libros limpios (26/12/2026, V6): el libro de pujas guarda como
+    # CANCELLED la puja que se retiro antes del reset (Ruibal, 16/12), fuera
+    # del acierto y de «nos ganan por», con el importe que tiene Biwenger (la
+    # oferta viva o el tablon), y el de posiciones cierra la vendida con su
+    # venta del tablon (Cabrera, 16/12) y saca aparte los viajes que habia
+    # juntado. BORDALAS_LOS_LIBROS_LIMPIOS, apagado.
+    "src.analysis.test_los_libros_limpios_v1",
 ]
 
 

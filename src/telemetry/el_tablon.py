@@ -539,6 +539,17 @@ QUE_HACE = {
         "del reset cuando lo sabe y, si no, la vuelta que ya no ve la puja viva. "
         "Solo cambia lo que cuentan el panel, el log y el status.json: no puja ni "
         "vende.",
+    "BORDALAS_LOS_LIBROS_LIMPIOS":
+        "Los libros guardan lo que paso en Biwenger. En el de pujas, una puja "
+        "que se retiro antes del reset (como Ruibal el 16/12, que la orden paso a "
+        "no pujar) queda como cancelada: ni ganada ni perdida, fuera del "
+        "porcentaje de acierto y del «nos ganan por»; y el importe es el que "
+        "Biwenger tiene registrado (el de la puja viva o el del tablon), no el que "
+        "quiso pujar el codigo. En el de posiciones, la que se vendio se cierra "
+        "con su venta del tablon (Cabrera, vendido el 16/12) y su beneficio "
+        "realizado, y los viajes de compra y reventa del mismo jugador salen por "
+        "separado. Lo leen la calibracion de la puja del gestor y la sombra de "
+        "V10.6, que propone las salidas. No puja ni vende.",
     "BORDALAS_LA_MEJORA_NUEVA_EN_SOMBRA":
         "En cada vuelta, la mejora nueva mira el mercado del Computer y apunta que "
         "cambios haria (comprar a quien cumpla el criterio del plan, sobre todo "

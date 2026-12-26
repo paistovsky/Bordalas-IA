@@ -634,7 +634,22 @@ def _pujas_vivas_de_la_foto(snapshot, yo):
 def anotar_las_retiradas(libro, snapshot, yo, zona=None) -> dict:
     """
     Marca (o desmarca) en el libro las pujas PENDING que la foto ya no
-    trae antes de su reset. Solo con el interruptor puesto.
+    trae antes de su reset. Solo con el interruptor puesto: quitado,
+    `{"available": False, ...}` y el libro no se toca. La regla es la de
+    `marcar_las_retiradas`. Forma fija. Nunca lanza.
+    """
+
+    if not activa():
+        return {"available": False, "marcadas": [], "desmarcadas": []}
+
+    return marcar_las_retiradas(libro, snapshot, yo, zona=zona)
+
+
+def marcar_las_retiradas(libro, snapshot, yo, zona=None) -> dict:
+    """
+    La marca de la foto, sin mirar ningun interruptor: lo mira quien
+    llama (`anotar_las_retiradas` el de este modulo; `los_libros_limpios`
+    el suyo, 26/12/2026, V6).
 
     Una puja se marca si: es al Computer (`seller_user_id` vacio), la
     foto se tomo DESPUES de pujar y ANTES de su reset, y la foto no trae
@@ -657,7 +672,7 @@ def anotar_las_retiradas(libro, snapshot, yo, zona=None) -> dict:
     try:
         yo = _int(yo)
 
-        if not activa() or yo is None or not isinstance(libro, dict):
+        if yo is None or not isinstance(libro, dict):
             return salida
 
         foto = _hora_de_la_foto(snapshot, zona=zona)
