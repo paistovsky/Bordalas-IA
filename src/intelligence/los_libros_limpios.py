@@ -49,7 +49,14 @@ Biwenger. Este modulo los corrige AL ESCRIBIR, detras de
              - si el tablon no lo sabe, la marca de la foto
                (`retirada_vista_en`, `el_libro_de_pujas_limpio.
                marcar_las_retiradas`): una vuelta antes del reset ya no
-               la vio viva.
+               la vio viva. Solo si el tablon YA HA PASADO ese reset
+               (trae su evento de mercado o uno posterior): un tablon
+               vacio (la vuelta lee uno ilegible como `[]`) o que aun no
+               publica el reset no sabe nada, y la fila se queda como
+               esta hasta la vuelta en que llegue. Una cancelada ya no se
+               repasa: cancelar antes de tiempo seria para siempre, y el
+               tablon de la vuelta siguiente podria publicar nuestra puja
+               entre las perdedoras.
            Lo que el libro decia antes queda en `outcome_in_book`.
         d. Se repasa TODO el libro en cada vuelta, no solo lo que se
            resuelve en ella: asi Ruibal deja de ser una derrota sin
@@ -58,8 +65,11 @@ Biwenger. Este modulo los corrige AL ESCRIBIR, detras de
            tablon no sabe juzgar se queda perdida, y una cancelada no
            vuelve a perdida aunque el tablon pierda los eventos viejos.
 
-    Solo pujas al Computer para la retirada: la de otro manager la puede
-    rechazar el, y eso no es retirarla.
+    Solo pujas al Computer: las de otro manager ni se cancelan ni se
+    corrigen sus importes (ni por la oferta viva ni por el tablon). La
+    puede rechazar el, y eso no es retirarla; y lo que `reconcile` le
+    apunta al resolverla sale de los eventos de mercado del Computer, que
+    no dicen a quien se compro.
 
 2. EL LIBRO DE POSICIONES (`data/trading/position_ledger.json`, V10.5)
 
@@ -92,7 +102,11 @@ Biwenger. Este modulo los corrige AL ESCRIBIR, detras de
           - si el jugador SIGUE en la plantilla, solo se cierra si el
             tablon trae la recompra (sin ella, falta un evento y no se
             toca), y esa recompra abre una posicion nueva
-            (`OPEN_POSITION`) con su entrada de verdad.
+            (`OPEN_POSITION`) con su entrada de verdad;
+          - y al reves: si NO esta en la plantilla y el tablon trae una
+            recompra sin vender, tampoco se toca (la foto puede ser mas
+            vieja que el tablon): se cierra en la vuelta en que la foto
+            confirme la recompra, o en la que el tablon traiga su venta.
         `realized` (cuantas cerradas y cuanto se gano) se recalcula de
         las posiciones `CLOSED`. Sin plantilla, sin saber quienes somos o
         sin tablon no se toca nada.
@@ -110,6 +124,44 @@ QUIEN LO LEE (por eso va detras de un interruptor)
     (`gestor/puja.calibracion`, WON/LOST e importe) y el panel. Del de
     posiciones: la sombra de V10.6, cuyo tablero da a V10 su candidato
     de salida (`_best_exit`). Encendido cambia lo que leen.
+
+AL ENCENDERLO
+
+    1. En UN commit, sobre el ultimo main:
+         - la linea `BORDALAS_LOS_LIBROS_LIMPIOS: "1"` en el YAML de
+           produccion (`.github/workflows/bordalas-live.yml`);
+         - en `src/analysis/test_los_libros_limpios_v1.py`, la guardia
+           del YAML al reves: `assert ENV not in yaml, "nace apagado: no
+           va en el YAML"` pasa a `assert f'{ENV}: "1"' in yaml,
+           "encendido el dd/mm: va en el YAML"` (como
+           `test_el_cierre_deja_el_colchon_v1`). Basta con que el YAML
+           nombre el interruptor, aunque sea en un comentario, para que
+           la de ahora se ponga roja;
+         - y `scripts/run_validation_gate.py --paso-0` en ESE arbol, al
+           final (`config/paso_0.json`).
+       Se anaden por nombre el YAML, la prueba y `config/paso_0.json`
+       (nunca `add -A`, nunca `data/`). ANTES de empujar, la verja
+       NORMAL (sin `--con`) con ese YAML: el job de produccion corre la
+       verja entera antes de la vuelta («Validate optimized production
+       cycle») y, con una guardia roja, la vuelta no corre (ni el once,
+       ni el cierre de la jornada, ni la orden del gestor, ni el parte).
+       La verja con `--con` no lee el YAML: no lo cubre.
+    2. Lo que cambia (medido el 26/12 con `scripts/los_libros_limpios.py`,
+       los libros y el tablon de ese dia): en el de pujas, 9 filas a
+       CANCELLED y 16 importes al de Biwenger (87 ganadas y 47 perdidas
+       pasan a 87, 38 y 9 canceladas); en el de posiciones, 41 cerradas
+       con su venta, 4 viajes aparte y lo realizado de 0 a 45 cerradas
+       y -3.402.609. Volver a medirlo antes de encender.
+    3. La calibracion de la puja del gestor (`gestor/puja.el_modelo`,
+       que dentro de `src/` solo llama la mejora en sombra, hoy
+       apagada; la mide la seccion CALIBRACION del mismo script, con la
+       misma llamada): el ajuste gamma pasa de 1,75 (n=50, Brier
+       0,2349) a 1,60 (n=45, Brier 0,2429). Son 5 filas menos, no 9:
+       la calibracion solo cuenta desde `DESDE_EL_AJUSTE` (20/10) y la
+       ultima puja de cada subasta. Con gamma mas baja, la misma prima
+       da mas P(ganar), y la prima que pide P >= 0,6 baja algo. Es
+       razonable; si la medida de antes de encender se aleja mucho de
+       esto, no se enciende sin mirarlo.
 """
 
 from __future__ import annotations
@@ -298,12 +350,13 @@ def _ofertas_vivas(snapshot, yo) -> dict | None:
 
 def el_importe_de_la_oferta_viva(libro, snapshot, yo, zona=None) -> dict:
     """
-    Las pujas PENDING que la foto trae vivas con otro importe pasan al de
-    la foto (regla a de la cabecera). Solo si la foto se tomo DESPUES de
-    pujar y ANTES de su reset: la foto se toma al principio de la vuelta,
-    y una puja puesta despues en esa misma vuelta saldria en ella con el
-    importe de antes (o sin salir). La hora de la foto, la LOCAL del
-    proceso si el sello llega sin zona (`zona` la fija a mano).
+    Las pujas PENDING al Computer que la foto trae vivas con otro importe
+    pasan al de la foto (regla a de la cabecera; las de otro manager no
+    se tocan). Solo si la foto se tomo DESPUES de pujar y ANTES de su
+    reset: la foto se toma al principio de la vuelta, y una puja puesta
+    despues en esa misma vuelta saldria en ella con el importe de antes
+    (o sin salir). La hora de la foto, la LOCAL del proceso si el sello
+    llega sin zona (`zona` la fija a mano).
 
     Escribe en el `libro` que recibe. No mira el interruptor (lo mira
     quien llama). Forma fija. Nunca lanza.
@@ -335,6 +388,10 @@ def el_importe_de_la_oferta_viva(libro, snapshot, yo, zona=None) -> dict:
             if entrada.get("outcome") != "PENDING":
                 continue
 
+            # Solo pujas al Computer, como el resto del modulo.
+            if entrada.get("seller_user_id") is not None:
+                continue
+
             puesta = _instante(entrada.get("placed_at"))
             reset = _limpio._reset(entrada)
 
@@ -342,8 +399,7 @@ def el_importe_de_la_oferta_viva(libro, snapshot, yo, zona=None) -> dict:
                 continue
 
             jugador = _int(entrada.get("player_id"))
-            vendedor = _int(entrada.get("seller_user_id")) or None
-            viva = vivas.get((jugador, vendedor))
+            viva = vivas.get((jugador, None))
 
             if viva is None:
                 continue
@@ -414,7 +470,8 @@ def repasar_el_libro(libro, board, yo) -> dict:
 
     `{"available", "canceladas": [...], "importes": [...]}`. Sin saber
     quienes somos no se cancela nada por el tablon (la marca de la foto
-    si vale). Forma fija. Nunca lanza.
+    si vale, con el tablon ya pasado ese reset). Las pujas a otro
+    manager no se tocan. Forma fija. Nunca lanza.
     """
 
     salida = {"available": False, "canceladas": [], "importes": []}
@@ -426,6 +483,15 @@ def repasar_el_libro(libro, board, yo) -> dict:
         yo = _int(yo)
         mercados = _limpio._mercados(board)
 
+        # HASTA DONDE LLEGA EL TABLON. La marca de la foto solo decide
+        # si el tablon ya trae el evento de ese reset (o uno posterior)
+        # y no lo sabe juzgar. Un tablon vacio (ilegible: la vuelta lo lee
+        # como []) o que aun no publica el reset no sabe nada: la fila se
+        # queda perdida y se vuelve a juzgar en la vuelta siguiente. Una
+        # cancelada ya no se repasa, asi que cancelar antes de tiempo
+        # seria para siempre.
+        ultimo = max((f for f, _ev, _ops in mercados), default=None)
+
         for clave, entrada in (libro.get("bids") or {}).items():
 
             if not isinstance(entrada, dict):
@@ -434,6 +500,15 @@ def repasar_el_libro(libro, board, yo) -> dict:
             resultado = entrada.get("outcome")
             jugador = _int(entrada.get("player_id"))
             antes = _int(entrada.get("amount"))
+
+            if resultado not in ("WON", "LOST"):
+                continue
+
+            # Una puja a otro manager no se mira: la puede rechazar el (no
+            # es retirarla), y lo que `reconcile` le apunta al ganarse sale
+            # de los eventos del Computer, que no dicen a quien se compro.
+            if entrada.get("seller_user_id") is not None:
+                continue
 
             if resultado == "WON":
                 # Lo que se pago es lo que pujamos de verdad.
@@ -449,15 +524,13 @@ def repasar_el_libro(libro, board, yo) -> dict:
                     })
                 continue
 
-            if resultado != "LOST":
-                continue
-
-            # Una puja a otro manager la puede rechazar el: no se mira.
-            if entrada.get("seller_user_id") is not None:
-                continue
-
             veredicto = None
             reset = _limpio._reset(entrada)
+            cubre = (
+                reset is not None
+                and ultimo is not None
+                and ultimo >= reset - _limpio.TABLON_ANTES
+            )
 
             if yo is not None and reset is not None and mercados:
                 veredicto = _limpio.lo_que_dice_el_tablon(
@@ -480,9 +553,9 @@ def repasar_el_libro(libro, board, yo) -> dict:
                         "ahora": entrada["amount"],
                     })
 
-                for clave in ("winning_amount", "margin", "event_id"):
-                    if cambios.get(clave) is not None:
-                        entrada[clave] = cambios[clave]
+                for campo in ("winning_amount", "margin", "event_id"):
+                    if cambios.get(campo) is not None:
+                        entrada[campo] = cambios[campo]
 
             elif veredicto is not None and veredicto[0] == CANCELADA:
                 _cancelar(entrada, RETIRADA_POR_EL_TABLON, veredicto[1])
@@ -493,7 +566,11 @@ def repasar_el_libro(libro, board, yo) -> dict:
                     "por": RETIRADA_POR_EL_TABLON,
                 })
 
-            elif veredicto is None and entrada.get(_limpio.MARCA_RETIRADA):
+            elif (
+                veredicto is None
+                and cubre
+                and entrada.get(_limpio.MARCA_RETIRADA)
+            ):
                 _cancelar(entrada, RETIRADA_POR_LA_FOTO)
                 salida["canceladas"].append({
                     "clave": clave,
@@ -831,9 +908,19 @@ def cerrar_las_vendidas(ledger, snapshot, board, *, ahora=None) -> dict:
 
             en_la_plantilla = pid in plantilla
 
-            # SIGUE EN LA PLANTILLA: solo con la recompra en el tablon.
-            # Sin ella falta un evento, y cerrar seria inventar.
+            # FALTA UN EVENTO, NO SE TOCA. Las dos caras:
+            #   - SIGUE EN LA PLANTILLA sin recompra en el tablon: cerrar
+            #     seria inventar.
+            #   - NO ESTA EN LA PLANTILLA y el tablon trae una recompra sin
+            #     vender: la foto puede ser mas vieja que el tablon (la de
+            #     la vuelta anterior, si fallo la descarga). Cerrar ahora
+            #     dejaria la recompra sin abrir para siempre (una CLOSED
+            #     no se repasa); se cierra en la vuelta en que la foto la
+            #     confirme, o en la que el tablon traiga su venta.
             if en_la_plantilla and sin_vender is None:
+                continue
+
+            if not en_la_plantilla and sin_vender is not None:
                 continue
 
             # LA PRIMERA VENTA CIERRA LA POSICION.

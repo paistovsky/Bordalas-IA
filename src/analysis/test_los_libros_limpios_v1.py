@@ -26,7 +26,12 @@ QUE SE COMPRUEBA
            va contra esa puja (232.400, no 712.400).
          - Dos publicadas que nos superan y no salimos: perdida, salvo
            que la foto la viera retirada. Sin operacion en el tablon,
-           igual. Una puja a otro manager no se cancela.
+           igual. La marca de la foto solo decide con el tablon ya pasado
+           ese reset: con el tablon roto (`[]`) o que aun no lo publica,
+           sigue perdida, y la vuelta siguiente, con el tablon, perdida
+           con su margen (no cancelada para siempre).
+         - Una puja a otro manager ni se cancela ni se corrige su importe
+           (ni ganada ni PENDING con la oferta viva).
          - La foto no corrige el importe de una puja puesta despues de
            ella ni despues del reset. Repasar dos veces no cambia nada.
     4. PUESTO, EL LIBRO DE POSICIONES:
@@ -38,7 +43,10 @@ QUE SE COMPRUEBA
            compra del tablon (580.001; el libro tenia 620.000).
          - Sin venta en el tablon, sin plantilla, sin saber quienes somos
            o sin tablon: no se toca. En la plantilla, solo con la
-           recompra (y esa abre una posicion nueva con su entrada).
+           recompra (y esa abre una posicion nueva con su entrada). Fuera
+           de la plantilla con una recompra sin vender (la foto mas vieja
+           que el tablon), tampoco: dos vueltas, y al final la recompra
+           queda abierta.
          - Dos veces, lo mismo: ni viajes repetidos ni cierres dobles.
     5. LA VUELTA DE PUNTA A PUNTA (`sync_bid_outcomes` y
        `sync_position_ledger_snapshot` con libros en carpetas temporales).
@@ -244,6 +252,10 @@ def test_nace_apagado_un_lector_su_frase_la_verja_y_no_el_yaml():
     verja = (RAIZ / "scripts" / "run_validation_gate.py").read_text(encoding="utf-8")
     assert '"src.analysis.test_los_libros_limpios_v1"' in verja
     yaml = (RAIZ / ".github" / "workflows" / "bordalas-live.yml").read_text(encoding="utf-8")
+    # AL ENCENDERLO (cabecera del modulo, paso 1), en el MISMO commit que
+    # pone la linea en el YAML, esta guardia va al reves:
+    #     assert f'{ENV}: "1"' in yaml, "encendido el dd/mm: va en el YAML"
+    # Si no, la verja de produccion se pone roja y la vuelta no corre.
     assert ENV not in yaml, "nace apagado: no va en el YAML"
     # Un solo sitio lo lee: el modulo (al llamarse). El tablon solo lo nombra.
     lectores = [p for p in (RAIZ / "src").rglob("*.py")
@@ -455,17 +467,34 @@ def test_puesto_lo_que_el_tablon_no_sabe():
         assert b["bids"]["c"]["resolved_by"] == "RETIRADA_FOTO"
         assert b["bids"]["c"]["margin"] is None
         # Sin operacion en el tablon (nadie lo compro): perdida por la
-        # plantilla, o cancelada con la marca.
+        # plantilla, o cancelada con la marca si el tablon ya ha pasado
+        # ese reset (el del 20/12 trae otros jugadores, no a estos).
         ramon = "2026-12-19T13:14:34+00:00"
-        b = {"version": "V1.0", "bids": {
-            "a": _puja(RAMON, "Gerenabarrena", 2_099_900, ramon),
-            "b": _puja(RAMON + 1, "Otro", 2_099_900, ramon,
-                       retirada_vista_en="2026-12-19T20:00:00+00:00")}}
-        libro_mod.reconcile([], YO, ledger=b, save=False,
+
+        def ramones():
+            return {"version": "V1.0", "bids": {
+                "a": _puja(RAMON, "Gerenabarrena", 2_099_900, ramon),
+                "b": _puja(RAMON + 1, "Otro", 2_099_900, ramon,
+                           retirada_vista_en="2026-12-19T20:00:00+00:00")}}
+        ev_2012 = _mercado("ev-2012", "2026-12-20T06:05:00+00:00",
+                           _op(4242, POLLO, 1_000_000))
+        b = ramones()
+        libro_mod.reconcile([ev_2012], YO, ledger=b, save=False,
                             ahora="2026-12-20T07:00:00+00:00",
                             roster=_plantilla(1599))
         assert b["bids"]["a"]["outcome"] == "LOST"
-        assert b["bids"]["b"]["outcome"] == "CANCELLED"
+        assert b["bids"]["b"]["outcome"] == "CANCELLED", b["bids"]["b"]
+        assert b["bids"]["b"]["resolved_by"] == "RETIRADA_FOTO"
+        # Con el tablon vacio (o ilegible) o que no llega a ese reset, el
+        # tablon no sabe nada: la marca no decide y sigue perdida.
+        for tablon in ([], [EV_RUIBAL]):
+            b = ramones()
+            libro_mod.reconcile(tablon, YO, ledger=b, save=False,
+                                ahora="2026-12-20T07:00:00+00:00",
+                                roster=_plantilla(1599))
+            assert b["bids"]["a"]["outcome"] == "LOST"
+            assert b["bids"]["b"]["outcome"] == "LOST", (tablon, b["bids"]["b"])
+            assert "outcome_in_book" not in b["bids"]["b"]
         # Una puja a otro manager no se cancela, ni con la marca.
         b = {"version": "V1.0", "bids": {
             "m": _puja(RUIBAL, "Ruibal", 1_429_900, RUIBAL_PUESTA, "LOST", 180_100,
@@ -473,6 +502,76 @@ def test_puesto_lo_que_el_tablon_no_sabe():
                        retirada_vista_en="2026-12-16T09:00:00+00:00")}}
         M.repasar_el_libro(b, _tablon_de_pujas(), YO)
         assert b["bids"]["m"]["outcome"] == "LOST"
+
+
+def test_puesto_la_marca_de_la_foto_espera_al_tablon():
+    # Puja PENDING marcada por la foto. La primera vuelta tras el reset
+    # lee el tablon roto (`sync_bid_outcomes` lo deja en []): la da por
+    # perdida (no esta en la plantilla) y NO la cancela. La vuelta
+    # siguiente el tablon ya publica nuestra puja entre las perdedoras
+    # (1.000.000 contra 1.200.000): perdida con margen 200.000, lo mismo
+    # que con el tablon desde el principio.
+    puesta = "2026-12-22T06:21:21+00:00"
+    ev = _mercado("ev-2312b", "2026-12-23T06:04:25+00:00",
+                  _op(CASTRIN, POLLO, 1_200_000, (POLLO, 1_200_000),
+                      (YO, 1_000_000)))
+
+    def libro():
+        return {"version": "V1.0", "bids": {
+            "c": _puja(CASTRIN, "Castrín", 1_000_000, puesta,
+                       retirada_vista_en="2026-12-22T09:13:00+00:00")}}
+
+    with _puesto(), tempfile.TemporaryDirectory() as d:
+        ruta = Path(d) / "pujas.json"
+        tablon = Path(d) / "tablon.json"
+        ruta.write_text(json.dumps(libro()), encoding="utf-8")
+        tablon.write_text("{esto no es json", encoding="utf-8")
+        libro_mod.sync_bid_outcomes(YO, board_path=tablon, path=ruta,
+                                    roster=_plantilla(1599), snapshot=None)
+        fila = json.loads(ruta.read_text(encoding="utf-8"))["bids"]["c"]
+        assert fila["outcome"] == "LOST", fila
+        assert fila["resolved_by"] == "RESET_SIN_JUGADOR", fila
+        assert fila["margin"] is None
+        tablon.write_text(json.dumps([ev]), encoding="utf-8")
+        r = libro_mod.sync_bid_outcomes(YO, board_path=tablon, path=ruta,
+                                        roster=_plantilla(1599), snapshot=None)
+        fila = json.loads(ruta.read_text(encoding="utf-8"))["bids"]["c"]
+        assert fila["outcome"] == "LOST", fila
+        assert fila["margin"] == 200_000, fila
+        assert fila["winning_amount"] == 1_200_000
+        assert "outcome_in_book" not in fila
+        assert (r["lost"], r["cancelled"]) == (1, 0), r
+        # Con el tablon desde el principio, lo mismo.
+        b = libro()
+        libro_mod.reconcile([ev], YO, ledger=b, save=False,
+                            ahora="2026-12-23T07:30:00+00:00",
+                            roster=_plantilla(1599))
+        assert (b["bids"]["c"]["outcome"], b["bids"]["c"]["margin"]) == ("LOST", 200_000)
+
+
+def test_puesto_las_pujas_a_un_manager_no_se_corrigen():
+    with _puesto():
+        # Ganada a un manager: `reconcile` le apunta lo que se pago en el
+        # mercado del Computer, que no dice a quien se compro. El importe
+        # se queda.
+        libro = {"version": "V1.0", "bids": {
+            "m": _puja(GURIDI, "Guridi", 969_900, GURIDI_PUESTA, "WON", 0,
+                       seller_user_id=RIVAL, winning_amount=1_019_900,
+                       event_id="ev-2112")}}
+        antes = copy.deepcopy(libro)
+        r = M.repasar_el_libro(libro, _tablon_de_pujas(), YO)
+        assert libro == antes and r["importes"] == [], r
+        # PENDING a un manager con la oferta viva por otro importe: tampoco.
+        libro = {"version": "V1.0", "bids": {
+            "m": _puja(GURIDI, "Guridi", 969_900, GURIDI_PUESTA,
+                       seller_user_id=RIVAL)}}
+        foto = _foto("2026-12-20T10:13:00+01:00",
+                     [(GURIDI, 1_019_900, "2026-12-20T09:05:00+00:00")])
+        foto["market"]["offers"][0]["to"] = {"id": RIVAL, "name": "rival"}
+        r = M.el_importe_de_la_oferta_viva(libro, foto, YO)
+        assert r["available"] is True and r["corregidas"] == [], r
+        assert libro["bids"]["m"]["amount"] == 969_900
+        assert "amount_in_book" not in libro["bids"]["m"]
 
 
 def test_puesto_repasar_dos_veces_no_cambia_nada():
@@ -639,6 +738,40 @@ def test_puesto_en_la_plantilla_solo_con_la_recompra():
         assert _la(ledger, CABRERA)["status"] == "OPEN_POSITION"
 
 
+def test_puesto_la_foto_vieja_no_deja_la_recompra_sin_abrir():
+    # Comprado el 02/11, vendido el 01/12 y recomprado el 20/12. La
+    # primera vuelta lleva una foto mas vieja que el tablon (sin el
+    # jugador: la de la vuelta anterior, si fallo la descarga): falta un
+    # evento y no se toca. La siguiente, con el jugador en la plantilla:
+    # se cierra con su venta y la recompra queda ABIERTA con su entrada.
+    tablon = [
+        _mercado("k1", "2026-11-02T06:05:00+00:00", _op(CABRERA, YO, 3_000_000)),
+        _venta("k2", "2026-12-01T10:00:00+00:00", CABRERA, 3_500_000),
+        _mercado("k3", "2026-12-20T06:05:00+00:00", _op(CABRERA, YO, 4_000_000)),
+    ]
+    with _puesto(), tempfile.TemporaryDirectory() as d:
+        pos = Path(d) / "posiciones.json"
+        pos.write_text(json.dumps({
+            "version": "V10.5", "positions": [
+                _posicion(CABRERA, 3_000_000, "2026-11-01T20:00:00+00:00",
+                          "2026-11-02T06:30:00+00:00", estado="OPEN_POSITION")],
+            "realized": {"closed_positions": 0, "profit_eur": 0}}), encoding="utf-8")
+        res = pos_mod.sync_position_ledger_snapshot(
+            _foto_de_posiciones(), None, ledger_path=pos, board=tablon)
+        assert res["los_libros_limpios"]["cerradas"] == [], res["los_libros_limpios"]
+        assert res["summary"]["counts"] == {"OPEN_POSITION_MISSING_REVIEW": 1}, res["summary"]
+        res = pos_mod.sync_position_ledger_snapshot(
+            _foto_de_posiciones(CABRERA), None, ledger_path=pos, board=tablon)
+        assert res["summary"]["counts"] == {"CLOSED": 1, "OPEN_POSITION": 1}, res["summary"]
+        guardado = json.loads(pos.read_text(encoding="utf-8"))
+        vieja = _la(guardado, CABRERA, "BOOTSTRAP_ACTIVE_BID")
+        assert (vieja["status"], vieja["exit_price"]) == ("CLOSED", 3_500_000), vieja
+        abierta = _la(guardado, CABRERA, "TABLON")
+        assert abierta["status"] == "OPEN_POSITION", abierta
+        assert abierta["entry_price"] == 4_000_000 and abierta["closed_at"] is None
+        assert guardado["realized"] == {"closed_positions": 1, "profit_eur": 500_000}
+
+
 def test_puesto_sin_lo_necesario_no_se_toca():
     with _puesto():
         for foto, tablon in (
@@ -742,9 +875,12 @@ TESTS = [
     test_puesto_la_foto_solo_corrige_lo_que_puede_saber,
     test_puesto_la_perdida_contra_nuestra_puja_del_tablon,
     test_puesto_lo_que_el_tablon_no_sabe,
+    test_puesto_la_marca_de_la_foto_espera_al_tablon,
+    test_puesto_las_pujas_a_un_manager_no_se_corrigen,
     test_puesto_repasar_dos_veces_no_cambia_nada,
     test_puesto_cabrera_vendida_se_cierra_y_su_segundo_viaje_aparte,
     test_puesto_en_la_plantilla_solo_con_la_recompra,
+    test_puesto_la_foto_vieja_no_deja_la_recompra_sin_abrir,
     test_puesto_sin_lo_necesario_no_se_toca,
     test_la_vuelta_puesta_de_punta_a_punta,
     test_con_basura_no_lanza,

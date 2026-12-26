@@ -17,6 +17,14 @@ QUE HACE
                     se guardan.
         POSICIONES  las que se cierran con su venta, los viajes que el
                     libro habia juntado y lo realizado.
+        CALIBRACION la de la puja del gestor (`gestor/puja.el_modelo`: el
+                    ajuste gamma con nuestras pujas resueltas), con el
+                    libro de hoy y con el limpio. La misma llamada que hace
+                    la mejora en sombra (`mejora_sombra.el_modelo_de_puja`)
+                    con el escaparate, el tablon, los precios y los cierres
+                    del disco. Solo cuenta desde `DESDE_EL_AJUSTE` y la
+                    ultima puja de cada subasta: por eso no ve todas las
+                    filas que cambian en el libro.
 
     Quienes somos sale del propio libro (`el_libro_de_pujas_limpio.
     quienes_somos`). La plantilla de hoy no esta en el repositorio: se
@@ -26,7 +34,8 @@ QUE HACE
 
 NI RED, NI ESCRITURAS
 
-    Solo lee esos tres ficheros: todo se hace sobre copias en memoria. No
+    Solo lee esos tres ficheros (y, para la calibracion, el escaparate,
+    los precios y los cierres): todo se hace sobre copias en memoria. No
     toca `data/`, ni el YAML, ni pone el interruptor.
 
 USO
@@ -81,10 +90,31 @@ def _cuentas(libro):
             r["median_lost_margin"])
 
 
+def _leer_jsonl(ruta) -> list:
+    filas = []
+    try:
+        for linea in Path(ruta).read_text(encoding="utf-8").splitlines():
+            try:
+                if linea.strip():
+                    filas.append(json.loads(linea))
+            except ValueError:
+                continue
+    except Exception:                               # noqa: BLE001
+        pass
+    return filas
+
+
+def _el_libro_limpio(libro, tablon):
+    """El libro de pujas como lo dejaria el repaso (una copia)."""
+
+    nuevo = copy.deepcopy(libro)
+    r = M.repasar_el_libro(nuevo, tablon, limpio.quienes_somos(libro, tablon))
+    return nuevo, r
+
+
 def medir_las_pujas(libro, tablon) -> dict:
     yo = limpio.quienes_somos(libro, tablon)
-    nuevo = copy.deepcopy(libro)
-    r = M.repasar_el_libro(nuevo, tablon, yo)
+    nuevo, r = _el_libro_limpio(libro, tablon)
 
     cambiadas = [
         clave for clave, fila in libro["bids"].items()
@@ -160,11 +190,58 @@ def medir_las_posiciones(ledger, tablon, yo) -> dict:
             "abiertas": len(r["abiertas"]), "entradas": len(corregidas)}
 
 
+def _dec(valor, cifras):
+    return "-" if valor is None else f"{valor:.{cifras}f}".replace(".", ",")
+
+
+def medir_la_calibracion(libro, tablon, escaparates, precios, cierres) -> dict:
+    """
+    El ajuste de la puja del gestor con el libro de hoy y con el limpio.
+    `{"hoy": ajuste, "limpio": ajuste}` (`gamma`, `n`, `brier_antes`,
+    `brier_despues`).
+    """
+
+    from src.gestor import mejora_sombra as sombra
+    from src.gestor import puja as P
+
+    nuevo, _r = _el_libro_limpio(libro, tablon)
+
+    ajustes = {}
+    for nombre, cual in (("hoy", libro), ("limpio", nuevo)):
+        modelo = sombra.el_modelo_de_puja(escaparates, tablon, precios, cierres,
+                                          copy.deepcopy(cual))
+        ajustes[nombre] = dict(modelo.get("ajuste") or {})
+
+    print("LA CALIBRACION DE LA PUJA DEL GESTOR")
+    print("=" * 72)
+    print(f"  Desde {P.DESDE_EL_AJUSTE}, la ultima puja de cada subasta con el "
+          f"jugador en el escaparate de ese dia.")
+    print("  Libro        gamma      n   Brier sin ajuste   Brier con ajuste")
+    for nombre in ("hoy", "limpio"):
+        a = ajustes[nombre]
+        print(f"  {nombre:<11} {_dec(a.get('gamma'), 2):>6}  {a.get('n', 0):>5}"
+              f"   {_dec(a.get('brier_antes'), 4):>16}"
+              f"   {_dec(a.get('brier_despues'), 4):>16}")
+    g0, g1 = ajustes["hoy"].get("gamma"), ajustes["limpio"].get("gamma")
+    if g0 is not None and g1 is not None and g1 != g0:
+        print(f"  Gamma mas {'baja' if g1 < g0 else 'alta'}: "
+              f"{'mas' if g1 < g0 else 'menos'} P(ganar) con la misma prima; la "
+              f"prima que pide P >= 0,6 {'baja' if g1 < g0 else 'sube'}.")
+    print()
+
+    return ajustes
+
+
 def main() -> None:
+    from src.gestor import mejora_sombra as sombra
+
     parser = argparse.ArgumentParser()
     parser.add_argument("--pujas", default=str(PUJAS))
     parser.add_argument("--posiciones", default=str(POSICIONES))
     parser.add_argument("--tablon", default=str(TABLON))
+    parser.add_argument("--escaparate", default=str(sombra.ESCAPARATE))
+    parser.add_argument("--precios", default=str(sombra.PRECIOS))
+    parser.add_argument("--cierres", default=str(sombra.CIERRES))
     args = parser.parse_args()
 
     libro = _leer(args.pujas, {"bids": {}})
@@ -173,6 +250,11 @@ def main() -> None:
 
     medir_las_pujas(libro, tablon)
     medir_las_posiciones(ledger, tablon, limpio.quienes_somos(libro, tablon))
+    medir_la_calibracion(
+        libro, tablon, _leer_jsonl(args.escaparate),
+        (_leer(args.precios, {}) or {}).get("players"),
+        _leer_jsonl(args.cierres),
+    )
 
 
 if __name__ == "__main__":
