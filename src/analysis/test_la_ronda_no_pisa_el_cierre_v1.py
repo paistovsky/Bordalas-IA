@@ -7,7 +7,11 @@ LA RONDA NO PISA EL CIERRE (16/12/2026, V4). Guardias de
 QUE SE COMPRUEBA
 
     1. Nace apagado, se lee en un sitio con el patron de la casa, tiene
-       frase en el tablon, esta en la verja y NO en el YAML.
+       frase en el tablon y esta en la verja. Y NO esta en el YAML: esa
+       prueba va aparte (`test_nace_apagado_no_va_en_el_yaml`) y se da la
+       vuelta en el MISMO commit que lo encienda (AL ENCENDERLO, en la nota
+       de la pieza): la verja corre en cada vuelta de produccion antes de
+       V10 y del cierre, y `--con` no lo caza.
     2. APAGADO = MAIN BYTE A BYTE: la huella (sha256) de lo que `decidir`
        devuelve, y de su traza, en 3.000 estados de mentira es la de
        origin/main (23b7142e), con y sin las primas medidas, en 3.11 y en
@@ -34,7 +38,8 @@ QUE SE COMPRUEBA
        salida lo cuenta (motivo NO_PISA_EL_CIERRE y una frase), no escribe
        lo frenado y el libro de la ronda apunta el freno. Y la repeticion
        hacia atras (`scripts/la_ronda_no_pisa_el_cierre.py`) da CUMPLE con
-       Ruibal frenado y NO CUMPLE si no lo frena.
+       Ruibal frenado y NO CUMPLE si no lo frena; sin la foto de su vuelta,
+       SIN_FOTO (ni FRENA ni CUMPLE).
     8. Con basura no lanza.
     9. LO DE ESTA VUELTA (segunda revision, 17/12/2026): lo que ya pujaron
        antes en la vuelta la cesta, el BUY de V10, el carril, la orden y los
@@ -51,6 +56,13 @@ QUE SE COMPRUEBA
        la caja queda en 1.030.100 y la ronda veia 630.100 y no pujaba); lo
        que revento al mandarse (un timeout) cuenta; y la puja del motor
        viejo (`run_cycle`) cuenta por la foto de `post_action`.
+   12. LO FRENADO SE APUNTA (revision del 26/12/2026): el libro de la ronda
+       escribe tambien las vueltas que no son la primera del dia si esto
+       frena a alguien (antes solo quedaba en el estado, que se pisa cada
+       vuelta); sin ese freno, lo de siempre.
+   13. LA J18, LO QUE NO CUBRE: la puja del mar 29/12 se resuelve en el
+       reset del mie 30/12, a 79 h del sab 02/01 14:00: fuera, pasa. La del
+       30/12, a 55 h: dentro.
 """
 
 import hashlib
@@ -123,7 +135,7 @@ def _no_pujar(acciones):
 # 1. UN LECTOR, SU FRASE, LA VERJA Y NO EL YAML
 # ------------------------------------------------------------------
 
-def test_nace_apagado_un_lector_su_frase_la_verja_y_no_el_yaml():
+def test_un_lector_su_frase_y_la_verja():
     assert R.ENV_NO_PISA_EL_CIERRE == ENV
     with _Entorno(**{ENV: None}):
         assert R.no_pisa_el_cierre_activo() is False
@@ -154,9 +166,29 @@ def test_nace_apagado_un_lector_su_frase_la_verja_y_no_el_yaml():
     assert ENV in inventario()
     verja = (RAIZ / "scripts" / "run_validation_gate.py").read_text(encoding="utf-8")
     assert '"src.analysis.test_la_ronda_no_pisa_el_cierre_v1"' in verja
-    yaml = (RAIZ / ".github" / "workflows" / "bordalas-live.yml").read_text(encoding="utf-8")
-    assert ENV not in yaml, "nace apagado: no va en el YAML"
     assert inspect.signature(R.decidir).parameters["no_pisa_el_cierre"].default is None
+    # Lo que hay que hacer al encenderlo esta escrito en la nota de la pieza.
+    fuente = inspect.getsource(R)
+    assert "AL ENCENDERLO" in fuente and "test_encendido_va_en_el_yaml" in fuente
+    assert "--paso-0" in fuente
+
+
+def test_nace_apagado_no_va_en_el_yaml():
+    """
+    AL ENCENDERLO, en el MISMO commit que la linea del YAML: esta prueba
+    pasa a `test_encendido_va_en_el_yaml` con
+    `assert ENV in yaml, "encendido el DD/MM: va en el YAML"` (como el
+    colchon del cierre, `test_el_cierre_deja_el_colchon_v1`), y en ese arbol
+    se corre la verja entera SIN `--con` y luego el paso 0. La verja corre
+    en cada vuelta de produccion antes de V10 y del cierre: si solo cambia el
+    YAML, esta sale roja y la vuelta no corre ni V10, ni el cierre, ni el
+    once. `--con` no lo caza: no toca el YAML.
+    """
+    yaml = (RAIZ / ".github" / "workflows" / "bordalas-live.yml").read_text(encoding="utf-8")
+    assert ENV not in yaml, (
+        "nace apagado: no va en el YAML. Si este commit lo enciende, esta prueba "
+        "pasa a `assert ENV in yaml` EN EL MISMO COMMIT (AL ENCENDERLO, en "
+        "src/actions/la_ronda_de_la_manana.py)")
 
 
 # ------------------------------------------------------------------
@@ -871,7 +903,7 @@ def test_la_repeticion_hacia_atras():
     assert [f["por_objetivo"][MILLON]["que"] for f in filas] == ["igual", "FRENA"], filas
     assert [f["por_objetivo"][0]["que"] for f in filas] == ["igual", "FRENA"], filas
     assert filas[1]["por_objetivo"][MILLON]["caja"] == -4_777_351
-    assert S.el_criterio(filas) == {"frena_a_ruibal": True, "frena_fuera": 0, "cumple": True}
+    assert S.el_criterio(filas) == {"frena_a_ruibal": True, "sin_foto": 0, "cumple": True}
     rica = S.la_bitacora([{"at": "2026-12-16T06:26:31+00:00", "balance": 9_000_000,
                            "committed": 0}])
     assert S.el_criterio(S.repetir(pujas[1:], rica, CAL))["cumple"] is False
@@ -887,6 +919,22 @@ def test_la_repeticion_hacia_atras():
     sin_foto = S.repetir(pujas[:1], S.la_bitacora([]), CAL)
     assert sin_foto[0]["por_objetivo"][MILLON]["caja"] is None
     assert S.a_credito_fuera(sin_foto) == []
+    # SIN FOTO (26/12/2026): dentro de la ventana y sin la linea de la
+    # bitacora de su vuelta no es FRENA (antes lo era, sin avisar): se
+    # dice aparte y no cuenta en el criterio. Ruibal sin foto: NO CUMPLE
+    # (no se puede afirmar). Ciss (fuera) sigue «igual».
+    sin_foto = S.repetir(pujas, S.la_bitacora([]), CAL)
+    assert [f["por_objetivo"][MILLON]["que"] for f in sin_foto] == ["igual", "SIN_FOTO"]
+    assert [f["por_objetivo"][0]["que"] for f in sin_foto] == ["igual", "SIN_FOTO"]
+    assert sin_foto[1]["por_objetivo"][MILLON]["luego"] is None
+    assert S.el_criterio(sin_foto) == {"frena_a_ruibal": False, "sin_foto": 1, "cumple": False}
+    # Otra puja dentro sin foto (mie 16/12 09:00, 1,5 h despues de la ultima
+    # linea): SIN_FOTO, y Ruibal, con la suya, sigue frenado: CUMPLE, con
+    # una sin foto dicha.
+    otra = ("2026-12-16T08:00:00+00:00", 1, "Otra", 500_000, "?")
+    filas = S.repetir(pujas + [otra], bitacora, CAL)
+    assert [f["por_objetivo"][MILLON]["que"] for f in filas] == ["igual", "FRENA", "SIN_FOTO"]
+    assert S.el_criterio(filas) == {"frena_a_ruibal": True, "sin_foto": 1, "cumple": True}
     for basura in (None, [], ["x"], [{"ventana": "y"}], [{"ventana": {"dentro": False}}]):
         assert S.a_credito_fuera(basura) == [], basura
     # Las pujas del libro de la ronda: las filas con freno PUJA.
@@ -1208,6 +1256,88 @@ def test_con_basura_no_lanza():
     assert R.la_ventana_del_cierre(_utc(2026, 12, 16, 6, 0), {"matchdays": [{"matches": "x"}]}
                                    )["dentro"] is None
     assert R.la_ventana_del_cierre(datetime(2026, 12, 16, 6, 26), CAL)["horas"] == 55.0
+
+
+# ------------------------------------------------------------------
+# 12. LO FRENADO SE APUNTA (revision del 26/12/2026)
+# ------------------------------------------------------------------
+
+def test_lo_frenado_se_apunta_en_el_libro():
+    """`apuntar_la_ronda`: escribe la primera vuelta del dia de mercado, la
+    que puja y, desde el 26/12, la que frena NO_PISA_EL_CIERRE. Con otro
+    freno (o con basura), las demas vueltas del dia no: lo de siempre."""
+    ahora = _utc(2026, 12, 30, 7, 15)          # mie 30/12 08:15 de Madrid
+    luego = ahora + timedelta(hours=1)
+
+    def _traza(freno):
+        return {"corte": None, "mercado": [{"id": 1, "freno": freno, "puja": 909_000},
+                                           {"id": 2, "freno": "NO_SUBE"}]}
+
+    pujar = [{"accion": "PUJAR", "player_id": 1, "importe": 909_000}]
+    with tempfile.TemporaryDirectory() as d:
+        ruta = Path(d) / "libro_de_la_ronda.jsonl"
+        assert R.apuntar_la_ronda(_traza("SOLO_CON_CAJA"), [], ahora, ruta=ruta) is True
+        for freno in ("SOLO_CON_CAJA", "HUCHA", "COLCHON", "CANDIDATO"):
+            assert R.apuntar_la_ronda(_traza(freno), [], luego, ruta=ruta) is False, freno
+        for basura in ({"mercado": "x"}, {"mercado": [None, 5, "NO_PISA_EL_CIERRE"]},
+                       {"mercado": None}, {}):
+            assert R.apuntar_la_ronda(basura, [], luego, ruta=ruta) is False, basura
+        assert R.apuntar_la_ronda(_traza("NO_PISA_EL_CIERRE"), [], luego, ruta=ruta) is True
+        assert R.apuntar_la_ronda(_traza("NO_PISA_EL_CIERRE"), [], luego + timedelta(hours=1),
+                                  ruta=ruta) is True
+        assert R.apuntar_la_ronda(_traza("PUJA"), pujar, luego, ruta=ruta) is True
+        filas = [json.loads(x) for x in ruta.read_text().splitlines()]
+        assert [f["puja"] for f in filas] == [False, False, False, True], filas
+        assert [f["mercado"][0]["freno"] for f in filas] == \
+            ["SOLO_CON_CAJA", "NO_PISA_EL_CIERRE", "NO_PISA_EL_CIERRE", "PUJA"], filas
+        # Con un `mercado` que no se puede recorrer, la primera del dia se
+        # apunta igual (como antes).
+        assert R.apuntar_la_ronda({"mercado": 5}, [], ahora, ruta=Path(d) / "otro.jsonl") is True
+    # Por `correr`, encendido: dos vueltas del mismo dia, las dos frenadas,
+    # dos lineas (antes, solo la primera).
+    claves = {**LIMPIO, "BORDALAS_LA_RONDA_DE_LA_MANANA": "1", R.ENV_CARTERA: "1",
+              ENV: "1", ENV_COLCHON: "1", R.ENV_LIBRO_DE_LA_RONDA: "1"}
+    with _Entorno(**claves), tempfile.TemporaryDirectory() as d:
+        for vuelta in (1, 2):
+            r = _correr(d, ventana=DENTRO)
+            assert r["motivo"] == "NO_PISA_EL_CIERRE" and r["libro_de_la_ronda"] is True, \
+                (vuelta, r)
+        lineas = (Path(d) / "libro_de_la_ronda.jsonl").read_text().splitlines()
+        assert len(lineas) == 2, lineas
+
+
+# ------------------------------------------------------------------
+# 13. LA J18, LO QUE NO CUBRE (revision del 26/12/2026)
+# ------------------------------------------------------------------
+
+# La J18 de verdad: sab 02/01 14:00 - lun 04/01 21:00 (horas de Madrid).
+CAL_J18 = {"matchdays": [_partidos(18, *(f"2027-01-0{d}T{h}:00+01:00" for d, h in (
+    ("2", "14:00"), ("2", "16:15"), ("2", "18:30"), ("2", "21:00"),
+    ("3", "14:00"), ("3", "16:15"), ("3", "18:30"), ("3", "21:00"),
+    ("4", "19:00"), ("4", "21:00"))))]}
+
+
+def test_la_j18_lo_que_no_cubre():
+    """Lo que puja la ronda el mar 29/12 se resuelve en el reset del mie
+    30/12 07:00, a 79 h: fuera de la ventana, pasa a credito con la caja que
+    sea (LO QUE NO CUBRE, en la nota de la pieza). La primera que frena es
+    la de despues de ese reset (se resuelve el 31/12, a 55 h). Si un dia se
+    pide la caja tambien a esa (88 h), esta prueba cambia con esa pieza."""
+    for ahora in (_utc(2026, 12, 29, 6, 15), _utc(2026, 12, 30, 3, 50)):
+        v = _ventana(ahora, CAL_J18)
+        assert (v["reset"], v["horas"], v["dentro"]) == \
+            ("2026-12-30T06:00:00+00:00", 79.0, False), (ahora, v)
+        assert v["ronda"]["jornada"] == 18, v
+    v = _ventana(_utc(2026, 12, 30, 6, 15), CAL_J18)
+    assert (v["reset"], v["horas"], v["dentro"]) == ("2026-12-31T06:00:00+00:00", 55.0, True), v
+    # Fuera, con la caja en rojo y el colchon del cierre: lo de siempre.
+    fuera = {**_ventana(_utc(2026, 12, 29, 6, 15), CAL_J18), "objetivo": MILLON}
+    hoy = _decidir(saldo=-3_000_000)
+    assert _pujas(hoy), hoy
+    assert _decidir(fuera, saldo=-3_000_000) == hoy and fuera["frenadas"] == []
+    # Dentro, la misma caja no puja.
+    dentro = {**v, "objetivo": MILLON}
+    assert _pujas(_decidir(dentro, saldo=-3_000_000)) == {}, dentro
 
 
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]

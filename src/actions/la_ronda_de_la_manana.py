@@ -503,6 +503,53 @@ def la_caja_libre(saldo, nuestras_pujas):
 #     la cartera (`scripts/la_ronda_no_pisa_el_cierre.py`, `a_credito_fuera`).
 #     Apagado, `correr` no le pasa nada a `decidir` y todo es lo de antes
 #     byte a byte.
+#
+#     LA J18 (revision del 26/12/2026), lo mismo con fechas: primer partido
+#     el sab 02/01 a las 14:00. Lo que puje la ronda desde el reset del mar
+#     29/12 hasta el del mie 30/12 (07:00) se resuelve en ese reset del 30/12,
+#     a 79 h: FUERA, pasa a credito igual (con LA CARTERA cada puja solo
+#     gasta del colchon puja - `LIQUIDA_CARTERA` x valor; con el hueco de 3 y
+#     `TOPE_POR_VIAJE`, hasta unos 9 M). Se resuelve 15 h antes de que abra
+#     la ventana del cierre (mie 30/12 22:00), y el cierre solo tiene las
+#     ofertas de los resets del 31/12, el 01/01 y el 02/01 para cuadrarlo.
+#     Encenderlo el 29/12 no cambia eso: la primera puja que esto puede
+#     frenar es la que se pone despues del reset del 30/12 (se resuelve el
+#     31/12, a 55 h).
+#     Pedir la caja tambien a la puja que se resuelve en el ultimo reset
+#     antes de la ventana (`HORAS_CIERRE` + 24, 88 h) seria una pieza
+#     aparte, con su prueba (el borde de 88 h y el 29/12 -> 30/12 a 79 h);
+#     hasta entonces, mirar lo que puje la ronda ese dia.
+#
+#     LA CAJA ES LA DE LA FOTO (limite conocido, del lado prudente): la caja
+#     del cierre sale de la foto del principio de la vuelta. Las pujas que se
+#     retiran en esa misma vuelta antes de la ronda no devuelven caja: las
+#     de la revision de las pujas vivas (`BORDALAS_REVISA_LAS_PUJAS_VIVAS`)
+#     y las que cancela la orden mientras LA CAJA VE LA ORDEN siga apagado.
+#     La ronda puede frenar una puja que cabia; no deja pasar por esto una
+#     que no cabe. Arreglo posible, en otra version: pasar a `correr` las
+#     retiradas de la revision (como `de_esta_vuelta`) y quitarlas de
+#     `nuestras_pujas` solo para `la_caja_libre`.
+#
+#     AL ENCENDERLO (nace apagado; esto es para el commit que lo encienda):
+#       1. En UN commit, sobre el ultimo main: la linea
+#          `BORDALAS_LA_RONDA_NO_PISA_EL_CIERRE: "1"` en el YAML de
+#          produccion y, en `test_la_ronda_no_pisa_el_cierre_v1`,
+#          `test_nace_apagado_no_va_en_el_yaml` pasa a
+#          `test_encendido_va_en_el_yaml` con `assert ENV in yaml` (como el
+#          colchon del cierre en `test_el_cierre_deja_el_colchon_v1`). La
+#          verja corre en cada vuelta de produccion ANTES de V10 y del
+#          cierre, y su paso no lleva `continue-on-error`: si solo cambia el
+#          YAML, sale roja y la vuelta no corre ni V10, ni el cierre, ni el
+#          once.
+#       2. En ESE arbol (el YAML y la prueba ya cambiados): la verja entera
+#          SIN `--con` (`--con` no lo caza: no toca el YAML) y, lo ultimo,
+#          `python scripts/run_validation_gate.py --paso-0`, con
+#          `config/paso_0.json` en el mismo commit. El paso 0 del 23/12
+#          (10:32) que ya lo lista entre los probados es de antes de la V5,
+#          que cambio esta ronda (`no_se_vende`, `segunda_puja`), y la guardia
+#          del paso 0 solo mira el nombre: no vale.
+#       3. El YAML, la prueba y `config/paso_0.json`, por nombre (nunca
+#          `add -A`, nunca `data/`).
 ENV_NO_PISA_EL_CIERRE = "BORDALAS_LA_RONDA_NO_PISA_EL_CIERRE"
 
 
@@ -1056,8 +1103,16 @@ def el_libro_de_la_ronda_activo() -> bool:
 def apuntar_la_ronda(traza, acciones, ahora, ruta=None) -> bool:
     """
     Apunta `traza` (lo que `decidir` relleno) en el libro si es la primera
-    vuelta del dia de mercado o si la ronda puja en esta. True si escribio.
-    Nunca lanza.
+    vuelta del dia de mercado, si la ronda puja en esta o si LA RONDA NO
+    PISA EL CIERRE frena a alguien en esta (freno `NO_PISA_EL_CIERRE` en
+    `mercado`). True si escribio. Nunca lanza.
+
+    Lo frenado (26/12/2026): sin esto, de las vueltas siguientes a la
+    primera del dia solo quedaba `v10_full_autonomous_status.json`, que se
+    pisa cada vuelta, y no se podia medir que y cuantas veces freno. El
+    freno solo sale en las vueltas cuya puja se resolveria dentro de la
+    ventana del cierre (unas 38 h por jornada, unas 40 lineas como mucho).
+    Apagado ese interruptor, ninguna fila lo trae: lo de siempre.
     """
     try:
         if not isinstance(traza, dict) or ahora is None:
@@ -1066,6 +1121,11 @@ def apuntar_la_ronda(traza, acciones, ahora, ruta=None) -> bool:
 
         dia = el_dia_de_mercado(ahora).isoformat()
         puja = any((a or {}).get("accion") == "PUJAR" for a in acciones or [])
+        try:
+            frena = any(isinstance(m, dict) and m.get("freno") == "NO_PISA_EL_CIERRE"
+                        for m in (traza.get("mercado") or []))
+        except Exception:                           # noqa: BLE001
+            frena = False
         ruta = Path(ruta or LIBRO_DE_LA_RONDA)
         ultimo_dia = None
         try:
@@ -1077,7 +1137,7 @@ def apuntar_la_ronda(traza, acciones, ahora, ruta=None) -> bool:
                 ultimo_dia = (json.loads(lineas[-1]) or {}).get("dia")
         except Exception:                           # noqa: BLE001
             ultimo_dia = None
-        if not puja and ultimo_dia == dia:
+        if not puja and not frena and ultimo_dia == dia:
             return False
         fila = {"at": ahora.isoformat(), "dia": dia, "puja": puja, **traza}
         ruta.parent.mkdir(parents=True, exist_ok=True)
