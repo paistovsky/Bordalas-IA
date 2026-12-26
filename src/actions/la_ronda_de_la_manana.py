@@ -1432,8 +1432,13 @@ def apuntar_la_ronda(traza, acciones, ahora, ruta=None) -> bool:
         except Exception:                           # noqa: BLE001
             ultimo_dia = None
         # LA VUELTA EN QUE CAMBIA LA SEGUNDA: solo si alguna fila la trae.
-        con_segunda = any(_la_huella_de_la_segunda(m) is not None
-                          for m in (traza.get("mercado") or []))
+        # Con un `mercado` que no se puede recorrer, sin segunda: la primera
+        # vuelta del dia se apunta igual (lo de siempre).
+        try:
+            con_segunda = any(_la_huella_de_la_segunda(m) is not None
+                              for m in (traza.get("mercado") or []))
+        except Exception:                           # noqa: BLE001
+            con_segunda = False
         cambia = (los_cambios_de_la_segunda(traza, las_segundas_del_dia(ruta, dia))
                   if con_segunda else [])
         if not puja and not frena and ultimo_dia == dia and not cambia:
