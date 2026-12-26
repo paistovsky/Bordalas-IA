@@ -85,7 +85,12 @@ LIMPIO = {ENV: None, ENV_COLCHON: None, ENV_PRIMAS: None, ENV_FASE: None,
           # estima la puja rival con los libros de verdad y cambia lo que
           # puja; esta guardia mide la caja del cierre: se quita. Su sombra
           # no cambia lo que puja, pero lee los libros: tambien se quita.
-          R.ENV_SEGUNDA: None, R.ENV_SEGUNDA_EN_SOMBRA: None}
+          R.ENV_SEGUNDA: None, R.ENV_SEGUNDA_EN_SOMBRA: None,
+          # CONSERVAR SE RESPETA (V5; V6 lo quita aqui): con el puesto la ronda
+          # lee la orden de verdad y saca de su salida y de su colchon a los
+          # conservados de su libro; esta guardia mide la caja del cierre: se
+          # quita.
+          "BORDALAS_CONSERVAR_SE_RESPETA": None}
 
 
 class _Entorno:

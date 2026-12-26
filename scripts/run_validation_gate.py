@@ -320,6 +320,14 @@ TESTS = [
     # rotacion no los eligen como el que sale. Apagado, la cola y
     # `ejecutar` de main byte a byte (huella por version de Python).
     "src.analysis.test_conservar_se_respeta_v1",
+    # El cierre en dos pasadas (26/12/2026, V6; mismo interruptor que
+    # conservar): primero sin los conservados; un conservado solo si aun
+    # falta para llegar a 0, el minimo (banquillo y, si no basta, el de la
+    # cartera alineado), y lo que sobra de la primera no se vende; a 40 h o
+    # mas, ni uno ni `para_el_0`. La ronda mira la orden con el reloj de la
+    # vuelta. Apagado, `decidir` de main byte a byte (huella de una bateria
+    # al azar con semilla fija).
+    "src.analysis.test_el_cierre_en_dos_pasadas_v1",
     # El motor viejo: no puja a los vetados de la orden y, con su
     # interruptor, solo por el que sube. Apagado.
     "src.analysis.test_el_motor_viejo_v1",
