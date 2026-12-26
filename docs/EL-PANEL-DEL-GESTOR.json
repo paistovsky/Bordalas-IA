@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-26T10:23+01:00",
+   "tipo": "mercado",
+   "titulo": "Raphinha, sin puja",
+   "texto": "Raphinha sale hoy en el Computer por 27,16 M, pero Biwenger solo nos deja pujar hasta 21,38 M y hasta mañana a las 07:00 no llegan ofertas por los nuestros. El dueño decide que Yamal no se vende para ir a por él."
+  },
+  {
    "fecha": "2026-12-26T10:16+01:00",
    "tipo": "hecho",
    "titulo": "Versión 5 publicada",
@@ -233,12 +239,6 @@
    "tipo": "lab",
    "titulo": "Rivales 17/12",
    "texto": "Pollo ganó a Chust (defensa en forma: 6, 7, 7, 6, 5) por 4,78 M, +10 % sobre el precio; Manzagool, a Ruibal (+14 %). Luismi sigue sin mover y en −3,4 M: si no vende antes del sáb 14:00, su once de la J17 hace 0. Patrimonio: Pollo 155,8 M, Luismi 129,0 M, Pepe 74,6 M. Sin encuestas ni cambios de reglas."
-  },
-  {
-   "fecha": "2026-12-17T18:38+01:00",
-   "tipo": "once",
-   "titulo": "Parte 17/12",
-   "texto": "J17 igual que ayer: 14 sanos de 16, Yamal lesionado. En duda Iván 50 % (va en el once), Ramón 50 % y Abde 60 % (suplentes). Caja 1,51 M sin pujas. Nada que cambiar; el guardián mira el once el vie 20:14 y el sáb 13:14."
   }
  ]
 }

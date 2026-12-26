@@ -168,6 +168,11 @@ Rehacer el núcleo POR ETAPAS, sin parar la vuelta horaria:
 
 - Yamal se queda (regla del dueño). Venderlo no compra puntos esta semana y
   Pollo podría quedárselo.
+- Sáb 26/12 ~10:40: Raphinha (13,2 pts/partido) sale en el Computer por
+  27,16 M (hasta el dom 27/12 07:00). Nuestra puja máxima en Biwenger es
+  21,38 M y las ofertas por los nuestros solo llegan a las 07:00, así que hoy
+  no se le puede pujar. Preguntado el dueño: «No, Yamal se queda». Raphinha
+  no se persigue vendiendo a Yamal; si vuelve al mercado, solo con caja propia.
 - Deuda entre rondas: la ronda compra a crédito (orden del dueño del 12/10,
   LA_CARTERA) y el cierre la salda en las 64 h antes de cada ronda; desde
   el mié 16/12, dejando al menos 1 M (EL_CIERRE_DEJA_EL_COLCHON).
