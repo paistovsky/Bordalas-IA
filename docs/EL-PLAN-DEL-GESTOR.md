@@ -540,8 +540,17 @@ arquitectura si ve una mejor.
     guarda de posición contó a Abde (sancionado) como 4.o defensa. Precio
     bueno, decisión mala (costó comprar a Lago). Hoy no puede repetirse:
     todos menos Ure están en proteger. Va a la V7.
-  - Revisión tras integrar: wf_4a0f2e22-f25 (3 revisores, un escéptico y
-    arreglos) en marcha.
+  - Revisión tras integrar (wf_4a0f2e22-f25: 3 revisores y un escéptico):
+    PUBLICAR APAGADO. Con los 41 del YAML (la sombra incluida) la V6 escribe
+    a Biwenger lo mismo que main (1.500 estados y 28 días vuelta a vuelta);
+    la otra pasada no muta nada, no escribe y tarda ~3 ms. 7 hallazgos, todos
+    menores para el escéptico; arreglados en 49a75f18 (solo pruebas,
+    comentarios y el medidor): la guardia «sombra en el YAML» quitada (si
+    no, quitar la sombra tumbaba la verja), el medidor lee bien las filas de
+    la V5, textos de NO_PISA y del cierre con relevos (NO encender la mejora
+    del once con su relevo junto con conservar). Rama en origin = 49a75f18.
+    AL PUBLICAR (mar 29/12): en el árbol final, verja entera y, lo último,
+    --paso-0; config/paso_0.json en el commit de la publicación.
 - V7 (se construye el mié 30/12 11:17): (1) la guarda de posición del motor
   viejo no cuenta a los sancionados ni a los lesionados del próximo plazo;
   (2) ACCEPT_RECOVERY_OFFER en el parón solo con falta de caja o cerca del
@@ -592,8 +601,11 @@ Cola de encendidos (uno por ráfaga, en este orden; se tacha al hacerlo):
    (assert ENV in yaml; si no, la verja para la vuelta); y el paso 0 rehecho
    en el árbol de ese día (el de config/paso_0.json es del 23/12, antes de la
    V5). Primera vuelta: ronda.no_pisa_el_cierre con motivo y objetivo
-   1.000.000. No cubre las pujas del mar 29/12 (se resuelven a 79 h): ese día
-   y el mié 30/12, mirar la caja a mano en la mañana.
+   1.000.000. No cubre las pujas del mar 29/12 (se resuelven a 79 h; la
+   revisión midió hasta ~6,6 M sin freno): FRENO A MANO ese día con la orden
+   (no_pujar de lo que puje o pueda pujar la ronda; recordatorio
+   trig_012tfjJmkUeLy3CwTNKeSWqA, mar 29/12 08:41) y quitarlo el mié 30/12.
+   La ventana a 88 h es pieza de la V7.
 4b. mié 30/12 BORDALAS_EL_CALENDARIO_EN_EL_ONCE (top-3, V4),
    antes de la J18 (sáb 02/01 14:00). Antes: la V4 en main, ensayo con
    él, tabla de LaLiga de menos de 7 días, y el once de la J18 mirado con
