@@ -45,6 +45,24 @@ Ventanas de la J12 (vie 06/11 21:00): la mejora y la orden con venta
 emparejada pujan hasta la vuelta del jue 05/11 04:50 (40 h). Despues, solo
 lo que pague la caja entera.
 
+## 26/12/2026, 18:37 de Madrid (parón; J18 sáb 02/01 14:00, Rayo-Atlético)
+
+Datos de Pepe (vuelta de las 18:07) y FF (Barcelona y Celta, 18:38). Saldo
+1.479.549 sin pujas vivas. Hoy: Lago ganado (orden, 1.489.900; en proteger y
+conservar hasta el final de la J18). Ure sigue en venta (el Computer ofrece
+1.255.300).
+- POR: Soria TITULAR 95; Herrera 95 (suplente nuestro).
+- DEF: Kike 95 e Iglesias 95 (apercibido) TITULARES; Javi 80 (Celta, dom 03/01
+  21:00); Lago sin dato en Pepe (recién llegado; FF lo da «Importante», 14
+  partidos y 1.215 min, sano; Celta, dom 03/01 21:00); **Abde SANCIONADO** (J18).
+- MED: Fofana 95; Olasagasti 90; Ciss 90; Guido 90; Guridi 80; Iván 70.
+- DEL: Roberto 90 (rumores de Premier para enero; la J18 la juega); Isi 80;
+  **Yamal DUDA 70** (FF: «baja hasta finales de diciembre», parcial con el
+  grupo, sin alta; JP ya lo pronostica titular y El Nacional lo da para el
+  derbi); Ure sin dato (de la ronda, para vender).
+Nada que hacer hoy. Mirar que Lago tenga dato en Pepe antes de la J18; Yamal o
+Isi se decide el sáb 02/01 antes de las 13:45.
+
 ## 25/12/2026, 18:37 de Madrid (parón; J18 sáb 02/01 14:00, Rayo-Atlético)
 
 Datos de Pepe (vuelta de las 18:07) y FF (Barcelona, 18:38). Saldo 2.969.449
@@ -256,24 +274,3 @@ el cierre salda desde el mié 22:07. Veredicto para la J17:
   lo enfría Fabrizio Romano); Isi TITULAR 70; **Abde DUDA 60** (apercibido;
   FF: Biwenger lo pasa a DEFENSA el 23/12, tras la J17); Yamal LESIONADO.
 **Hecho: nada** (J16 en juego). Ojo para la J18: Abde cuenta como defensa.
-
-## 12/12/2026, 18:37 de Madrid (J16 en juego hasta el lun 14/12 21:00; J17 sáb 19/12 14:00)
-
-Datos de Pepe (vuelta de las 18:07) y FF (18:40). Saldo -2.227.551 con la puja
-por Belocian viva (2.729.900, se resuelve el dom 07:00); la deuda la paga el
-cierre desde el mié 22:07 vendiendo lo de la ronda (los 12 de conservar,
-protegidos). Veredicto para la J17:
-- POR: David Soria TITULAR 95 (Getafe-Levante, dom 20/12 18:30); Herrera
-  TITULAR 95 (Osasuna-Villarreal, sáb 19/12 18:30).
-- DEF: Kike 95 e Iglesias 95 TITULARES (Sevilla-Racing, sáb 14:00; Iglesias
-  sigue apercibido, no vio tarjeta en Elche); Cabrera TITULAR 80; Marc Santos
-  TITULAR 100; **Javi Rodríguez DUDA 60** (FF; Cáceres, baja hasta fin de
-  año, le abre sitio; antes juega el Espanyol-Celta del lun 21:00).
-- MED: Fofana TITULAR 95; Olasagasti TITULAR 100; Iván TITULAR 80; Guido
-  TITULAR 80; Ramón (Málaga) SUPLENTE 0 (FF: rotación).
-- DEL: Roberto TITULAR 90; Isi TITULAR 100; **Abde DUDA** (apercibido, no
-  sancionado: suplente en el Levante 3-3 Alavés de hoy, jugó 45'; FF 0 % era
-  para la J16); Yamal LESIONADO (enero).
-**Hecho: nada** (J16 en juego; el once de la J17 se rehace al acabar la J16 y
-lo mira el guardián del once).
-

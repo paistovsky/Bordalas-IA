@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-26T18:38+01:00",
+   "tipo": "once",
+   "titulo": "Parte del 26/12",
+   "texto": "Para la J18 (sáb 02/01): Abde sancionado y Yamal en duda (FF aún «baja hasta finales de diciembre»; JP ya lo da titular). Lago, recién llegado, todavía sin dato en Pepe; FF lo tiene sano e importante en el Celta. El resto, bien. Nada que hacer hoy."
+  },
+  {
    "fecha": "2026-12-26T14:43+01:00",
    "tipo": "mercado",
    "titulo": "Roberto, la Premier aprieta",
@@ -233,12 +239,6 @@
    "tipo": "mercado",
    "titulo": "Mañana del 19/12",
    "texto": "Portero/medio: no salió ninguno (Gerenabarrena hace 6,75 de media pero FF le da 50 % y cuesta 2,07 M). Caja 1,51 M sin pujas para la J17 de hoy 14:00. Luismi vendió a Iñaki Williams por 5,22 M de madrugada: sale del rojo y su once puntúa."
-  },
-  {
-   "fecha": "2026-12-19T07:49+01:00",
-   "tipo": "hecho",
-   "titulo": "J17: todo listo",
-   "texto": "Hoy 14:00 empieza la J17 (Sevilla-Racing). Caja 1,51 M sin pujas, por encima de 1 M. Once 3-5-2 con 11 que juegan, ya guardado en Biwenger. El guardián mira el acta a las 13:14."
   }
  ]
 }
