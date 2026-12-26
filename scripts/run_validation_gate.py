@@ -726,8 +726,19 @@ TESTS = [
     # no puja (credito libre); sin rival, precio + 1 % en 9.900; si no, por
     # encima del p75 hasta lo de hoy. Nunca mas que hoy por jugador. Con su
     # sombra solo apunta. Apagado (y en sombra), la ronda de main byte a
-    # byte.
+    # byte. V6 (26/12/2026): lo que propone, siempre en 9.900 entre lo que
+    # pide y el maximo; la semana de sombra solo cuenta el freno PUJA y
+    # escribe el criterio de encendido; la prueba hacia atras con el
+    # calendario de cada dia; el libro apunta la vuelta en que cambia la
+    # segunda.
     "src.analysis.test_la_puja_segun_la_segunda_v1",
+
+    # El cruce de la ronda (26/12/2026, V6): la puja segun la segunda,
+    # conservar se respeta y no pisa el cierre A LA VEZ. La ronda no lanza,
+    # no puja mas que hoy por jugador, no vende a un conservado y no pisa
+    # el cierre, en 3.000 estados de `decidir` y en `correr`. Apagados los
+    # tres, la ronda de main byte a byte.
+    "src.analysis.test_la_puja_conservar_y_no_pisa_v1",
 
     # La veda del aplazado (03/12/2026, estudio de puntos perdidos): entre
     # el final de una jornada y el aplazado de una anterior no se guarda el
