@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-26T08:23+01:00",
+   "tipo": "mercado",
+   "titulo": "Mañana del 26/12",
+   "texto": "Lago ganado (1.489.900): es el recambio de defensa para la J18, en proteger hasta el final de la jornada. Robbie Ure (ronda): el Computer ofrece 1.255.300 (+2,1 % sobre lo pagado). Caja: 1.479.549, sin pujas (por encima de 1 M en la J18). Mejoras de titular: no salió ninguna."
+  },
+  {
    "fecha": "2026-12-25T20:49+01:00",
    "tipo": "lab",
    "titulo": "Rivales, 25/12",
@@ -233,12 +239,6 @@
    "tipo": "mercado",
    "titulo": "Mañana del 17/12",
    "texto": "Portero/medio: no salió ninguno (los porteros del Computer no juegan; De Jong y Lo Celso, lesionados). Caja 1,51 M sin pujas, por encima de 1 M para la J17. En el reparto de las 07:00, Pollo se llevó a Chust por 4,78 M y Manzagool a Ruibal por 1,61 M."
-  },
-  {
-   "fecha": "2026-12-16T20:48+01:00",
-   "tipo": "lab",
-   "titulo": "Rivales 16/12",
-   "texto": "Pollo ganó a Pepelu por 4,17 M (sin prima) y perdió a Mikautadze y Camavinga contra Mex; vendió a Belocian (el que nos quitó el 15/12) por 158.100 € menos de lo que pagó. Luismi, sin movimientos, está en −3,4 M: si no lo arregla antes del sáb 14:00, su once de la J17 hace 0. Patrimonio: Pollo 155,6 M, Luismi 128,9 M, Pepe 74,4 M. Sin encuestas ni cambios de reglas."
   }
  ]
 }
