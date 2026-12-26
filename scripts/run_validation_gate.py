@@ -312,6 +312,14 @@ TESTS = [
     # subirla. Apagado, el escritor y sus llamadores de main byte a byte
     # (huella por version de Python).
     "src.analysis.test_la_orden_en_el_escritor_v1",
+    # Conservar se respeta (23/12/2026, V5): la liquidez del motor viejo no
+    # publica ni cobra a los de `conservar`; el escritor no acepta ninguna
+    # oferta por uno de ellos (tampoco la del Computer) salvo con permiso:
+    # la orden (`vender_si_ficha`, viajes) y el cierre de la jornada (por
+    # `ejecutar`). La ronda y los chollos no los revenden; la mejora y la
+    # rotacion no los eligen como el que sale. Apagado, la cola y
+    # `ejecutar` de main byte a byte (huella por version de Python).
+    "src.analysis.test_conservar_se_respeta_v1",
     # El motor viejo: no puja a los vetados de la orden y, con su
     # interruptor, solo por el que sube. Apagado.
     "src.analysis.test_el_motor_viejo_v1",
@@ -711,6 +719,15 @@ TESTS = [
     # del cierre (1 M con el colchon); sin reloj, no se compra. Apagado, la
     # ronda de main byte a byte (huella en 3.000 estados).
     "src.analysis.test_la_ronda_no_pisa_el_cierre_v1",
+
+    # La puja segun la segunda (23/12/2026, V5): con el escaparate y el
+    # tablon la ronda estima la puja rival mas alta (p20, p50, p75) de los
+    # parecidos; si con lo que pujaria hoy ganaria menos de 1 de cada 5,
+    # no puja (credito libre); sin rival, precio + 1 % en 9.900; si no, por
+    # encima del p75 hasta lo de hoy. Nunca mas que hoy por jugador. Con su
+    # sombra solo apunta. Apagado (y en sombra), la ronda de main byte a
+    # byte.
+    "src.analysis.test_la_puja_segun_la_segunda_v1",
 
     # La veda del aplazado (03/12/2026, estudio de puntos perdidos): entre
     # el final de una jornada y el aplazado de una anterior no se guarda el

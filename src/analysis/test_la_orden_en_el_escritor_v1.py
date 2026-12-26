@@ -891,7 +891,14 @@ def _huella_de(fuentes: dict) -> str:
 # y `ejecutar` marca las ventas del cierre (`_de_caja`). Apagado, la bateria
 # da la MISMA huella que antes (`HUELLAS_DE_MAIN` sin tocar): solo cambia el
 # texto.
-FUENTES_DE_MAIN = "800ba5ed1600aba0a4c62ad666a66a395c397ce8e33ed826f9358d1f4f3a0b36"
+#
+# Remedida el 23/12/2026 (V5, CONSERVAR SE RESPETA): `ejecutar` gana
+# `de_la_orden` (solo lo pasa `correr`) y da el permiso de vender a un
+# conservado (`_el_permiso_de_conservar`) a la venta del cierre y a la de la
+# orden. Con `--medir` en 3.11 y en 3.13: apagado, la bateria da la MISMA
+# huella que antes (`HUELLAS_DE_MAIN` sin tocar) en las dos; solo cambia el
+# texto (el mismo en las dos).
+FUENTES_DE_MAIN = "5686034e440550a4f4fcd19dc393f24a3840d251f08282f093e3f4aa7f1d1127"
 
 
 def medir() -> None:
@@ -1704,7 +1711,9 @@ def test_las_fuentes():
         cuerpo = ast.get_source_segment(texto, nodo)
         construye = cuerpo.index("self.build_")
         importa = cuerpo.index("from src.analysis.la_orden_en_el_escritor import")
-        guarda = cuerpo.index(f'guardar(self, "{operacion}", offer_id)')
+        # Desde el 23/12/2026 (UNA SOLA LECTURA), `accept_offer` le pasa
+        # ademas `lectura=lectura`; `counter_offer`, la llamada de siempre.
+        guarda = cuerpo.index(f'guardar(self, "{operacion}", offer_id')
         ensayo = cuerpo.index("self._en_ensayo(request)")
         envia = cuerpo.index("self.client.session.")
         assert construye < importa < guarda < ensayo < envia, nombre
@@ -1743,13 +1752,21 @@ def test_las_fuentes():
     assert base < importa < cuerpo.index("retirar_la_contraoferta(", importa) < revisa < nunca
     assert cuerpo[:importa].rstrip().endswith("try:")
     assert v107_texto.count("from src.analysis.la_orden_en_el_escritor import") == 1
-    # Quien importa la pieza: el escritor (dos) y el tablero (uno).
+    # Quien importa la pieza: el escritor (dos), el tablero (uno) y, desde el
+    # 23/12/2026, CONSERVAR SE RESPETA (`conservar_se_respeta.guardar`, que
+    # lee la oferta fresca con las mismas `_el_mercado` y `la_oferta`: la
+    # misma lectura, no una copia; solo lee, no frena por esta pieza).
     importan = sorted(
         ruta.relative_to(RAIZ).as_posix() for ruta in (RAIZ / "src").rglob("*.py")
         if not ruta.name.startswith("test_") and ruta.name != "la_orden_en_el_escritor.py"
         and "la_orden_en_el_escritor import" in ruta.read_text(encoding="utf-8"))
-    assert importan == ["src/analysis/dynamic_counteroffer_repricing_v107.py",
+    assert importan == ["src/analysis/conservar_se_respeta.py",
+                        "src/analysis/dynamic_counteroffer_repricing_v107.py",
                         "src/biwenger/write_client.py"], importan
+    conservar = (RAIZ / "src" / "analysis" / "conservar_se_respeta.py").read_text(
+        encoding="utf-8")
+    assert conservar.count("la_orden_en_el_escritor import") == 1
+    assert "import guardar" not in conservar and "lo_que_frena(operacion" not in conservar
     # V10: retira (CANCEL_COUNTER, NUESTRA contraoferta) antes de subir y de
     # la salida.
     v10 = (RAIZ / "src" / "v10_full_autonomous_live.py").read_text(encoding="utf-8")

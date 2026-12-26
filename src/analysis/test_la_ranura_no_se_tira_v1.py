@@ -203,7 +203,14 @@ def test_la_misma_puerta_que_el_escritor():
     orden_mod.protegidos = lambda *a, **k: {YAMAL}
 
     try:
-        r = los_que_se_pueden_publicar(COLA)
+        # CONSERVAR SE RESPETA (23/12/2026) pone en la cola de liquidez,
+        # A PROPOSITO, una puerta mas estrecha que la de publicar del
+        # escritor (tambien `conservar`, que la orden y el cierre si pueden
+        # publicar). Esta guardia mide la puerta de los protegidos: la apaga
+        # ella (doctrina 104). Lo encendido lo mide
+        # `test_conservar_se_respeta_v1`.
+        with _Entorno("BORDALAS_CONSERVAR_SE_RESPETA", None):
+            r = los_que_se_pueden_publicar(COLA)
         cliente = _escritor_sin_red()
 
         frenados = set()

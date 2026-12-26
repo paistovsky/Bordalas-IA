@@ -61,6 +61,11 @@ QUE NO HACE
     cambia 3: la puja que se resolveria dentro de las 64 h del cierre
     solo se pone si deja la caja en el objetivo del cierre.
 
+    Con `ENV_SEGUNDA` (LA PUJA SEGUN LA SEGUNDA, 23/12) cambia 2 para los
+    del Computer: la puja de siempre es el maximo y la puja rival esperada
+    (`src/gestor/la_segunda_puja.py`) decide no pujar, lo minimo o por
+    encima de su p75. Con `ENV_SEGUNDA_EN_SOMBRA`, solo lo apunta.
+
     Nace APAGADA: `BORDALAS_LA_RONDA_DE_LA_MANANA`. Nunca lanza.
 """
 
@@ -804,6 +809,226 @@ def el_resumen_de_no_pisar(no_pisa) -> dict:
     return salida
 
 
+# LA PUJA SEGUN LA SEGUNDA (23/12/2026, V5; nace APAGADA)
+#
+#     La semana del 16 al 23/12 la ronda perdio todas las disputadas muy por
+#     debajo de los rivales (Castrin: 2.669.900 frente a 3.107.000, 3.025.000
+#     y 2.990.000; Kochorashvili 1.679.900 frente a 2.107.000; Drkusic
+#     1.299.900 frente a 2.107.000; Rudiger 3.000.053 frente a 3.821.000).
+#     El libro de pujas: 85 ganadas y 45 perdidas, nos ganan por 171.000 de
+#     mediana. La prima del tramo no mira si habra rival ni cuanto pujara.
+#
+#     Con `ENV_SEGUNDA`, en `decidir`, a cada jugador del Computer que cabe
+#     en `TOPE_POR_VIAJE` (a los de los managers, la puerta, como siempre),
+#     la puja de la regla de siempre (+1 %, la prima de la cartera, solo lo
+#     que paga; ya con su tope) es el MAXIMO, y `src/gestor/la_segunda_puja.py`
+#     estima con el escaparate y el tablon la puja rival mas alta (p20, p50,
+#     p75) de los parecidos (precio, subida, puntos por partido, posicion):
+#       1. Si con el maximo se ganaria menos de 1 de cada 5 (el p20 rival
+#          llega al maximo), NO se puja: el freno es
+#          `SEGUNDA_PUJA_POR_ENCIMA` y el credito queda libre. Solo si la
+#          puja de siempre pasaba todos los topes (si no, el freno es el del
+#          tope, como siempre). Con mas opciones se puja: una puja perdida
+#          no cuesta nada.
+#       2. Si no se espera rival (P < 0,5), lo minimo de la ronda: precio
+#          + 1 % terminado en 9.900 (`en_9900(la_puja)`), sin prima de mas.
+#       3. Si no, la primera puja en 9.900 por encima del p75 rival, hasta
+#          el maximo.
+#       4. Sin datos (menos de 8 subastas parecidas efectivas, sin libros,
+#          cualquier fallo), la puja de siempre.
+#     Por jugador nunca puja mas que la regla de siempre. Como puja menos, o
+#     no puja, en la misma vuelta pueden caber jugadores que hoy frenan los
+#     topes: los topes, el colchon, la hucha y la caja son los mismos.
+#
+#     LO MEDIDO (`scripts/la_prueba_de_la_segunda_puja.py`, ver LO MEDIDO en
+#     el estimador): de nuestras pujas desde el 20/10, 28 las habria hecho
+#     la ronda; con SU maximo, la ronda de siempre y la regla ganan las
+#     mismas 11 al mismo precio (con rival esperado el p75 pasa casi
+#     siempre de la prima de la cartera). Lo unico que cambia de verdad es
+#     NO pujar 7 que se perdieron todas (15,9 M de credito sin atar), sin
+#     dejar ninguna ganada. Los ahorros grandes de pujas de otros motores
+#     (Fofana a 7.309.900; Guridi a 1.019.900, cuando la ronda pujo
+#     969.900) no son de este interruptor.
+#
+#     LA SOMBRA (`ENV_SEGUNDA_EN_SOMBRA`, nace APAGADA): `correr` estima y
+#     `decidir` decide igual, pero no cambia nada: ni la puja ni el freno
+#     ni el motivo. El libro de la ronda apunta la decision de cada
+#     candidato (`segunda` en su fila) y la salida la cuenta con `sombra`.
+#     Con las dos, manda `ENV_SEGUNDA`.
+#
+#     PARA ENCENDERLA: una semana con la sombra y
+#     `python scripts/la_prueba_de_la_segunda_puja.py --sombra`, que cruza
+#     el libro de la ronda con el tablon del reset: (1) las que no se
+#     habrian pujado, cuantas se perdieron igual (credito libre) y cuantas
+#     se ganaron (dejadas); (2) las que se habrian pujado mas bajo, cuantas
+#     habrian ganado igual y lo ahorrado; (3) en que parte la mejor rival
+#     quedo por debajo del p20, p50 y p75 apuntados.
+#
+#     La salida lo cuenta (`la_puja_segun_la_segunda`): cada decision con
+#     su final en la vuelta (`PUJA` o el freno), las no pujadas (solo las
+#     que la puja de siempre habria pasado por todos los topes) y lo
+#     ahorrado (solo en las pujas que se ponen). Apagadas las dos, `correr`
+#     no lee nada ni le pasa nada a `decidir`: todo es lo de antes byte a
+#     byte.
+ENV_SEGUNDA = "BORDALAS_LA_PUJA_SEGUN_LA_SEGUNDA"
+ENV_SEGUNDA_EN_SOMBRA = "BORDALAS_LA_PUJA_SEGUN_LA_SEGUNDA_EN_SOMBRA"
+FRENO_SEGUNDA = "SEGUNDA_PUJA_POR_ENCIMA"
+
+
+def la_puja_segun_la_segunda_activa() -> bool:
+    try:
+        return str(os.environ.get(ENV_SEGUNDA, "")).strip().lower() in {
+            "1", "true", "si", "yes"}
+    except Exception:                               # noqa: BLE001
+        return False
+
+
+def la_puja_segun_la_segunda_en_sombra() -> bool:
+    try:
+        return str(os.environ.get(ENV_SEGUNDA_EN_SOMBRA, "")).strip().lower() in {
+            "1", "true", "si", "yes"}
+    except Exception:                               # noqa: BLE001
+        return False
+
+
+def la_segunda_de_la_vuelta(ahora=None, subastas=None, sombra=False) -> dict:
+    """
+    Lo que `correr` le pasa a `decidir` con `ENV_SEGUNDA` (o, con
+    `sombra`, con `ENV_SEGUNDA_EN_SOMBRA`): {"estimar": funcion(pid,
+    precio, ficha) -> estimacion o None, "decisiones": [], "subastas":
+    cuantas, "sombra": bool}. Las subastas son las de `subastas` o, sin
+    pasarlas, las del disco (`la_segunda_puja.las_subastas_del_disco`),
+    leidas la primera vez que se estima (si ningun jugador del Computer
+    llega a la puja, no se lee nada y `subastas` queda en 0); la
+    estimacion solo usa las de ANTES del dia de mercado de `ahora`. Nunca
+    lanza: sin libros, la funcion devuelve None (la puja de siempre).
+    """
+    salida = {"estimar": lambda *a, **k: None, "decisiones": [], "subastas": 0,
+              "sombra": bool(sombra)}
+    try:
+        from src.gestor import la_segunda_puja as _segunda
+
+        dia = _segunda.dia_de_mercado(ahora) if ahora is not None else None
+    except Exception:                               # noqa: BLE001
+        return salida
+    guardadas = {}
+
+    def _muestra():
+        if "muestra" not in guardadas:
+            try:
+                guardadas["muestra"] = (list(subastas) if subastas is not None
+                                        else _segunda.las_subastas_del_disco())
+            except Exception:                       # noqa: BLE001
+                guardadas["muestra"] = []
+            salida["subastas"] = len(guardadas["muestra"])
+        return guardadas["muestra"]
+
+    def _estimar(pid, precio, ficha):
+        try:
+            f = ficha if isinstance(ficha, dict) else {}
+            partidos = (_int(f.get("playedHome"), 0) or 0) + (_int(f.get("playedAway"), 0) or 0)
+            return _segunda.estimar(
+                _muestra(), precio=_int(f.get("price")) or precio,
+                sube=_int(f.get("priceIncrement")), puntos=_int(f.get("points")),
+                partidos=partidos or None, posicion=_int(f.get("position")),
+                hasta=dia, hoy=dia)
+        except Exception:                           # noqa: BLE001
+            return None
+
+    salida["estimar"] = _estimar
+    if subastas is not None:
+        _muestra()
+    return salida
+
+
+def _en_sombra(segunda_puja) -> bool:
+    try:
+        return isinstance(segunda_puja, dict) and bool(segunda_puja.get("sombra"))
+    except Exception:                               # noqa: BLE001
+        return False
+
+
+def _la_segunda(segunda_puja, pid, precio, ficha, maximo, apuntes=None) -> dict:
+    """LA PUJA SEGUN LA SEGUNDA: la decision para un jugador del Computer
+    (`la_segunda_puja.decidir_la_puja` con la puja de siempre de maximo y
+    precio + 1 % terminado en 9.900 de minimo, sin pasar del maximo),
+    apuntada en `segunda_puja["decisiones"]` (y en `apuntes[pid]`, para
+    que `decidir` le ponga su `final`). Nunca lanza: con cualquier fallo
+    (tambien si la decision sale SIN_DATOS), la puja de siempre."""
+    decision = {"accion": "PUJAR", "importe": maximo, "regla": "SIN_DATOS"}
+    try:
+        from src.gestor.la_segunda_puja import REGLA_SIN_DATOS, decidir_la_puja
+
+        f = ficha if isinstance(ficha, dict) else {}
+        estimar = segunda_puja.get("estimar") if isinstance(segunda_puja, dict) else None
+        estimacion = estimar(pid, precio, f) if callable(estimar) else None
+        minimo = min(maximo, en_9900(la_puja(precio)))
+        decision = decidir_la_puja(estimacion, precio=_int(f.get("price")) or precio,
+                                   maximo=maximo, minimo=minimo)
+        if decision.get("regla") == REGLA_SIN_DATOS or (
+                decision.get("accion") == "PUJAR" and not _int(decision.get("importe"))):
+            decision = {**decision, "accion": "PUJAR", "importe": maximo,
+                        "regla": REGLA_SIN_DATOS}
+        decision["estimacion"] = estimacion
+    except Exception:                               # noqa: BLE001
+        decision = {"accion": "PUJAR", "importe": maximo, "regla": "SIN_DATOS"}
+    try:
+        if isinstance(segunda_puja, dict):
+            apunte = {
+                "player_id": pid, "precio": _int(precio), "maximo": _int(maximo),
+                "accion": decision.get("accion"), "importe": _int(decision.get("importe")),
+                "regla": decision.get("regla"), "p_rival": decision.get("p_rival"),
+                "rival_p20": decision.get("rival_p20"),
+                "rival_p50": decision.get("rival_p50"), "rival_p75": decision.get("rival_p75"),
+                "frase": decision.get("frase"), "final": None}
+            segunda_puja.setdefault("decisiones", []).append(apunte)
+            if isinstance(apuntes, dict):
+                apuntes[pid] = apunte
+    except Exception:                               # noqa: BLE001
+        pass
+    return decision
+
+
+def el_resumen_de_la_segunda(segunda_puja) -> dict:
+    """
+    Lo que `correr` deja en la salida (`la_puja_segun_la_segunda`): las
+    subastas de la muestra, cada decision (con su `final` en la vuelta:
+    `PUJA` o el freno que la paro), cuantas no se pujaron y lo ahorrado
+    sobre la puja de siempre.
+
+        encendida  `no_pujadas`: las que la regla dejo sin pujar y la puja
+                   de siempre habria pasado por todos los topes (final
+                   `SEGUNDA_PUJA_POR_ENCIMA`); `ahorro`: maximo - importe de
+                   las pujas que se pusieron
+        en sombra  lo mismo sobre lo que paso de verdad: `no_pujadas`, las
+                   que se pujaron y la regla no habria pujado; `ahorro`, lo
+                   que la regla habria pujado de menos en las que se
+                   pujaron
+
+    Nunca lanza.
+    """
+    salida = {"activa": True, "sombra": False, "subastas": 0, "decisiones": [],
+              "no_pujadas": 0, "ahorro": 0}
+    try:
+        s = segunda_puja if isinstance(segunda_puja, dict) else {}
+        sombra = _en_sombra(s)
+        decisiones = [d for d in (s.get("decisiones") or []) if isinstance(d, dict)]
+        salida["activa"], salida["sombra"] = not sombra, sombra
+        salida["subastas"] = _int(s.get("subastas"), 0) or 0
+        salida["decisiones"] = decisiones
+        if sombra:
+            salida["no_pujadas"] = sum(1 for d in decisiones
+                                       if d.get("accion") != "PUJAR" and d.get("final") == "PUJA")
+        else:
+            salida["no_pujadas"] = sum(1 for d in decisiones if d.get("final") == FRENO_SEGUNDA)
+        salida["ahorro"] = sum(max(0, (_int(d.get("maximo"), 0) or 0) - (_int(d.get("importe"), 0) or 0))
+                               for d in decisiones
+                               if d.get("accion") == "PUJAR" and d.get("final") == "PUJA")
+    except Exception:                               # noqa: BLE001
+        pass
+    return salida
+
+
 # EL LIBRO DE LA RONDA (02/12/2026, el esceptico de los datos)
 #
 #     La ronda no deja rastro de lo que decide: solo `la_ronda.json` (lo
@@ -1099,7 +1324,14 @@ def cabe_en_el_colchon(snapshot, player_id, importe, libro_ruta=None) -> dict:
             fichas.setdefault(pid, {"price": precio})
         pujas = {p: v for p, v in (foto.get("nuestras_pujas") or {}).items()
                  if p != _int(player_id)}
-        colchon = el_colchon(foto.get("saldo"), pujas, leer_libro(libro_ruta),
+        libro = leer_libro(libro_ruta)
+        # CONSERVAR SE RESPETA (23/12/2026): el colchon de la cartera, sin
+        # los conservados de su libro (la ronda ya no los vende). Apagado,
+        # el libro entero.
+        no_se_vende = _no_se_vende().get("no_se_vende")
+        if no_se_vende and isinstance(libro, dict):
+            libro = {k: v for k, v in libro.items() if _int(k) not in no_se_vende}
+        colchon = el_colchon(foto.get("saldo"), pujas, libro,
                              foto.get("plantilla"), fichas)
         if colchon is None:
             return salida
@@ -1274,6 +1506,18 @@ def _anotar_freno(filas, pid, freno, puja=None) -> None:
         pass
 
 
+def _anotar_la_segunda(filas, pid, decision) -> None:
+    """LA PUJA SEGUN LA SEGUNDA: la decision en la fila del libro de la
+    ronda (solo con el interruptor o su sombra). Nunca lanza."""
+    try:
+        if pid in filas and isinstance(decision, dict):
+            filas[pid]["segunda"] = {
+                k: decision.get(k) for k in ("accion", "regla", "maximo", "importe", "p_rival",
+                                             "rival_p20", "rival_p50", "rival_p75")}
+    except Exception:                               # noqa: BLE001
+        pass
+
+
 def decidir(
     *, mercado, fichas, nuestras_pujas, plantilla, ofertas_del_computer,
     en_venta, maximo_de_puja, minutos_al_reset, horas_jornada, libro,
@@ -1281,7 +1525,8 @@ def decidir(
     cartera=False, de_managers=frozenset(), saldo=None,
     solo_lo_que_paga=False, hucha=None,
     cualquier_subida=False, reset_en_ronda=None, traza=None,
-    solo_con_caja=False, no_pisa_el_cierre=None,
+    solo_con_caja=False, no_pisa_el_cierre=None, segunda_puja=None,
+    no_se_vende=frozenset(),
 ) -> list:
     """Qué hace la ronda en esta vuelta. Pura.
 
@@ -1327,10 +1572,30 @@ def decidir(
                  (o basura) no se compra; con False, nada cambia.
                  `decidir` anota en el mismo dict `caja`, `frenadas` y
                  `cortada`
+        segunda_puja  LA PUJA SEGUN LA SEGUNDA (`ENV_SEGUNDA`): None, lo
+                 de siempre. Si no, `la_segunda_de_la_vuelta`: a cada uno
+                 del Computer que cabe en `TOPE_POR_VIAJE`, la puja de
+                 siempre es el maximo y `_la_segunda` decide no pujar (con
+                 el maximo se ganaria menos de 1 de cada 5; solo si el
+                 maximo pasaba todos los topes), lo minimo (sin rival) o
+                 por encima del p75 rival hasta el maximo. `decidir` apunta
+                 cada decision en `segunda_puja["decisiones"]` con su
+                 `final` (`PUJA` o el freno). Con `sombra` True
+                 (`ENV_SEGUNDA_EN_SOMBRA`) decide y apunta igual, pero
+                 puja lo de siempre: las acciones no cambian
+        no_se_vende  CONSERVAR SE RESPETA (23/12/2026,
+                 `src/analysis/conservar_se_respeta.py`): los de
+                 `conservar` de la orden, con su interruptor. Solo la
+                 SALIDA (paso 4) los salta: ni se acepta su oferta ni se
+                 publican; y no cuentan en el colchon de la cartera (solo
+                 los podria vender el cierre). El freno de compra y la
+                 traza no los miran (no son `protegidos`). Vacio, lo de
+                 siempre
     """
 
     acciones = []
     protegidos = set(protegidos or ())
+    no_se_vende = set(no_se_vende or ())
     anota = isinstance(traza, dict)
     if anota:
         try:
@@ -1358,7 +1623,8 @@ def decidir(
     # 4. SALIR de lo comprado por la ronda.
     for pid, pagado in (libro or {}).items():
         pid, pagado = _int(pid), _int(pagado, 0) or 0
-        if pid not in plantilla or pid in protegidos or pagado <= 0:
+        if (pid not in plantilla or pid in protegidos or pid in no_se_vende
+                or pagado <= 0):
             continue
         ficha = fichas.get(pid) or {}
         if cartera:
@@ -1407,7 +1673,12 @@ def decidir(
         hueco = MAXIMO_EN_PLANTILLA - len(plantilla or ()) - len(nuestras_pujas or {})
         if hueco <= 0 or _int(saldo) is None:
             return _cortar("SIN_HUECO" if hueco <= 0 else "SIN_SALDO", hueco=hueco)
-        colchon = el_colchon(saldo, nuestras_pujas, libro, plantilla, fichas)
+        # CONSERVAR SE RESPETA: un conservado de su libro ya no lo vende la
+        # ronda; no cuenta como liquido. Vacio, el libro entero.
+        colchon = el_colchon(saldo, nuestras_pujas,
+                             ({k: v for k, v in (libro or {}).items()
+                               if _int(k) not in no_se_vende} if no_se_vende else libro),
+                             plantilla, fichas)
         if colchon <= 0:
             return _cortar("COLCHON_AGOTADO", hueco=hueco, colchon=colchon)
 
@@ -1491,6 +1762,19 @@ def decidir(
             _anotar(traza, solo_con_caja=True, caja_libre=caja_libre)
 
     tope = TOPE_POR_VIAJE
+    # LA PUJA SEGUN LA SEGUNDA: la decision de cada uno, para ponerle su
+    # final en esta vuelta (la puja o el freno). Apagada, vacio.
+    sombra = _en_sombra(segunda_puja)
+    apuntes = {}
+
+    def _frena(pid, freno, puja=None):
+        _anotar_freno(filas, pid, freno, puja)
+        try:
+            if pid in apuntes:
+                apuntes[pid]["final"] = freno
+        except Exception:                           # noqa: BLE001
+            pass
+
     for _, pid, precio, sube in sorted(candidatos, reverse=True):
         puja = la_puja(precio)
         if solo_lo_que_paga and pid not in de_managers:
@@ -1505,33 +1789,57 @@ def decidir(
                 and horas_jornada >= HORAS_PRIMA):
             # La prima nunca deja fuera a uno que cabe a precio + 1 %.
             puja = min(la_puja_de_la_cartera(precio, sube), tope)
+        # LA PUJA SEGUN LA SEGUNDA (23/12/2026): con el interruptor, la puja
+        # de arriba es el maximo y la segunda puja esperada decide (nunca
+        # mas). Al que no cabe en el tope por viaje ni se le mira: lo frena
+        # el tope, como siempre. Si no se puja, la de siempre pasa antes los
+        # mismos topes de abajo (si alguno la frena, ese es su freno). En
+        # sombra decide y apunta, pero la puja es la de siempre. Apagado
+        # (None), ni se mira.
+        no_pujar = False
+        if segunda_puja is not None and pid not in de_managers and puja <= tope:
+            decision = _la_segunda(segunda_puja, pid, precio, fichas.get(pid), puja,
+                                   apuntes=apuntes)
+            _anotar_la_segunda(filas, pid, decision)
+            if not sombra:
+                if decision.get("accion") != "PUJAR":
+                    no_pujar = True
+                else:
+                    puja = min(puja, _int(decision.get("importe")) or puja)
         if puja > tope or (TOPE_TOTAL is not None and expuesto + puja > TOPE_TOTAL) or puja > disponible:
-            _anotar_freno(filas, pid, "TOPE_POR_VIAJE" if puja > tope else
-                          "DISPONIBLE" if puja > disponible else "TOPE_TOTAL", puja)
+            _frena(pid, "TOPE_POR_VIAJE" if puja > tope else
+                   "DISPONIBLE" if puja > disponible else "TOPE_TOTAL", puja)
             continue
         if libre_de_la_hucha is not None and puja > libre_de_la_hucha:
-            _anotar_freno(filas, pid, "HUCHA", puja)
+            _frena(pid, "HUCHA", puja)
             continue
         if hueco is not None and hueco <= 0:
             break
         if solo_con_caja and (caja_libre is None or caja_libre - puja < 0):
-            _anotar_freno(filas, pid, "SOLO_CON_CAJA", puja)
+            _frena(pid, "SOLO_CON_CAJA", puja)
             continue
         # LA RONDA NO PISA EL CIERRE: se resuelve dentro de las 64 h del
         # cierre; solo si la caja se queda en su objetivo.
         if pisa is not None and (caja_del_cierre is None
                                  or caja_del_cierre - puja < objetivo_del_cierre):
-            _anotar_freno(filas, pid, "NO_PISA_EL_CIERRE", puja)
+            _frena(pid, "NO_PISA_EL_CIERRE", puja)
             pisa["frenadas"].append({
                 "player_id": pid, "puja": puja,
                 "caja_tras": None if caja_del_cierre is None else caja_del_cierre - puja})
             continue
+        coste = None
         if colchon is not None:
             valor = _int((fichas.get(pid) or {}).get("price"), 0) or precio
             coste = puja - LIQUIDA_CARTERA * valor
             if colchon - coste < 0:
-                _anotar_freno(filas, pid, "COLCHON", puja)
+                _frena(pid, "COLCHON", puja)
                 continue
+        # LA PUJA SEGUN LA SEGUNDA: la de siempre cabia en todo, y no se
+        # puja (se esperaba perder): el credito queda libre.
+        if no_pujar:
+            _frena(pid, FRENO_SEGUNDA, puja)
+            continue
+        if coste is not None:
             colchon -= coste
         expuesto += puja
         disponible -= puja
@@ -1547,8 +1855,16 @@ def decidir(
             "accion": "PUJAR", "player_id": pid, "importe": puja,
             "pide": precio, "sube": sube, "sustituye": None, "ronda": True,
         })
-        _anotar_freno(filas, pid, "PUJA", puja)
+        _frena(pid, "PUJA", puja)
 
+    # LA PUJA SEGUN LA SEGUNDA: las decididas que no llego a mirar los
+    # topes (se acabo el hueco).
+    for apunte in apuntes.values():
+        try:
+            if apunte.get("final") is None:
+                apunte["final"] = "HUECO"
+        except Exception:                           # noqa: BLE001
+            pass
     if anota:
         # Los candidatos que no llego a mirar: se acabo el hueco.
         for fila in filas.values():
@@ -1582,6 +1898,23 @@ def limpiar_el_libro(libro, foto, snapshot, yo=None) -> dict:
 def leer_libro(ruta: Path | str | None = None) -> dict:
     try:
         return json.loads(Path(ruta or LIBRO).read_text())
+    except Exception:                               # noqa: BLE001
+        return {}
+
+
+def _no_se_vende() -> dict:
+    """CONSERVAR SE RESPETA (23/12/2026): `{"no_se_vende": ...}` con los de
+    `conservar` de la orden (`conservar_se_respeta.los_conservados`), para
+    que la salida de la ronda no acepte ni publique a un conservado de su
+    libro y el colchon no lo cuente como liquido. Solo eso: los
+    `protegidos` de la ronda (freno de compra y traza) no cambian.
+    Apagado, o sin conservados, `{}`: la llamada de siempre. Ver
+    `src/analysis/conservar_se_respeta.py`. Nunca lanza."""
+    try:
+        from src.analysis.conservar_se_respeta import los_conservados
+
+        conservados = set(los_conservados())
+        return {"no_se_vende": conservados} if conservados else {}
     except Exception:                               # noqa: BLE001
         return {}
 
@@ -1682,6 +2015,17 @@ def correr(cycle, minutos_al_reset, escritor_factory=None,
         if no_pisa_el_cierre_activo():
             no_pisa = {**la_ventana_del_cierre(ahora), "objetivo": el_objetivo_del_cierre()}
             extra["no_pisa_el_cierre"] = no_pisa
+        # LA PUJA SEGUN LA SEGUNDA (23/12/2026): apagada (y sin su sombra),
+        # ni se leen los libros ni se le pasa nada a `decidir` (lo de
+        # siempre). En sombra, `decidir` decide y apunta, y puja lo de
+        # siempre.
+        segunda = None
+        if la_puja_segun_la_segunda_activa():
+            segunda = la_segunda_de_la_vuelta(ahora)
+        elif la_puja_segun_la_segunda_en_sombra():
+            segunda = la_segunda_de_la_vuelta(ahora, sombra=True)
+        if segunda is not None:
+            extra["segunda_puja"] = segunda
         # LA CAJA VE LA ORDEN (09/12/2026, V3): la foto es de antes de la
         # orden; lo que pujo y retiro en esta vuelta, encima (tambien en las
         # `pujas_vivas` que dice la cartera). Quitado (o sin
@@ -1711,6 +2055,14 @@ def correr(cycle, minutos_al_reset, escritor_factory=None,
             no_pisa["pujado_antes"] = _lo_de_antes(
                 lo_pujado_antes, orden_vista, nuestras_pujas,
                 del_motor_viejo=_lo_del_motor_viejo(cycle, yo, foto["nuestras_pujas"]))
+        # CONSERVAR SE RESPETA (23/12/2026): apagado, `{}` (lo de siempre).
+        con_los_conservados = _no_se_vende()
+        if con_los_conservados:
+            de_su_libro = sorted(
+                p for p in (_int(k) for k in (libro or {}))
+                if p in con_los_conservados["no_se_vende"] and p in foto["plantilla"])
+            if de_su_libro:
+                salida["conservar_no_se_vende"] = de_su_libro
         acciones = decidir(
             mercado=mercado, fichas=fichas,
             nuestras_pujas=nuestras_pujas, plantilla=foto["plantilla"],
@@ -1723,7 +2075,7 @@ def correr(cycle, minutos_al_reset, escritor_factory=None,
             cartera=la_cartera_activa(), de_managers=frozenset(vendedores),
             saldo=foto.get("saldo"),
             solo_lo_que_paga=la_ronda_solo_lo_que_paga_activa(),
-            **con_la_hucha, **extra,
+            **con_la_hucha, **extra, **con_los_conservados,
         )
         # Solo con una foto fiable (la misma regla que `limpiar_el_libro`:
         # `yo` conocido, plantilla con alguien y las ofertas del mercado
@@ -1749,6 +2101,8 @@ def correr(cycle, minutos_al_reset, escritor_factory=None,
         salida["acciones"] = acciones
         if no_pisa is not None:
             salida["no_pisa_el_cierre"] = el_resumen_de_no_pisar(no_pisa)
+        if segunda is not None:
+            salida["la_puja_segun_la_segunda"] = el_resumen_de_la_segunda(segunda)
 
         if not acciones:
             salida["motivo"] = "NADA_QUE_HACER"
@@ -1756,6 +2110,12 @@ def correr(cycle, minutos_al_reset, escritor_factory=None,
             # freno una puja (o no habia reloj), que el motivo lo diga.
             if no_pisa is not None and (no_pisa.get("cortada") or no_pisa.get("frenadas")):
                 salida["motivo"] = "NO_PISA_EL_CIERRE"
+            # LA PUJA SEGUN LA SEGUNDA: si no se puja porque se esperaba
+            # perder (y la de siempre pasaba los topes), que el motivo lo
+            # diga. En sombra, el motivo de siempre.
+            elif (segunda is not None and not _en_sombra(segunda)
+                  and salida["la_puja_segun_la_segunda"]["no_pujadas"]):
+                salida["motivo"] = FRENO_SEGUNDA
             # Tambien sin nada que hacer se limpia el libro (17/10/2026):
             # antes solo se limpiaba al ejecutar, y lo que la ronda no
             # pudo comprar se quedaba apuntado como suyo.

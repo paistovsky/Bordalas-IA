@@ -117,6 +117,10 @@ for _nombre in (
     # caja a 1 M y no a 0, y la huella de main cambia. Lo mide
     # `test_el_cierre_deja_el_colchon_v1`; aqui, el de siempre.
     "BORDALAS_EL_CIERRE_DEJA_EL_COLCHON",
+    # CONSERVAR SE RESPETA (23/12/2026, V5): puesto, el cierre vende a un
+    # conservado solo para llegar a 0 y la huella de main cambia. Lo mide
+    # `test_conservar_se_respeta_v1`; aqui, el de siempre (doctrina 104).
+    "BORDALAS_CONSERVAR_SE_RESPETA",
 ):
     os.environ.pop(_nombre, None)
 

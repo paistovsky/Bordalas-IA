@@ -982,6 +982,7 @@ class BiwengerWriteClient:
         offer_id: int,
         execute: bool = False,
         reparacion_de_caja: bool = False,
+        permiso_de_conservar: str | None = None,
     ) -> dict:
         """
         Acepta una oferta recibida.
@@ -991,6 +992,11 @@ class BiwengerWriteClient:
         `reparacion_de_caja`: solo cuenta con `BORDALAS_MODO_SEGURO`
         puesto (la venta pasa si es para volver a caja >= 0). Apagado,
         no cambia nada.
+
+        `permiso_de_conservar`: solo cuenta con CONSERVAR SE RESPETA
+        puesto (`src/analysis/conservar_se_respeta.py`): EL_CIERRE o
+        LA_ORDEN, quien puede vender a un conservado; lo da solo
+        `la_orden_del_gestor.ejecutar`. Apagado, no cambia nada.
         """
 
         request = (
@@ -1015,13 +1021,22 @@ class BiwengerWriteClient:
         # vende de verdad). Frenada: no sale nada. Sin poder ver la
         # oferta: lo de siempre, con `guardia_sin_ver`. Apagado, None: lo
         # de siempre.
+        #
+        # UNA SOLA LECTURA (23/12/2026, CONSERVAR SE RESPETA): esta guarda
+        # y la de conservar leen la oferta del MISMO GET de `/market`
+        # (`una_lectura`): lo hace la primera que lo necesita y la otra lo
+        # reutiliza. Si ninguna lo necesita, ningun GET, como siempre.
         frena = None
+        lectura = None
 
         if execute:
             try:
-                from src.analysis.la_orden_en_el_escritor import guardar
+                from src.analysis.la_orden_en_el_escritor import (
+                    guardar, una_lectura,
+                )
 
-                frena = guardar(self, "ACCEPT_OFFER", offer_id)
+                lectura = una_lectura(self)
+                frena = guardar(self, "ACCEPT_OFFER", offer_id, lectura=lectura)
             except Exception:                       # noqa: BLE001
                 frena = None
 
@@ -1038,6 +1053,39 @@ class BiwengerWriteClient:
             if isinstance(frena, dict) and frena.get("sin_ver")
             else {}
         )
+
+        # CONSERVAR SE RESPETA (23/12/2026): con su interruptor, despues de
+        # la guarda de la orden y antes del ensayo, no se acepta la oferta
+        # que pide a uno de `conservar` de la orden del gestor (tampoco la
+        # del Computer) salvo con permiso: el cierre de la jornada y la
+        # orden (`la_orden_del_gestor.ejecutar`). Sin poder ver la oferta:
+        # lo de siempre, con `conservar_sin_ver`. Apagado, None: lo de
+        # siempre.
+        if execute:
+            try:
+                from src.analysis.conservar_se_respeta import (
+                    guardar as guardar_conservar,
+                )
+
+                conservar = guardar_conservar(
+                    self, offer_id, permiso_de_conservar, lectura=lectura
+                )
+            except Exception:                       # noqa: BLE001
+                conservar = None
+
+            if isinstance(conservar, dict) and conservar.get("blocked"):
+                return {
+                    **request,
+                    "sent": False,
+                    "success": False,
+                    **conservar,
+                }
+
+            if isinstance(conservar, dict) and conservar.get("sin_ver"):
+                sin_ver = {
+                    **sin_ver,
+                    "conservar_sin_ver": conservar["sin_ver"],
+                }
 
         if not execute or self._en_ensayo(request):
             return {
