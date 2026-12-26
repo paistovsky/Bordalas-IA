@@ -295480,5 +295480,68 @@
         "amount": 1489900
       }
     ]
+  },
+  {
+    "event_id": "bfbc45918ecc735860e3e9fa",
+    "date": 1798319007,
+    "type": "transfer",
+    "fixed": false,
+    "title": "",
+    "author": null,
+    "content": [
+      {
+        "player": 37724,
+        "from": {
+          "id": 14156489,
+          "name": "Luismi_Haz",
+          "icon": "icons/11.png"
+        },
+        "amount": 314000
+      },
+      {
+        "player": 14630,
+        "from": {
+          "id": 14145555,
+          "name": "Pollo17",
+          "icon": "icons/13.png"
+        },
+        "amount": 3261700
+      },
+      {
+        "player": 37711,
+        "from": {
+          "id": 14156489,
+          "name": "Luismi_Haz",
+          "icon": "icons/11.png"
+        },
+        "amount": 1531200
+      },
+      {
+        "player": 38072,
+        "from": {
+          "id": 14145555,
+          "name": "Pollo17",
+          "icon": "icons/13.png"
+        },
+        "to": {
+          "id": 14154203,
+          "name": "Prinzipote"
+        },
+        "amount": 3200000
+      },
+      {
+        "player": 38290,
+        "from": {
+          "id": 14156489,
+          "name": "Luismi_Haz",
+          "icon": "icons/11.png"
+        },
+        "to": {
+          "id": 14154203,
+          "name": "Prinzipote"
+        },
+        "amount": 5450000
+      }
+    ]
   }
 ]
