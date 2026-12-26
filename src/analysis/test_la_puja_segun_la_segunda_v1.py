@@ -175,7 +175,10 @@ def test_nace_apagado_un_lector_su_frase_la_verja_y_no_el_yaml():
     assert '"src.analysis.test_la_puja_segun_la_segunda_v1"' in verja
     yaml = _los_del_yaml()
     assert ENV not in yaml, "nace apagado: no va en el YAML"
-    assert ENV_SOMBRA not in yaml, "la sombra nace apagada: no va en el YAML"
+    # La sombra se encendio el 26/12 (cola de encendidos 4d): su linea esta
+    # en el YAML, con el paso 0 (`--paso-0`, config/paso_0.json) en el mismo
+    # commit. La puja de verdad sigue apagada (la guardia de arriba).
+    assert ENV_SOMBRA in yaml, "la sombra, encendida el 26/12: va en el YAML"
     assert inspect.signature(R.decidir).parameters["segunda_puja"].default is None
     # El paquete del gestor: ni escritor ni red.
     fuente = (RAIZ / "src" / "gestor" / "la_segunda_puja.py").read_text(encoding="utf-8")

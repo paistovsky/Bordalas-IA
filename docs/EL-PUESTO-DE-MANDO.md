@@ -355,6 +355,20 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
 
 ## Bitacora de despertares
 
+- **26/12 12:43 ENCENDIDA BORDALAS_LA_PUJA_SEGUN_LA_SEGUNDA_EN_SOMBRA**
+  (cola del plan, 4d; V5 en main desde las 09:58, primera vuelta
+  #51925956316 verde). Solo apunta: cada vuelta la ronda estima la puja
+  rival mas alta (subastas parecidas del escaparate) y escribe la estimacion
+  y la puja que habria hecho en libro_de_la_ronda.jsonl («segunda») y en el
+  estado (la_puja_segun_la_segunda.sombra = true). No cambia ninguna puja.
+  Revision de 2 + revision tras los arreglos (wf_b9f3bd26-1d3: 0 diferencias
+  en 6.000 estados y 60 fotos); ensayos #51355354608 y #51355458403 (23/12)
+  y #51942901546 (hoy, sobre main). Paso 0 en el arbol final. La puja de
+  verdad sigue apagada: se decide el mar 05/01 con
+  scripts/la_prueba_de_la_segunda_puja.py --sombra (criterio: 0 ganadas
+  dejadas). Mirar: primera vuelta verde, sombra = true y write_used sin
+  cambios. Marcha atras: quitar la linea del YAML.
+
 - **23/12 10:47 ENCENDIDOS BORDALAS_LA_CAJA_DE_LA_VUELTA y
   BORDALAS_LA_VUELTA_CON_TURNO** (cola del plan, 6; hito 6, en sombra; van
   en pareja: la sombra de la segunda necesita la caja abierta por la

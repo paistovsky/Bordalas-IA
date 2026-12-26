@@ -749,6 +749,19 @@ jobs:
       BORDALAS_LA_CAJA_DE_LA_VUELTA: "1"
       BORDALAS_LA_VUELTA_CON_TURNO: "1"
 
+      # ENCENDIDO 26/12 — la sombra de la puja segun la segunda (plan del
+      # gestor, cola de encendidos 4d; V5). Solo apunta: en cada vuelta la
+      # ronda estima la puja rival mas alta con las subastas parecidas del
+      # escaparate y escribe esa estimacion y la puja que habria hecho en
+      # data/trading/libro_de_la_ronda.jsonl («segunda») y en el bloque
+      # la_puja_segun_la_segunda del estado. No cambia ninguna puja ni
+      # ninguna otra escritura. Revision de 2 y revision tras los arreglos
+      # (wf_b9f3bd26-1d3: 0 diferencias en 6.000 estados y en 60 fotos);
+      # ensayos #51355354608, #51355458403 y #51942901546; paso 0 en el
+      # arbol final. Se mide una semana (hasta el mar 05/01) antes de decidir
+      # la puja de verdad. Marcha atras: quitar esta linea.
+      BORDALAS_LA_PUJA_SEGUN_LA_SEGUNDA_EN_SOMBRA: "1"
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
