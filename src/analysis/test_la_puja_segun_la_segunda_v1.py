@@ -44,6 +44,21 @@ QUE SE COMPRUEBA
        la ronda habria pujado, con su maximo; la semana de sombra contra
        el tablon) y la puja sugerida de un fichaje.
     8. Con basura no lanza.
+
+    V6 (26/12/2026, pieza B):
+    9. LA GUARDIA DEL 9.900: lo que propone la regla termina siempre en
+       9.900, nunca baja de lo que pide (el precio) ni del minimo y nunca
+       pasa del maximo; si no cabe ninguna, la de siempre (SIN_9900). Con
+       bordes uno a uno y un barrido alrededor de cada 9.900.
+   10. La semana de sombra solo cuenta los candidatos con freno PUJA (y lo
+       que deja la ronda en el estado, igual) y escribe el criterio de
+       encendido: 0 ganadas dejadas; si la rama que BAJA la puja no se ha
+       dado, lo dice.
+   11. La prueba hacia atras con el calendario de CADA dia (el que se
+       sabia en cada vuelta), no el de hoy.
+   12. El libro de la ronda apunta la vuelta (hora y ciclo) en que cambia
+       la segunda de un candidato, y la semana de sombra la cuenta; sin la
+       segunda, las mismas lineas que antes.
 """
 
 import inspect
@@ -499,9 +514,10 @@ def test_decidir_la_puja_las_cuatro_reglas():
     # Sin datos: lo de siempre.
     d = L.decidir_la_puja(None, precio=precio, maximo=2_669_900, minimo=2_666_000)
     assert (d["accion"], d["importe"], d["regla"]) == ("PUJAR", 2_669_900, L.REGLA_SIN_DATOS)
-    # Sin rival: el minimo.
+    # Sin rival: el minimo, en 9.900 (la guardia del 9.900: 2.666.000 no
+    # termina en 9.900; la primera que no baja de el, 2.669.900).
     d = L.decidir_la_puja(_est(0.3, 0.0, 1.05), precio=precio, maximo=2_749_900, minimo=2_666_000)
-    assert (d["accion"], d["importe"], d["regla"]) == ("PUJAR", 2_666_000, L.REGLA_SIN_RIVAL), d
+    assert (d["accion"], d["importe"], d["regla"]) == ("PUJAR", 2_669_900, L.REGLA_SIN_RIVAL), d
     # Rival por encima (Castrin, p20 por encima del maximo: con el se
     # ganaria menos de 1 de cada 5): no se puja.
     d = L.decidir_la_puja(_est(0.97, 1.16, 1.5, p20=1.06), precio=precio, maximo=2_669_900,
@@ -533,18 +549,34 @@ def test_decidir_la_puja_las_cuatro_reglas():
     d = L.decidir_la_puja(_est(0.82, 1.035, 1.1418), precio=910_000, maximo=969_900,
                           minimo=919_000)
     assert (d["accion"], d["importe"], d["regla"]) == ("PUJAR", 969_900, L.REGLA_MAXIMO), d
-    # El p75 por debajo del minimo: el minimo.
+    # El p75 por debajo del minimo: el minimo, en 9.900 (1.010.000 ->
+    # 1.019.900, sin pasar del maximo).
     d = L.decidir_la_puja(_est(0.6, 1.0, 1.001), precio=1_000_000, maximo=1_060_000,
                           minimo=1_010_000)
-    assert d["importe"] == 1_010_000 and d["regla"] == L.REGLA_P75, d
-    # Basura en el maximo: no se puja; sin minimo, el maximo.
+    assert d["importe"] == 1_019_900 and d["regla"] == L.REGLA_P75, d
+    # Basura en el maximo: no se puja; sin minimo, el maximo (1.010.000: no
+    # cabe una en 9.900 entre el minimo, que es el maximo, y el maximo).
     assert L.decidir_la_puja(_est(0.9, 1.0, 1.1), precio=1, maximo=None)["accion"] == "NO_PUJAR"
-    assert L.decidir_la_puja(_est(0.2, 0.0, 0.0), precio=1_000_000,
-                             maximo=1_010_000)["importe"] == 1_010_000
+    d = L.decidir_la_puja(_est(0.2, 0.0, 0.0), precio=1_000_000, maximo=1_010_000)
+    assert (d["importe"], d["regla"]) == (1_010_000, L.REGLA_SIN_9900), d
+
+
+def _hay_9900_entre(desde, hasta):
+    """Si hay un importe terminado en 9.900 en [desde, hasta] (a mano)."""
+    primera = (desde // 10_000) * 10_000 + 9_900
+    if primera < desde:
+        primera += 10_000
+    return primera <= hasta
 
 
 def test_decidir_la_puja_siempre_entre_el_minimo_y_el_maximo():
+    """En 2.000 casos al azar: la puja nunca pasa del maximo ni baja del
+    minimo ni de lo que pide (por defecto el precio); la que propone la
+    regla, en 9.900; SIN_9900 solo si no cabe ninguna en 9.900; no se puja
+    solo si el p20 rival llega a lo mas que se pujaria (o el maximo no
+    llega a lo que pide)."""
     g = random.Random(23)
+    vistas = {}
     for _ in range(2_000):
         precio = g.choice((150_000, 600_000, 999_999, 1_500_000, 2_640_000, 6_010_000))
         minimo = int(precio * g.uniform(0.95, 1.05))
@@ -555,11 +587,127 @@ def test_decidir_la_puja_siempre_entre_el_minimo_y_el_maximo():
         est = g.choice((None, _est(p_rival, p50, p50 + g.uniform(0, 0.5), p20=p20),
                         {"p50": "x"}, "x"))
         d = L.decidir_la_puja(est, precio=precio, maximo=maximo, minimo=minimo)
+        vistas[d["regla"]] = vistas.get(d["regla"], 0) + 1
+        suelo = max(min(minimo, maximo), precio)
         if d["accion"] == "PUJAR":
             assert min(minimo, maximo) <= d["importe"] <= maximo, (est, d)
+            assert d["importe"] >= precio, (est, d)
+            if d["regla"] in L.REGLAS_EN_9900:
+                assert d["importe"] % 10_000 == 9_900, (est, d)
+                assert d["techo"] == L.hasta_en_9900(maximo) and d["importe"] <= d["techo"], d
+            elif d["regla"] == L.REGLA_SIN_9900:
+                assert d["importe"] == maximo and not _hay_9900_entre(suelo, maximo), (est, d)
+            else:
+                assert d["regla"] == L.REGLA_SIN_DATOS and d["importe"] == maximo, (est, d)
+        elif d["regla"] == L.REGLA_SIN_DATOS:
+            # El maximo no llega a lo que pide (el precio): no se puja.
+            assert d["importe"] is None and maximo < precio, (est, d)
         else:
             assert d["importe"] is None and d["regla"] == L.REGLA_RIVAL_POR_ENCIMA, (est, d)
-            assert d["rival_p20"] >= maximo and d["rival_p50"] >= d["rival_p20"], d
+            assert d["rival_p20"] >= (d["techo"] or maximo), d
+            assert d["rival_p50"] >= d["rival_p20"], d
+    # El azar pasa por todas las reglas (que la prueba no se quede en una).
+    for regla in (L.REGLA_SIN_DATOS, L.REGLA_SIN_RIVAL, L.REGLA_P75, L.REGLA_MAXIMO,
+                  L.REGLA_SIN_9900, L.REGLA_RIVAL_POR_ENCIMA):
+        assert vistas.get(regla, 0) > 0, vistas
+
+
+def test_la_guardia_del_9900_con_bordes():
+    """LA GUARDIA DEL 9.900 (26/12/2026, V6): la puja que propone la regla
+    termina siempre en 9.900, nunca baja de lo que pide ni del minimo y
+    nunca pasa del maximo; si no cabe ninguna, la de siempre (SIN_9900).
+    Los bordes, uno a uno."""
+    sin, con = _est(0.2, 0.0, 0.0), _est(0.9, 1.0, 5.0)        # sin rival / p75 altisimo
+    # Los dos redondeos.
+    assert L.desde_en_9900(1_009_900) == 1_009_900 and L.desde_en_9900(1_009_901) == 1_019_900
+    assert L.desde_en_9900(1_000_000) == 1_009_900 and L.desde_en_9900(0) == 9_900
+    assert L.hasta_en_9900(1_009_900) == 1_009_900 and L.hasta_en_9900(1_009_899) == 999_900
+    assert L.hasta_en_9900(3_000_000) == 2_999_900 and L.hasta_en_9900(9_900) == 9_900
+    assert L.hasta_en_9900(9_899) is None
+    for basura in (None, "x", -1, float("nan"), float("inf")):
+        assert L.desde_en_9900(basura) is None and L.hasta_en_9900(basura) is None, basura
+
+    def _d(est, **k):
+        k.setdefault("precio", 1_000_000)
+        return L.decidir_la_puja(est, **k)
+
+    # El maximo del tope por viaje (3.000.000): 2.999.900, no 3.000.000.
+    d = _d(con, precio=2_970_000, maximo=3_000_000, minimo=2_999_900)
+    assert (d["importe"], d["regla"], d["techo"]) == (2_999_900, L.REGLA_MAXIMO, 2_999_900), d
+    # El maximo ya en 9.900: el mismo.
+    d = _d(con, maximo=1_019_900, minimo=1_009_900)
+    assert (d["importe"], d["regla"]) == (1_019_900, L.REGLA_MAXIMO), d
+    # Un euro por debajo de un 9.900: el de debajo.
+    d = _d(con, maximo=1_019_899, minimo=1_009_900)
+    assert (d["importe"], d["regla"]) == (1_009_900, L.REGLA_MAXIMO), d
+    # Sin rival con el minimo justo en 9.900; y un euro por encima: el siguiente.
+    assert _d(sin, maximo=1_059_900, minimo=1_009_900)["importe"] == 1_009_900
+    assert _d(sin, maximo=1_059_900, minimo=1_009_901)["importe"] == 1_019_900
+    # Lo que pide manda sobre un minimo mas bajo (nunca por debajo del precio).
+    d = _d(sin, maximo=1_059_900, minimo=900_000)
+    assert (d["importe"], d["pide"]) == (1_009_900, 1_000_000), d
+    d = _d(sin, maximo=1_059_900, minimo=900_000, pide=1_010_000)
+    assert d["importe"] == 1_019_900, d
+    # Justo cabe una: suelo y techo coinciden.
+    d = _d(con, maximo=1_009_900, minimo=1_009_900)
+    assert (d["importe"], d["techo"]) == (1_009_900, 1_009_900), d
+    assert _d(sin, maximo=1_009_900, minimo=1_009_900)["importe"] == 1_009_900
+    # No cabe ninguna (500.000 a menos de 64 h: maximo y minimo 505.000; o
+    # el 9.900 de debajo del maximo baja de lo que pide): la de siempre.
+    for k in (dict(precio=500_000, maximo=505_000, minimo=505_000),
+              dict(maximo=1_009_899, minimo=1_000_000),
+              dict(maximo=1_015_000, minimo=1_015_000),
+              dict(maximo=1_015_000, minimo=900_000, pide=1_010_000)):
+        for est in (sin, con):
+            d = _d(est, **k)
+            assert (d["accion"], d["importe"], d["regla"], d["techo"]) == (
+                "PUJAR", k["maximo"], L.REGLA_SIN_9900, None), (k, d)
+    # Sin hueco en 9.900 pero el p20 rival llega al maximo: no se puja.
+    d = _d(_est(0.95, 1.2, 1.3, p20=1.1), precio=500_000, maximo=505_000, minimo=505_000)
+    assert (d["accion"], d["regla"]) == ("NO_PUJAR", L.REGLA_RIVAL_POR_ENCIMA), d
+    # El no pujar se mide contra el techo en 9.900: con el maximo en 3.000.000
+    # y el p20 rival en 2.999.950 (entre el techo y el maximo), con 2.999.900
+    # se ganaria menos de 1 de cada 5: no se puja. Con el p20 un euro por
+    # debajo del techo, se puja el techo.
+    d = _d(_est(0.95, 1.2, 1.3, p20=2_999_950 / 2_970_000), precio=2_970_000,
+           maximo=3_000_000, minimo=2_999_900)
+    assert (d["accion"], d["regla"]) == ("NO_PUJAR", L.REGLA_RIVAL_POR_ENCIMA), d
+    d = _d(_est(0.95, 1.2, 1.3, p20=2_999_899 / 2_970_000), precio=2_970_000,
+           maximo=3_000_000, minimo=2_999_900)
+    assert (d["accion"], d["importe"]) == ("PUJAR", 2_999_900), d
+    # El p75 justo por debajo del techo: el techo por P75; justo en el techo:
+    # su 9.900 de encima pasa del techo, el techo por HASTA_EL_MAXIMO.
+    d = _d(_est(0.9, 1.0, 1_049_899 / 1_000_000), maximo=1_049_900, minimo=1_009_900)
+    assert (d["importe"], d["regla"]) == (1_049_900, L.REGLA_P75), d
+    d = _d(_est(0.9, 1.0, 1_049_900 / 1_000_000), maximo=1_049_900, minimo=1_009_900)
+    assert (d["importe"], d["regla"]) == (1_049_900, L.REGLA_MAXIMO), d
+    # El maximo por debajo de lo que pide: no se puja (ni con datos ni sin).
+    for est in (None, sin, con):
+        d = _d(est, maximo=999_999, minimo=990_000)
+        assert (d["accion"], d["importe"], d["regla"]) == ("NO_PUJAR", None,
+                                                           L.REGLA_SIN_DATOS), (est, d)
+        assert "no llega a lo que pide" in d["frase"], d
+    # Barrido de bordes: todo maximo y suelo alrededor de los 9.900, con y
+    # sin rival y con el p75 a varias alturas.
+    for pide in (999_000, 999_900, 1_000_000, 1_000_100, 1_009_899, 1_009_900, 1_009_901):
+        for maximo in range(pide - 100, pide + 30_001, 4_950):
+            for minimo in (None, pide - 1, pide, pide + 9_900, maximo):
+                for est in (sin, con, _est(0.9, 1.0, 1.0), _est(0.9, 1.0, 1.02),
+                            _est(0.9, 1.0, 1.02, p20=1.01)):
+                    d = L.decidir_la_puja(est, precio=1_000_000, maximo=maximo,
+                                          minimo=minimo, pide=pide)
+                    if d["accion"] != "PUJAR":
+                        continue
+                    i = d["importe"]
+                    assert i <= maximo and i >= pide, (pide, maximo, minimo, est, d)
+                    assert i >= min(minimo if minimo and minimo > 0 else maximo, maximo), d
+                    if d["regla"] in L.REGLAS_EN_9900:
+                        assert i % 10_000 == 9_900, (pide, maximo, minimo, est, d)
+                    else:
+                        assert d["regla"] == L.REGLA_SIN_9900 and i == maximo, d
+                        suelo = max(pide, min(minimo if minimo and minimo > 0 else maximo,
+                                              maximo))
+                        assert not _hay_9900_entre(suelo, maximo), (pide, maximo, minimo, d)
 
 
 # ------------------------------------------------------------------
@@ -1082,6 +1230,264 @@ def test_la_semana_de_sombra_contra_el_tablon():
     assert P.la_sombra(None, None) == [] and P.la_sombra(["x", {"mercado": "x"}], "x") == []
 
 
+def test_la_sombra_solo_cuenta_el_freno_puja_y_escribe_el_criterio():
+    """V6 (1): la semana de sombra solo cuenta los candidatos con freno PUJA
+    (la ronda los pujo); los de otro freno se dicen aparte y no cuentan.
+    De las vueltas del dia manda la que pujo. Y escribe el criterio de
+    encendido: 0 ganadas dejadas; si la rama que BAJA la puja no se ha dado,
+    lo dice."""
+    from scripts import la_prueba_de_la_segunda_puja as P
+
+    def _fila(pid, accion, maximo, importe, freno="PUJA", r20=0, r50=0, r75=0):
+        return {"id": pid, "freno": freno, "puja": maximo if freno == "PUJA" else None,
+                "segunda": {"accion": accion, "regla": "X", "maximo": maximo,
+                            "importe": importe, "rival_p20": r20, "rival_p50": r50,
+                            "rival_p75": r75}}
+
+    libro = [
+        {"dia": "2026-12-28", "at": "2026-12-28T07:15:00+01:00", "mercado": [
+            # 1: la ronda lo pujo en esta vuelta (la regla no pujaba).
+            _fila(1, "NO_PUJAR", 2_669_900, None, r20=2_800_000, r50=3_050_000,
+                  r75=3_900_000),
+            # 2: lo freno el tope por viaje: con la regla o sin ella, no se pujaba.
+            _fila(2, "NO_PUJAR", 3_000_000, None, freno="TOPE_POR_VIAJE"),
+            # 3: lo freno la hucha, y la regla pujaba mas bajo.
+            _fila(3, "PUJAR", 1_569_900, 1_519_900, freno="HUCHA")]},
+        # La vuelta siguiente el 1 ya tiene puja viva (otro freno): manda la
+        # vuelta en que se pujo.
+        {"dia": "2026-12-28", "at": "2026-12-28T08:15:00+01:00", "mercado": [
+            _fila(1, "PUJAR", 2_669_900, 2_669_900, freno="YA_PUJADA")]},
+    ]
+    eventos = [{"type": "market", "date": _epoch("2026-12-29"), "content": [
+        _venta(1, POLLO, 3_107_000, (NOS, 2_669_900)),
+        _venta(2, POLLO, 3_100_000),
+        _venta(3, NOS, 1_569_900, (LUISMI, 1_520_000))]}]
+    filas = P.la_sombra(libro, eventos)
+    por = {f["pid"]: f for f in filas}
+    assert por[1]["freno"] == "PUJA" and por[1]["accion"] == "NO_PUJAR", por[1]
+    assert por[1]["at"] == "2026-12-28T07:15:00+01:00", por[1]
+    r = P.el_resumen_de_la_sombra(filas)
+    assert (r["apuntadas"], r["resueltas"], r["cuentan"]) == (3, 3, 1), r
+    assert r["fuera_por_freno"] == {"HUCHA": 1, "TOPE_POR_VIAJE": 1}, r
+    # Sin el filtro, el 3 (ganado con 1.569.900 y perdido con 1.519.900 frente
+    # a 1.520.000) seria una ganada dejada: no cuenta, la hucha lo frenaba.
+    assert (r["no_pujar"], r["no_pujar_perdidas_igual"], r["mas_bajas"]) == (1, 1, 0), r
+    assert r["ganadas_dejadas"] == [] and r["mas_bajas_pierden"] == [], r
+    c = r["criterio"]
+    assert c["cumple"] and c["veredicto"] == "ENCENDER_SIN_PROBAR", c
+    assert "rama que BAJA la puja no se ha dado" in c["frase"], c
+    # Con una ganada dejada que si cuenta: no se enciende.
+    libro.append({"dia": "2026-12-28", "at": "2026-12-28T09:15:00+01:00", "mercado": [
+        _fila(4, "PUJAR", 1_679_900, 1_609_900)]})
+    eventos[0]["content"].append(_venta(4, NOS, 1_679_900, (LUISMI, 1_650_000)))
+    r = P.el_resumen_de_la_sombra(P.la_sombra(libro, eventos))
+    assert r["cuentan"] == 2 and [x["pid"] for x in r["ganadas_dejadas"]] == [4], r
+    assert r["criterio"]["veredicto"] == "NO_ENCENDER" and not r["criterio"]["cumple"], r
+    assert "NO SE ENCIENDE" in r["criterio"]["frase"], r
+    # `--desde`: solo desde ese dia de mercado.
+    assert P.la_sombra(libro, eventos, desde="2026-12-29") == []
+    assert len(P.la_sombra(libro, eventos, desde="2026-12-28")) == 4
+    # Lo que imprime: el criterio y el veredicto, y los que no cuentan.
+    import contextlib
+    import io
+    texto = io.StringIO()
+    with contextlib.redirect_stdout(texto):
+        P._imprimir_la_sombra(r)
+    texto = texto.getvalue()
+    assert "EL CRITERIO DE ENCENDIDO" in texto and "VEREDICTO: NO_ENCENDER" in texto, texto
+    assert "No cuentan" in texto and "TOPE_POR_VIAJE" in texto, texto
+
+
+def test_el_criterio_de_encendido():
+    """V6 (1): el veredicto puro de la semana de sombra."""
+    c = L.el_criterio_de_encendido(0, 0, 0, 0)
+    assert c["veredicto"] == "SIN_MEDIDA" and not c["cumple"] and len(c["avisos"]) == 2, c
+    c = L.el_criterio_de_encendido(12, [{"pid": 1}], 3, 2)
+    assert c["veredicto"] == "NO_ENCENDER" and not c["cumple"], c
+    assert "1 ganada de 12" in c["frase"] and c["avisos"] == [], c
+    c = L.el_criterio_de_encendido(12, 0, 3, 2)
+    assert c["veredicto"] == "ENCENDER" and c["cumple"] and c["avisos"] == [], c
+    c = L.el_criterio_de_encendido(12, 0, 0, 2)
+    assert c["veredicto"] == "ENCENDER_SIN_PROBAR" and c["cumple"], c
+    assert "BAJA" in c["frase"] and "NO la prueba" in c["frase"] and len(c["avisos"]) == 1, c
+    c = L.el_criterio_de_encendido(12, 0, 3, 0)
+    assert c["veredicto"] == "ENCENDER_SIN_PROBAR" and "NO pujar" in c["frase"], c
+    for basura in (None, "x", float("nan")):
+        c = L.el_criterio_de_encendido(basura, basura, basura, basura)
+        assert c["veredicto"] in ("SIN_MEDIDA",) and not c["cumple"], c
+    assert "0 ganadas dejadas" in L.CRITERIO_DE_ENCENDIDO
+    assert "freno PUJA" in L.CRITERIO_DE_ENCENDIDO and "BAJA" in L.CRITERIO_DE_ENCENDIDO
+    assert L.FRENOS_QUE_CUENTAN == {"PUJA", R.FRENO_SEGUNDA}
+
+
+def test_el_resumen_de_la_ronda_cuenta_solo_lo_que_pujaba():
+    """V6 (1): lo que la ronda deja en el estado (`la_puja_segun_la_segunda`)
+    dice cuantas decisiones cuentan (final PUJA; con el interruptor, tambien
+    SEGUNDA_PUJA_POR_ENCIMA), cuantas bajan la puja, las de otro freno y el
+    criterio. Lo de antes (`no_pujadas`, `ahorro`) igual."""
+    decisiones = [
+        {"player_id": 1, "accion": "PUJAR", "importe": 909_900, "maximo": 1_000_000,
+         "final": "PUJA"},
+        {"player_id": 2, "accion": "NO_PUJAR", "importe": None, "maximo": 1_000_000,
+         "final": "PUJA"},
+        {"player_id": 3, "accion": "PUJAR", "importe": 1_000_000, "maximo": 1_000_000,
+         "final": "PUJA"},
+        {"player_id": 4, "accion": "PUJAR", "importe": 509_900, "maximo": 600_000,
+         "final": "TOPE_POR_VIAJE"},
+        {"player_id": 5, "accion": "NO_PUJAR", "importe": None, "maximo": 600_000,
+         "final": R.FRENO_SEGUNDA},
+    ]
+    s = R.el_resumen_de_la_segunda({"sombra": True, "decisiones": decisiones, "subastas": 9})
+    assert s["sombra"] and (s["no_pujadas"], s["ahorro"]) == (1, 90_100), s
+    assert (s["cuentan"], s["mas_bajas"]) == (3, 1), s
+    assert s["fuera"] == {"TOPE_POR_VIAJE": 1, R.FRENO_SEGUNDA: 1}, s
+    assert s["criterio"] == L.CRITERIO_DE_ENCENDIDO, s
+    s = R.el_resumen_de_la_segunda({"sombra": False, "decisiones": decisiones})
+    assert s["activa"] and (s["no_pujadas"], s["cuentan"], s["mas_bajas"]) == (1, 4, 1), s
+    assert s["fuera"] == {"TOPE_POR_VIAJE": 1}, s
+    s = R.el_resumen_de_la_segunda("basura")
+    assert (s["cuentan"], s["mas_bajas"], s["fuera"]) == (0, 0, {}), s
+
+
+def test_la_prueba_hacia_atras_con_el_calendario_de_cada_dia():
+    """V6 (3): la prueba hacia atras mira cuanto faltaba para la jornada con
+    el calendario que se sabia AQUEL dia, no con el de hoy. La J18 estaba el
+    27/12 y el 23/12 a mediodia se adelanta al 25/12: el 23/12 a las 07:15
+    aun faltaban ~4 dias (prima de la cartera); con el calendario de hoy
+    serian ~62 h (precio + 1 %)."""
+    from scripts import la_prueba_de_la_segunda_puja as P
+    cambios = [
+        {"detected_at": "2026-08-13T10:00:00Z", "type": "MATCH_ADDED", "matchday": 18,
+         "home": "A", "away": "B", "new_kickoff": "2026-12-27T21:00:00+01:00"},
+        {"detected_at": "2026-08-13T10:00:00Z", "type": "MATCH_ADDED", "matchday": 18,
+         "home": "C", "away": "D", "new_kickoff": "2026-12-27T18:00:00+01:00"},
+        {"detected_at": "2026-08-13T10:00:00Z", "type": "MATCH_ADDED", "matchday": 19,
+         "home": "A", "away": "D", "new_kickoff": "2027-01-01T21:00:00+01:00"},
+        {"detected_at": "2026-12-23T12:00:00+00:00", "type": "KICKOFF_CHANGED",
+         "matchday": 18, "home": "A", "away": "B", "old_kickoff": "2026-12-27T21:00:00+01:00",
+         "new_kickoff": "2026-12-25T21:00:00+01:00"},
+        {"detected_at": "2026-12-23T12:00:00Z", "type": "KICKOFF_CHANGED", "matchday": 18,
+         "home": "C", "away": "D", "old_kickoff": "2026-12-27T18:00:00+01:00",
+         "new_kickoff": "2026-12-26T18:00:00+01:00"},
+        # Uno sin hora de deteccion: se da por sabido siempre.
+        {"type": "MATCH_ADDED", "matchday": 19, "home": "B", "away": "C",
+         "new_kickoff": "2027-01-02T21:00:00+01:00"},
+        "basura",
+    ]
+    with tempfile.TemporaryDirectory() as d:
+        ruta = Path(d) / "calendar_changes.jsonl"
+        ruta.write_text("\n".join(json.dumps(c) if isinstance(c, dict) else c
+                                  for c in cambios), encoding="utf-8")
+        lista = P.los_cambios_del_calendario(ruta)
+        hoy = P.el_calendario(ruta)
+    assert len(lista) == 6 and lista[-1][0] is None, lista
+    # El de hoy: la ultima hora de cada partido.
+    assert sorted(m["kickoff"] for m in hoy["matches"] if m["matchday"] == 18) == [
+        "2026-12-25T21:00:00+01:00", "2026-12-26T18:00:00+01:00"], hoy
+    # El de entonces: antes del 23/12 a mediodia, la J18 el 27/12.
+    antes = P.el_calendario(hasta=datetime(2026, 12, 23, 6, 15, tzinfo=timezone.utc),
+                            cambios=lista)
+    assert sorted(m["kickoff"] for m in antes["matches"] if m["matchday"] == 18) == [
+        "2026-12-27T18:00:00+01:00", "2026-12-27T21:00:00+01:00"], antes
+    assert len(antes["matches"]) == 4, antes
+    assert P.el_calendario(hasta=datetime(2026, 8, 1, tzinfo=timezone.utc),
+                           cambios=lista)["matches"] == [
+        {"matchday": 19, "kickoff": "2027-01-02T21:00:00+01:00"}]
+    # Las horas a la jornada: el 23/12 de entonces, ~107 h; con el de hoy, ~62 h.
+    de_cada_dia = P.las_horas_de_la_ronda("2026-12-23", lista)
+    de_hoy = P.las_horas_de_la_ronda("2026-12-23", hoy)
+    assert de_cada_dia > 100 and 40 <= de_hoy < 64, (de_cada_dia, de_hoy)
+    # El 24/12 ya se sabia el cambio: la ronda no compra en todo el dia.
+    assert P.las_horas_de_la_ronda("2026-12-24", lista) is None
+    assert P.las_horas_de_la_ronda("2026-12-21", lista) > 64
+    assert P.las_horas_de_la_ronda("2026-12-21", []) is None
+    # Y el maximo de la ronda sale de ahi: prima (de entonces) frente a + 1 %.
+    fila = {"venta": True, "retirada": False, "ganada": True, "rival": None,
+            "importe": 9_999_999, "pid": 1, "dia": "2026-12-23", "nombre": "1",
+            "base": 2_640_000, "precio": 2_640_000}
+    por_subasta = {("2026-12-23", 1): {"sube": 150_000, "ppp": 4.2, "partidos": 16}}
+    with _Entorno(**{ENV_PRIMAS: None}):
+        ronda, _ = P.las_de_la_ronda([fila], por_subasta, None, lista)
+        assert [f["maximo"] for f in ronda] == [2_669_900], ronda
+        ronda, _ = P.las_de_la_ronda([fila], por_subasta, None, hoy)
+        assert [f["maximo"] for f in ronda] == [R.la_puja(2_640_000)], ronda
+    # La salida de la prueba usa los cambios, no el calendario de hoy.
+    import re
+    fuente = inspect.getsource(P.main)
+    assert "los_cambios_del_calendario()" in fuente, fuente
+    assert not re.search(r"(?<![a-z_])el_calendario\(", fuente), fuente
+
+
+def test_el_libro_apunta_la_vuelta_en_que_cambia_la_segunda():
+    """V6 (4): con la segunda en las filas (interruptor o sombra), el libro
+    de la ronda apunta tambien la vuelta en que cambia la segunda de algun
+    candidato, con la hora y el ciclo; la semana de sombra lo cuenta. Sin
+    la segunda, las mismas lineas que antes."""
+    from scripts import la_prueba_de_la_segunda_puja as P
+
+    def _t(*segundas):
+        return {"corte": None, "mercado": [
+            {"id": pid, "freno": "CANDIDATO", **({"segunda": seg} if seg else {})}
+            for pid, seg in segundas]}
+
+    a = {"accion": "PUJAR", "regla": "SIN_RIVAL", "maximo": 1_019_900, "importe": 1_009_900}
+    b = {"accion": "NO_PUJAR", "regla": "RIVAL_POR_ENCIMA", "maximo": 2_669_900,
+         "importe": None}
+    b2 = {**b, "accion": "PUJAR", "regla": "HASTA_EL_MAXIMO", "importe": 2_669_900}
+    hora = lambda h: datetime(2026, 12, 28, h, 15, tzinfo=timezone.utc)    # noqa: E731
+    with tempfile.TemporaryDirectory() as d, _Entorno(GITHUB_RUN_ID="111"):
+        ruta = Path(d) / "libro_de_la_ronda.jsonl"
+        # Sin segunda: lo de siempre (la primera vuelta del dia y nada mas).
+        sin = Path(d) / "sin.jsonl"
+        assert R.apuntar_la_ronda(_t((1, None)), [], hora(6), sin) is True
+        assert R.apuntar_la_ronda(_t((1, None), (2, None)), [], hora(7), sin) is False
+        fila = json.loads(sin.read_text())
+        assert "ciclo" not in fila and "segunda_cambia" not in fila, fila
+        assert list(fila) == ["at", "dia", "puja", "corte", "mercado"], fila
+        # Con segunda: la primera vuelta, con todos los que la traen.
+        assert R.apuntar_la_ronda(_t((1, a), (2, b), (3, None)), [], hora(6), ruta) is True
+        # La misma segunda en la vuelta siguiente: nada.
+        assert R.apuntar_la_ronda(_t((1, a), (2, b)), [], hora(7), ruta) is False
+        assert R.las_segundas_del_dia(ruta, "2026-12-28") == {
+            1: json.dumps(a, sort_keys=True), 2: json.dumps(b, sort_keys=True)}
+        # Cambia la del 2: se apunta, con la hora y el ciclo.
+        with _Entorno(GITHUB_RUN_ID="222"):
+            assert R.apuntar_la_ronda(_t((1, a), (2, b2)), [], hora(8), ruta) is True
+        # Vuelve a ser la de antes: tambien es un cambio.
+        assert R.apuntar_la_ronda(_t((1, a), (2, b)), [], hora(9), ruta) is True
+        # Un candidato nuevo con segunda: se apunta; luego, igual, nada.
+        assert R.apuntar_la_ronda(_t((1, a), (2, b), (4, a)), [], hora(10), ruta) is True
+        assert R.apuntar_la_ronda(_t((1, a), (2, b), (4, a)), [], hora(11), ruta) is False
+        # Si puja, se apunta aunque nada cambie (lo de siempre).
+        assert R.apuntar_la_ronda(_t((1, a), (2, b), (4, a)), [{"accion": "PUJAR"}],
+                                  hora(12), ruta) is True
+        filas = [json.loads(x) for x in ruta.read_text().splitlines()]
+        assert [f["segunda_cambia"] for f in filas] == [[1, 2], [2], [2], [4], []], filas
+        assert [f["ciclo"] for f in filas] == ["111", "222", "111", "111", "111"], filas
+        assert [f["at"][11:16] for f in filas] == ["06:15", "08:15", "09:15", "10:15",
+                                                    "12:15"], filas
+        # Dia nuevo de mercado: todos de nuevo.
+        assert R.apuntar_la_ronda(_t((1, a)), [], datetime(2026, 12, 29, 6, 15,
+                                                            tzinfo=timezone.utc), ruta)
+        assert json.loads(ruta.read_text().splitlines()[-1])["segunda_cambia"] == [1]
+        # La semana de sombra lo cuenta: el 2 cambio dos veces (08:15 y 09:15).
+        libro = [json.loads(x) for x in ruta.read_text().splitlines()]
+    sombra = {(f["dia"], f["pid"]): f for f in P.la_sombra(libro, [])}
+    dos = sombra[("2026-12-28", 2)]
+    assert dos["cambios"] == 2, dos
+    assert [(v["at"][11:16], v["ciclo"]) for v in dos["vueltas"]] == [
+        ("06:15", "111"), ("08:15", "222"), ("09:15", "111")], dos
+    assert sombra[("2026-12-28", 1)]["cambios"] == 0
+    r = P.el_resumen_de_la_sombra(list(sombra.values()))
+    assert [(x["dia"], x["pid"]) for x in r["con_cambios"]] == [("2026-12-28", 2)], r
+    # Basura: no lanza.
+    assert R.las_segundas_del_dia(None, "x") == {} and R.los_cambios_de_la_segunda("x", 3) == []
+    with tempfile.TemporaryDirectory() as d:
+        ruta = Path(d) / "l.jsonl"
+        ruta.write_text("basura\n{\"dia\": \"2026-12-28\", \"mercado\": \"x\"}\n")
+        assert R.las_segundas_del_dia(ruta, "2026-12-28") == {}
+
+
 def test_la_puja_sugerida_de_un_fichaje():
     from scripts import la_segunda_puja as S
     muestra = _sintetica(n=60, prima_rival=(1.10, 1.20), g=random.Random(11))
@@ -1100,6 +1506,26 @@ def test_la_puja_sugerida_de_un_fichaje():
     s = S.la_sugerencia([], ficha)
     assert s["estimacion"] is None and s["decision"]["importe"] == 2_029_900, s
     assert s["decision"]["importe"] == R.en_9900(R.la_puja(2_000_000)), s
+    # LA GUARDIA DEL 9.900 en la sugerida (V6): sin datos y con la orden a
+    # 2.345.678, el 9.900 de debajo (2.339.900), no la orden tal cual; con la
+    # orden por debajo del precio, no se puja; con la orden a 2.005.000 no
+    # cabe ninguna en 9.900 entre el precio y la orden: la orden.
+    s = S.la_sugerencia([], ficha, maximo=2_345_678)
+    assert (s["decision"]["importe"], s["decision"]["regla"]) == (2_339_900, L.REGLA_SIN_DATOS)
+    s = S.la_sugerencia([], ficha, maximo=1_990_000)
+    assert s["decision"]["accion"] == "NO_PUJAR" and s["decision"]["importe"] is None, s
+    s = S.la_sugerencia([], ficha, maximo=2_005_000)
+    assert s["decision"]["importe"] == 2_005_000, s
+    # Con datos: en 9.900, entre el precio y la orden, en muchas ordenes; la
+    # de asegurarla dice si pasa de la orden.
+    for orden in (2_000_000, 2_009_899, 2_009_900, 2_050_000, 2_123_456, 2_300_000, 3_000_000):
+        s = S.la_sugerencia(muestra, ficha, maximo=orden)
+        d = s["decision"]
+        if d["accion"] == "PUJAR":
+            assert 2_000_000 <= d["importe"] <= orden, (orden, d)
+            assert d["importe"] % 10_000 == 9_900 or (
+                d["regla"] == L.REGLA_SIN_9900 and d["importe"] == orden), (orden, d)
+        assert s["asegurarla_pasa_del_maximo"] == (s["asegurarla"] > orden), (orden, s)
     # La ficha de los libros (de mentira, sin disco).
     fuentes = {"escaparates": [_escaparate("2026-12-21", (CASTRIN, 2_640_000, 67, 16, 2))],
                "precios": {}, "libro_de_la_ronda": [

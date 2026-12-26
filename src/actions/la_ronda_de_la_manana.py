@@ -864,6 +864,21 @@ def el_resumen_de_no_pisar(no_pisa) -> dict:
 #     habrian ganado igual y lo ahorrado; (3) en que parte la mejor rival
 #     quedo por debajo del p20, p50 y p75 apuntados.
 #
+#     EL CRITERIO (26/12/2026, V6; `la_segunda_puja.el_criterio_de_encendido`):
+#     solo cuentan los candidatos con freno PUJA (la ronda los pujo; con el
+#     interruptor, tambien SEGUNDA_PUJA_POR_ENCIMA): a los que freno otra
+#     cosa no se les pujaba con regla ni sin ella. Se enciende si deja 0
+#     ganadas. Si la rama que BAJA la puja (pujar menos que la de siempre)
+#     no se ha dado ni una vez en la semana, la prueba lo dice: la sombra
+#     no la prueba. El libro apunta la vuelta en que cambia la segunda de
+#     cada candidato (ver EL LIBRO DE LA RONDA), para medirla.
+#
+#     LA GUARDIA DEL 9.900 (26/12/2026, V6; ver `decidir_la_puja`): lo que
+#     propone la regla termina siempre en 9.900, no baja de lo que pide el
+#     Computer ni del minimo y no pasa del maximo. Si no cabe ninguna en
+#     9.900 (a menos de 64 h la de siempre es precio + 1 % sin 9.900), la de
+#     siempre (`SIN_9900`).
+#
 #     La salida lo cuenta (`la_puja_segun_la_segunda`): cada decision con
 #     su final en la vuelta (`PUJA` o el freno), las no pujadas (solo las
 #     que la puja de siempre habria pasado por todos los topes) y lo
@@ -963,8 +978,10 @@ def _la_segunda(segunda_puja, pid, precio, ficha, maximo, apuntes=None) -> dict:
         estimar = segunda_puja.get("estimar") if isinstance(segunda_puja, dict) else None
         estimacion = estimar(pid, precio, f) if callable(estimar) else None
         minimo = min(maximo, en_9900(la_puja(precio)))
+        # Lo que pide el Computer (`precio`, el del mercado): la guardia del
+        # 9.900 nunca baja de ahi. La base de los multiplos, la ficha.
         decision = decidir_la_puja(estimacion, precio=_int(f.get("price")) or precio,
-                                   maximo=maximo, minimo=minimo)
+                                   maximo=maximo, minimo=minimo, pide=precio)
         if decision.get("regla") == REGLA_SIN_DATOS or (
                 decision.get("accion") == "PUJAR" and not _int(decision.get("importe"))):
             decision = {**decision, "accion": "PUJAR", "importe": maximo,
@@ -1005,10 +1022,19 @@ def el_resumen_de_la_segunda(segunda_puja) -> dict:
                    que la regla habria pujado de menos en las que se
                    pujaron
 
+    SOLO CUENTA LO QUE LA RONDA PUJABA (26/12/2026, V6): `cuentan`, las
+    decisiones con final `PUJA` (o `SEGUNDA_PUJA_POR_ENCIMA` con el
+    interruptor: la de siempre pasaba los mismos topes); `mas_bajas`, las
+    de esas que la regla puja por debajo de la de siempre (la rama que
+    BAJA la puja); `fuera`, {final: cuantas} de las demas (otro freno las
+    paraba con regla o sin ella: no cuentan para nada). `criterio`: como
+    se decide encenderla (`la_segunda_puja.CRITERIO_DE_ENCENDIDO`).
+
     Nunca lanza.
     """
     salida = {"activa": True, "sombra": False, "subastas": 0, "decisiones": [],
-              "no_pujadas": 0, "ahorro": 0}
+              "no_pujadas": 0, "ahorro": 0, "cuentan": 0, "mas_bajas": 0, "fuera": {},
+              "criterio": None}
     try:
         s = segunda_puja if isinstance(segunda_puja, dict) else {}
         sombra = _en_sombra(s)
@@ -1024,6 +1050,19 @@ def el_resumen_de_la_segunda(segunda_puja) -> dict:
         salida["ahorro"] = sum(max(0, (_int(d.get("maximo"), 0) or 0) - (_int(d.get("importe"), 0) or 0))
                                for d in decisiones
                                if d.get("accion") == "PUJAR" and d.get("final") == "PUJA")
+        cuentan, fuera = [], {}
+        for d in decisiones:
+            if d.get("final") == "PUJA" or (not sombra and d.get("final") == FRENO_SEGUNDA):
+                cuentan.append(d)
+            else:
+                fuera[str(d.get("final"))] = fuera.get(str(d.get("final")), 0) + 1
+        salida["cuentan"], salida["fuera"] = len(cuentan), fuera
+        salida["mas_bajas"] = sum(
+            1 for d in cuentan if d.get("accion") == "PUJAR" and _int(d.get("importe")) is not None
+            and _int(d.get("maximo")) is not None and _int(d["importe"]) < _int(d["maximo"]))
+        from src.gestor.la_segunda_puja import CRITERIO_DE_ENCENDIDO
+
+        salida["criterio"] = CRITERIO_DE_ENCENDIDO
     except Exception:                               # noqa: BLE001
         pass
     return salida
@@ -1041,6 +1080,15 @@ def el_resumen_de_la_segunda(segunda_puja) -> dict:
 #     (si no llego a mirar el mercado), el colchon, el hueco, lo
 #     disponible y, por cada jugador del mercado, el freno que lo dejo
 #     fuera o la puja. Solo anota: ninguna decision lo lee. Nace APAGADO.
+#
+#     LA VUELTA EN QUE CAMBIA LA SEGUNDA (26/12/2026, V6): con LA PUJA
+#     SEGUN LA SEGUNDA o su sombra (solo entonces las filas traen
+#     `segunda`), tambien se apunta la vuelta en que la segunda de algun
+#     candidato no es la ultima apuntada ese dia (o es la primera): la linea
+#     lleva `ciclo` (`GITHUB_RUN_ID`) y `segunda_cambia` (los jugadores cuya
+#     segunda cambio), y `at` dice la hora. Asi la semana de sombra sabe en
+#     que vuelta cambio la estimacion y cual valia cuando se pujo. Sin las
+#     dos, nada de esto: las mismas lineas que antes, byte a byte.
 ENV_LIBRO_DE_LA_RONDA = "BORDALAS_EL_LIBRO_DE_LA_RONDA"
 LIBRO_DE_LA_RONDA = RAIZ / "data" / "trading" / "libro_de_la_ronda.jsonl"
 
@@ -1053,11 +1101,76 @@ def el_libro_de_la_ronda_activo() -> bool:
         return False
 
 
+def _la_segunda_en_texto(fila):
+    """La `segunda` de una fila del mercado del libro, en texto (para
+    compararla con la de otra vuelta), o None si no la trae."""
+    try:
+        seg = fila.get("segunda") if isinstance(fila, dict) else None
+        if not isinstance(seg, dict):
+            return None
+        return json.dumps(seg, sort_keys=True, ensure_ascii=False, default=str)
+    except Exception:                               # noqa: BLE001
+        return None
+
+
+def las_segundas_del_dia(ruta, dia, cola=1_048_576) -> dict:
+    """
+    LA VUELTA EN QUE CAMBIA LA SEGUNDA (26/12/2026): {player_id: su
+    `segunda` en texto} de la ultima linea del dia de mercado `dia` en que
+    salio cada jugador con `segunda`, leyendo la cola del libro (`cola`
+    bytes: un dia entero de lineas cabe de sobra; si no cupiera, el que no
+    se ve cuenta como nuevo y se apunta una linea de mas). Sin libro, {}.
+    Nunca lanza.
+    """
+    salida = {}
+    try:
+        with Path(ruta).open("rb") as fh:
+            fh.seek(0, 2)
+            fh.seek(max(0, fh.tell() - int(cola)))
+            lineas = fh.read().decode("utf-8", "ignore").splitlines()
+        for linea in lineas:
+            try:
+                fila = json.loads(linea)
+            except Exception:                       # noqa: BLE001
+                continue
+            if not isinstance(fila, dict) or fila.get("dia") != dia:
+                continue
+            for m in fila.get("mercado") or []:
+                texto = _la_segunda_en_texto(m)
+                pid = _int(m.get("id")) if isinstance(m, dict) else None
+                if texto is not None and pid is not None:
+                    salida[pid] = texto
+    except Exception:                               # noqa: BLE001
+        return salida
+    return salida
+
+
+def los_cambios_de_la_segunda(traza, antes) -> list:
+    """Los jugadores de la traza con `segunda` distinta de la ultima
+    apuntada hoy (`antes`, de `las_segundas_del_dia`) o que hoy aun no la
+    tenian, en orden. Sin `segunda` en la traza, []. Nunca lanza."""
+    salida = []
+    try:
+        for m in (traza or {}).get("mercado") or []:
+            texto = _la_segunda_en_texto(m)
+            pid = _int(m.get("id")) if isinstance(m, dict) else None
+            if texto is not None and pid is not None and (antes or {}).get(pid) != texto:
+                salida.append(pid)
+    except Exception:                               # noqa: BLE001
+        return salida
+    return sorted(set(salida))
+
+
 def apuntar_la_ronda(traza, acciones, ahora, ruta=None) -> bool:
     """
     Apunta `traza` (lo que `decidir` relleno) en el libro si es la primera
     vuelta del dia de mercado o si la ronda puja en esta. True si escribio.
-    Nunca lanza.
+
+    LA VUELTA EN QUE CAMBIA LA SEGUNDA (26/12/2026): si las filas traen
+    `segunda` (LA PUJA SEGUN LA SEGUNDA o su sombra), tambien si la de
+    algun candidato no es la ultima apuntada hoy; entonces la linea lleva
+    `ciclo` (`GITHUB_RUN_ID`, None fuera de CI) y `segunda_cambia`. Sin
+    `segunda` en ninguna fila, lo de siempre byte a byte. Nunca lanza.
     """
     try:
         if not isinstance(traza, dict) or ahora is None:
@@ -1077,9 +1190,16 @@ def apuntar_la_ronda(traza, acciones, ahora, ruta=None) -> bool:
                 ultimo_dia = (json.loads(lineas[-1]) or {}).get("dia")
         except Exception:                           # noqa: BLE001
             ultimo_dia = None
-        if not puja and ultimo_dia == dia:
+        # LA VUELTA EN QUE CAMBIA LA SEGUNDA: solo si alguna fila la trae.
+        con_segunda = any(_la_segunda_en_texto(m) is not None
+                          for m in (traza.get("mercado") or []))
+        cambia = (los_cambios_de_la_segunda(traza, las_segundas_del_dia(ruta, dia))
+                  if con_segunda else [])
+        if not puja and ultimo_dia == dia and not cambia:
             return False
-        fila = {"at": ahora.isoformat(), "dia": dia, "puja": puja, **traza}
+        de_la_segunda = ({"ciclo": os.environ.get("GITHUB_RUN_ID") or None,
+                          "segunda_cambia": cambia} if con_segunda else {})
+        fila = {"at": ahora.isoformat(), "dia": dia, "puja": puja, **de_la_segunda, **traza}
         ruta.parent.mkdir(parents=True, exist_ok=True)
         with ruta.open("a", encoding="utf-8") as fh:
             fh.write(json.dumps(fila, ensure_ascii=False, default=str) + "\n")

@@ -412,7 +412,9 @@ QUE_HACE = {
         "la ronda pagaria hoy ganaria menos de 1 de cada 5, no puja y deja el credito "
         "libre (Castrin, Kochorashvili, Drkusic y Rudiger se perdieron muy por "
         "debajo); si no se espera rival, puja lo minimo, precio + 1 % terminado en "
-        "9.900; si no, puja justo por encima de su p75, sin pasar de lo de hoy. Por "
+        "9.900; si no, puja justo por encima de su p75, sin pasar de lo de hoy. Lo "
+        "que propone termina siempre en 9.900 y nunca baja de lo que pide el "
+        "Computer; si no cabe ninguno en 9.900, la puja de siempre. Por "
         "jugador nunca puja mas que hoy; como puja menos, o no puja, pueden caber "
         "jugadores que hoy frenan los topes. Los topes, el colchon y la caja son los "
         "mismos. Sin datos, la puja de siempre.",
@@ -420,8 +422,11 @@ QUE_HACE = {
         "La puja segun la segunda, en sombra: la ronda estima la puja rival de cada "
         "candidato del Computer y apunta en su libro lo que habria hecho (no pujar, "
         "lo minimo o por encima del p75 rival), pero puja lo de siempre: no cambia "
-        "ninguna puja. Es la semana de prueba antes de encender la puja segun la "
-        "segunda.",
+        "ninguna puja. Apunta tambien la vuelta en que cambia lo que espera de un "
+        "jugador. Es la semana de prueba antes de encender la puja segun la "
+        "segunda: solo cuentan los candidatos que la ronda llego a pujar, y se "
+        "enciende si no deja ni una subasta ganada; si la rama que puja menos no "
+        "se ha dado ni una vez, la prueba avisa de que no la ha probado.",
     "BORDALAS_LA_VEDA_DEL_APLAZADO":
         "Entre el final de una jornada y el aplazado de una jornada anterior (la J8 "
         "del miercoles 09/12), Pepe no guarda el once: en esa jornada aun puntua "
