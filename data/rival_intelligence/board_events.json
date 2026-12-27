@@ -295580,5 +295580,33 @@
         ]
       }
     ]
+  },
+  {
+    "event_id": "54762f8b83f34be845d1581d",
+    "date": 1798403383,
+    "type": "playerMovements",
+    "fixed": false,
+    "title": "",
+    "author": null,
+    "content": [
+      {
+        "type": "leave",
+        "player": 41262,
+        "from": {
+          "id": 812,
+          "name": "Racing",
+          "slug": "racing"
+        }
+      },
+      {
+        "type": "join",
+        "player": 43986,
+        "team": {
+          "id": 10,
+          "name": "Levante",
+          "slug": "levante"
+        }
+      }
+    ]
   }
 ]
