@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-27T19:42+01:00",
+   "tipo": "hecho",
+   "titulo": "FutbolFantasy cambió su web",
+   "texto": "FutbolFantasy cambió su web el 22/12 y desde entonces Pepe decidía con los datos de ese día sin avisar: por eso Lago y Ure no tienen probabilidad de titular. Ya hay arreglo, probado y revisado; se publica el lunes por la mañana, en cuanto se sepa si llega Boyé."
+  },
+  {
    "fecha": "2026-12-27T18:40+01:00",
    "tipo": "once",
    "titulo": "Parte del 27/12",
@@ -233,12 +239,6 @@
    "tipo": "once",
    "titulo": "Yamal, ya en duda",
    "texto": "Biwenger (23:37) pasa a Yamal de lesionado a duda: puede volver para la J18 (sáb 02/01). J17 en juego: 44 puntos con 6 de 11 jugados (Roberto 12, Kike 10, Iglesias 8, Fofana 8, Iván 5, Guido 1)."
-  },
-  {
-   "fecha": "2026-12-19T20:48+01:00",
-   "tipo": "lab",
-   "titulo": "Rivales 19/12",
-   "texto": "Luismi vendió a Iñaki Williams al Computer por 5,22 M a las 05:03 y empezó la J17 con +1,82 M: su once puntúa. Pollo no movió nada (caja 7,0 M). La J17 empezó a las 14:00 con los tres en positivo. Patrimonio: Pollo 157,1 M, Luismi 129,5 M, Pepe 75,1 M. Sin encuestas ni cambios de reglas."
   }
  ]
 }

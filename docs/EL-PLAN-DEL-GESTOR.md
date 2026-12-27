@@ -588,7 +588,44 @@ arquitectura si ve una mejor.
   acción y target_source del libro de pujas desde escrituras.jsonl; (4) NO
   PISA a 88 h (las pujas del día antes de la ventana); (5) el colchón de la
   cartera no cuenta a los protegidos (Guridi). Antes de sacar a nadie de
-  proteger tras la J18, (1) y (2) en main y encendidas.
+  proteger tras la J18, (1) y (2) en main y encendidas. (6) QUE SE VEA SI FF
+  FALLA (del arreglo del 27/12): imprimir y guardar starter_refresh (estado
+  y error) en el log, autopilot_log y status.json; stale_fallback lo apunta
+  en el fichero sin tocar los jugadores; una página bajada con 0 filas
+  cuenta como error; el lookup avisa si el tablero tiene más de ~24 h; no
+  escribir como REFRESHED un tablero de 0 jugadores; los códigos de estado
+  de FF 1, 31, 41 y 51 (hoy SIN_CLASIFICAR; el 1 va con apercibido). (7)
+  TTL mínimo de ~55 min para FF (calculate_refresh_seconds piensa en una
+  vuelta cada 15 min: las 48 h antes de cada jornada baja las 20 páginas en
+  cada vuelta).
+- ARREGLO DEL TABLERO DE FF (dom 27/12, wf_2103715a-438: diagnóstico,
+  arreglo y escéptico, PUBLICAR). FutbolFantasy cambió el HTML de sus
+  páginas de equipo el 22/12 entre las 13:12 y las 19:14 UTC: ya no hay
+  filas tipo_lista ni data-nombre; los datos van en el a.camiseta del dibujo
+  del campo. El lector sacaba 0 jugadores sin error, refresh_board usaba el
+  tablero viejo en memoria (STALE_FALLBACK) sin escribirlo y el fichero
+  seguía diciendo REFRESHED: desde el 22/12 el once, la orden y la ronda
+  deciden con el pronóstico del 22/12 13:12, y Lago, Ure (y Boyé si llega)
+  salen SIN_PRONOSTICO (no entran en el once mientras haya otro con dato en
+  su puesto). Borrar la cache lo EMPEORA (escribe un tablero de 0). Arreglo
+  eece087a (rama local arreglo-tablero-ff; también dentro de la V6 en
+  origin/claude/ecstatic-turing-j6tgw6 = 119cb7e2, verja 272/272 en UTC):
+  si no hay filas tipo_lista lee las camisetas (mismo dato, mismas claves;
+  524 jugadores, 504 de 522 probabilidades iguales a las del 22/12; 157
+  jerarquías cambian: revisión en bloque de FF). Sin interruptor (solo
+  devuelve el pronóstico). Prueba test_las_camisetas_de_ff_v1 (5/5; con el
+  código de main 2/5). PUBLICAR EN MAIN EL LUN 28/12 tras la mañana
+  (después de saber lo de Boyé; no esta noche: los chollos de las 04:50
+  pujarían ya con el dato nuevo y saldo - pujas en -4,37 M). Comprobar en
+  la primera vuelta: futbolfantasy_board.json con updated_at nuevo,
+  REFRESHED, errors vacío, team_pages 20, matched_roster 17-18, Lago
+  (33474), Ure (41807) y Boyé (12494) en players; en el log «Con pronostico
+  de titular» ~55/60; en las vueltas siguientes, HIT dentro de las 2 h. Si
+  no se reescribe, FF sirve otra cosa al runner: volver a mirarlo. Sáb 02/01:
+  la vuelta de las 13:07 puede ser la primera en leer una alineación
+  CONFIRMADA con el HTML nuevo (nadie la ha visto): mirar la página del Rayo
+  (Ciss e Isi) y el once que se escribe; si deja fuera a alguien por una
+  confirmada mal leída, el dueño corrige a mano antes de las 13:45.
 - Encargo de la V6 (26/12, hecho arriba). Llevaba:
   (1) el cierre con conservar en dos pasadas: primero los que no son
   conservados; un conservado solo si aún falta para llegar a 0, también
