@@ -295543,5 +295543,42 @@
         "amount": 5450000
       }
     ]
+  },
+  {
+    "event_id": "45cd2aa8a53b12184eca61ad",
+    "date": 1798351424,
+    "type": "market",
+    "fixed": false,
+    "title": "",
+    "author": null,
+    "content": [
+      {
+        "player": 26930,
+        "to": {
+          "id": 14145555,
+          "name": "Pollo17",
+          "icon": "icons/13.png"
+        },
+        "amount": 47700000
+      },
+      {
+        "player": 18178,
+        "to": {
+          "id": 14156489,
+          "name": "Luismi_Haz",
+          "icon": "icons/11.png"
+        },
+        "amount": 1451000,
+        "bids": [
+          {
+            "user": {
+              "id": 14176382,
+              "name": "Manzagool"
+            },
+            "amount": 1290050
+          }
+        ]
+      }
+    ]
   }
 ]
