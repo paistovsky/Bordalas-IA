@@ -45,6 +45,21 @@ Ventanas de la J12 (vie 06/11 21:00): la mejora y la orden con venta
 emparejada pujan hasta la vuelta del jue 05/11 04:50 (40 h). Despues, solo
 lo que pague la caja entera.
 
+## 27/12/2026, 18:37 de Madrid (parón; J18 sáb 02/01 14:00, Rayo-Atlético)
+
+Datos de Pepe (vuelta de las 18:07). Saldo 1.479.549 con una puja viva de la
+orden por Boyé (5.849.900; se resuelve el lun 07:00; si llega, salen Isi, Ciss
+y Ure). OJO: el tablero de FutbolFantasy que usa Pepe no se ha rehecho desde
+el 22/12 (por eso Lago y Ure salen sin dato): en investigación.
+- POR: Soria TITULAR 95; Herrera 95 (suplente nuestro).
+- DEF: Kike 95 e Iglesias 95 (apercibido) TITULARES; Javi 80; Lago sin dato en
+  Pepe (FF: «Yoel Lago» 70 %, Importante); **Abde SANCIONADO** (J18).
+- MED: Fofana 95; Olasagasti 90; Ciss 90; Guido 90; Guridi 80; Iván 70.
+- DEL: Roberto 90; Isi 80; **Yamal DUDA 70** (sin alta; el titular de Comuniate
+  de hoy es el del 04/12 republicado); Ure sin dato (en venta).
+Nada que hacer en el once hoy. Yamal o Isi se decide el sáb 02/01 antes de las
+13:45.
+
 ## 26/12/2026, 18:37 de Madrid (parón; J18 sáb 02/01 14:00, Rayo-Atlético)
 
 Datos de Pepe (vuelta de las 18:07) y FF (Barcelona y Celta, 18:38). Saldo
@@ -256,21 +271,3 @@ para la J17:
   (apercibido; pasa a DEF el 23/12); Yamal LESIONADO (vuelve en 2027).
 **Hecho: nada** (J16 en juego hasta hoy 21:00; el once de la J17 lo rehace
 Pepe al acabar).
-
-## 13/12/2026, 18:37 de Madrid (J16 en juego hasta el lun 14/12 21:00; J17 sáb 19/12 14:00)
-
-Datos de Pepe (vuelta de las 18:07) y FF (18:40). Saldo -2.227.551 sin pujas
-vivas (Belocian se lo llevó Pollo); la ronda tiene a Isi y Guido a la venta y
-el cierre salda desde el mié 22:07. Veredicto para la J17:
-- POR: David Soria TITULAR 95 (hoy 18:30 en Anoeta); Herrera TITULAR 95 (hoy
-  21:00 en el Bernabéu).
-- DEF: Kike 95 e Iglesias 95 (apercibido) TITULARES (Sevilla-Racing, sáb
-  14:00); Cabrera TITULAR 80; Marc Santos TITULAR 80; **Javi Rodríguez DUDA
-  60** (Espanyol-Celta, lun 21:00).
-- MED: Fofana TITULAR 95; Olasagasti TITULAR 90; Guido TITULAR 100; **Iván
-  DUDA 50** (FF; José Alberto cambió el once en el Betis 1-1 Racing); Ramón
-  SUPLENTE 40.
-- DEL: Roberto TITULAR 90 (golpe, disponible; el rumor del Manchester United
-  lo enfría Fabrizio Romano); Isi TITULAR 70; **Abde DUDA 60** (apercibido;
-  FF: Biwenger lo pasa a DEFENSA el 23/12, tras la J17); Yamal LESIONADO.
-**Hecho: nada** (J16 en juego). Ojo para la J18: Abde cuenta como defensa.

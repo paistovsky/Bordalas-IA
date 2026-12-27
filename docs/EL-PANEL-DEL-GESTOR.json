@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-27T18:40+01:00",
+   "tipo": "once",
+   "titulo": "Parte del 27/12",
+   "texto": "Para la J18: Abde sancionado y Yamal en duda, como ayer. Pepe no tiene la probabilidad de titular de Lago ni de Ure porque su copia de FutbolFantasy no se renueva desde el 22/12; lo estoy investigando para que esté al día antes del sábado."
+  },
+  {
    "fecha": "2026-12-27T08:39+01:00",
    "tipo": "mercado",
    "titulo": "Boyé, otra vez a por él",
@@ -233,12 +239,6 @@
    "tipo": "lab",
    "titulo": "Rivales 19/12",
    "texto": "Luismi vendió a Iñaki Williams al Computer por 5,22 M a las 05:03 y empezó la J17 con +1,82 M: su once puntúa. Pollo no movió nada (caja 7,0 M). La J17 empezó a las 14:00 con los tres en positivo. Patrimonio: Pollo 157,1 M, Luismi 129,5 M, Pepe 75,1 M. Sin encuestas ni cambios de reglas."
-  },
-  {
-   "fecha": "2026-12-19T18:38+01:00",
-   "tipo": "once",
-   "titulo": "Parte 19/12",
-   "texto": "J17 en juego: el Sevilla-Racing ya dio 31 puntos (Kike 10, Iglesias 8, Fofana 8, Iván 5). Los otros 7 titulares, sanos; faltan sus partidos. Yamal vuelve a principios de enero, quizá para la J18 (sáb 02/01)."
   }
  ]
 }
