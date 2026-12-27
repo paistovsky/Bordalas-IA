@@ -207,6 +207,36 @@ Rehacer el núcleo POR ETAPAS, sin parar la vuelta horaria:
   ganada (vender_si_ficha con si_esta), Guido (~2,76 M), Ciss (~3,18 M),
   Javi (~1,51 M), Guridi (~1,06 M), Herrera (~1,64 M) e Isi (~3,00 M).
   Si el dueño dice que no a alguno, ese no se vende.
+- Dom 27/12 08:22: BOYÉ VUELVE AL COMPUTER (4,88 M, sube; 95 puntos en 14,
+  5,5 por partido sin su 23 de la J4; FF 80 % «Clave»; volvió de su lesión
+  muscular con gol en la J17). Plan y dos escépticos (wf_18d44a0e-e90, caja y
+  fútbol): FICHAR CON CAMBIOS. Se salta el tope de 3,3 M del perfil de
+  delantero: no hay otro delantero que lo cumpla y la caja aguanta, con tres
+  ventas en vez de una. Orden: fichar Boyé a 5.849.900 (+19,9 %: Manzagool,
+  que fue a por el delantero del Alavés mientras Boyé estaba lesionado, paga
+  +17,4 % de mediana en 3-8 M; la segunda puja daba 5.459.900, P 0,80, y
+  avisa de que se queda corta). vender_si_ficha con si_esta Boyé: Isi
+  (suelo 2.690.000), Ciss (2.910.000, en vez de Guido: mismos puntos, más
+  caja; Guido tiene Levante, Málaga y Celta) y Ure (1.190.000, ya publicado:
+  se cobra el lun 07:15). Suelos al ~91 %: el Computer ofrece de 0,951 a
+  1,049 del precio y la renovación del motor viejo se come algunas ofertas.
+  Isi y Ciss salen de proteger y siguen en conservar (conservar impide que
+  el motor viejo acepte sus ofertas; no frena a la orden). Caja a la J18 con
+  las tres ventas a sus suelos: +2,43 M (sin Ure, +1,24 M).
+  La J18 no gana casi nada (Boyé juega en Betis el lun 04/01; 9,5 por
+  partido en casa y 3,2 fuera); desde la J19, +1,2 a +2 por jornada.
+  QUÉ MIRAR: lun 28/12 antes de las 04:45, place_bid de 12494 por 5.849.900
+  con éxito en escrituras.jsonl. Lun 07:15 GANADO: Boyé de fichar a proteger
+  y conservar; comprobar el accept_offer de Ure y la publicación de Isi y
+  Ciss. PERDIDO: fuera las tres líneas de vender_si_ficha e Isi y Ciss vuelven
+  a proteger (si no, el cierre los tiene como candidatos). Mar 29/12 07:15-
+  08:07: accept_offer de Isi y Ciss; si no, mirar sus ofertas. PELIGRO: si
+  Boyé sale «doubt», la orden no cobra hasta el sáb (caja en rojo y < 24 h);
+  si sale «injured» o «sanctioned», no cobra nunca y la J18 empieza en
+  ~-4,4 M: plan B a mano como tarde el vie 01/01 por la tarde (cambiar el
+  si_esta de esas líneas a un sano de la plantilla, p. ej. 35678 Roberto,
+  para que cobre la oferta del sáb 07:04). Freno a mano de la ronda del mar
+  29/12 al jue 31/12 (con la caja cobrada puede pujar hasta 3 M por día).
 
 ## Versiones (encargo del dueño del 05/12: «nuevas versiones cada 3 días o
 ## al menos una semana»)
@@ -489,7 +519,77 @@ arquitectura si ve una mejor.
     Ensayos en verde mié 23/12 (85f10282): 51355354608 (sombra + conservar)
     y 51355458403 (la puja), 268/268 y sin escrituras (hoy la ronda no
     tenía candidatos).
-- V6 se construye el sáb 26/12 11:17 y se publica el mar 29/12. Lleva:
+- V6 CONSTRUIDA sáb 26/12 (workflow wf_41c0446b-a1f; rama local
+  version-2612 = 89950a09, en origin claude/ecstatic-turing-j6tgw6). SE
+  PUBLICA EL MAR 29/12 12:43. Entra en main con todo lo nuevo APAGADO:
+  - EL CIERRE CON CONSERVAR EN DOS PASADAS (tras BORDALAS_CONSERVAR_SE_RESPETA,
+    que ya estaba en main y apagado): primero vende sin los de conservar; un
+    conservado solo si aún falta para llegar a 0, el mínimo, y a 40 h o más
+    no se vende a ninguno ni se marca para_el_0 (rehace la primera pasada
+    contando lo que cobraría el conservado a menos de 40 h: el bloqueante de
+    la revisión, encadenar 50 h -> 30 h daba 217 diferencias y ahora 0).
+    Huella de main en 400 + 1.500 casos: apagado igual.
+  - LA PUJA SEGÚN LA SEGUNDA, menores: el resumen de la sombra solo cuenta las
+    pujas de verdad (freno PUJA) y da un veredicto (SIN_MEDIDA, NO_ENCENDER,
+    ENCENDER, ENCENDER_SIN_PROBAR, ENCENDER_SOLO_NO_PUJAR; mínimo 10 casos);
+    guardia del 9.900; calendario de cada día en la prueba hacia atrás; la
+    vuelta en que cambia la segunda se apunta; «la otra pasada» (la sombra
+    mira también qué compraría con el crédito que libera, sin ejecutar);
+    BAJAR la puja pasa a un interruptor aparte,
+    BORDALAS_LA_PUJA_SEGUN_LA_SEGUNDA_BAJA_LA_PUJA (nuevo, apagado): con las
+    primas medidas solo existe por debajo de 1 M y a 64 h o más. Guardia del
+    cruce puja + conservar + no_pisa. Hacia atrás (1.840 subastas, 29 pujas
+    de la ronda desde el 20/10): las mismas 12 ganadas al mismo precio, 6
+    perdidas que ya no se pujan (12,86 M de crédito libre), 0 ganadas
+    dejadas. OJO: la sombra está encendida, así que su código nuevo corre en
+    producción en cuanto se publique: en la publicación, paso 0 rehecho.
+  - LOS LIBROS LIMPIOS (BORDALAS_LOS_LIBROS_LIMPIOS, nuevo, apagado): en el
+    libro de pujas, una puja retirada pasa a CANCELLED (ni ganada ni
+    perdida) y el importe es el de Biwenger; en el de posiciones, la vendida
+    se cierra con su venta. Medido: 25 de 134 filas de pujas cambian (9
+    canceladas, entre ellas Ruibal; 16 importes; «nos ganan por» 171.000) y
+    41 posiciones pasan a cerradas (Cabrera incluida; realizado -3,40 M en
+    45). Al encenderlo reescribe los dos libros (se puede deshacer).
+  - LA RONDA NO PISA EL CIERRE, arreglos (revisión de 2: ENCENDER TRAS
+    ARREGLOS): la prueba del YAML va aparte para invertirla al encender;
+    instrucciones «AL ENCENDERLO» en la nota de la pieza; prueba que fija lo
+    que no cubre en la J18 (las pujas del 29/12 se resuelven el 30/12 07:00,
+    a 79 h: fuera de la ventana; ampliar a 88 h sería pieza aparte).
+  - Verjas en 89950a09: 271/271 normal; 271/271 con las 6 (conservar, la
+    puja, su sombra, no pisa, baja la puja, libros limpios); 271/271 con las
+    72 de QUE_HACE; con los 101 del inventario solo la roja conocida de
+    BORDALAS_ENSAYO; --humo 22/22. Ensayos sobre la rama: #51952996706
+    (producción, con la sombra) y #51953014285 (+ no pisa, conservar y
+    libros limpios): los dos 271/271 y Write used NO.
+  - Medida 23/12-26/12: 5 escrituras, todas OK; la caja cuadra al euro
+    (3.204.749 + 250.000 - 1.229.900 + 744.600 - 1.489.900 = 1.479.549). Los
+    dos interruptores del 23/12 (caja de la vuelta y vuelta con turno) hacen
+    lo que deben: 68 vueltas, 0 diferencias con Biwenger; apagar: ninguno.
+    La venta de Marc Santos (25/12, 744.600) la hizo el MOTOR VIEJO por buen
+    precio (ACCEPT_RECOVERY_OFFER, prima +3,4 %), sin falta de caja: su
+    guarda de posición contó a Abde (sancionado) como 4.o defensa. Precio
+    bueno, decisión mala (costó comprar a Lago). Hoy no puede repetirse:
+    todos menos Ure están en proteger. Va a la V7.
+  - Revisión tras integrar (wf_4a0f2e22-f25: 3 revisores y un escéptico):
+    PUBLICAR APAGADO. Con los 41 del YAML (la sombra incluida) la V6 escribe
+    a Biwenger lo mismo que main (1.500 estados y 28 días vuelta a vuelta);
+    la otra pasada no muta nada, no escribe y tarda ~3 ms. 7 hallazgos, todos
+    menores para el escéptico; arreglados en 49a75f18 (solo pruebas,
+    comentarios y el medidor): la guardia «sombra en el YAML» quitada (si
+    no, quitar la sombra tumbaba la verja), el medidor lee bien las filas de
+    la V5, textos de NO_PISA y del cierre con relevos (NO encender la mejora
+    del once con su relevo junto con conservar). Rama en origin = 49a75f18.
+    AL PUBLICAR (mar 29/12): en el árbol final, verja entera y, lo último,
+    --paso-0; config/paso_0.json en el commit de la publicación.
+- V7 (se construye el mié 30/12 11:17): (1) la guarda de posición del motor
+  viejo no cuenta a los sancionados ni a los lesionados del próximo plazo;
+  (2) ACCEPT_RECOVERY_OFFER en el parón solo con falta de caja o cerca del
+  plazo; (3) el origen de las escrituras del motor viejo con el nombre de la
+  acción y target_source del libro de pujas desde escrituras.jsonl; (4) NO
+  PISA a 88 h (las pujas del día antes de la ventana); (5) el colchón de la
+  cartera no cuenta a los protegidos (Guridi). Antes de sacar a nadie de
+  proteger tras la J18, (1) y (2) en main y encendidas.
+- Encargo de la V6 (26/12, hecho arriba). Llevaba:
   (1) el cierre con conservar en dos pasadas: primero los que no son
   conservados; un conservado solo si aún falta para llegar a 0, también
   el de la cartera alineado; no marcar para_el_0 a 40 h o más (las pujas
@@ -521,10 +621,21 @@ Cola de encendidos (uno por ráfaga, en este orden; se tacha al hacerlo):
    abierto: 0 parejas, 0 pujas RENDIJA vivas). Primera vuelta: mirar
    carril.blocked_by = SIN_CARRIL, no la falta de pujas (con -4,8 M el
    tope ya era 0).
-4c. mar 29/12 10:47 BORDALAS_LA_RONDA_NO_PISA_EL_CIERRE (V4): antes de la
-   ronda del mié 30/12, la primera que puja dentro de la ventana de la J18
-   (sáb 02/01 14:00). Antes: revisión de 2 y ensayo. Primera vuelta:
-   ronda.no_pisa_el_cierre con motivo y objetivo 1.000.000.
+4c. mar 29/12, en el turno de publicar, DESPUÉS de publicar la V6 y de ver su
+   primera vuelta verde: BORDALAS_LA_RONDA_NO_PISA_EL_CIERRE (V4, arreglado
+   en la V6). Antes de la ronda del mié 30/12, la primera que puja dentro de
+   la ventana de la J18 (sáb 02/01 14:00). Revisión de 2 hecha el 26/12
+   (ENCENDER TRAS ARREGLOS; arreglos en la V6); ensayo #51953014285 con él
+   verde. EL COMMIT DE ENCENDIDO LLEVA: la línea del YAML; la prueba
+   test_nace_apagado_no_va_en_el_yaml cambiada a test_encendido_va_en_el_yaml
+   (assert ENV in yaml; si no, la verja para la vuelta); y el paso 0 rehecho
+   en el árbol de ese día (el de config/paso_0.json es del 23/12, antes de la
+   V5). Primera vuelta: ronda.no_pisa_el_cierre con motivo y objetivo
+   1.000.000. No cubre las pujas del mar 29/12 (se resuelven a 79 h; la
+   revisión midió hasta ~6,6 M sin freno): FRENO A MANO ese día con la orden
+   (no_pujar de lo que puje o pueda pujar la ronda; recordatorio
+   trig_012tfjJmkUeLy3CwTNKeSWqA, mar 29/12 08:41) y quitarlo el mié 30/12.
+   La ventana a 88 h es pieza de la V7.
 4b. mié 30/12 BORDALAS_EL_CALENDARIO_EN_EL_ONCE (top-3, V4),
    antes de la J18 (sáb 02/01 14:00). Antes: la V4 en main, ensayo con
    él, tabla de LaLiga de menos de 7 días, y el once de la J18 mirado con
