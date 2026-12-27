@@ -12,7 +12,38 @@ con ~150 atributos `data-*`. El parser actual
 está leyendo por la ventana lo que está escrito en la puerta: por eso
 saca 9 registros de 12 páginas.
 
-## La fila de jugador
+## Cambio del 22/12/2026: la fila ya no está, el dato va en la camiseta
+
+Entre las 13:12 y las 19:14 UTC del 22/12/2026 FF quitó las filas
+`tipo_lista` (solo quedan dos `div.tipo_lista_header`) y `data-nombre`.
+El parser sacaba 0 jugadores sin lanzar nada y el tablero se quedó
+congelado hasta el 27/12 (ver `test_las_camisetas_de_ff_v1`).
+
+Los mismos atributos `data-*` de la tabla de abajo van ahora en el
+`a.camiseta` de cada camiseta del dibujo del campo, que trae la
+**plantilla entera** (once y banquillo `supl-*`):
+
+```
+div.jugador_<ffid>.tipo_campo.campo.camiseta-wrapper > a.camiseta[data-probabilidad]
+```
+
+- **slug**: el `href` `/jugadores/<slug>/` del `a.camiseta`; en el
+  banquillo es `#` y sale del `a.juggador.pos-0` del mismo wrapper (los
+  `pos-1`, `pos-2`... son alternativas, otros jugadores).
+- **nombre**: `alt` de `.fotocontainer img`; en el banquillo, el
+  `.modal-title` de la ficha que apunta `data-target`; si no,
+  `.truncate-name`.
+- **etiqueta de jerarquía**: `.jerarquias.jerarquia-<n> strong` dentro del
+  `a.juggador.pos-0`.
+- Hay un segundo dibujo (`campo camiseta-wrapper` sin `tipo_campo`, el
+  once de FF) con camisetas **sin** atributos: no cuenta.
+
+Medido el 27/12 en las 20 páginas: 524 jugadores contra 523 del tablero
+del 22/12, mismos slugs salvo altas y bajas reales, mismo id para el
+mismo slug (163/163) y mismos nombres. `parse_team_page` lee primero
+las filas `tipo_lista` y solo sin ninguna lee las camisetas.
+
+## La fila de jugador (hasta el 22/12/2026)
 
 ```
 div.jugador_<ffid>.jugador.tipo_lista.d-none.block-new

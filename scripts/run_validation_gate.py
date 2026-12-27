@@ -870,6 +870,15 @@ TESTS = [
     # de «nos ganan por». Lo decide el tablon del reset y, si no lo sabe,
     # la foto de la vuelta. BORDALAS_EL_LIBRO_DE_PUJAS_LIMPIO, apagado.
     "src.analysis.test_el_libro_de_pujas_limpio_v1",
+
+    # Las camisetas de FF (27/12/2026): desde el 22/12 FF ya no sirve las
+    # filas `tipo_lista` y el lector de paginas de equipo sacaba 0
+    # jugadores sin avisar; el tablero de titularidad se quedo congelado en
+    # el del 22/12 a las 13:12 (Lago y Ure sin pronostico). Ahora se leen
+    # los `a.camiseta` del dibujo del campo, con el formato de siempre
+    # primero, y con la pagina nueva el tablero se rehace y se escribe.
+    # Sin interruptor: solo devuelve el pronostico que ya se leia.
+    "src.analysis.test_las_camisetas_de_ff_v1",
 ]
 
 
