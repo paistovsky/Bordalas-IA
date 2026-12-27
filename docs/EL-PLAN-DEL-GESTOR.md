@@ -207,6 +207,36 @@ Rehacer el núcleo POR ETAPAS, sin parar la vuelta horaria:
   ganada (vender_si_ficha con si_esta), Guido (~2,76 M), Ciss (~3,18 M),
   Javi (~1,51 M), Guridi (~1,06 M), Herrera (~1,64 M) e Isi (~3,00 M).
   Si el dueño dice que no a alguno, ese no se vende.
+- Dom 27/12 08:22: BOYÉ VUELVE AL COMPUTER (4,88 M, sube; 95 puntos en 14,
+  5,5 por partido sin su 23 de la J4; FF 80 % «Clave»; volvió de su lesión
+  muscular con gol en la J17). Plan y dos escépticos (wf_18d44a0e-e90, caja y
+  fútbol): FICHAR CON CAMBIOS. Se salta el tope de 3,3 M del perfil de
+  delantero: no hay otro delantero que lo cumpla y la caja aguanta, con tres
+  ventas en vez de una. Orden: fichar Boyé a 5.849.900 (+19,9 %: Manzagool,
+  que fue a por el delantero del Alavés mientras Boyé estaba lesionado, paga
+  +17,4 % de mediana en 3-8 M; la segunda puja daba 5.459.900, P 0,80, y
+  avisa de que se queda corta). vender_si_ficha con si_esta Boyé: Isi
+  (suelo 2.690.000), Ciss (2.910.000, en vez de Guido: mismos puntos, más
+  caja; Guido tiene Levante, Málaga y Celta) y Ure (1.190.000, ya publicado:
+  se cobra el lun 07:15). Suelos al ~91 %: el Computer ofrece de 0,951 a
+  1,049 del precio y la renovación del motor viejo se come algunas ofertas.
+  Isi y Ciss salen de proteger y siguen en conservar (conservar impide que
+  el motor viejo acepte sus ofertas; no frena a la orden). Caja a la J18 con
+  las tres ventas a sus suelos: +2,43 M (sin Ure, +1,24 M).
+  La J18 no gana casi nada (Boyé juega en Betis el lun 04/01; 9,5 por
+  partido en casa y 3,2 fuera); desde la J19, +1,2 a +2 por jornada.
+  QUÉ MIRAR: lun 28/12 antes de las 04:45, place_bid de 12494 por 5.849.900
+  con éxito en escrituras.jsonl. Lun 07:15 GANADO: Boyé de fichar a proteger
+  y conservar; comprobar el accept_offer de Ure y la publicación de Isi y
+  Ciss. PERDIDO: fuera las tres líneas de vender_si_ficha e Isi y Ciss vuelven
+  a proteger (si no, el cierre los tiene como candidatos). Mar 29/12 07:15-
+  08:07: accept_offer de Isi y Ciss; si no, mirar sus ofertas. PELIGRO: si
+  Boyé sale «doubt», la orden no cobra hasta el sáb (caja en rojo y < 24 h);
+  si sale «injured» o «sanctioned», no cobra nunca y la J18 empieza en
+  ~-4,4 M: plan B a mano como tarde el vie 01/01 por la tarde (cambiar el
+  si_esta de esas líneas a un sano de la plantilla, p. ej. 35678 Roberto,
+  para que cobre la oferta del sáb 07:04). Freno a mano de la ronda del mar
+  29/12 al jue 31/12 (con la caja cobrada puede pujar hasta 3 M por día).
 
 ## Versiones (encargo del dueño del 05/12: «nuevas versiones cada 3 días o
 ## al menos una semana»)
