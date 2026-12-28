@@ -565,6 +565,203 @@ def _is_player_row(tag) -> bool:
     return any(re.fullmatch(r"jugador_\d+", c) for c in clases)
 
 
+def _ff_id(tag) -> int | None:
+    """El id de FF de la clase `jugador_<id>`."""
+
+    for clase in (tag.get("class") or []):
+        if re.fullmatch(r"jugador_\d+", clase):
+            return _int(clase.split("_", 1)[1])
+
+    return None
+
+
+def _fila(ff_id, datos, slug, nombre, etiqueta) -> dict:
+    """
+    Una fila del parser. `datos` es la etiqueta que lleva los
+    atributos `data-*`: la fila `tipo_lista` en el formato de
+    siempre, su `a.camiseta` en el del 22/12/2026.
+    """
+
+    jerarquia = _int(datos.get("data-jerarquia"))
+
+    estado = _int(datos.get("data-estado")) or 0
+
+    return {
+        "ff_id": ff_id,
+        "ff_slug": slug,
+        "ff_name": nombre,
+        "probability": _percent(datos.get("data-probabilidad")),
+        "hierarchy_value": jerarquia,
+        "hierarchy_label": (
+            etiqueta
+            if etiqueta is not None
+            else HIERARCHY_LABELS.get(jerarquia)
+        ),
+        "availability_code": estado,
+
+        # `data-sancionado` no es un booleano: se han visto
+        # 0, 1 y 3. Cualquier cosa distinta de 0 es una
+        # sancion.
+        "sanctioned": bool(_int(datos.get("data-sancionado")) or 0),
+
+        "booked": bool(_int(datos.get("data-apercibido")) or 0),
+        "situation": _int(datos.get("data-situacion")) or 0,
+        "minutes": _int(datos.get("data-totalminutosjugados")),
+        "form": datos.get("data-forma_value"),
+        "ff_biwenger_value": _int(datos.get("data-valor-biwenger")),
+        "ff_biwenger_diff": _int(datos.get("data-valor-diff-biwenger")),
+        "next_rival": datos.get("data-rival"),
+        "next_difficulty": _int(datos.get("data-rival_dif_index")),
+        "next_away": "Fuera" in str(datos.get("data-locvis") or ""),
+    }
+
+
+# ----------------------------------------------------------------
+# LAS CAMISETAS (27/12/2026)
+#
+# EL FALLO
+#
+#     FF cambio sus paginas de equipo el 22/12/2026, entre las 13:12
+#     y las 19:14 UTC: desaparecieron las filas `tipo_lista` (solo
+#     quedan sus dos cabeceras `tipo_lista_header`) y con ellas
+#     `data-nombre`. `parse_team_page` devolvia 0 jugadores en las 20
+#     paginas sin lanzar nada, `refresh_board` caia a `stale_fallback`
+#     (misma jornada, no escribe) y el tablero se quedo congelado en
+#     el del 22/12 a las 13:12, con `cache.status` REFRESHED. Lago y
+#     Ure, fichados despues, no tenian pronostico.
+#
+# DONDE ESTA AHORA EL DATO
+#
+#     Los mismos atributos `data-*` (probabilidad, jerarquia, estado,
+#     sancionado, apercibido, situacion, valor Biwenger, rival, locvis,
+#     minutos, forma) van en el `a.camiseta` de cada
+#     `div.camiseta-wrapper.jugador_<id>` del dibujo del campo, que
+#     ahora trae la PLANTILLA ENTERA: once y banquillo (`supl-*`).
+#     Medido el 27/12 en las 20 paginas: 524 jugadores contra 523 del
+#     tablero del 22/12, los mismos slugs salvo tres altas y bajas de
+#     verdad, y el mismo id de FF para el mismo slug (163 de 163).
+#
+#     Hay un segundo dibujo (el once de FF, `data-onceff`) con las
+#     mismas camisetas SIN atributos: no cuenta. Y cada id sale una
+#     vez: el primero con datos.
+#
+#         slug      el `href` `/jugadores/<slug>/` del `a.camiseta`; en
+#                   el banquillo es "#" y se lee del `a.juggador.pos-0`
+#                   del mismo wrapper (los `pos-1`, `pos-2`... son
+#                   alternativas: otros jugadores).
+#         nombre    el `alt` de la foto; en el banquillo no hay foto y
+#                   sale del titulo de su ficha (`data-target` ->
+#                   `div.modal-jugador .modal-title`); si no, el nombre
+#                   corto de la camiseta (`.truncate-name`).
+#         etiqueta  `.jerarquias.jerarquia-<n> strong` ("Rotación") del
+#                   mismo `a.juggador.pos-0`.
+#
+#     El formato de siempre se sigue leyendo PRIMERO y tal cual: si
+#     una pagina trae filas `tipo_lista`, sale lo de antes byte a
+#     byte. Las camisetas solo se leen cuando no hay ni una.
+# ----------------------------------------------------------------
+
+_ENLACE_DE_JUGADOR = re.compile(r"/jugadores/([^/?#\s]+)")
+
+
+def _is_player_shirt(tag) -> bool:
+
+    if tag.name != "div":
+        return False
+
+    clases = tag.get("class") or []
+
+    if "camiseta-wrapper" not in clases:
+        return False
+
+    if not any(re.fullmatch(r"jugador_\d+", c) for c in clases):
+        return False
+
+    camiseta = tag.find("a", class_="camiseta")
+
+    return (
+        camiseta is not None
+        and camiseta.get("data-probabilidad") is not None
+    )
+
+
+def _slug_del_enlace(href) -> str | None:
+
+    encontrado = _ENLACE_DE_JUGADOR.search(str(href or ""))
+
+    return encontrado.group(1) if encontrado else None
+
+
+def _filas_de_las_camisetas(soup) -> list[dict]:
+    """Las filas del formato del 22/12/2026. Ver LAS CAMISETAS."""
+
+    titulos = {}
+
+    for ficha in soup.select("div.modal-jugador[id]"):
+
+        titulo = ficha.select_one(".modal-title")
+
+        if titulo is not None:
+            titulos[ficha.get("id")] = titulo.get_text(strip=True)
+
+    filas = []
+    vistos = set()
+
+    for wrapper in soup.find_all(_is_player_shirt):
+
+        ff_id = _ff_id(wrapper)
+
+        if ff_id in vistos:
+            continue
+
+        vistos.add(ff_id)
+
+        camiseta = wrapper.find("a", class_="camiseta")
+
+        primero = wrapper.select_one("a.juggador.pos-0")
+
+        slug = _slug_del_enlace(camiseta.get("href"))
+
+        if slug is None and primero is not None:
+            slug = _slug_del_enlace(primero.get("href"))
+
+        foto = camiseta.select_one(".fotocontainer img[alt]")
+
+        nombre = (foto.get("alt") or "").strip() if foto else ""
+
+        if not nombre:
+            nombre = titulos.get(
+                str(camiseta.get("data-target") or "").lstrip("#"),
+                "",
+            )
+
+        if not nombre and primero is not None:
+            corto = primero.select_one(".truncate-name")
+            nombre = corto.get_text(strip=True) if corto else ""
+
+        etiqueta_el = (
+            primero.select_one(".jerarquias[class*='jerarquia-'] strong")
+            if primero is not None
+            else None
+        )
+
+        etiqueta = (
+            etiqueta_el.get_text(strip=True) if etiqueta_el else ""
+        )
+
+        filas.append(
+            _fila(
+                ff_id,
+                camiseta,
+                slug,
+                nombre or None,
+                etiqueta or None,
+            )
+        )
+
+    return filas
+
+
 def parse_team_page(html: str, con_la_jornada: bool = False) -> dict:
     """
     Una pagina de equipo -> jugadores y datos del equipo.
@@ -573,6 +770,12 @@ def parse_team_page(html: str, con_la_jornada: bool = False) -> dict:
     suplentes: 26 en el Alaves, 29 en el Athletic, 23 en el Barca.
     Las filas `tipo_campo` / `camiseta-wrapper` son el dibujo del
     campo, solo cubren el once y duplican jugadores. No se usan.
+
+    Desde el 22/12/2026 FF ya no sirve filas `tipo_lista`, y el dibujo
+    del campo trae a toda la plantilla con los datos en su
+    `a.camiseta`. Sin ni una fila `tipo_lista`, se leen las camisetas
+    (`_filas_de_las_camisetas`, ver LAS CAMISETAS). Con alguna, lo de
+    siempre, tal cual.
 
     `con_la_jornada` (25/10/2026, LA JORNADA DE CADA PAGINA): ademas,
     `page` = de que jornada es la alineacion que muestra la pagina
@@ -586,55 +789,30 @@ def parse_team_page(html: str, con_la_jornada: bool = False) -> dict:
 
     for fila in soup.find_all(_is_player_row):
 
-        ff_id = None
-
-        for clase in (fila.get("class") or []):
-            if re.fullmatch(r"jugador_\d+", clase):
-                ff_id = _int(clase.split("_", 1)[1])
-                break
-
         nombre_el = fila.select_one(".nombre")
-
-        jerarquia = _int(fila.get("data-jerarquia"))
 
         etiqueta_el = fila.select_one(".text-truncate.ml-2")
 
-        estado = _int(fila.get("data-estado")) or 0
-
         jugadores.append(
-            {
-                "ff_id": ff_id,
-                "ff_slug": fila.get("data-nombre"),
-                "ff_name": (
+            _fila(
+                _ff_id(fila),
+                fila,
+                fila.get("data-nombre"),
+                (
                     nombre_el.get_text(strip=True)
                     if nombre_el
                     else None
                 ),
-                "probability": _percent(fila.get("data-probabilidad")),
-                "hierarchy_value": jerarquia,
-                "hierarchy_label": (
+                (
                     etiqueta_el.get_text(strip=True)
                     if etiqueta_el
-                    else HIERARCHY_LABELS.get(jerarquia)
+                    else None
                 ),
-                "availability_code": estado,
-
-                # `data-sancionado` no es un booleano: se han visto
-                # 0, 1 y 3. Cualquier cosa distinta de 0 es una
-                # sancion.
-                "sanctioned": bool(_int(fila.get("data-sancionado")) or 0),
-
-                "booked": bool(_int(fila.get("data-apercibido")) or 0),
-                "situation": _int(fila.get("data-situacion")) or 0,
-                "minutes": _int(fila.get("data-totalminutosjugados")),
-                "form": fila.get("data-forma_value"),
-                "ff_biwenger_value": _int(fila.get("data-valor-biwenger")),
-                "ff_biwenger_diff": _int(fila.get("data-valor-diff-biwenger")),
-                "next_rival": fila.get("data-rival"),
-                "next_difficulty": _int(fila.get("data-rival_dif_index")),
-                "next_away": "Fuera" in str(fila.get("data-locvis") or ""),
-            }
+            )
         )
+
+    if not jugadores:
+        jugadores = _filas_de_las_camisetas(soup)
 
     salida = {
         "players": jugadores,
