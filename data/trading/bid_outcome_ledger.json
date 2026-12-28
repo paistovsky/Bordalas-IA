@@ -2950,11 +2950,11 @@
    "trend_days": null,
    "seller_user_id": null,
    "placed_at": "2026-12-27T08:13:20+00:00",
-   "outcome": "PENDING",
-   "resolved_at": null,
-   "winning_amount": null,
-   "margin": null,
-   "event_id": null,
+   "outcome": "WON",
+   "resolved_at": "2026-12-28T06:22:50.310378+00:00",
+   "winning_amount": 5849900,
+   "margin": 0,
+   "event_id": "01f4617354d5bf56083d7345",
    "recorded_by": "TABLON"
   }
  }
