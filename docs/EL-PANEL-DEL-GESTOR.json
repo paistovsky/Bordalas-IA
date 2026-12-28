@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-28T23:38+01:00",
+   "tipo": "once",
+   "titulo": "Roberto, en el radar del Everton",
+   "texto": "AS, MARCA y Mundo Deportivo (lun 28/12, 21:30-22:50): el Everton está dispuesto a pagar su cláusula en enero y falta que él decida. El mercado abre el sáb 02/01, el día del derbi. Vigilamos: si no va convocado, el sábado antes de las 13:45 entra Guridi (4-5-1). Yamal: Flick espera tenerlo para el derbi (JP 23:00)."
+  },
+  {
    "fecha": "2026-12-28T20:49+01:00",
    "tipo": "lab",
    "titulo": "Rivales, 28/12",
@@ -233,12 +239,6 @@
    "tipo": "lab",
    "titulo": "Rivales 21/12",
    "texto": "Luismi se llevó a Valverde por 18,66 M (+33 %; Pollo pujó 17,1 M) y a Camello por 8,32 M: queda en -19,8 M y tiene que vender unos 20 M antes del sáb 02/01 14:00 o su once de la J18 hace 0. Pollo vendió a Tárrega (3,18 M; caja 14,7 M). Patrimonio: Pollo 159,6 M, Luismi 125,1 M, Pepe 76,2 M. Sin encuestas."
-  },
-  {
-   "fecha": "2026-12-21T18:38+01:00",
-   "tipo": "once",
-   "titulo": "Parte 21/12",
-   "texto": "J17: 67 puntos. J18 (sáb 02/01): Abde sancionado; Yamal en duda (70 %) pero Pepe ya lo mete en el once provisional por delante de Isi; se decide el mismo sábado antes de las 13:45 (el derbi es a las 21:00). Guridi, nuevo, 80 %."
   }
  ]
 }
