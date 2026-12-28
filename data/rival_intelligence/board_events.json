@@ -295691,5 +295691,24 @@
         "amount": 1312800
       }
     ]
+  },
+  {
+    "event_id": "da85a37e9b5b9adb2debb6f4",
+    "date": 1798448816,
+    "type": "transfer",
+    "fixed": false,
+    "title": "",
+    "author": null,
+    "content": [
+      {
+        "player": 18174,
+        "from": {
+          "id": 14145555,
+          "name": "Pollo17",
+          "icon": "icons/13.png"
+        },
+        "amount": 4434900
+      }
+    ]
   }
 ]
