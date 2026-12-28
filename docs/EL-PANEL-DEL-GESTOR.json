@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-28T10:38+01:00",
+   "tipo": "once",
+   "titulo": "Yamal, camino del derbi",
+   "texto": "Jornada Perfecta (10:34, citando a AS): Yamal vuelve a entrenar con el grupo el martes 29/12 y apunta a titular en el Espanyol-Barça del sábado 02/01. En Biwenger sigue en duda. Ya está en nuestro once."
+  },
+  {
    "fecha": "2026-12-28T09:25+01:00",
    "tipo": "hecho",
    "titulo": "FutbolFantasy, arreglado",
@@ -233,12 +239,6 @@
    "tipo": "once",
    "titulo": "Abde sancionado; Yamal apunta a la J18",
    "texto": "Biwenger (23:37): Abde vio la 5.ª amarilla y no juega la J18. JP (20:46): Yamal está en la recta final y apunta al derbi Espanyol-Barça de la J18 (sáb 02/01 21:00); el once se cierra a las 14:00 de ese día. J17 de los nuestros: 67 puntos, todos jugados."
-  },
-  {
-   "fecha": "2026-12-20T20:48+01:00",
-   "tipo": "lab",
-   "titulo": "Rivales 20/12",
-   "texto": "Luismi vendió a Julián Álvarez y Gavi (15,6 M) y compró a Rüdiger (3,82 M, +23 %), Gerenabarrena (3,12 M, +43 %), Vivian y Endrick. Pollo vendió a Pepelu. Nosotros perdimos a Rüdiger con 3.000.053 (puja del motor viejo, que se apaga el mar 22/12). Patrimonio: Pollo 158,2 M, Luismi 129,2 M, Pepe 75,8 M. Sin encuestas."
   }
  ]
 }
