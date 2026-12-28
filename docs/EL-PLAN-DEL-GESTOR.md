@@ -609,6 +609,15 @@ arquitectura si ve una mejor.
   TTL mínimo de ~55 min para FF (calculate_refresh_seconds piensa en una
   vuelta cada 15 min: las 48 h antes de cada jornada baja las 20 páginas en
   cada vuelta).
+- PUBLICADO lun 28/12 ~08:45 (7778ce5a, merge de eece087a; verja 269/269
+  en UTC). Comprobado en la vuelta de las 09:07 (#52253615008, verde):
+  futbolfantasy_board.json updated_at 28/12 08:12 UTC, REFRESHED, errors
+  vacío, team_pages 20, matched_roster 15/15, 138 jugadores; «Con pronostico
+  de titular: 61/61». Lago 70 %, Boyé 80 % (Clave), Yamal 70 % (Dios, en
+  duda), Iván 70 %, Guridi 80 % (Rotación). El once guardado en Biwenger
+  pasó de 3-5-2 a 3-4-3: Boyé entra y Guridi va al banquillo (live = el
+  recomendado). Pendiente: HIT en la vuelta de las 10:07 (no bajar otra vez
+  las 20 páginas) y los puntos (6) y (7) de la V7.
 - ARREGLO DEL TABLERO DE FF (dom 27/12, wf_2103715a-438: diagnóstico,
   arreglo y escéptico, PUBLICAR). FutbolFantasy cambió el HTML de sus
   páginas de equipo el 22/12 entre las 13:12 y las 19:14 UTC: ya no hay

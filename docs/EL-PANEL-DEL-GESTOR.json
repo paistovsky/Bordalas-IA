@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-28T09:25+01:00",
+   "tipo": "hecho",
+   "titulo": "FutbolFantasy, arreglado",
+   "texto": "Pepe vuelve a leer FutbolFantasy desde la vuelta de las 09:07: los 15 tienen probabilidad de titular (Boyé 80 %, Lago 70 %). Con el dato nuevo el once de la J18 pasa a 3-4-3: entra Boyé y Guridi va al banquillo."
+  },
+  {
    "fecha": "2026-12-28T08:24+01:00",
    "tipo": "mercado",
    "titulo": "Boyé es nuestro",
@@ -233,12 +239,6 @@
    "tipo": "lab",
    "titulo": "Rivales 20/12",
    "texto": "Luismi vendió a Julián Álvarez y Gavi (15,6 M) y compró a Rüdiger (3,82 M, +23 %), Gerenabarrena (3,12 M, +43 %), Vivian y Endrick. Pollo vendió a Pepelu. Nosotros perdimos a Rüdiger con 3.000.053 (puja del motor viejo, que se apaga el mar 22/12). Patrimonio: Pollo 158,2 M, Luismi 129,2 M, Pepe 75,8 M. Sin encuestas."
-  },
-  {
-   "fecha": "2026-12-20T18:38+01:00",
-   "tipo": "once",
-   "titulo": "Parte 20/12",
-   "texto": "J17: 54 puntos con 8 de 11 jugados (Roberto 12, Kike 10). Faltan Javi, Soria y Olasagasti. Todos sanos; Yamal ya en duda, no lesionado."
   }
  ]
 }
