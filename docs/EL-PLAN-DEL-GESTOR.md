@@ -248,6 +248,55 @@ Rehacer el núcleo POR ETAPAS, sin parar la vuelta horaria:
   y queda en el banquillo hasta que se publique el arreglo (hoy 09:05). El
   recordatorio del mar 29/12 queda solo con el freno de la ronda y la caja.
   Mejoras: no salió ninguna (Pablo García, 5,2 por partido, en duda).
+- Lun 28/12 ~11:15: EL DUEÑO: «Mejoramos medio y defensa entonces» (tras
+  descartar Zabiri por Roberto: +~1 por jornada por ~5,3 M). Plan y dos
+  escépticos (wf_1104e117-eae, caja y fútbol): HOY NO SE FICHA A NADIE.
+  Moi Gómez (Pollo, 2,46 M): viene de lesión muscular (05-18/12, en la J17
+  jugó 45'), +0,35-0,75 por jornada sobre Guido: ruido. Chust (Pollo, pide
+  5,53 M, +18 %): mejora clara a Javi y a Abde, pero no cabe en la caja.
+  Marcos Alonso (Computer, 2,03 M): 36 años, mismo 4,0 que Javi, caja en
+  0,94 M. Y LA ORDEN NO PUEDE COMPRAR A MANAGERS: `correr` borra
+  «de_managers» (la_orden_del_gestor.py ~1147) y `decidir` se salta en
+  silencio al que no está en el mercado del Computer (~347). Una oferta a
+  mano a un manager no tiene plazo, la foto y el cierre la cuentan como puja
+  viva y nadie la retira: no se hace antes de la J18.
+  PERFIL PARA LAS MAÑANAS DEL MAR 29 Y MIÉ 30 (solo Computer; después del
+  reparto de las 07:00):
+  (1) PRIMERO UN MEDIO POR GUIDO (163, aviso del 23/12): ok o apercibido;
+  62 puntos o más (Guido 52, Iván 65) con 13 partidos o más; titular en sus
+  3 últimos de Liga con 70' o más y FF 85 % o más para la J18; sin doubt ni
+  injured en sus 3 últimos (Biwenger) ni lesión muscular en 30 días (FF); de
+  la J18 a la J21 como mucho un grande (Madrid, Barça, Atlético).
+  (2) UN DEFENSA SOLO SI MEJORA A ABDE (vuelve en la J19 con 62 puntos y 17
+  partidos; el tercer central desde la J19 es él o Lago, no Javi): 72 puntos
+  o más, 14 partidos o más, Clave o Importante, 90' en sus 3 últimos de Liga
+  y FF 85 % o más; sustituye a Javi (33839, aviso del 23/12).
+  (3) IVÁN NO SE TOCA (65 puntos, juega siempre, 3 de 4 en casa). Lago y
+  Guridi no se venden antes de la J18 (recambio si Yamal no llega).
+  (4) Si Pollo los vende al Computer y salen en su mercado: Deossa SÍ por
+  Guido (75 puntos, 17 partidos, titular 78-90' sus 3 últimos); Chust SÍ
+  después de la J18 (por Javi o Lago); Moi NO.
+  TOPES (con Hinojo ganado y sin revender; si se pierde o se cobra, +1.169.900
+  a cada uno): por Guido 2.969.900; por Javi 1.919.900; los dos juntos como
+  mucho 4.219.900 entre los dos (mejor de uno en uno). Fórmula del día:
+  (saldo - pujas vivas) + 0,951 x precio del sustituido el SÁBADO - 1.000.000,
+  hacia abajo en 9.900. Puja: lo mínimo que gane (+2-3 % en 9.900) o hasta
+  +20 % si hay pelea y cabe. SUELO del sustituido: 92 % de su precio esperado
+  el sábado (hoy Guido 2.250.000, baja 30.000/día; Javi 1.240.000).
+  EL COMMIT (uno solo, con validar None y verja): fichar X; vender_si_ficha
+  con dos líneas para el sustituido, una normal {si_esta X, suelo} y otra de
+  red {si_esta X, suelo, si_saldo_negativo true, desde 2027-01-01T07:00+01:00};
+  el sustituido sale de proteger (sigue en conservar); no_pujar para toda
+  puja viva de la ronda. Vuelta siguiente: puja viva y sustituido publicado
+  (lo publica la liquidez del motor viejo en 1-2 vueltas). Ganado: X de
+  fichar a proteger y conservar. Perdido: fuera las líneas y el sustituido
+  vuelve a proteger. CUÁNDO: el mercado del mar 29 es el mejor; el del mié
+  30 vale; el del jue 31 solo si la caja aguanta sin cobrar al sustituido
+  (puja de 1.672.449 como mucho); el del vie 01 ya es para la J19.
+  OJO: si X se gana y se lesiona antes de vender al sustituido, la orden no
+  vende y el cierre tampoco: la línea de red (si_saldo_negativo) es la
+  salida. Desde el mié 22:00 el cierre dirá FALTA si la caja baja de 1 M y
+  venderá a Hinojo: es lo esperado.
 
 ## Versiones (encargo del dueño del 05/12: «nuevas versiones cada 3 días o
 ## al menos una semana»)
@@ -608,7 +657,13 @@ arquitectura si ve una mejor.
   de FF 1, 31, 41 y 51 (hoy SIN_CLASIFICAR; el 1 va con apercibido). (7)
   TTL mínimo de ~55 min para FF (calculate_refresh_seconds piensa en una
   vuelta cada 15 min: las 48 h antes de cada jornada baja las 20 páginas en
-  cada vuelta).
+  cada vuelta). (8) La orden y los managers: `decidir` se salta en
+  silencio una línea de fichar que no está en el mercado del Computer (que
+  deje un NADA con motivo «LO_VENDE_UN_MANAGER» o «NO_ESTA_EN_EL_MERCADO»),
+  y decidir si la orden debe poder ofertar a managers con plazo y retirada
+  automática antes del cierre. (9) acquisition.targets: el NO_MEJORA de
+  Chust («124 frente a 125») mezcla puntos de la temporada pasada; comparar
+  con los de esta temporada.
 - PUBLICADO lun 28/12 ~08:45 (7778ce5a, merge de eece087a; verja 269/269
   en UTC). Comprobado en la vuelta de las 09:07 (#52253615008, verde):
   futbolfantasy_board.json updated_at 28/12 08:12 UTC, REFRESHED, errors
