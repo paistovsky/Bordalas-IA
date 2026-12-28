@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-28T20:49+01:00",
+   "tipo": "lab",
+   "titulo": "Rivales, 28/12",
+   "texto": "Luismi compró a Camello (113 puntos) por 8.435.000, solo +0,1 % sobre su precio; queda en -2,9 M de caja. Pollo vendió a De Jong (lesionado) por 4.434.900 y sigue en -30,5 M: tiene que vender más antes del sábado 14:00 o puntúa 0. Clasificación: Pollo 1002, Luismi 928, Pepe 907. Sin votaciones ni cambios de reglas."
+  },
+  {
    "fecha": "2026-12-28T18:38+01:00",
    "tipo": "once",
    "titulo": "Parte del 28/12",
@@ -233,12 +239,6 @@
    "tipo": "once",
    "titulo": "Parte 21/12",
    "texto": "J17: 67 puntos. J18 (sáb 02/01): Abde sancionado; Yamal en duda (70 %) pero Pepe ya lo mete en el once provisional por delante de Isi; se decide el mismo sábado antes de las 13:45 (el derbi es a las 21:00). Guridi, nuevo, 80 %."
-  },
-  {
-   "fecha": "2026-12-21T09:43+01:00",
-   "tipo": "hecho",
-   "titulo": "El colchón del cierre se queda",
-   "texto": "En la J17 no tuvo que vender nada: la jornada empezó con 1,51 M sin pujas y 0 puntos perdidos. Se queda encendido; su primera prueba real es la J18 (la ronda ya puja a crédito: caja libre -0,56 M; el cierre la cuadra desde el mié 30/12)."
   }
  ]
 }
