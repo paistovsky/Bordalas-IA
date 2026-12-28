@@ -616,8 +616,9 @@ arquitectura si ve una mejor.
   de titular: 61/61». Lago 70 %, Boyé 80 % (Clave), Yamal 70 % (Dios, en
   duda), Iván 70 %, Guridi 80 % (Rotación). El once guardado en Biwenger
   pasó de 3-5-2 a 3-4-3: Boyé entra y Guridi va al banquillo (live = el
-  recomendado). Pendiente: HIT en la vuelta de las 10:07 (no bajar otra vez
-  las 20 páginas) y los puntos (6) y (7) de la V7.
+  recomendado). Vuelta de las 10:07 (verde): HIT, el tablero no se reescribe
+  (mismo updated_at; 0,7 s antes de «Perfiles», frente a 11 s al rehacerlo).
+  Pendiente: los puntos (6) y (7) de la V7.
 - ARREGLO DEL TABLERO DE FF (dom 27/12, wf_2103715a-438: diagnóstico,
   arreglo y escéptico, PUBLICAR). FutbolFantasy cambió el HTML de sus
   páginas de equipo el 22/12 entre las 13:12 y las 19:14 UTC: ya no hay
