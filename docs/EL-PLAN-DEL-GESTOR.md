@@ -237,6 +237,17 @@ Rehacer el núcleo POR ETAPAS, sin parar la vuelta horaria:
   si_esta de esas líneas a un sano de la plantilla, p. ej. 35678 Roberto,
   para que cobre la oferta del sáb 07:04). Freno a mano de la ronda del mar
   29/12 al jue 31/12 (con la caja cobrada puede pujar hasta 3 M por día).
+- Lun 28/12 08:22: BOYÉ GANADO (5.849.900, contra 2 rivales) y las tres
+  ventas cobradas a las 07:22: Isi 2.795.400, Ciss 3.104.500 y Ure 1.312.800
+  (+7,21 M, todas por encima del suelo). Saldo 2.842.349; la ronda pujó
+  1.169.900 por Hinojo (14466, sano): saldo - pujas 1,67 M, J18 cubierta.
+  Orden limpia: fichar y vender_si_ficha vacíos; Boyé en proteger y
+  conservar hasta el final de la J18; Isi, Ciss y Ure fuera. Plantilla de
+  15: el once de la J18 sale con 3-5-2 (Fofana, Olasagasti, Guido, Iván y
+  Guridi en el medio); con el tablero de FF parado Boyé sale SIN_PRONOSTICO
+  y queda en el banquillo hasta que se publique el arreglo (hoy 09:05). El
+  recordatorio del mar 29/12 queda solo con el freno de la ronda y la caja.
+  Mejoras: no salió ninguna (Pablo García, 5,2 por partido, en duda).
 
 ## Versiones (encargo del dueño del 05/12: «nuevas versiones cada 3 días o
 ## al menos una semana»)

@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-28T08:24+01:00",
+   "tipo": "mercado",
+   "titulo": "Boyé es nuestro",
+   "texto": "Ganamos a Boyé por 5,85 M (había 2 rivales) y se vendieron Isi (2,80 M), Ciss (3,10 M) y Ure (1,31 M), todos por encima del mínimo. Caja: 2,84 M; la J18 está cubierta. Mejoras de hoy: no salió ninguna."
+  },
+  {
    "fecha": "2026-12-27T20:49+01:00",
    "tipo": "lab",
    "titulo": "Rivales, 27/12",
@@ -233,12 +239,6 @@
    "tipo": "once",
    "titulo": "Parte 20/12",
    "texto": "J17: 54 puntos con 8 de 11 jugados (Roberto 12, Kike 10). Faltan Javi, Soria y Olasagasti. Todos sanos; Yamal ya en duda, no lesionado."
-  },
-  {
-   "fecha": "2026-12-20T08:45+01:00",
-   "tipo": "mercado",
-   "titulo": "Guridi: pujamos 1.019.900",
-   "texto": "Guridi (medio del Sevilla: 5,0 de media en los últimos 4, FF 80 %) cumple el hito 2. La ronda pujó 969.900; la orden la sube a 1.019.900 (+12 %, por encima de todo lo que han pujado los rivales por un medio así). Se resuelve el lun 07:00. Si llega, sale Ramón (mar 22/12, suelo 320.000; aviso al dueño). Ciss, Guido e Isi, a conservar hasta que acabe la J17."
   }
  ]
 }
