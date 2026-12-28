@@ -45,6 +45,20 @@ Ventanas de la J12 (vie 06/11 21:00): la mejora y la orden con venta
 emparejada pujan hasta la vuelta del jue 05/11 04:50 (40 h). Despues, solo
 lo que pague la caja entera.
 
+## 28/12/2026, 18:37 de Madrid (parón; J18 sáb 02/01 14:00, Rayo-Atlético)
+
+Datos de Pepe (vuelta de las 18:07) y FF (18:37). Saldo 2.842.349 con una puja
+viva de la ronda por Hinojo (1.169.900; se resuelve el mar 07:00). Boyé ya es
+nuestro; Isi, Ciss y Ure vendidos. El tablero de FF vuelve a rehacerse.
+- POR: Soria TITULAR 95; Herrera 95 (suplente nuestro).
+- DEF: Kike 95 e Iglesias 95 (apercibido) TITULARES; Javi TITULAR 80; Lago 70
+  (suplente nuestro); **Abde SANCIONADO** (J18; FF: acumulación, 1.er ciclo).
+- MED: Fofana 95; Olasagasti 90; Guido 90; Iván 70; Guridi 80 (suplente).
+- DEL: Roberto 90; Boyé 80; **Yamal DUDA 70** (FF: bíceps femoral desde el
+  02/12, «baja hasta finales de diciembre»; JP: vuelve al grupo el mar 29/12).
+Nada que hacer en el once hoy. Si Yamal no llega, el sáb antes de las 13:45:
+4-4-2 con Lago o 3-5-2 con Guridi.
+
 ## 27/12/2026, 18:37 de Madrid (parón; J18 sáb 02/01 14:00, Rayo-Atlético)
 
 Datos de Pepe (vuelta de las 18:07). Saldo 1.479.549 con una puja viva de la
@@ -255,19 +269,3 @@ por delante de Javi y Marc Santos (80) por su puntuación (465.741 frente a
 21:15); si se vende el mié 07:15, entra Javi o Marc Santos. Sin corrección
 de jerarquía: una sola suplencia no es «perdió el puesto». El guardián mira
 el once el vie 20:14 y el sáb 13:14.
-
-## 14/12/2026, 18:37 de Madrid (J16 acaba HOY 21:00, Espanyol-Celta; J17 sáb 19/12 14:00)
-
-Datos de Pepe (vuelta de las 18:07) y FF (18:40). Saldo -2.227.551; puja viva
-de la ronda por Pathé Ciss (2.819.900, se resuelve el mar 07:00). Veredicto
-para la J17:
-- POR: David Soria TITULAR 95; Herrera TITULAR 95.
-- DEF: Kike 95 (descansa en la Copa) e Iglesias 95 (apercibido) TITULARES;
-  Cabrera TITULAR 80 y Javi Rodríguez **DUDA 60** (hoy 21:00 Espanyol-Celta);
-  Marc Santos TITULAR 80.
-- MED: Fofana TITULAR 95; Olasagasti TITULAR 90; Guido TITULAR 80; **Iván
-  DUDA 50** (FF); Ramón **DUDA 50** (suplente habitual).
-- DEL: Roberto TITULAR 90 (golpe, disponible); Isi TITULAR 70; **Abde DUDA 60**
-  (apercibido; pasa a DEF el 23/12); Yamal LESIONADO (vuelve en 2027).
-**Hecho: nada** (J16 en juego hasta hoy 21:00; el once de la J17 lo rehace
-Pepe al acabar).

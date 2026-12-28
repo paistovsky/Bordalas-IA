@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-28T18:38+01:00",
+   "tipo": "once",
+   "titulo": "Parte del 28/12",
+   "texto": "J18 (sáb 02/01 14:00): Yamal sigue en duda (70 %; vuelve al grupo el martes) y Abde sancionado. Los demás, titulares o suplentes nuestros sanos. Nada que hacer hoy; si Yamal no llega, el sábado antes de las 13:45 entra Lago o Guridi."
+  },
+  {
    "fecha": "2026-12-28T11:35+01:00",
    "tipo": "mercado",
    "titulo": "Medio y defensa: hoy no",
@@ -233,12 +239,6 @@
    "tipo": "hecho",
    "titulo": "El colchón del cierre se queda",
    "texto": "En la J17 no tuvo que vender nada: la jornada empezó con 1,51 M sin pujas y 0 puntos perdidos. Se queda encendido; su primera prueba real es la J18 (la ronda ya puja a crédito: caja libre -0,56 M; el cierre la cuadra desde el mié 30/12)."
-  },
-  {
-   "fecha": "2026-12-21T08:23+01:00",
-   "tipo": "mercado",
-   "titulo": "Guridi es nuestro",
-   "texto": "Ganado en el reparto de las 07:00 por 1.019.900, sin pujas rivales (con la de la ronda, 969.900, también habría llegado). Queda protegido. Ramón, a la venta: oferta de 366.100; se cobra el mar 22/12 tras la J17. La ronda puja 1.299.900 por Drkusic para revender: caja libre en -561.251, el cierre la cuadra antes de la J18 (02/01)."
   }
  ]
 }
