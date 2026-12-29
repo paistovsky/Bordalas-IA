@@ -295865,5 +295865,24 @@
     "title": "¡¡Biwenger es el Fantasy Oficial del fútbol sala!!",
     "author": null,
     "content": "<p><a href=\"https://biwenger.as.com/add/create?competition=42&amp;utm_source=tablon&amp;utm_medium=app&amp;utm_campaign=crear-futsal-26\"><img src=\"https://cdn.biwenger.com/cdn-cgi/image/f=avif/campaigns/2026/football/futsal-26-27/tablon.jpg\" alt=\"\"></a></p>\r\n<p style=\"text-align: center;\">[button url=\"https://biwenger.as.com/add/create?competition=42&amp;utm_source=tablon&amp;utm_medium=app&amp;utm_campaign=crear-futsal-26\"]Liga Prime Futsal [/button]</p>"
+  },
+  {
+    "event_id": "c4b5f2db660b0119f6fb50a0",
+    "date": 1798586242,
+    "type": "bonus",
+    "fixed": false,
+    "title": "",
+    "author": null,
+    "content": [
+      {
+        "user": {
+          "id": 14175949,
+          "name": "Pepe Bordalás",
+          "icon": "i/u/14175949.png"
+        },
+        "amount": 250000,
+        "reason": "dailyStreak"
+      }
+    ]
   }
 ]
