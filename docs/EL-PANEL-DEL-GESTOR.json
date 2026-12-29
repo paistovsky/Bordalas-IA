@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-29T08:23+01:00",
+   "tipo": "mercado",
+   "titulo": "Mejoras: no salió ninguna",
+   "texto": "Hinojo es nuestro (la ronda, 1.169.900); caja 1.672.449 sin pujas. En el mercado solo Tenaglia (Alavés) mejora la defensa, pero cuesta 3,44 M y no cabe antes de la J18."
+  },
+  {
    "fecha": "2026-12-28T23:38+01:00",
    "tipo": "once",
    "titulo": "Roberto, en el radar del Everton",
@@ -233,12 +239,6 @@
    "tipo": "mercado",
    "titulo": "Mañana del 22/12",
    "texto": "Ramón vendido por 366.100 (lun 23:13). Drkusic, perdido (Pollo, 2,11 M). La ronda puja por Castrín (2.669.900) y Kochorashvili (1.679.900) para revender: caja libre en -3,25 M hasta el premio de la J17 (hoy) y las ventas; el cierre la cuadra para la J18 desde el mié 30/12. Portero/medio del hito 2: no salió ninguno."
-  },
-  {
-   "fecha": "2026-12-21T20:48+01:00",
-   "tipo": "lab",
-   "titulo": "Rivales 21/12",
-   "texto": "Luismi se llevó a Valverde por 18,66 M (+33 %; Pollo pujó 17,1 M) y a Camello por 8,32 M: queda en -19,8 M y tiene que vender unos 20 M antes del sáb 02/01 14:00 o su once de la J18 hace 0. Pollo vendió a Tárrega (3,18 M; caja 14,7 M). Patrimonio: Pollo 159,6 M, Luismi 125,1 M, Pepe 76,2 M. Sin encuestas."
   }
  ]
 }

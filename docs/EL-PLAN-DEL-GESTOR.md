@@ -297,6 +297,15 @@ Rehacer el núcleo POR ETAPAS, sin parar la vuelta horaria:
   vende y el cierre tampoco: la línea de red (si_saldo_negativo) es la
   salida. Desde el mié 22:00 el cierre dirá FALTA si la caja baja de 1 M y
   venderá a Hinojo: es lo esperado.
+- Mar 29/12 08:22: LA MAÑANA. Vueltas de las últimas 12 h en verde. La ronda
+  GANÓ a Hinojo (1.169.900; en su libro con Guridi). Saldo 1.672.449, sin
+  pujas vivas (plazo sáb 02/01 13:45). Orden sin nada que limpiar.
+  Mejoras: no salió ninguna que la caja pague. Del Computer solo Tenaglia
+  (Alavés DEF, 76 puntos en 17, FF 95 %, apercibido) pasa el filtro de
+  «mejor que Abde» (62), pero cuesta 3,44 M (baja 40.000/día) contra un tope
+  de 1.919.900, y sus últimos 5 suman 19 (Abde 22). Ningún medio llega a
+  Guido (Gerenabarrena lesionado; Gavi 20 %). Si Tenaglia sigue en el mercado
+  después de la J18 y baja, se mira con Javi + Hinojo como pago.
 
 ## Versiones (encargo del dueño del 05/12: «nuevas versiones cada 3 días o
 ## al menos una semana»)
