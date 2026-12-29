@@ -295795,5 +295795,24 @@
         "amount": 2372000
       }
     ]
+  },
+  {
+    "event_id": "317e7f7c130f504750e70fbb",
+    "date": 1798530728,
+    "type": "transfer",
+    "fixed": false,
+    "title": "",
+    "author": null,
+    "content": [
+      {
+        "player": 41200,
+        "from": {
+          "id": 14145555,
+          "name": "Pollo17",
+          "icon": "icons/13.png"
+        },
+        "amount": 14382600
+      }
+    ]
   }
 ]
