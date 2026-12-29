@@ -295757,5 +295757,43 @@
         }
       }
     ]
+  },
+  {
+    "event_id": "45e573de8173d31baed30aaa",
+    "date": 1798524199,
+    "type": "market",
+    "fixed": false,
+    "title": "",
+    "author": null,
+    "content": [
+      {
+        "player": 14466,
+        "to": {
+          "id": 14175949,
+          "name": "Pepe Bordalás",
+          "icon": "i/u/14175949.png"
+        },
+        "amount": 1169900,
+        "bids": [
+          {
+            "user": {
+              "id": 14156489,
+              "name": "Luismi_Haz",
+              "icon": "icons/11.png"
+            },
+            "amount": 1151000
+          }
+        ]
+      },
+      {
+        "player": 35763,
+        "to": {
+          "id": 14156489,
+          "name": "Luismi_Haz",
+          "icon": "icons/11.png"
+        },
+        "amount": 2372000
+      }
+    ]
   }
 ]
