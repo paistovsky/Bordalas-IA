@@ -295710,5 +295710,24 @@
         "amount": 4434900
       }
     ]
+  },
+  {
+    "event_id": "bfd88b2c1bf042fbab2eea0e",
+    "date": 1798501404,
+    "type": "bonus",
+    "fixed": false,
+    "title": "",
+    "author": null,
+    "content": [
+      {
+        "user": {
+          "id": 14156489,
+          "name": "Luismi_Haz",
+          "icon": "icons/11.png"
+        },
+        "amount": 250000,
+        "reason": "dailyStreak"
+      }
+    ]
   }
 ]
