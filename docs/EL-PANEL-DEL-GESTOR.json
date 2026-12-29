@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-29T18:38+01:00",
+   "tipo": "once",
+   "titulo": "Parte del 29/12",
+   "texto": "Todos bien para la J18 salvo Abde (sancionado) y Yamal: ya entrena con el grupo y Biwenger lo da sano (apercibido), aunque FF aún espera el alta médica. Nada que hacer hoy. El sábado, si Yamal no tiene el alta, entra Lago (4-4-2) o Guridi (3-5-2) antes de las 13:45."
+  },
+  {
    "fecha": "2026-12-29T18:15+01:00",
    "tipo": "marcador",
    "titulo": "La carrera, 29/12",
@@ -233,12 +239,6 @@
    "tipo": "marcador",
    "titulo": "La carrera, 22/12",
    "texto": "J17 (pagada a las 16:10): Pollo 71, Manzagool 71, Luismi 70, Pepe 70; sacamos 2,1 M de premio.\nTotal tras la J17: Pollo 1002, Luismi 928, Pepe 907 (3.º). A 95 de Pollo (-1 en la semana) y a 21 de Luismi (igual). No hay rondas partidas abiertas (la J8 ya está pagada; la J23, en enero).\nOnce: mejor once posible a toro pasado 74 contra 67 (suma de los nuestros): Abde (8) se quedó en el banquillo y jugó Guido (1); con 3-4-3 había 7 más. Ningún titular se quedó sin jugar.\nPatrimonio: Pollo 161,9 M (+7,2), Luismi 127,9 M (-0,8), Pepe 78,9 M (+4,5). Caja 3,20 M con dos pujas de la ronda vivas (4,35 M): -1,15 M hasta que se resuelvan el mié a las 07:00.\nLa semana: Cabrera vendido (la J17 empezó con +1,51 M de caja), Guridi fichado (1,02 M; pagamos unos 50 k de más), Ramón vendido, motor viejo de compras apagado y la versión 4 publicada.\nLo próximo: (1) el once de la J18 (sáb 02/01 14:00): Yamal en duda contra Isi, con Abde sancionado; (2) llegar a la J18 con caja >= 0 (la ronda tiene que revender a Castrín y Kochorashvili si los gana); (3) aprovechar el parón para mejorar un medio, pagando lo justo."
-  },
-  {
-   "fecha": "2026-12-22T14:39+01:00",
-   "tipo": "mercado",
-   "titulo": "Roberto: rumor de salida en enero",
-   "texto": "Goal (14:01) y SPORT (11:19) hablan de interés del Manchester United y del Milan por Roberto (35678) para enero; el Espanyol pide la cláusula. Es rumor: solo se vigila, no cambia nada. Sigue protegido y en el once de la J18."
   }
  ]
 }

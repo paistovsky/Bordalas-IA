@@ -45,6 +45,20 @@ Ventanas de la J12 (vie 06/11 21:00): la mejora y la orden con venta
 emparejada pujan hasta la vuelta del jue 05/11 04:50 (40 h). Despues, solo
 lo que pague la caja entera.
 
+## 29/12/2026, 18:37 de Madrid (parón; J18 sáb 02/01 14:00, Rayo-Atlético)
+
+Datos de Pepe (vuelta de las 18:07), Biwenger (18:37) y FF (18:37). Saldo
+1.672.449 sin pujas vivas (Hinojo ganado hoy a las 07:00).
+- POR: Soria TITULAR 95; Herrera 95 (suplente nuestro).
+- DEF: Kike 95 e Iglesias 95 (apercibido) TITULARES; Javi TITULAR 80; Lago 70
+  y Hinojo 60 (FF: «Rotación») suplentes nuestros; **Abde SANCIONADO** (J18).
+- MED: Fofana 95; Olasagasti 90; Guido 90; Iván 70; Guridi 80 (suplente).
+- DEL: Roberto 90 (decide lo del Everton después del derbi); Boyé 80;
+  **Yamal DUDA, camino de TITULAR** (Biwenger: de «duda» a «apercibido»; FF:
+  «Lamine vuelve al grupo», aún sin el alta; JP: «Pronóstico: Titular»).
+Nada que hacer en el once hoy. Si Yamal no tiene el alta el sáb antes de
+las 13:45: 4-4-2 con Lago o 3-5-2 con Guridi.
+
 ## 28/12/2026, 18:37 de Madrid (parón; J18 sáb 02/01 14:00, Rayo-Atlético)
 
 Datos de Pepe (vuelta de las 18:07) y FF (18:37). Saldo 2.842.349 con una puja
@@ -249,23 +263,3 @@ El once guardado (3-5-2) lleva a Iván (50) por delante de Marc Santos (80):
 Pepe lo pone por su puntuación. Sin corrección de jerarquía (no hay pruebas
 de que haya perdido el puesto). Nada que hacer hoy; el guardián mira el
 once el vie 20:14 y el sáb 13:14.
-
-## 15/12/2026, 18:37 de Madrid (J16 pagada: 45; J17 sáb 19/12 14:00)
-
-Datos de Pepe (vuelta de las 18:07, tablero de FF de la J17 de las 18:13) y FF
-(18:40). Saldo -3.347.451 (con el premio de la J16). Veredicto para la J17:
-- POR: David Soria TITULAR 95; Herrera TITULAR 95 (suplente nuestro).
-- DEF: Kike 95 e Iglesias 95 (apercibido) TITULARES; **Cabrera DUDA 40**
-  (suplente en la J16; el analista de JP: «parece decisión técnica, vende»);
-  Javi Rodríguez TITULAR 80 (vs Atlético); Marc Santos TITULAR 80.
-- MED: Fofana TITULAR 95; Olasagasti TITULAR 90; Ciss TITULAR 90; Guido
-  TITULAR 80; **Iván DUDA 50** (FF); Ramón **DUDA 50** (Málaga cambia de
-  entrenador hoy: Paco López).
-- DEL: Roberto TITULAR 90; Isi TITULAR 70 (FF: rotación); **Abde DUDA 60**
-  (apercibido; pasa a DEF el 23/12); Yamal LESIONADO (vuelve en 2027).
-El once guardado (3-5-2) lleva a Cabrera (40) e Iván (50): Pepe los pone
-por delante de Javi y Marc Santos (80) por su puntuación (465.741 frente a
-444.675). **Hecho:** aviso al dueño a las 15:00 para vender a Cabrera (plazo
-21:15); si se vende el mié 07:15, entra Javi o Marc Santos. Sin corrección
-de jerarquía: una sola suplencia no es «perdió el puesto». El guardián mira
-el once el vie 20:14 y el sáb 13:14.
