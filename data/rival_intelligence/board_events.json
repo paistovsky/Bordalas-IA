@@ -295814,5 +295814,29 @@
         "amount": 14382600
       }
     ]
+  },
+  {
+    "event_id": "40a0aad03c97db0366920b80",
+    "date": 1798541747,
+    "type": "playerMovements",
+    "fixed": false,
+    "title": "",
+    "author": null,
+    "content": [
+      {
+        "type": "transfer",
+        "player": 27271,
+        "from": {
+          "id": 15,
+          "name": "Real Madrid",
+          "slug": "real-madrid"
+        },
+        "to": {
+          "id": 812,
+          "name": "Racing",
+          "slug": "racing"
+        }
+      }
+    ]
   }
 ]
