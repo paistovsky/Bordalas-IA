@@ -7,10 +7,10 @@ LA RONDA NO PISA EL CIERRE (16/12/2026, V4). Guardias de
 QUE SE COMPRUEBA
 
     1. Nace apagado, se lee en un sitio con el patron de la casa, tiene
-       frase en el tablon y esta en la verja. Y NO esta en el YAML: esa
-       prueba va aparte (`test_nace_apagado_no_va_en_el_yaml`) y se da la
-       vuelta en el MISMO commit que lo encienda (AL ENCENDERLO, en la nota
-       de la pieza): la verja corre en cada vuelta de produccion antes de
+       frase en el tablon y esta en la verja. Encendido el 29/12: esta en el
+       YAML (`test_encendido_va_en_el_yaml`, que antes era
+       `test_nace_apagado_no_va_en_el_yaml` y se dio la vuelta en el commit
+       que lo encendio): la verja corre en cada vuelta de produccion antes de
        V10 y del cierre, y `--con` no lo caza.
     2. APAGADO = MAIN BYTE A BYTE: la huella (sha256) de lo que `decidir`
        devuelve, y de su traza, en 3.000 estados de mentira es la de
@@ -178,25 +178,17 @@ def test_un_lector_su_frase_y_la_verja():
     assert "--paso-0" in fuente
 
 
-def test_nace_apagado_no_va_en_el_yaml():
+def test_encendido_va_en_el_yaml():
     """
-    AL ENCENDERLO, en el MISMO commit que la linea del YAML: esta prueba
-    pasa a `test_encendido_va_en_el_yaml` con
-    `assert ENV in yaml, "encendido el DD/MM: va en el YAML"` (como el
-    colchon del cierre, `test_el_cierre_deja_el_colchon_v1`), y en ese arbol
-    se corre la verja entera SIN `--con` y luego el paso 0. La verja corre
-    en cada vuelta de produccion antes de V10 y del cierre: si solo cambia el
-    YAML, esta sale roja y la vuelta no corre ni V10, ni el cierre, ni el
-    once. `--con` no lo caza: no toca el YAML. Y el comentario de la linea
-    en el YAML nombra el interruptor (como el del colchon): si no, su marcha
-    atras («quitar esta linea») pone roja `test_encendido_va_en_el_yaml` y
-    para la vuelta igual.
+    ENCENDIDO el 29/12 (plan del gestor, cola de encendidos 4c; V6 en main
+    el mismo dia). Va en el YAML de produccion. La verja corre en cada vuelta
+    antes de V10 y del cierre: si alguien quita la linea sin cambiar esta
+    prueba, la vuelta para. Marcha atras: quitar la linea del YAML Y volver
+    a `test_nace_apagado_no_va_en_el_yaml` (assert ENV not in yaml) en el
+    mismo commit.
     """
     yaml = (RAIZ / ".github" / "workflows" / "bordalas-live.yml").read_text(encoding="utf-8")
-    assert ENV not in yaml, (
-        "nace apagado: no va en el YAML. Si este commit lo enciende, esta prueba "
-        "pasa a `assert ENV in yaml` EN EL MISMO COMMIT (AL ENCENDERLO, en "
-        "src/actions/la_ronda_de_la_manana.py)")
+    assert ENV in yaml, "encendido el 29/12: va en el YAML"
 
 
 # ------------------------------------------------------------------

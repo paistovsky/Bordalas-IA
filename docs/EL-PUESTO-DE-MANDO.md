@@ -355,6 +355,18 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
 
 ## Bitacora de despertares
 
+- **29/12 ~13:45 ENCENDIDA BORDALAS_LA_RONDA_NO_PISA_EL_CIERRE** (cola del
+  plan, 4c; V6 publicada hoy en main, 8dc89c99, cuatro verjas en verde y paso
+  0 en el arbol de la publicacion). La ronda no puja si su puja se resuelve en
+  el reparto que cae dentro de las 64 h del cierre de la jornada y deja la
+  caja del cierre por debajo de 1 M. Revision de 2 el 26/12 (encender tras
+  arreglos; arreglos en la V6); ensayos #51953014285 y #52519550296 (main con
+  la V6). Commit: linea del YAML + test_encendido_va_en_el_yaml + paso 0
+  rehecho. Mirar: primera vuelta verde y ronda.no_pisa_el_cierre con motivo y
+  objetivo 1.000.000. El freno a mano de la ronda (no_pujar) sigue hasta el
+  jue 31/12 y se quita el vie 01/01. Marcha atras: quitar la linea del YAML y
+  volver la prueba a «nace apagado» en el mismo commit.
+
 - **26/12 12:43 ENCENDIDA BORDALAS_LA_PUJA_SEGUN_LA_SEGUNDA_EN_SOMBRA**
   (cola del plan, 4d; V5 en main desde las 09:58, primera vuelta
   #51925956316 verde). Solo apunta: cada vuelta la ronda estima la puja

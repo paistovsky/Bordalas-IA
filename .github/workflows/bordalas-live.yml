@@ -778,6 +778,20 @@ jobs:
       # Marcha atras: quitar esta linea (la verja no exige que este).
       BORDALAS_LA_PUJA_SEGUN_LA_SEGUNDA_EN_SOMBRA: "1"
 
+      # ENCENDIDO 29/12 — BORDALAS_LA_RONDA_NO_PISA_EL_CIERRE (plan del gestor,
+      # cola de encendidos 4c; V4, arreglado en la V6, publicada hoy). La
+      # ronda (compra para revender) no puja si su puja se RESUELVE en el
+      # reparto de las 07:00 que cae dentro de las 64 h del cierre de la
+      # jornada y deja la caja del cierre por debajo de su objetivo (1 M con
+      # el colchon del cierre). Asi no hace falta vender a un titular para
+      # tapar una compra de reventa. Fuera de esa ventana, lo de siempre.
+      # Revision de 2 (26/12, encender tras arreglos; arreglos en la V6);
+      # ensayos #51953014285 (rama de la V6) y #52519550296 (main con la V6);
+      # verja entera sin --con y paso 0 en el arbol final. Marcha atras:
+      # quitar esta linea y volver la prueba a «nace apagado» en el mismo
+      # commit (test_la_ronda_no_pisa_el_cierre_v1).
+      BORDALAS_LA_RONDA_NO_PISA_EL_CIERRE: "1"
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
