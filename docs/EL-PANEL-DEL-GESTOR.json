@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-29T23:38+01:00",
+   "tipo": "once",
+   "titulo": "Roberto: riesgo de que no juegue el derbi",
+   "texto": "SPORT (18:47): el Everton querría que Roberto no jugase el derbi del sábado. JP lo sigue dando titular y el Espanyol ya tiene el 100 % de sus derechos. Si no está convocado, el sábado antes de las 13:45 entra Guridi (4-5-1). Yamal, sin problemas en el entrenamiento (MD, 22:02)."
+  },
+  {
    "fecha": "2026-12-29T20:48+01:00",
    "tipo": "lab",
    "titulo": "Rivales, 29/12",
@@ -233,12 +239,6 @@
    "tipo": "lab",
    "titulo": "Rivales, 22/12",
    "texto": "Pollo se llevó a Drkusic (DEF, 41 pts) por 2.107.000, cuando vale 1,34 M: un +57 %. Luismi pujó 1.352.000 y nosotros 1.299.900 (la ronda). Luismi fichó a Espí (DEL, 49 pts, bajando) por 1.670.001, 1 euro por encima de DiosMande. Patrimonio: Pollo 161,9 M (caja 14,7 M), Luismi 127,9 M (caja -19,4 M), Pepe 78,9 M (caja 3,2 M). Sin encuestas ni cambios de reglas: el aviso del admin es publicidad de la Copa del Rey."
-  },
-  {
-   "fecha": "2026-12-22T18:38+01:00",
-   "tipo": "once",
-   "titulo": "Parte del 22/12",
-   "texto": "J18 (sáb 02/01 14:00): en riesgo solo Yamal (duda 70 %; FF: baja hasta finales de diciembre, sin descartar para el derbi) y Abde (sancionado, 1 partido). Los otros 14, titulares (Iván en el límite, 70 %). Nada que hacer: Yamal o Isi se decide el sáb antes de las 13:45."
   }
  ]
 }
