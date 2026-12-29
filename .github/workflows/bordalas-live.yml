@@ -759,7 +759,23 @@ jobs:
       # (wf_b9f3bd26-1d3: 0 diferencias en 6.000 estados y en 60 fotos);
       # ensayos #51355354608, #51355458403 y #51942901546; paso 0 en el
       # arbol final. Se mide una semana (hasta el mar 05/01) antes de decidir
-      # la puja de verdad. Marcha atras: quitar esta linea.
+      # la puja de verdad.
+      # CON LA V6 (version-2612, publicacion del mar 29/12) la sombra hace
+      # mas, y sigue sin cambiar ninguna puja ni ninguna escritura:
+      #   1. LA OTRA PASADA: en cada vuelta la ronda vuelve a llamar a
+      #      decidir con la regla de verdad, sin traza y sin ejecutar nada
+      #      (copia de la sombra y de la caja del cierre; la hucha solo la
+      #      lee), dentro de un try: si falla, no apunta nada. Asi cada fila
+      #      del libro lleva de_siempre y con_la_regla.
+      #   2. El libro de la ronda apunta tambien una linea en cada vuelta en
+      #      que cambia la segunda de un candidato (ciclo, segunda_cambia).
+      #   3. Sin el de bajar la puja (apagado), la regla puja el maximo y lo
+      #      que proponia va en «propuesta»; las filas de antes del 29/12
+      #      traen la puja rebajada en «importe» y la semana de sombra las
+      #      lee como las de la V6.
+      # El paso 0 que vale para la V6 es el que se rehace con --paso-0 en el
+      # arbol de la publicacion, con config/paso_0.json en ese commit.
+      # Marcha atras: quitar esta linea (la verja no exige que este).
       BORDALAS_LA_PUJA_SEGUN_LA_SEGUNDA_EN_SOMBRA: "1"
 
     steps:

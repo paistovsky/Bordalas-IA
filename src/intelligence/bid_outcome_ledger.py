@@ -1396,6 +1396,12 @@ def reconcile(
             if importe is not None:
                 entrada["margin"] = int(importe) - int(entrada["amount"])
 
+    # LOS LIBROS LIMPIOS (26/12/2026, V6): con su interruptor, el libro
+    # entero se repasa contra el tablon y la marca de la foto antes de
+    # guardarse (la retirada, CANCELLED; el importe, el de Biwenger).
+    # Quitado, no hace nada.
+    _repasar_los_libros_limpios(libro, board, our_user_id)
+
     if save:
         save_ledger(libro, path)
 
@@ -1478,6 +1484,15 @@ def summary(
         "worst_lost_margin": (margenes[-1] if margenes else None),
     }
 
+    # LOS LIBROS LIMPIOS (26/12/2026, V6): con su interruptor, las
+    # retiradas que el libro ya guarda como CANCELLED, aparte (ya estan
+    # fuera de ganadas, perdidas y mediana). Quitado, ni una clave nueva.
+    if limpias is None:
+        canceladas = _las_canceladas_del_libro(entradas)
+
+        if canceladas is not None:
+            resumen["cancelled"] = canceladas
+
     if limpias is not None:
         # Las canceladas, aparte: ni ganadas ni perdidas ni mediana.
         # `book_entries`, las anotaciones del libro antes de juntar.
@@ -1541,6 +1556,51 @@ def _marcar_las_retiradas(libro, snapshot, our_user_id) -> None:
 
     except Exception:                               # noqa: BLE001
         pass
+
+
+def _antes_de_cerrar_los_libros_limpios(libro, snapshot, our_user_id) -> None:
+    """
+    LOS LIBROS LIMPIOS (26/12/2026, V6). Con su interruptor, la marca de
+    la foto y el importe de la oferta viva en las pujas PENDING, antes de
+    cerrarlas. Quitado, no hace nada. Nunca lanza.
+    """
+
+    try:
+        from src.intelligence import los_libros_limpios as limpios
+
+        limpios.antes_de_cerrar(libro, snapshot, our_user_id)
+
+    except Exception:                               # noqa: BLE001
+        pass
+
+
+def _repasar_los_libros_limpios(libro, board, our_user_id) -> None:
+    """
+    LOS LIBROS LIMPIOS (26/12/2026, V6). Con su interruptor, el repaso
+    del libro entero (`los_libros_limpios.repasar_el_libro`). Quitado, no
+    hace nada. Nunca lanza.
+    """
+
+    try:
+        from src.intelligence import los_libros_limpios as limpios
+
+        limpios.despues_de_cerrar(libro, board, our_user_id)
+
+    except Exception:                               # noqa: BLE001
+        pass
+
+
+def _las_canceladas_del_libro(entradas):
+    """Cuantas CANCELLED con el interruptor de los libros limpios; `None`
+    quitado. Nunca lanza."""
+
+    try:
+        from src.intelligence import los_libros_limpios as limpios
+
+        return limpios.las_canceladas(entradas)
+
+    except Exception:                               # noqa: BLE001
+        return None
 
 
 def pujados_desde(
@@ -1670,6 +1730,11 @@ def sync_bid_outcomes(
         #     guarda con el libro en el `reconcile` de abajo. Quitado,
         #     no hace nada.
         _marcar_las_retiradas(libro, snapshot, our_user_id)
+
+        # LOS LIBROS LIMPIOS (26/12/2026, V6): con su interruptor, la
+        # misma marca y el importe de la oferta viva (el que Biwenger
+        # tiene registrado), antes de cerrar. Quitado, no hace nada.
+        _antes_de_cerrar_los_libros_limpios(libro, snapshot, our_user_id)
 
         libro = reconcile(
             eventos,

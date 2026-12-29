@@ -320,6 +320,14 @@ TESTS = [
     # rotacion no los eligen como el que sale. Apagado, la cola y
     # `ejecutar` de main byte a byte (huella por version de Python).
     "src.analysis.test_conservar_se_respeta_v1",
+    # El cierre en dos pasadas (26/12/2026, V6; mismo interruptor que
+    # conservar): primero sin los conservados; un conservado solo si aun
+    # falta para llegar a 0, el minimo (banquillo y, si no basta, el de la
+    # cartera alineado), y lo que sobra de la primera no se vende; a 40 h o
+    # mas, ni uno ni `para_el_0`. La ronda mira la orden con el reloj de la
+    # vuelta. Apagado, `decidir` de main byte a byte (huella de una bateria
+    # al azar con semilla fija).
+    "src.analysis.test_el_cierre_en_dos_pasadas_v1",
     # El motor viejo: no puja a los vetados de la orden y, con su
     # interruptor, solo por el que sube. Apagado.
     "src.analysis.test_el_motor_viejo_v1",
@@ -726,8 +734,23 @@ TESTS = [
     # no puja (credito libre); sin rival, precio + 1 % en 9.900; si no, por
     # encima del p75 hasta lo de hoy. Nunca mas que hoy por jugador. Con su
     # sombra solo apunta. Apagado (y en sombra), la ronda de main byte a
-    # byte.
+    # byte. V6 (26/12/2026): lo que propone, siempre en 9.900 entre lo que
+    # pide y el maximo; la semana de sombra solo cuenta el freno PUJA y
+    # escribe el criterio de encendido; la prueba hacia atras con el
+    # calendario de cada dia; el libro apunta la vuelta en que cambia la
+    # segunda. Revision: bajar la puja va aparte (su interruptor nace
+    # apagado; sin el, solo no pujar); el criterio pide muestra minima, avisa
+    # de los que solo caben con la regla y no enciende sin probar; el libro
+    # apunta tambien el paso a SEGUNDA_PUJA_POR_ENCIMA; la otra pasada
+    # apunta lo que compraria la regla y la sombra lo cruza con el tablon.
     "src.analysis.test_la_puja_segun_la_segunda_v1",
+
+    # El cruce de la ronda (26/12/2026, V6): la puja segun la segunda,
+    # conservar se respeta y no pisa el cierre A LA VEZ. La ronda no lanza,
+    # no puja mas que hoy por jugador, no vende a un conservado y no pisa
+    # el cierre, en 3.000 estados de `decidir` y en `correr`. Apagados los
+    # tres, la ronda de main byte a byte. Con el de bajar la puja y sin el.
+    "src.analysis.test_la_puja_conservar_y_no_pisa_v1",
 
     # La veda del aplazado (03/12/2026, estudio de puntos perdidos): entre
     # el final de una jornada y el aplazado de una anterior no se guarda el
@@ -871,6 +894,13 @@ TESTS = [
     # la foto de la vuelta. BORDALAS_EL_LIBRO_DE_PUJAS_LIMPIO, apagado.
     "src.analysis.test_el_libro_de_pujas_limpio_v1",
 
+    # Los libros limpios (26/12/2026, V6): el libro de pujas guarda como
+    # CANCELLED la puja que se retiro antes del reset (Ruibal, 16/12), fuera
+    # del acierto y de «nos ganan por», con el importe que tiene Biwenger (la
+    # oferta viva o el tablon), y el de posiciones cierra la vendida con su
+    # venta del tablon (Cabrera, 16/12) y saca aparte los viajes que habia
+    # juntado. BORDALAS_LOS_LIBROS_LIMPIOS, apagado.
+    "src.analysis.test_los_libros_limpios_v1",
     # Las camisetas de FF (27/12/2026): desde el 22/12 FF ya no sirve las
     # filas `tipo_lista` y el lector de paginas de equipo sacaba 0
     # jugadores sin avisar; el tablero de titularidad se quedo congelado en

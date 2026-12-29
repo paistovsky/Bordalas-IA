@@ -78,6 +78,32 @@ LA DECISION (`decidir_la_puja`)
     Siempre entre `minimo` y `maximo`: nunca por encima de lo que ya
     pujaba la regla de siempre (con sus topes).
 
+    LA GUARDIA DEL 9.900 (26/12/2026, V6). Lo que propone la regla (sin
+    rival, por encima del p75, hasta el maximo) termina SIEMPRE en 9.900,
+    no baja de lo que pide el vendedor ni de `minimo` y no pasa de
+    `maximo`: «el maximo» es la puja mas alta en 9.900 que no pasa de el
+    (la del tope por viaje, 3.000.000, es 2.999.900) y el no pujar se mide
+    contra ella. Si entre el suelo y el maximo no cabe ninguna en 9.900, la
+    regla no propone nada: la de siempre (`SIN_9900`), salvo que el p20
+    rival llegue al maximo (no se puja). En la ronda pasa a menos de 64 h
+    de la jornada: la de siempre es precio + 1 % (1.879.000 por 1.860.000)
+    y el minimo tambien (precio + 1 % en 9.900, 1.879.900, pasa de ella).
+
+    LA RAMA QUE BAJA LA PUJA SOLO EXISTE POR DEBAJO DE 1 M (26/12/2026, V6).
+    En la ronda el minimo es precio + 1 % en 9.900 y el maximo la prima de
+    la cartera. Con LAS PRIMAS MEDIDAS (las de produccion: +6 % por debajo
+    de 1 M, +1 % de ahi para arriba) los dos coinciden de 1 M para arriba,
+    y a menos de 64 h de la jornada tambien (el maximo es precio + 1 %):
+    ahi SIN_RIVAL y POR_ENCIMA_DEL_P75 pujan el maximo, lo mismo que la de
+    siempre. Solo por debajo de 1 M y a 64 h o mas la regla puede pujar
+    menos que la de siempre (un jugador de 900.000: 909.900 en vez de
+    959.900). En la prueba hacia atras de la ronda (29 pujas) no se dio ni
+    una vez: lo unico medido es NO pujar. Por eso en la ronda pujar menos
+    va detras de un segundo interruptor (el de bajar la puja,
+    `..._BAJA_LA_PUJA` en `la_ronda_de_la_manana`, nace APAGADO): sin el,
+    la regla solo decide no pujar y, si puja, puja el maximo (la decision
+    guarda lo que habria propuesto en `propuesta`).
+
 LO MEDIDO (23/12/2026, `scripts/la_prueba_de_la_segunda_puja.py`)
 
     La muestra es corta: 1.780 subastas resueltas del escaparate (17/09 a
@@ -104,6 +130,19 @@ LO MEDIDO (23/12/2026, `scripts/la_prueba_de_la_segunda_puja.py`)
     ganada (Javi Rodriguez y Otorbi, con el p20 rival en 0, se pujan al
     maximo y se ganan). Los ultimos 14 dias (12): 5 ganadas en los dos
     casos y 5 perdidas ahorradas (10,7 M).
+
+    MEDIDO DE NUEVO (26/12/2026, V6), con la guardia del 9.900 y el
+    calendario de cada dia: 1.840 subastas (17/09 a 25/12), 29 pujas de
+    la ronda desde el 20/10; la de siempre gana 12 y la regla las mismas
+    12 a lo mismo (de mas sobre la segunda 215.809 en las dos), no puja 6
+    que se perdieron todas (12,9 M de credito) y no deja ninguna ganada.
+    Los importes no cambian: la guardia solo renombra la puja de Otorbi a
+    62 h (1.879.000, precio + 1 %: no cabe ninguna en 9.900 entre lo que
+    pide y el maximo) de HASTA_EL_MAXIMO a SIN_9900. Con el calendario de
+    cada dia las horas de la primera vuelta que compra salen iguales que
+    con el de hoy en los 101 dias de mercado: ningun cambio de horario
+    cayo cerca de una jornada. Los ultimos 14 dias (13): 6 ganadas en los
+    dos casos y 4 perdidas ahorradas (7,7 M).
 
     POR QUE EL p20 Y NO EL p50: con «no pujar si el p50 rival pasa del
     maximo» se dejaban dos ganadas que no eran pujas casi sin rival, sino
@@ -157,6 +196,9 @@ REGLA_SIN_RIVAL = "SIN_RIVAL"
 REGLA_RIVAL_POR_ENCIMA = "RIVAL_POR_ENCIMA"
 REGLA_P75 = "POR_ENCIMA_DEL_P75"
 REGLA_MAXIMO = "HASTA_EL_MAXIMO"
+REGLA_SIN_9900 = "SIN_9900"     # no cabe una puja en 9.900 entre el suelo y el maximo
+# Las reglas que proponen un importe propio: siempre terminado en 9.900.
+REGLAS_EN_9900 = frozenset({REGLA_SIN_RIVAL, REGLA_P75, REGLA_MAXIMO})
 
 
 def _num(valor, defecto=None):
@@ -195,6 +237,28 @@ def por_encima_en_9900(importe):
     base = int(math.floor(x)) + 1
     r = base // 10_000 * 10_000 + TERMINACION
     return r if r >= base else r + 10_000
+
+
+def desde_en_9900(importe):
+    """El primer importe terminado en 9.900 que NO baja de `importe` (la
+    regla de `la_ronda_de_la_manana.en_9900`). None con basura."""
+    x = _num(importe)
+    if x is None or x < 0:
+        return None
+    base = int(math.ceil(x))
+    r = base // 10_000 * 10_000 + TERMINACION
+    return r if r >= base else r + 10_000
+
+
+def hasta_en_9900(importe):
+    """El mayor importe terminado en 9.900 que NO pasa de `importe` (para
+    no pujar mas que el maximo). None con basura o por debajo de 9.900."""
+    x = _num(importe)
+    if x is None or x < TERMINACION:
+        return None
+    techo = int(math.floor(x))
+    r = techo // 10_000 * 10_000 + TERMINACION
+    return r if r <= techo else r - 10_000
 
 
 def _madrid():
@@ -664,28 +728,51 @@ def p_ganar(subastas, importe, *, precio, **clase):
 # 4. LA DECISION
 # ============================================================
 
-def decidir_la_puja(estimacion, *, precio, maximo, minimo=None) -> dict:
+def decidir_la_puja(estimacion, *, precio, maximo, minimo=None, pide=None) -> dict:
     """
     Cuanto pujar por un jugador que vale `precio` (el de la ficha: la base
-    de los multiplos), con la regla de siempre dispuesta a pagar `maximo`
-    y la puja mas baja `minimo` (por defecto `maximo`):
+    de los multiplos), con la regla de siempre dispuesta a pagar `maximo`,
+    la puja mas baja `minimo` (por defecto `maximo`) y lo que pide el
+    vendedor `pide` (por defecto `precio`: ninguna puja baja de ahi):
 
         {"accion": "PUJAR" | "NO_PUJAR", "importe", "regla", "maximo",
-         "minimo", "p_rival", "rival_p20", "rival_p50", "rival_p75", "frase"}
+         "minimo", "pide", "techo", "p_rival", "rival_p20", "rival_p50",
+         "rival_p75", "frase"}
 
-    `rival_p20`/`rival_p50`/`rival_p75` en euros (0: sin rival). Las
-    reglas: SIN_DATOS (estimacion None o sin `p20`, `p50` y `p75`:
-    `maximo`, lo de siempre), SIN_RIVAL (`minimo`), RIVAL_POR_ENCIMA (no
-    se puja: el p20 rival llega a `maximo`, con el se ganaria menos de 1
-    de cada 5), POR_ENCIMA_DEL_P75 (la primera en 9.900 por encima del p75
-    rival) y HASTA_EL_MAXIMO (el p75 rival pasa de `maximo`: `maximo`). El
-    importe, siempre entre `minimo` y `maximo`. Con basura en `maximo`,
-    NO_PUJAR; si algo falla por dentro con un `maximo` bueno, SIN_DATOS
-    (`maximo`). Pura. Nunca lanza.
+    `rival_p20`/`rival_p50`/`rival_p75` en euros (0: sin rival). `techo`:
+    la puja mas alta en 9.900 que cabe entre el suelo (`minimo` y `pide`)
+    y `maximo` (None si no cabe ninguna). Las reglas:
+
+        SIN_DATOS            estimacion None o sin `p20`, `p50` y `p75`:
+                             `maximo`, lo de siempre
+        SIN_RIVAL            la primera en 9.900 que no baja del suelo
+        RIVAL_POR_ENCIMA     no se puja: el p20 rival llega al `techo` (con
+                             lo mas que se pujaria se ganaria menos de 1
+                             de cada 5)
+        POR_ENCIMA_DEL_P75   la primera en 9.900 por encima del p75 rival
+                             (y del suelo)
+        HASTA_EL_MAXIMO      el p75 rival pasa del `techo`: el `techo`
+        SIN_9900             no cabe ninguna puja en 9.900 entre el suelo
+                             y `maximo` (p. ej. 500.000 a menos de 64 h:
+                             la de siempre es 505.000): `maximo`, lo de
+                             siempre (si el p20 rival no lo pasa)
+
+    LA GUARDIA DEL 9.900: el importe de SIN_RIVAL, POR_ENCIMA_DEL_P75 y
+    HASTA_EL_MAXIMO (`REGLAS_EN_9900`) termina SIEMPRE en 9.900, no baja de
+    `pide` ni de `minimo` y no pasa de `maximo`. Ninguna puja pasa de
+    `maximo` ni baja de `minimo`. Con basura en `maximo`, o un `maximo`
+    que no llega a lo que pide, NO_PUJAR (SIN_DATOS); si algo falla por
+    dentro con un `maximo` bueno, SIN_DATOS (`maximo`). Pura. Nunca lanza.
+
+    En la ronda, con LAS PRIMAS MEDIDAS, `minimo` y `maximo` solo se
+    separan por debajo de 1 M y a 64 h o mas de la jornada: de ahi para
+    arriba SIN_RIVAL y POR_ENCIMA_DEL_P75 dan el `maximo` (ver LA RAMA QUE
+    BAJA LA PUJA en la cabecera).
     """
     salida = {"accion": "NO_PUJAR", "importe": None, "regla": REGLA_SIN_DATOS,
-              "maximo": _int(maximo), "minimo": _int(minimo), "p_rival": None,
-              "rival_p20": None, "rival_p50": None, "rival_p75": None, "frase": None}
+              "maximo": _int(maximo), "minimo": _int(minimo), "pide": None, "techo": None,
+              "p_rival": None, "rival_p20": None, "rival_p50": None, "rival_p75": None,
+              "frase": None}
     tope = None
     try:
         tope = _int(maximo)
@@ -696,6 +783,13 @@ def decidir_la_puja(estimacion, *, precio, maximo, minimo=None) -> dict:
         suelo = tope if suelo is None or suelo <= 0 else min(suelo, tope)
         salida["minimo"] = suelo
         p = _num(precio)
+        pedido = _num(pide) if pide is not None else p
+        pedido = int(math.ceil(pedido)) if pedido is not None and pedido > 0 else None
+        salida["pide"] = pedido
+        if pedido is not None and tope < pedido:
+            salida["frase"] = (f"El maximo ({tope:,}) no llega a lo que pide ({pedido:,}): "
+                               f"no se puja.".replace(",", "."))
+            return salida
         est = estimacion if isinstance(estimacion, dict) else None
         if est is None or p is None or p <= 0 or _num(est.get("p50")) is None \
                 or _num(est.get("p75")) is None or _num(est.get("p20")) is None:
@@ -707,20 +801,36 @@ def decidir_la_puja(estimacion, *, precio, maximo, minimo=None) -> dict:
         r75 = int(round(_num(est["p75"]) * p))
         salida.update(p_rival=_num(est.get("p_rival")), rival_p20=r20, rival_p50=r50,
                       rival_p75=r75)
+        # LA GUARDIA DEL 9.900: la primera en 9.900 que no baja del suelo
+        # (lo minimo de la ronda y lo que pide) y la mas alta que no pasa
+        # del maximo. Si la primera pasa del maximo, no cabe ninguna.
+        primera = desde_en_9900(max(suelo, pedido or 0))
+        techo = hasta_en_9900(tope)
+        cabe = primera is not None and techo is not None and primera <= techo
+        salida["techo"] = techo if cabe else None
+        sin_9900 = (f"No cabe una puja en 9.900 entre {max(suelo, pedido or 0):,} y el "
+                    f"maximo ({tope:,}): la puja de siempre.").replace(",", ".")
         if not est.get("se_espera_rival") or r50 <= 0:
-            salida.update(accion="PUJAR", importe=suelo, regla=REGLA_SIN_RIVAL,
+            if not cabe:
+                salida.update(accion="PUJAR", importe=tope, regla=REGLA_SIN_9900, frase=sin_9900)
+                return salida
+            salida.update(accion="PUJAR", importe=primera, regla=REGLA_SIN_RIVAL,
                           frase=(f"No se espera rival (P {_num(est.get('p_rival'), 0):.2f}); "
-                                 f"lo minimo ({suelo:,}).".replace(",", ".")))
+                                 f"lo minimo ({primera:,}).".replace(",", ".")))
             return salida
-        if r20 >= tope:
+        limite = techo if cabe else tope
+        if r20 >= limite:
             salida.update(regla=REGLA_RIVAL_POR_ENCIMA,
-                          frase=(f"La puja rival esperada pasa del maximo ({tope:,}) en mas "
+                          frase=(f"La puja rival esperada pasa del maximo ({limite:,}) en mas "
                                  f"de 4 de cada 5 parecidos (p20 {r20:,}, p50 {r50:,}): "
                                  f"no se puja.".replace(",", ".")))
             return salida
-        objetivo = por_encima_en_9900(r75) or tope
-        importe = min(tope, max(suelo, objetivo))
-        regla = REGLA_P75 if objetivo <= tope else REGLA_MAXIMO
+        if not cabe:
+            salida.update(accion="PUJAR", importe=tope, regla=REGLA_SIN_9900, frase=sin_9900)
+            return salida
+        objetivo = por_encima_en_9900(r75) or techo
+        importe = min(techo, max(primera, objetivo))
+        regla = REGLA_P75 if objetivo <= techo else REGLA_MAXIMO
         salida.update(accion="PUJAR", importe=importe, regla=regla,
                       frase=(f"Rival esperado (p50 {r50:,} y p75 {r75:,}): "
                              f"{importe:,}.".replace(",", ".")))
@@ -732,6 +842,181 @@ def decidir_la_puja(estimacion, *, precio, maximo, minimo=None) -> dict:
             return {**salida, "accion": "PUJAR", "importe": tope, "regla": REGLA_SIN_DATOS,
                     "frase": "Sin datos de la segunda puja: la puja de siempre."}
         return {**salida, "accion": "NO_PUJAR", "importe": None, "regla": REGLA_SIN_DATOS}
+
+
+# ============================================================
+# 4b. EL CRITERIO DE ENCENDIDO (26/12/2026, V6)
+# ============================================================
+#
+#     La sombra de la ronda (su interruptor EN_SOMBRA) decide y
+#     apunta sin cambiar nada; tras la semana de sombra se decide la puja
+#     de verdad. Cuentan los candidatos a los que la de siempre llego a
+#     pujar (freno PUJA en sombra; con el interruptor, tambien
+#     SEGUNDA_PUJA_POR_ENCIMA: la de siempre pasaba los mismos topes; con
+#     LA OTRA PASADA de la ronda, exactamente los que la de siempre puja).
+#     Los que freno otra cosa y la regla tampoco puja (el tope por viaje, lo
+#     disponible, la hucha, el colchon, el cierre, el hueco) no dicen nada.
+#
+#     LAS QUE SOLO CABEN CON LA REGLA: los que hoy frena un tope y la regla
+#     si pujaria (con la puja rebajada, o con el credito que deja libre un
+#     NO_PUJAR) son compras que la de siempre no hace: no hay «ganada
+#     dejada» que medir, sino gasto de mas. Mientras haya alguna, no se
+#     enciende sin mirarlas (`nuevas_que_caben`).
+#
+#     LAS RAMAS: NO pujar se mide en la ronda (6 casos hacia atras); pujar
+#     MENOS que la de siempre, con LAS PRIMAS MEDIDAS, solo existe por
+#     debajo de 1 M a 64 h o mas de la jornada, y hacia atras no se dio
+#     ni una vez. Por eso va detras de su propio interruptor
+#     (`..._BAJA_LA_PUJA`, nace APAGADO) y el veredicto dice cual se puede
+#     encender: ENCENDER_SOLO_NO_PUJAR (el de la puja segun la segunda, sin
+#     el de bajar) o ENCENDER (los dos).
+
+FRENOS_QUE_CUENTAN = frozenset({"PUJA", "SEGUNDA_PUJA_POR_ENCIMA"})
+# Los frenos de credito: con la puja rebajada (o con el credito que deja
+# libre un NO_PUJAR) el candidato puede pasar a caber. El tope por viaje no:
+# al que no cabe en el la regla ni lo mira.
+FRENOS_DE_TOPE = frozenset({"TOPE_TOTAL", "DISPONIBLE", "HUCHA", "SOLO_CON_CAJA",
+                            "NO_PISA_EL_CIERRE", "COLCHON"})
+# La muestra minima: candidatos resueltos que cuentan (al ritmo medido,
+# unos 6 por semana: dos semanas) y casos de cada rama para darla por
+# probada. Con 0 dejadas de 6, si de verdad se dejara 1 de cada 7, saldria
+# asi el 40 % de las veces.
+MINIMO_QUE_CUENTAN = 10
+MINIMO_POR_RAMA = 3
+
+CRITERIO_DE_ENCENDIDO = (
+    "Encender tras la semana de sombra solo si `python scripts/la_prueba_de_la_segunda_puja.py "
+    "--sombra` da 0 ganadas dejadas (ni una no pujada que la puja de siempre ganaba, ni una "
+    "pujada mas baja que se pierde y la de siempre ganaba, ni una que la regla queria pujar "
+    "y le quito el credito otra), contando solo los candidatos con freno PUJA (los que la de "
+    f"siempre pujaba), con al menos {MINIMO_QUE_CUENTAN} resueltos y al menos "
+    f"{MINIMO_POR_RAMA} de la rama de NO pujar. Si hay candidatos que hoy frena un tope y "
+    "solo caben con la regla (con la puja rebajada o con el credito que deja libre un "
+    "NO_PUJAR), esa rama no se mide como ganadas dejadas: no se enciende sin mirarla. La "
+    "rama que BAJA la puja va aparte (su interruptor, ..._BAJA_LA_PUJA): con "
+    "las primas medidas solo existe por debajo de 1 M a 64 h o mas de la jornada, y se "
+    f"enciende solo con al menos {MINIMO_POR_RAMA} casos medidos; si no, ENCENDER_SOLO_NO_PUJAR "
+    "(la puja segun la segunda sin bajar la puja).")
+
+
+def es_nueva_que_cabe(freno, accion, importe, maximo) -> bool:
+    """Una decision (o una fila del libro) que hoy frena un tope de credito
+    (`FRENOS_DE_TOPE`, con la puja de siempre) y en la que la regla puja
+    menos que la de siempre: con la regla puede pasar a caber. Pura. Nunca
+    lanza."""
+    try:
+        i, m = _int(importe), _int(maximo)
+        return (freno in FRENOS_DE_TOPE and accion == "PUJAR" and i is not None
+                and m is not None and i < m)
+    except Exception:                               # noqa: BLE001
+        return False
+
+
+def el_criterio_de_encendido(medidas, ganadas_dejadas, mas_bajas, no_pujadas,
+                             nuevas_que_caben=0) -> dict:
+    """
+    El veredicto de la semana de sombra, con lo que cuenta (los candidatos
+    que la de siempre pujaba): `medidas` resueltas en el tablon,
+    `ganadas_dejadas` (cuantas o la lista), `mas_bajas` (la rama que BAJA
+    la puja: pujar menos que la de siempre), `no_pujadas` (la rama de no
+    pujar) y `nuevas_que_caben` (los que hoy frena un tope y la regla si
+    pujaria: con la puja rebajada o con el credito que deja libre un
+    NO_PUJAR):
+
+        {"veredicto", "cumple", "baja_la_puja", "frase", "avisos", "medidas",
+         "rama_que_baja", "rama_de_no_pujar", "nuevas_que_caben"}
+
+    `veredicto`, de menos a mas:
+
+        SIN_MEDIDA              nada resuelto que cuente
+        NO_ENCENDER             deja alguna ganada
+        SIN_MEDIDA_SUFICIENTE   menos de `MINIMO_QUE_CUENTAN` medidas
+        ENCENDER_SIN_PROBAR     0 dejadas, pero la rama de NO pujar tiene
+                                menos de `MINIMO_POR_RAMA` casos, o hay
+                                nuevas que solo caben con la regla: el
+                                interruptor ejecutaria algo sin medir
+        ENCENDER_SOLO_NO_PUJAR  0 dejadas y NO pujar probado, pero la rama
+                                que BAJA tiene menos de `MINIMO_POR_RAMA`
+                                casos: se enciende la puja segun la segunda
+                                sin `..._BAJA_LA_PUJA`
+        ENCENDER                todo probado: los dos interruptores
+
+    `cumple`: se puede encender la puja segun la segunda (solo
+    ENCENDER_SOLO_NO_PUJAR y ENCENDER); `baja_la_puja`: tambien el de bajar
+    la puja (solo ENCENDER). Los `avisos` dicen que rama falta. Pura. Nunca
+    lanza.
+    """
+    def _veces(k):
+        return f"{k} vez" if k == 1 else f"{k} veces"
+
+    def _n(x):
+        if isinstance(x, (list, tuple, set, dict)):
+            return len(x)
+        return max(0, _int(x, 0) or 0)
+
+    salida = {"veredicto": "SIN_MEDIDA", "cumple": False, "baja_la_puja": False,
+              "frase": None, "avisos": [], "medidas": 0, "rama_que_baja": 0,
+              "rama_de_no_pujar": 0, "nuevas_que_caben": 0}
+    try:
+        n, dejadas, bajas, no = _n(medidas), _n(ganadas_dejadas), _n(mas_bajas), _n(no_pujadas)
+        nuevas = _n(nuevas_que_caben)
+        salida.update(medidas=n, rama_que_baja=bajas, rama_de_no_pujar=no,
+                      nuevas_que_caben=nuevas)
+        # Lo que impide encender la puja segun la segunda (`razones`) y lo
+        # que solo impide encender tambien el de bajar la puja.
+        razones = []
+        if nuevas > 0:
+            razones.append(
+                f"La rama de pujas que solo caben con la regla no se mide ({nuevas} "
+                f"candidato{'s' if nuevas != 1 else ''}): hoy los frena un tope y la regla "
+                "si los pujaria (con la puja rebajada o con el credito que deja libre un "
+                "NO_PUJAR). Son compras de mas, no ganadas dejadas.")
+        if no < MINIMO_POR_RAMA:
+            razones.append(
+                f"La rama de NO pujar se ha dado {_veces(no)} (minimo "
+                f"{MINIMO_POR_RAMA}): la sombra NO la prueba.")
+        salida["avisos"].extend(razones)
+        if bajas < MINIMO_POR_RAMA:
+            salida["avisos"].append(
+                f"La rama que BAJA la puja se ha dado {_veces(bajas)} "
+                f"(minimo {MINIMO_POR_RAMA}): la sombra NO la prueba (encendida con "
+                "el interruptor de bajar la puja (..._BAJA_LA_PUJA), pujar menos que la de siempre "
+                "sale sin medir; con las primas medidas solo existe por debajo de 1 M).")
+        if n == 0:
+            salida["frase"] = ("SIN MEDIDA: ningun candidato con freno PUJA resuelto en el "
+                               "tablon. No se enciende.")
+            return salida
+        if dejadas > 0:
+            salida.update(veredicto="NO_ENCENDER",
+                          frase=(f"NO SE ENCIENDE: deja {dejadas} ganada"
+                                 f"{'s' if dejadas != 1 else ''} de {n} medidas."))
+            return salida
+        if n < MINIMO_QUE_CUENTAN:
+            salida.update(veredicto="SIN_MEDIDA_SUFICIENTE",
+                          frase=(f"SIN MEDIDA SUFICIENTE: 0 ganadas dejadas, pero en solo {n} "
+                                 f"medida{'s' if n != 1 else ''} (n = {n}; minimo "
+                                 f"{MINIMO_QUE_CUENTAN}). No se enciende."))
+            return salida
+        if razones:
+            salida.update(veredicto="ENCENDER_SIN_PROBAR",
+                          frase=(f"0 ganadas dejadas en {n} medidas, PERO " + " ".join(razones)
+                                 + " No se enciende."))
+            return salida
+        salida["cumple"] = True
+        if bajas >= MINIMO_POR_RAMA:
+            salida.update(veredicto="ENCENDER", baja_la_puja=True,
+                          frase=(f"SE PUEDE ENCENDER: 0 ganadas dejadas en {n} medidas, con "
+                                 f"{no} sin pujar y {bajas} mas bajas."))
+        else:
+            salida.update(veredicto="ENCENDER_SOLO_NO_PUJAR",
+                          frase=(f"SE PUEDE ENCENDER SOLO NO PUJAR: 0 ganadas dejadas en {n} "
+                                 f"medidas, con {no} sin pujar; la rama que BAJA la puja se ha "
+                                 f"dado {_veces(bajas)}: "
+                                 "se enciende la puja segun la segunda, no el de bajar la "
+                                 "puja (..._BAJA_LA_PUJA)."))
+        return salida
+    except Exception:                               # noqa: BLE001
+        return salida
 
 
 # ============================================================

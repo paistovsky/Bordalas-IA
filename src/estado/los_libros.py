@@ -415,7 +415,10 @@ LIBROS = (
             "Una linea por dia de mercado (y por cada vuelta en que la "
             "ronda puja): el corte, el colchon, el hueco, lo disponible "
             "y, por cada jugador del mercado, el freno que lo dejo "
-            "fuera o lo que se pujo."
+            "fuera o lo que se pujo. Con la puja segun la segunda o su "
+            "sombra, cada jugador lleva su `segunda` y tambien se apunta "
+            "la vuelta en que cambia la de alguno (`segunda_cambia`, "
+            "`ciclo`)."
         ),
         "por_que_no_se_reconstruye": (
             "Lo que decidio la ronda en una vuelta depende de la caja, "

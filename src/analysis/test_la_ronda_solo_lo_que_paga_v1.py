@@ -448,7 +448,11 @@ def test_correr_le_pasa_el_interruptor():
     try:
         ronda.decidir = _espia
         for valor, esperado in ((None, False), ("1", True), ("0", False), ("si", True)):
-            with _Interruptores({ENV: valor, ENV_RONDA: "1"}):
+            # Sin la puja segun la segunda ni su sombra: con ellas `correr`
+            # llama a `decidir` una vez mas (la otra pasada, con los mismos
+            # argumentos) y aqui se cuenta una llamada por vuelta.
+            with _Interruptores({ENV: valor, ENV_RONDA: "1",
+                                 ronda.ENV_SEGUNDA: None, ronda.ENV_SEGUNDA_EN_SOMBRA: None}):
                 with tempfile.TemporaryDirectory() as d:
                     r = ronda.correr({"snapshot": None}, 10,
                                      libro_ruta=Path(d) / "la_ronda.json")

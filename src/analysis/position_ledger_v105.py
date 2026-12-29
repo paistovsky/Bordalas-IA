@@ -827,6 +827,7 @@ def sync_position_ledger_snapshot(
     *,
     ledger_path: Path | str = DEFAULT_LEDGER_PATH,
     now_epoch: int | None = None,
+    board=None,
 ) -> dict:
     ledger = load_ledger(ledger_path)
 
@@ -841,15 +842,44 @@ def sync_position_ledger_snapshot(
         now_epoch=now_epoch,
     )
 
+    # LOS LIBROS LIMPIOS (26/12/2026, V6): con su interruptor, la
+    # posicion que el tablon da por vendida se cierra con su venta (y los
+    # viajes que el libro habia juntado en ella salen aparte). `board`,
+    # el tablon (sin el, el del disco solo si este libro es el de
+    # produccion). Quitado, `None`: ni se lee el tablon ni se toca nada.
+    limpios = _los_libros_limpios(ledger, snapshot, board, ledger_path)
+
     save_ledger(ledger, ledger_path)
 
-    return {
+    resultado = {
         "ok": True,
         "ledger_path": str(ledger_path),
         "bootstrap": bootstrap,
         "reconciliation": reconciliation,
         "summary": ledger_summary(ledger),
     }
+
+    if limpios is not None:
+        resultado["los_libros_limpios"] = limpios
+
+    return resultado
+
+
+def _los_libros_limpios(ledger, snapshot, board, ledger_path):
+    """El enganche de `los_libros_limpios`. Nunca lanza."""
+
+    try:
+        from src.intelligence import los_libros_limpios as limpios
+
+        return limpios.al_sincronizar_las_posiciones(
+            ledger,
+            snapshot,
+            board,
+            del_disco=Path(ledger_path) == DEFAULT_LEDGER_PATH,
+        )
+
+    except Exception:                               # noqa: BLE001
+        return None
 
 
 def print_ledger(

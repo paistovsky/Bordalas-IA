@@ -121,17 +121,29 @@ QUE HACE, ENCENDIDO
          ronda) no cambian: un conservado que ya no es nuestro se puede
          volver a comprar.
        - EL CIERRE DE LA JORNADA (`el_cierre_de_la_jornada`, con el
-         permiso EL_CIERRE): a un conservado del banquillo lo vende solo
-         para llegar a 0 (`decidir(conservados=...)`): nunca para el
-         colchon de 1 M, nunca como ultimo recurso de la cartera, y la
-         regla de la cartera (en rojo, el once sin el inventario de la
-         ronda) no lo saca del once. Un titular del once escrito que
-         puede jugar no lo vende nunca (como siempre). Y si el que sale
-         de un cambio vivo
-         de la mejora es conservado (el escritor le frena la venta a la
-         mejora), sale de `no_vender`, como en el modo seguro: lo puede
-         vender el cierre si falta para llegar a 0 (`conservar_no_vender`
-         en el plan).
+         permiso EL_CIERRE): a un conservado lo vende solo para llegar a
+         0 (`decidir(conservados=...)`), nunca para el colchon de 1 M, y
+         la regla de la cartera (en rojo, el once sin el inventario de la
+         ronda) no lo saca del once. LAS DOS PASADAS (V6, revision de la
+         V5): primero vende lo de siempre SIN los conservados (ultimos
+         recursos incluidos); solo si aun falta para 0, el minimo de
+         conservados que lo cubre: los del banquillo y, si no llegan, el
+         de la cartera que esta en el once (del cierre o el escrito); a
+         menos de 20 h, tambien el relevo conservado. Con ellos dentro, lo
+         de la primera pasada que sobra no se vende. A 40 h o mas del
+         primer partido no vende a ningun conservado (ni marca
+         `para_el_0`): la caja en rojo puede ser de pujas especulativas que
+         el propio cierre retira a menos de 40 h; el plan dice a cuales
+         venderia (`la_segunda_pasada`), y ya cuenta con ellos: lo de la
+         primera pasada que a menos de 40 h sobraria no lo vende antes,
+         y el de la cartera se publica (sin aceptar su oferta). Lo que
+         cubriria a menos de 20 h el relevo que no es conservado no lo
+         cubre un conservado. Un titular del once escrito que
+         puede jugar y no es de la cartera no lo vende nunca (como
+         siempre). Y si el que sale de un cambio vivo de la mejora es
+         conservado (el escritor le frena la venta a la mejora), sale de
+         `no_vender`, como en el modo seguro: lo puede vender el cierre
+         si falta para llegar a 0 (`conservar_no_vender` en el plan).
        - LOS CHOLLOS (`los_chollos.correr`): igual con el suyo: el
          conservado sale del libro que ve la reventa
          (`sin_los_conservados`); el libro que se guarda no cambia.
@@ -168,9 +180,8 @@ QUE HACE, ENCENDIDO
          su oferta del Computer; hoy no se renueva porque esta en
          `proteger`). No se toca en el codigo porque no esta medido que
          el cierre no necesite esa renovacion para cobrar en sus ultimas
-         horas (su publicacion dura 48 h y la pone a 64 h); por eso el
-         paso 2 de AL ENCENDERLO: retirarlas antes de sacar a nadie de
-         `proteger`.
+         horas (su publicacion dura 48 h y la pone a 64 h). Retirarlas es
+         el paso 2 de AL ENCENDERLO: a mano, del dueño, y opcional.
        - V10.6 EXIT_LISTING (`live_sale_executor`): apagado en produccion
          por `BORDALAS_SIN_COMPRA_V10`. Si se volviera a encender
          publicaria a un conservado (como a Roberto con CUT_LOSS), pero
@@ -222,22 +233,25 @@ AL ENCENDERLO
        por nombre (nunca `add -A`, nunca `data/`). La prueba de este
        modulo que mira el YAML (`ENV not in yaml`) pasa a mirar que este
        puesto, en el mismo commit.
-    2. ANTES de sacar a nadie de `proteger`: los conservados que esten
-       en venta ahora mismo (`python scripts/conservar_se_respeta.py`,
-       apartado 4; el 23/12, Ciss, publicado por la ronda; Isi y Guido
-       no lo estan) se retiran del mercado si su publicacion no es del
-       cierre ni de la orden. Si no, el motor viejo la seguiria
-       renovando (arriba, LA RENOVACION). Lo mismo cada vez que el
-       gestor deje en `conservar`, sin `proteger`, a uno que este en
+    2. OPCIONAL, A MANO, DEL DUEÑO: retirar del mercado las
+       publicaciones ya hechas de los conservados que no sean del cierre
+       ni de la orden (la lista, `python scripts/conservar_se_respeta.py`,
+       apartado 4; el 23/12, Ciss, publicado por la ronda; Isi y Guido no
+       lo estan). Si se quedan, el motor viejo las sigue renovando (arriba,
+       LA RENOVACION) y su oferta solo la pueden cobrar el cierre (para
+       llegar a 0) o la orden: no se venden sin permiso. Lo mismo cada vez
+       que el gestor deje en `conservar`, sin `proteger`, a uno que este en
        venta.
     3. Despues, el gestor puede sacar de `proteger` a los que solo deben
        estar en `conservar`. Ojo: la mejora del once (apagada) ya no
        podra cambiar a un conservado (la nota del 12/10 sobre Roberto y
        la del 08/11 sobre Juan Iglesias dejan de valer): para venderlo,
        `vender_si_ficha`. Y el cierre de la jornada los puede vender sin
-       aviso, del banquillo, SOLO para llegar a 0 al empezar la jornada:
-       no para el colchon de 1 M, ni como ultimo recurso de la cartera,
-       ni a un titular del once escrito que pueda jugar.
+       aviso SOLO para llegar a 0 al empezar la jornada, y solo si sin
+       ellos no se llega y a menos de 40 h del primer partido (LAS DOS
+       PASADAS): del banquillo y, si no basta, el de la cartera del once;
+       nunca para el colchon de 1 M ni a un titular del once escrito que
+       pueda jugar y no sea de la cartera.
     4. La medida: `python scripts/conservar_se_respeta.py` (fecha a
        fecha, con la orden vigente cada dia: lo que habria frenado, las
        ventas de los conservados de entonces y quien las hizo, las

@@ -14,19 +14,37 @@ QUE HACE
         dentro  el reset cae a 64 h o menos del primer partido
         caja    saldo - pujas vivas - lo ya pujado en la vuelta - la puja
         FRENA   dentro y caja < objetivo; «deja» si cabe; «igual» si fuera
+        SIN_FOTO dentro, pero sin la linea de la bitacora de su vuelta: no se
+                sabe la caja. No cuenta ni como FRENA ni como «deja», ni en
+                el criterio; se lista aparte (26/12/2026: antes contaba como
+                FRENA sin avisar, y con la bitacora del repo, que empieza el
+                11/11, Loureiro, 04/11, salia frenado)
         luego   la ronda puja en CADA vuelta: si en una vuelta posterior del
                 mismo dia de mercado la caja ya da (una venta, un premio), la
                 puja solo se RETRASA (mismo reset, misma puja)
 
-    Y las dos comprobaciones mecanicas del criterio de encendido:
+    Y la comprobacion mecanica del criterio de encendido:
 
-        1. Frena el caso Ruibal (19141, mie 16/12 07:26) todo su dia de
-           mercado, con el objetivo de produccion (1 M: el colchon del cierre
-           esta puesto desde el 16/12). Con objetivo 0 se retrasaria a las
-           08:13 (tras vender a Cabrera quedaban 78.649 >= 0).
-        2. No frena ninguna puja que se resuelva fuera de la ventana.
+        Frena el caso Ruibal (19141, mie 16/12 07:26) todo su dia de
+        mercado, con el objetivo de produccion (1 M: el colchon del cierre
+        esta puesto desde el 16/12). Con objetivo 0 se retrasaria a las
+        08:13 (tras vender a Cabrera quedaban 78.649 >= 0). Si Ruibal sale
+        SIN_FOTO, NO CUMPLE: no se puede afirmar.
 
-    La tercera (que no haya una venta forzada de un titular que no habria
+    Habia una segunda, «no frena ninguna puja que se resuelva fuera de la
+    ventana», y se quita (26/12/2026): aqui no podia fallar (FRENA solo sale
+    con `dentro` True, por construccion). Esa propiedad es de `decidir` y la
+    mide la prueba (`test_la_ronda_no_pisa_el_cierre_v1`: fuera de la
+    ventana, lo de siempre en 3.000 estados).
+
+    LO QUE ESTO NO MIDE: repite la regla con la caja de la bitacora, no
+    llama a `decidir`, y no ve lo que pujaron ANTES en la misma vuelta la
+    cesta, el BUY de V10, el carril, la orden ni los chollos (produccion si
+    lo descuenta: `_lo_de_antes`). Sus «deja» son una cota optimista. Lo
+    que se enciende lo mide la prueba: el caso Ruibal, con la fila del libro
+    de la ronda, por `decidir`.
+
+    La otra (que no haya una venta forzada de un titular que no habria
     evitado) se mira con el tablon, los onces y la bitacora, y SOLO VALE
     para ventas causadas por pujas de la ronda resueltas DENTRO de la
     ventana: de esas no hubo ninguna desde el 16/10. Las ventas por caja que
@@ -206,8 +224,10 @@ def repetir(pujas, bitacora, calendario, objetivos=OBJETIVOS) -> list:
                 que = "igual"
             elif ventana["dentro"] is None:
                 que = "SIN_RELOJ"
+            elif caja is None:
+                que = "SIN_FOTO"
             else:
-                que = "FRENA" if caja is None or caja < objetivo else "deja"
+                que = "FRENA" if caja < objetivo else "deja"
             if que != "FRENA":
                 pujado[objetivo][vuelta] = antes + puja
             luego = (mas_tarde(bitacora, cuando, ventana.get("reset"), puja, objetivo)
@@ -218,17 +238,17 @@ def repetir(pujas, bitacora, calendario, objetivos=OBJETIVOS) -> list:
 
 
 def el_criterio(filas, objetivo=OBJETIVOS[0]) -> dict:
-    """Las dos comprobaciones mecanicas, con el objetivo de produccion (el
-    colchon del cierre, puesto desde el 16/12): Ruibal frenado todo su dia
-    de mercado, y nada frenado fuera de la ventana."""
+    """La comprobacion mecanica, con el objetivo de produccion (el colchon
+    del cierre, puesto desde el 16/12): Ruibal frenado todo su dia de
+    mercado (SIN_FOTO no es frenado). `sin_foto`: cuantas pujas dentro de
+    la ventana no tienen la caja de su vuelta; no cuentan en `cumple`, pero
+    se dicen."""
     ruibal = [f for f in filas if f["id"] == RUIBAL[0] and f["hora"].startswith(RUIBAL[1])]
     frena_ruibal = bool(ruibal) and all(
         f["por_objetivo"][objetivo]["que"] == "FRENA" and not f["por_objetivo"][objetivo]["luego"]
         for f in ruibal)
-    fuera_frenada = [f for f in filas if f["ventana"]["dentro"] is not True
-                     and any(v["que"] == "FRENA" for v in f["por_objetivo"].values())]
-    return {"frena_a_ruibal": frena_ruibal, "frena_fuera": len(fuera_frenada),
-            "cumple": frena_ruibal and not fuera_frenada}
+    sin_foto = [f for f in filas if f["por_objetivo"][objetivo]["que"] == "SIN_FOTO"]
+    return {"frena_a_ruibal": frena_ruibal, "sin_foto": len(sin_foto), "cumple": frena_ruibal}
 
 
 def a_credito_fuera(filas, objetivo=OBJETIVOS[0]) -> list:
@@ -292,8 +312,14 @@ def main() -> int:
     credito = a_credito_fuera(filas)
     print(f"A credito fuera de la ventana (no las frena, a proposito): {len(credito)} "
           f"{[f['nombre'] for f in credito]}")
-    print(f"Frena a Ruibal: {c['frena_a_ruibal']}. Frenadas fuera de la ventana: "
-          f"{c['frena_fuera']}. {'CUMPLE' if c['cumple'] else 'NO CUMPLE'} (las dos mecanicas).")
+    sin_foto = [f"{f['nombre']} ({datetime.fromisoformat(f['hora']).astimezone(madrid):%d/%m})"
+                for f in filas if f["por_objetivo"][OBJETIVOS[0]]["que"] == "SIN_FOTO"]
+    if sin_foto:
+        print(f"SIN FOTO dentro de la ventana (sin la linea de la bitacora de su vuelta; "
+              f"no cuentan ni como FRENA ni en el criterio; para octubre, la bitacora "
+              f"vieja con otro --bitacora): {len(sin_foto)} {sin_foto}")
+    print(f"Frena a Ruibal: {c['frena_a_ruibal']}. "
+          f"{'CUMPLE' if c['cumple'] else 'NO CUMPLE'} (la mecanica).")
     print("La tercera solo vale para ventas causadas por pujas resueltas DENTRO de la "
           "ventana. La de Cabrera (16/12) la causaron pujas a credito resueltas fuera "
           "(163, 5069, 24326): con esto puesto se habria vendido igual.")

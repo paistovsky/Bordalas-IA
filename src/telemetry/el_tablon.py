@@ -406,22 +406,33 @@ QUE_HACE = {
         "el 16/12); de esas se ocupan el colchon del cierre y los limites de la "
         "cartera. Sin calendario no puja; fuera de esa ventana, nada cambia.",
     "BORDALAS_LA_PUJA_SEGUN_LA_SEGUNDA":
-        "La ronda puja segun la puja rival que espera, no con una prima fija: con "
-        "las subastas del Computer de jugadores parecidos (precio, cuanto suben, "
-        "puntos por partido, posicion) estima la puja rival mas alta. Si con lo que "
-        "la ronda pagaria hoy ganaria menos de 1 de cada 5, no puja y deja el credito "
-        "libre (Castrin, Kochorashvili, Drkusic y Rudiger se perdieron muy por "
-        "debajo); si no se espera rival, puja lo minimo, precio + 1 % terminado en "
-        "9.900; si no, puja justo por encima de su p75, sin pasar de lo de hoy. Por "
-        "jugador nunca puja mas que hoy; como puja menos, o no puja, pueden caber "
-        "jugadores que hoy frenan los topes. Los topes, el colchon y la caja son los "
-        "mismos. Sin datos, la puja de siempre.",
+        "La ronda mira la puja rival que espera antes de pujar: con las subastas "
+        "del Computer de jugadores parecidos (precio, cuanto suben, puntos por "
+        "partido, posicion) estima la puja rival mas alta. Si con lo que la ronda "
+        "pagaria hoy ganaria menos de 1 de cada 5, no puja y deja el credito libre "
+        "(Castrin, Kochorashvili, Drkusic y Rudiger se perdieron muy por debajo); si "
+        "puja, puja lo de siempre. Pujar menos que hoy va aparte, con su propio "
+        "interruptor (la puja que baja). Por jugador nunca puja mas que hoy; como no "
+        "puja a alguno, pueden caber jugadores que hoy frenan los topes. Los topes, "
+        "el colchon y la caja son los mismos. Sin datos, la puja de siempre.",
+    "BORDALAS_LA_PUJA_SEGUN_LA_SEGUNDA_BAJA_LA_PUJA":
+        "Con la puja segun la segunda (o su sombra), la ronda tambien puja menos que "
+        "hoy: si no se espera rival, lo minimo (precio + 1 % terminado en 9.900); si "
+        "no, justo por encima de su p75, sin pasar de lo de hoy. Lo que propone "
+        "termina siempre en 9.900 y nunca baja de lo que pide el Computer. Con las "
+        "primas de ahora solo cambia algo por debajo de 1 M y a 64 h o mas de la "
+        "jornada; por eso se mide aparte antes de encenderla. Sola no hace nada.",
     "BORDALAS_LA_PUJA_SEGUN_LA_SEGUNDA_EN_SOMBRA":
         "La puja segun la segunda, en sombra: la ronda estima la puja rival de cada "
-        "candidato del Computer y apunta en su libro lo que habria hecho (no pujar, "
-        "lo minimo o por encima del p75 rival), pero puja lo de siempre: no cambia "
-        "ninguna puja. Es la semana de prueba antes de encender la puja segun la "
-        "segunda.",
+        "candidato del Computer y apunta en su libro lo que habria hecho (no pujar "
+        "o, con la puja que baja, pujar menos), pero puja lo de siempre: no cambia "
+        "ninguna puja. Repite la vuelta con la regla, sin escribir nada, para "
+        "apuntar a quien habria pujado de mas con el credito libre. Apunta tambien "
+        "la vuelta en que cambia lo que espera de un jugador. Es la prueba antes de "
+        "encender la puja segun la segunda: solo cuentan los candidatos que la ronda "
+        "llego a pujar, y se enciende si no deja ni una subasta ganada con muestra "
+        "suficiente; si una rama no se ha dado bastante, o hay compras que solo "
+        "caben con la regla, la prueba avisa y no la da por buena.",
     "BORDALAS_LA_VEDA_DEL_APLAZADO":
         "Entre el final de una jornada y el aplazado de una jornada anterior (la J8 "
         "del miercoles 09/12), Pepe no guarda el once: en esa jornada aun puntua "
@@ -528,6 +539,17 @@ QUE_HACE = {
         "del reset cuando lo sabe y, si no, la vuelta que ya no ve la puja viva. "
         "Solo cambia lo que cuentan el panel, el log y el status.json: no puja ni "
         "vende.",
+    "BORDALAS_LOS_LIBROS_LIMPIOS":
+        "Los libros guardan lo que paso en Biwenger. En el de pujas, una puja "
+        "que se retiro antes del reset (como Ruibal el 16/12, que la orden paso a "
+        "no pujar) queda como cancelada: ni ganada ni perdida, fuera del "
+        "porcentaje de acierto y del «nos ganan por»; y el importe es el que "
+        "Biwenger tiene registrado (el de la puja viva o el del tablon), no el que "
+        "quiso pujar el codigo. En el de posiciones, la que se vendio se cierra "
+        "con su venta del tablon (Cabrera, vendido el 16/12) y su beneficio "
+        "realizado, y los viajes de compra y reventa del mismo jugador salen por "
+        "separado. Lo leen la calibracion de la puja del gestor y la sombra de "
+        "V10.6, que propone las salidas. No puja ni vende.",
     "BORDALAS_LA_MEJORA_NUEVA_EN_SOMBRA":
         "En cada vuelta, la mejora nueva mira el mercado del Computer y apunta que "
         "cambios haria (comprar a quien cumpla el criterio del plan, sobre todo "
@@ -630,17 +652,21 @@ QUE_HACE = {
         "justo antes de aceptar una oferta Pepe la vuelve a leer y no acepta "
         "ninguna que pida a uno de conservar, tampoco la del Computer. Solo "
         "pueden venderlos la propia orden (vender si ficha y los viajes, el "
-        "canal tras el aviso) y el cierre de la jornada, que vende a uno del "
-        "banquillo solo si hace falta para no empezar la jornada en negativo "
-        "(no para el colchón de un millón, y nunca a un titular del once que "
-        "pueda jugar). La ronda y los chollos dejan de publicar y vender a los "
-        "de conservar de su libro (el resto, como siempre) y la ronda ya no puja "
-        "contando con su venta, y la mejora del once y la rotación no eligen a "
-        "uno de conservar como el que sale. Renovar lo que ya está publicado no "
-        "cambia, ni nada de proteger: antes de encenderlo se retiran las "
-        "publicaciones de los de conservar que no sean del cierre ni de la "
-        "orden. Si no puede leer la oferta, se acepta como siempre. Con la orden "
-        "del gestor apagada o caducada, todo como siempre.",
+        "canal tras el aviso) y el cierre de la jornada, que vende en dos "
+        "pasadas: primero solo a los que no son de conservar, y a uno de "
+        "conservar solo si aun así faltara para no empezar la jornada en "
+        "negativo, el mínimo que haga falta (los del banquillo y, si no "
+        "bastan, el de la cartera de la ronda que esté en el once), y nunca a "
+        "40 horas o más del primer partido, ni para el colchón de un millón, ni "
+        "a un titular del once que pueda jugar y no sea de la cartera. La ronda "
+        "y los chollos dejan de publicar y vender a los de conservar de su libro "
+        "(el resto, como siempre) y la ronda ya no puja contando con su venta, y "
+        "la mejora del once y la rotación no eligen a uno de conservar como el "
+        "que sale. Renovar lo que ya está publicado no cambia, ni nada de "
+        "proteger: retirar las publicaciones ya hechas de los de conservar lo "
+        "hace el dueño a mano, y es opcional. Si no puede leer la oferta, se "
+        "acepta como siempre. Con la orden del gestor apagada o caducada, todo "
+        "como siempre.",
 }
 
 
