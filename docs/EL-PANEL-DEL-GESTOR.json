@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-29T14:38+01:00",
+   "tipo": "once",
+   "titulo": "Yamal vuelve para el derbi",
+   "texto": "Yamal entrenó hoy con el grupo y Biwenger ya no lo da en duda (apercibido: una amarilla y se pierde la J19). JP (14:15): «se despejan las dudas» para el sábado. Roberto: según JP (15:00) no decidirá lo del Everton hasta después del derbi, así que debería jugarlo."
+  },
+  {
    "fecha": "2026-12-29T14:23+01:00",
    "tipo": "hecho",
    "titulo": "Versión 6 publicada",
@@ -233,12 +239,6 @@
    "tipo": "hecho",
    "titulo": "Versión 4 publicada",
    "texto": "La V4 está en main desde las 12:25, con todo apagado. Trae el calendario en el once (solo el rival top-3), la ronda que no pisa el cierre y el once que pesa la titularidad. Cuatro verjas verdes (266/266 en 3.11 y 3.13, 266/266 con los 3 nuevos, humo 22/22). En la vuelta de las 13:07 la verja dio 266/266. El motor de liquidez puso a la venta a Marc Santos, el único sin proteger y reserva en su equipo: era lo esperado. Los interruptores nuevos se encienden uno a uno: la ronda el mar 29/12 y el calendario el mié 30/12."
-  },
-  {
-   "fecha": "2026-12-22T12:14+01:00",
-   "tipo": "hecho",
-   "titulo": "Motor viejo de compras apagado y orden nueva",
-   "texto": "12:07: primera vuelta con BORDALAS_SIN_COMPRA_V10, sin escrituras. V10 ya no puja ni publica: hoy se ha saltado publicar a Iván Martín (2,13 M). En el ensayo, el motor de liquidez habría puesto a la venta a Soria (6,59 M) si no estuviera en proteger, porque ese motor no mira conservar. Orden: Marc Santos sale de proteger; Ciss, Guido e Isi entran; quedan protegidos 15 de 16 (solo Marc Santos queda libre) hasta el final de la J18. Corrección: la puja por Rüdiger (19/12) fue de la ronda, no del motor viejo."
   }
  ]
 }
