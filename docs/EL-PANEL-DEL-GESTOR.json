@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-29T14:23+01:00",
+   "tipo": "hecho",
+   "titulo": "Versión 6 publicada",
+   "texto": "Pepe ya tiene la V6: el cierre de la jornada decide en dos pasadas (vende lo justo para llegar al colchón), la ronda apunta qué puja habría hecho según la segunda mejor oferta esperada, y los libros de pujas y de posiciones se limpian solos. Además, desde hoy la ronda no compra para revender si eso nos deja sin colchón antes de la J18. Nada que hacer por tu parte."
+  },
+  {
    "fecha": "2026-12-29T08:23+01:00",
    "tipo": "mercado",
    "titulo": "Mejoras: no salió ninguna",
@@ -233,12 +239,6 @@
    "tipo": "hecho",
    "titulo": "Motor viejo de compras apagado y orden nueva",
    "texto": "12:07: primera vuelta con BORDALAS_SIN_COMPRA_V10, sin escrituras. V10 ya no puja ni publica: hoy se ha saltado publicar a Iván Martín (2,13 M). En el ensayo, el motor de liquidez habría puesto a la venta a Soria (6,59 M) si no estuviera en proteger, porque ese motor no mira conservar. Orden: Marc Santos sale de proteger; Ciss, Guido e Isi entran; quedan protegidos 15 de 16 (solo Marc Santos queda libre) hasta el final de la J18. Corrección: la puja por Rüdiger (19/12) fue de la ronda, no del motor viejo."
-  },
-  {
-   "fecha": "2026-12-22T08:23+01:00",
-   "tipo": "mercado",
-   "titulo": "Mañana del 22/12",
-   "texto": "Ramón vendido por 366.100 (lun 23:13). Drkusic, perdido (Pollo, 2,11 M). La ronda puja por Castrín (2.669.900) y Kochorashvili (1.679.900) para revender: caja libre en -3,25 M hasta el premio de la J17 (hoy) y las ventas; el cierre la cuadra para la J18 desde el mié 30/12. Portero/medio del hito 2: no salió ninguno."
   }
  ]
 }

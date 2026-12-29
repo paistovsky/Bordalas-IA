@@ -650,6 +650,11 @@ arquitectura si ve una mejor.
     del once con su relevo junto con conservar). Rama en origin = 49a75f18.
     AL PUBLICAR (mar 29/12): en el árbol final, verja entera y, lo último,
     --paso-0; config/paso_0.json en el commit de la publicación.
+  - PUBLICADA mar 29/12 ~13:20 (8dc89c99, merge --no-ff de 119cb7e2, sin
+    conflictos): verjas normal 272/272, --con los 4 de la V6 272/272, --con
+    los 99 del inventario 272/272 y --humo 22/22; paso 0 (99 probados) en el
+    commit de la publicación. Primera vuelta con la V6 #52527127658 (14:07)
+    verde. Todo apagado salvo lo que ya estaba encendido.
 - V7 (se construye el mié 30/12 11:17): (1) la guarda de posición del motor
   viejo no cuenta a los sancionados ni a los lesionados del próximo plazo;
   (2) ACCEPT_RECOVERY_OFFER en el parón solo con falta de caja o cerca del
@@ -743,7 +748,9 @@ Cola de encendidos (uno por ráfaga, en este orden; se tacha al hacerlo):
    abierto: 0 parejas, 0 pujas RENDIJA vivas). Primera vuelta: mirar
    carril.blocked_by = SIN_CARRIL, no la falta de pujas (con -4,8 M el
    tope ya era 0).
-4c. mar 29/12, en el turno de publicar, DESPUÉS de publicar la V6 y de ver su
+4c. HECHO mar 29/12 ~14:25 (c869a142; ensayo #52519550296 sobre main con la V6:
+   FUERA_DE_LA_VENTANA a 79 h, objetivo 1.000.000; verja 272/272 y paso 0 en
+   el árbol final): mar 29/12, en el turno de publicar, DESPUÉS de publicar la V6 y de ver su
    primera vuelta verde: BORDALAS_LA_RONDA_NO_PISA_EL_CIERRE (V4, arreglado
    en la V6). Antes de la ronda del mié 30/12, la primera que puja dentro de
    la ventana de la J18 (sáb 02/01 14:00). Revisión de 2 hecha el 26/12
