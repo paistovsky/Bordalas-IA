@@ -295729,5 +295729,33 @@
         "reason": "dailyStreak"
       }
     ]
+  },
+  {
+    "event_id": "6ec260d1c1e25f6b7463a6fc",
+    "date": 1798504959,
+    "type": "playerMovements",
+    "fixed": false,
+    "title": "",
+    "author": null,
+    "content": [
+      {
+        "type": "join",
+        "player": 39660,
+        "team": {
+          "id": 1,
+          "name": "Athletic",
+          "slug": "athletic"
+        }
+      },
+      {
+        "type": "join",
+        "player": 43989,
+        "team": {
+          "id": 19,
+          "name": "Villarreal",
+          "slug": "villarreal"
+        }
+      }
+    ]
   }
 ]
