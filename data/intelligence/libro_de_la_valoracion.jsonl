@@ -5612,3 +5612,4 @@
 {"dia":"2026-12-29","id":43483,"name":"Óscar González","value":0,"price":150000,"bid":0,"live_bid":0,"decision":"SIN_VALOR","intent":null,"seller":"COMPUTER"}
 {"dia":"2026-12-29","id":11196,"name":"Lemar","value":0,"price":2460000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":null,"seller":"MANAGER"}
 {"dia":"2026-12-29","id":39357,"name":"Maciá","value":0,"price":1050000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":null,"seller":"MANAGER"}
+{"dia":"2026-12-29","id":42119,"name":"Drkusic","value":1672753,"price":1640000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":"SPECULATION","seller":"MANAGER"}
