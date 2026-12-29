@@ -750,7 +750,9 @@ Cola de encendidos (uno por ráfaga, en este orden; se tacha al hacerlo):
    tope ya era 0).
 4c. HECHO mar 29/12 ~14:25 (c869a142; ensayo #52519550296 sobre main con la V6:
    FUERA_DE_LA_VENTANA a 79 h, objetivo 1.000.000; verja 272/272 y paso 0 en
-   el árbol final): mar 29/12, en el turno de publicar, DESPUÉS de publicar la V6 y de ver su
+   el árbol final; primera vuelta encendida #52537581479 (15:07) verde, con
+   la verja pasada y ronda.no_pisa_el_cierre activa, FUERA_DE_LA_VENTANA a
+   79 h, objetivo 1.000.000, caja 1.672.449): mar 29/12, en el turno de publicar, DESPUÉS de publicar la V6 y de ver su
    primera vuelta verde: BORDALAS_LA_RONDA_NO_PISA_EL_CIERRE (V4, arreglado
    en la V6). Antes de la ronda del mié 30/12, la primera que puja dentro de
    la ventana de la J18 (sáb 02/01 14:00). Revisión de 2 hecha el 26/12
