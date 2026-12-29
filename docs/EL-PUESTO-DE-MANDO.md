@@ -355,6 +355,19 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
 
 ## Bitacora de despertares
 
+- **29/12 18:20 EL MARCADOR (semana de paron, sin jornada).** Puntos igual:
+  Pollo 1002, Luismi 928, Pepe 907 (3.o), a -95 y -21 (sin cambios). Sin
+  rondas partidas abiertas (J23 en enero). Once: sin jornada. Patrimonio:
+  Pollo 149,0 M (-12,9; Raphinha por 47.700.000 con precio 27,53 M), Luismi
+  133,0 M (+5,1), Pepe 81,4 M (+2,5). Saldos: Pollo -16.129.970, Luismi
+  -5.009.429 (tienen que vender antes del sab 02/01 14:00 o hacen 0), Pepe
+  1.672.449 sin pujas. Hecho: Boye recuperado (5.849.900; Luismi 5.131.000,
+  Pollo 4.907.000), Isi (2.795.400) y Pathe Ciss (3.104.500) vendidos; ronda:
+  Ure +82.900, Lago (1.489.900) y Hinojo (1.169.900); Kochorashvili perdido
+  con Pollo (2.107.000 frente a 1.679.900); V6 y NO_PISA. Lo proximo: once
+  de la J18 (Yamal vuelve, Roberto juega, Abde sancionado), caja >= 1 M y,
+  tras la J18, la mejora de un defensa (Tenaglia) con Javi + Hinojo.
+
 - **29/12 ~13:45 ENCENDIDA BORDALAS_LA_RONDA_NO_PISA_EL_CIERRE** (cola del
   plan, 4c; V6 publicada hoy en main, 8dc89c99, cuatro verjas en verde y paso
   0 en el arbol de la publicacion). La ronda no puja si su puja se resuelve en

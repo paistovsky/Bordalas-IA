@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-29T18:15+01:00",
+   "tipo": "marcador",
+   "titulo": "La carrera, 29/12",
+   "texto": "Semana de parón: sin jornada, así que los puntos no se mueven. Pollo 1002, Luismi 928, Pepe 907 (3.º): seguimos a 95 de Pollo y a 21 de Luismi. No hay rondas partidas abiertas (la J23 es en enero).\nOnce: sin jornada, nada ganado ni perdido por nuestra culpa.\nPatrimonio: Pollo 149,0 M (-12,9; pagó 47,7 M por Raphinha, que vale 27,5), Luismi 133,0 M (+5,1), Pepe 81,4 M (+2,5).\nCaja de los rivales: Pollo está en -16,1 M y Luismi en -5,0 M. Si no venden antes del sábado a las 14:00, hacen 0 en la J18. Nosotros tenemos 1,67 M y ninguna puja viva.\nLa semana: recuperamos a Boyé (5,85 M, ganando a Luismi y a Pollo), pagado con Isi (2,80 M) y Pathé Ciss (3,10 M). La ronda hizo +83 k con Ure y compró a Lago y a Hinojo. Perdimos a Kochorashvili con Pollo. Versión 6 publicada y la ronda ya no puede dejarnos sin colchón.\nLo próximo: (1) el once de la J18 (sáb 02/01 14:00): vuelve Yamal, juega Roberto y Abde está sancionado; (2) llegar con caja >= 1 M; (3) después de la J18, mejorar un defensa (Tenaglia) pagando con Javi y Hinojo."
+  },
+  {
    "fecha": "2026-12-29T14:38+01:00",
    "tipo": "once",
    "titulo": "Yamal vuelve para el derbi",
@@ -233,12 +239,6 @@
    "tipo": "mercado",
    "titulo": "Roberto: rumor de salida en enero",
    "texto": "Goal (14:01) y SPORT (11:19) hablan de interés del Manchester United y del Milan por Roberto (35678) para enero; el Espanyol pide la cláusula. Es rumor: solo se vigila, no cambia nada. Sigue protegido y en el once de la J18."
-  },
-  {
-   "fecha": "2026-12-22T13:16+01:00",
-   "tipo": "hecho",
-   "titulo": "Versión 4 publicada",
-   "texto": "La V4 está en main desde las 12:25, con todo apagado. Trae el calendario en el once (solo el rival top-3), la ronda que no pisa el cierre y el once que pesa la titularidad. Cuatro verjas verdes (266/266 en 3.11 y 3.13, 266/266 con los 3 nuevos, humo 22/22). En la vuelta de las 13:07 la verja dio 266/266. El motor de liquidez puso a la venta a Marc Santos, el único sin proteger y reserva en su equipo: era lo esperado. Los interruptores nuevos se encienden uno a uno: la ronda el mar 29/12 y el calendario el mié 30/12."
   }
  ]
 }
