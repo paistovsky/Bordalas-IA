@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-30T23:38+01:00",
+   "tipo": "once",
+   "titulo": "Yamal, al derbi; Roberto se queda",
+   "texto": "Yamal entra en la convocatoria para el Espanyol–Barça de la J18 (Bolavip y BeSoccer, 30/12 por la tarde; JP 19:00). Roberto ya es 100 % del Espanyol y se queda para el derbi (AS 19:00, Mundo Deportivo 19:37). Sin cambios de estado en Biwenger."
+  },
+  {
    "fecha": "2026-12-30T22:16+01:00",
    "tipo": "hecho",
    "titulo": "Pepe vuelve a entrar en Biwenger",
@@ -233,12 +239,6 @@
    "tipo": "mercado",
    "titulo": "Mañana del 24/12",
    "texto": "Mejoras: no salió ninguna (en el Computer no hay delantero de 5,5 por partido ni defensa o medio de 5; Joan García, 5,95 M, pasa del tope). La ronda puja por Robbie Ure (DEL Sevilla, 1.229.900, para revender; se resuelve mañana a las 07:00). Caja 3,20 M con 1,23 M en pujas: queda 1,97 M para la J18."
-  },
-  {
-   "fecha": "2026-12-23T20:49+01:00",
-   "tipo": "lab",
-   "titulo": "Rivales, 23/12",
-   "texto": "Pollo se llevó a Deossa (MED, 75 pts) por 3.470.000 (+12,7 %; Luismi pujó 3.206.000), además de Castrín y Kochorashvili: le quedan 6,0 M. Luismi lo perdió todo (pujó +4/+15 %) y solo vendió a Brahim (604.600): sigue en -18,8 M y tiene que vender unos 19 M antes del sáb 02/01 14:00 o su once de la J18 hace 0. Patrimonio: Pollo 161,5 M, Luismi 128,4 M, Pepe 79,2 M. Sin encuestas ni cambios de reglas; Biwenger pasó a defensa a Abde, Ángel Pérez y Dolan."
   }
  ]
 }
