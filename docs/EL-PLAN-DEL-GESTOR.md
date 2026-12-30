@@ -780,7 +780,13 @@ Cola de encendidos (uno por ráfaga, en este orden; se tacha al hacerlo):
    (no_pujar de lo que puje o pueda pujar la ronda; recordatorio
    trig_012tfjJmkUeLy3CwTNKeSWqA, mar 29/12 08:41) y quitarlo el mié 30/12.
    La ventana a 88 h es pieza de la V7.
-4b. mié 30/12 BORDALAS_EL_CALENDARIO_EN_EL_ONCE (top-3, V4),
+4b. APLAZADO mié 30/12 ~10:50: no se enciende. Las vueltas están rojas desde
+   la 01:07 porque Pepe no puede iniciar sesión en Biwenger (403), y la
+   condición es «vueltas en verde desde la publicación del martes». Lo
+   encendido el martes (NO_PISA) no lo causa: falla el login, antes de la
+   ronda, y no se apaga. Con el login arreglado, y solo si queda tiempo antes
+   de la J18 (nunca jue/vie salvo orden del dueño), pasa a después de la J18.
+   BORDALAS_EL_CALENDARIO_EN_EL_ONCE (top-3, V4),
    antes de la J18 (sáb 02/01 14:00). Antes: la V4 en main, ensayo con
    él, tabla de LaLiga de menos de 7 días, y el once de la J18 mirado con
    Abde ya defensa. Primera vuelta: lineup.players[].fixture_multiplier.
