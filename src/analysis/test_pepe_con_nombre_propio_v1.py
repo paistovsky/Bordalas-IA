@@ -135,11 +135,15 @@ def test_todas_las_peticiones_salen_con_el_nombre_de_pepe():
 
 def test_un_cliente_nuevo_no_hereda_el_nombre_de_la_libreria():
     # La sesion nueva de `requests` trae `python-requests/x.y`: el
-    # constructor lo cambia siempre, tambien si se crean varios.
+    # constructor lo cambia siempre, tambien si se crean varios (el de
+    # escritura construye el suyo) y con la sesion ya envuelta por
+    # `peticiones.envolver` (contador y reintento del 429).
     for _ in range(3):
-        c = _cliente([])
-        assert c.session.headers["User-Agent"] == C.NOMBRE_DE_PEPE
-        assert requests.Session().headers["User-Agent"] != C.NOMBRE_DE_PEPE
+        enviadas = []
+        c = _cliente(enviadas)
+        assert getattr(c.session, "_bordalas_envuelta", False)
+        c.session.get(f"{c.BASE_URL}/market")
+        assert [p.headers.get("User-Agent") for p in enviadas] == [C.NOMBRE_DE_PEPE]
 
 
 TESTS = [
