@@ -213,8 +213,11 @@ def position_floor_lookup(snapshot: dict | None) -> dict:
     EL MOTOR VIEJO MIRA EL PLAZO (30/12/2026): encendido, un sancionado o
     un lesionado no cubre su puesto en el proximo plazo y no cuenta para
     el minimo (el 25/12 contaba Abde, sancionado, y se vendio a Marc
-    Santos con tres defensas sanos). Apagado, `fuera` esta vacio y la
-    cuenta es la de siempre. Ver `el_motor_viejo_mira_el_plazo`.
+    Santos con tres defensas sanos). Vender a un sano se mira con los
+    sanos; vender al que no llega, con la cuenta de siempre (venderlo no
+    quita a nadie que juegue el plazo, y asi nunca se bloquea mas que
+    antes). Apagado, `fuera` esta vacio y la cuenta es la de siempre.
+    Ver `el_motor_viejo_mira_el_plazo`.
     """
 
     try:
@@ -230,6 +233,10 @@ def position_floor_lookup(snapshot: dict | None) -> dict:
 
     conteo = {}
 
+    # Todos los de cada puesto, tambien los que no llegan al plazo (la
+    # cuenta de siempre). Apagado es la misma que `conteo`.
+    cuerpos = {}
+
     for jugador in ((snapshot or {}).get("my_team") or []):
 
         if not isinstance(jugador, dict):
@@ -239,6 +246,8 @@ def position_floor_lookup(snapshot: dict | None) -> dict:
             posicion = int(jugador.get("position") or 0)
         except (TypeError, ValueError):
             continue
+
+        cuerpos[posicion] = cuerpos.get(posicion, 0) + 1
 
         if fuera:
             try:
@@ -268,10 +277,12 @@ def position_floor_lookup(snapshot: dict | None) -> dict:
             continue
 
         # Si al venderlo bajamos del minimo, este no se toca. (Encendido,
-        # el que no cubre el plazo no esta en la cuenta: venderlo no la
-        # baja.)
+        # el que no cubre el plazo va con la cuenta de siempre: venderlo
+        # no quita a ningun sano, y se bloquea solo si antes tambien.)
         if fuera and player_id in fuera:
-            bloqueados[player_id] = conteo.get(posicion, 0) < minimo
+            bloqueados[player_id] = (
+                cuerpos.get(posicion, 0) - 1 < minimo
+            )
             continue
 
         bloqueados[player_id] = (

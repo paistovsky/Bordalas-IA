@@ -690,7 +690,11 @@ arquitectura si ve una mejor.
   y decidir si la orden debe poder ofertar a managers con plazo y retirada
   automática antes del cierre. (9) acquisition.targets: el NO_MEJORA de
   Chust («124 frente a 125») mezcla puntos de la temporada pasada; comparar
-  con los de esta temporada.
+  con los de esta temporada. Pendiente de (1): la pieza V7-MOTOR solo lo
+  aplica a la guarda de ACCEPT_RECOVERY_OFFER; la otra guarda de posición
+  del motor viejo (`position_guardrail`, la de LIST_FOR_LIQUIDITY y la de
+  ACCEPT_CLUSTER_BEFORE_EXPIRY, que solo actúan con déficit) sigue contando
+  a sancionados y lesionados.
 - PUBLICADO lun 28/12 ~08:45 (7778ce5a, merge de eece087a; verja 269/269
   en UTC). Comprobado en la vuelta de las 09:07 (#52253615008, verde):
   futbolfantasy_board.json updated_at 28/12 08:12 UTC, REFRESHED, errors

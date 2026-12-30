@@ -27,8 +27,12 @@ QUE HACE
 
     2. Pasa ese caso por el plan del motor viejo (`decision_orchestrator`,
        con los tableros de la prueba) apagado y encendido, y los casos de
-       al lado: cada freno por su lado, con falta de caja de verdad (la puja
-       por Lago viva), con el saldo en rojo y a 63, 64 y 64,25 h.
+       al lado, HIPOTETICOS (el 25/12 cambiado a mano): cada freno por su
+       lado, con falta de caja (la puja de Lago, de las 09:14, adelantada a
+       la vuelta de las 07:24), con el saldo en rojo (el deficit del 05/09
+       sobre la plantilla del 25/12) y a 63, 64 y 64,25 h. En
+       escrituras.jsonl no hay ningun ACCEPT_RECOVERY_OFFER del motor viejo
+       con falta de caja que rehacer con ficheros.
 
     Solo lee. No escribe nada ni llama a nadie. Sale con 1 si un dato no
     cuadra o la medida no da lo esperado.
@@ -206,23 +210,25 @@ def la_medida() -> list[dict]:
 
     escenarios = [
         ("25/12 tal cual (198,6 h, caja 2.224.849, Abde sancionado)", {}, 42277, (True, False)),
-        ("solo el plazo: Abde sano", {"estados": {30510: "ok"}}, 42277, (True, False)),
-        ("solo la guarda: saldo 400.000 (falta caja)", {"saldo": 400_000}, 42277,
+        ("hipotetico, solo el plazo: Abde sano", {"estados": {30510: "ok"}}, 42277,
          (True, False)),
-        ("falta de caja de verdad: la puja por Lago viva, Abde sano",
+        ("hipotetico, solo la guarda: saldo 400.000 (falta caja)", {"saldo": 400_000},
+         42277, (True, False)),
+        ("caso hipotetico con falta de caja (la puja de Lago adelantada a la vuelta de "
+         "las 07:24), Abde sano",
          {"pujas": lago, "estados": {30510: "ok"}}, 42277, (True, True)),
-        ("falta de caja, Abde sancionado, y la oferta por Isi aprobada: se cobra la de "
-         "Isi (la mayor; la guarda de delanteros la deja)",
+        ("hipotetico, la misma falta de caja, Abde sancionado, y la oferta por Isi "
+         "aprobada: se cobra la de Isi (la mayor; la guarda de delanteros la deja)",
          {"pujas": lago, "ofertas": [T.OFERTA_MARC, isi]}, 5069, (True, True)),
-        ("saldo en rojo (-421.792), Abde sano",
+        ("hipotetico, saldo en rojo (el -421.792 del 05/09), Abde sano",
          {"saldo": -421_792, "estados": {30510: "ok"}}, 42277, (True, True)),
-        ("a 63 h del primer partido, Abde sano",
+        ("hipotetico, a 63 h del primer partido, Abde sano",
          {"segundos": int(round((63.0 - 0.25) * 3600)), "estados": {30510: "ok"}}, 42277,
          (True, True)),
-        ("a 64 h justas, Abde sano",
+        ("hipotetico, a 64 h justas, Abde sano",
          {"segundos": int(round((64.0 - 0.25) * 3600)), "estados": {30510: "ok"}}, 42277,
          (True, True)),
-        ("a 64,25 h, Abde sano",
+        ("hipotetico, a 64,25 h, Abde sano",
          {"segundos": int(round((64.25 - 0.25) * 3600)), "estados": {30510: "ok"}}, 42277,
          (True, False)),
     ]

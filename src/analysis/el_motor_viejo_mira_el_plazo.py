@@ -22,17 +22,21 @@ EL CASO (vie 25/12, vuelta 51737996833, 07:24 de Madrid)
 
 QUE HACE, ENCENDIDO
 
-    1. LA GUARDA DE POSICION NO CUENTA A QUIEN NO LLEGA AL PLAZO
-       (`los_que_no_cubren_el_plazo`, desde `position_floor_lookup`). Un
-       jugador nuestro con el estado de Biwenger 'sanctioned' o 'injured'
-       (los mismos que `el_cierre_de_la_jornada.FUERA_SEGURO`) no cubre su
-       puesto en el proximo plazo (el primer partido de la proxima ronda):
-       no cuenta para el minimo de su posicion. Vender a uno que si cubre
-       se bloquea si los que cubren, sin el, quedan por debajo del minimo;
-       vender al que no cubre, si los que cubren ya estan por debajo. La
-       guarda NUNCA afloja: todo lo que bloqueaba main lo sigue bloqueando
-       (con los que cubren <= cuerpos, la cuenta solo puede bajar).
-       'doubt' cubre (puede jugar), como en el cierre.
+    1. LA GUARDA DE POSICION DEL COBRO NO CUENTA A QUIEN NO LLEGA AL
+       PLAZO (`los_que_no_cubren_el_plazo`, desde `position_floor_lookup`,
+       la guarda de ACCEPT_RECOVERY_OFFER). Un jugador nuestro con el
+       estado de Biwenger 'sanctioned' o 'injured' (los mismos que
+       `el_cierre_de_la_jornada.FUERA_SEGURO`) no cubre su puesto en el
+       proximo plazo (el primer partido de la proxima ronda): no cuenta
+       para el minimo de su posicion. Vender a uno que si cubre se bloquea
+       si los que cubren, sin el, quedan por debajo del minimo. Vender al
+       que no cubre se mira con la cuenta de siempre (todos los cuerpos):
+       no quita a nadie que juegue el plazo, asi que no se frena mas que
+       antes (con 3 sanos y 2 lesionados en defensa, vender a un lesionado
+       sigue pudiendo cobrarse; con 3 sanos y 1 lesionado, no, como en
+       main). La guarda NUNCA afloja: todo lo que bloqueaba main lo sigue
+       bloqueando (con los que cubren <= cuerpos, la cuenta solo puede
+       bajar). 'doubt' cubre (puede jugar), como en el cierre.
 
     2. EL COBRO MIRA EL PLAZO (`el_cobro_mira_el_plazo`, desde la cobranza
        de `build_global_decision_uncached`, despues de los protegidos y de
@@ -43,9 +47,14 @@ QUE HACE, ENCENDIDO
            `effective_balance` = saldo - pujas vivas, el peor caso) queda
            por debajo del colchon de 1 M (`COLCHON`, el de
            `el_cierre_de_la_jornada.COLCHON_DEL_CIERRE`). Las pujas vivas
-           las cuenta `pujas_del_dueno.pujas_comprometidas` (el tablon y la
-           resta de la linea de credito), las mismas que el reloj del
-           panel; no hay otra cuenta.
+           las cuenta `pujas_del_dueno.pujas_comprometidas`, la funcion del
+           reloj del panel, con DOS de sus tres vias: el tablon y la resta
+           de la linea de credito. La tercera (la DIFERENCIA con la foto
+           anterior de la bitacora del saldo) no va: la pieza no lee disco
+           y esa via solo ve la puja puesta entre dos fotos con el saldo
+           quieto. Si el tablon no ve una puja y el maximumBid viene mal,
+           el panel podria contar mas pujas que este freno; a 64 h o menos
+           se cobra igual.
          - o CERCA DEL PLAZO: el primer partido de la proxima ronda a 64 h
            o menos (`HORAS_DEL_PLAZO`, las de
            `el_cierre_de_la_jornada.HORAS_CIERRE`). Las horas son las del
@@ -66,7 +75,10 @@ QUE HACE, ENCENDIDO
 QUE NO HACE
 
     No toca las demas guardas de posicion (`position_guardrail`, la de
-    ACCEPT_CLUSTER_BEFORE_EXPIRY, la liquidez y la cola de venta), ni el
+    ACCEPT_CLUSTER_BEFORE_EXPIRY y la de LIST_FOR_LIQUIDITY desde
+    `liquidity_manager`, y la cola de venta): esas siguen contando al
+    sancionado y al lesionado (solo actuan con deficit; pendiente de la V7,
+    con su propio interruptor y su huella si se quiere), ni el
     motor de ofertas (que sigue diciendo ACCEPT_NOW o ACCEPT_FOR_SOLVENCY),
     ni el ejecutor, ni el cierre, la orden o la ronda, que venden por su
     cuenta y ya miran el plazo. No mira las rondas aparte (un aplazado):
@@ -193,9 +205,11 @@ def los_que_no_cubren_el_plazo(jugadores) -> frozenset | None:
 # ============================================================
 
 def las_pujas_vivas(snapshot, balance=None) -> dict:
-    """Lo comprometido en pujas vivas, con la cuenta del panel
-    (`pujas_del_dueno.pujas_comprometidas` sobre el tablon y la resta de la
-    linea de credito; sin la foto de antes no hay diferencia). Forma fija:
+    """Lo comprometido en pujas vivas, con la funcion del reloj del panel
+    (`pujas_del_dueno.pujas_comprometidas`) y dos de sus tres vias: el
+    tablon y la resta de la linea de credito. Sin `antes`/`ahora`: la via
+    de la DIFERENCIA necesita la foto anterior de la bitacora del saldo
+    (disco) y la pieza no la lee (ver el docstring del modulo). Forma fija:
     `{"committed", "source", "available"}`. Nunca lanza."""
 
     try:

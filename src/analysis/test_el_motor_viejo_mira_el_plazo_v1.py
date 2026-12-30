@@ -19,7 +19,10 @@ QUE SE COMPRUEBA
        miran nada.
     3. La guarda encendida: el sancionado y el lesionado no cubren su
        puesto ('doubt' y 'warned' si), y la guarda NUNCA afloja (lo que
-       bloqueaba main lo sigue bloqueando, en las 3.000 fotos); sin nadie
+       bloqueaba main lo sigue bloqueando, en las 3.000 fotos); vender al
+       que no llega se mira como en main (con 3 sanos y 2 lesionados se
+       puede vender a un lesionado), y en el plan con deficit se cobra la
+       oferta del lesionado y no la de un sano de otro puesto; sin nadie
        que no llegue, la de siempre.
     4. El veredicto del plazo: falta de caja (saldo - pujas vivas < 1 M,
        con el borde justo), cerca del plazo (<= 64 h al primer partido, con
@@ -36,8 +39,9 @@ QUE SE COMPRUEBA
        titularidad del dia, historial de precios, marcador, tablon de la
        liga): apagado se vende como en produccion; encendido no (lo frena la
        guarda, Abde sancionado, y lo frena el plazo, 198,6 h y 2,2 M en
-       caja, cada uno por su lado). Con falta de caja de verdad (la puja por
-       Lago viva) o a 64 h o menos, se vende. La copia del caso va aqui (la
+       caja, cada uno por su lado). En un caso hipotetico con falta de caja
+       (la puja de Lago, de las 09:14, adelantada a la vuelta de las 07:24)
+       o a 64 h o menos, se vende. La copia del caso va aqui (la
        verja no lee data/); la compara con los ficheros, dato a dato,
        `scripts/el_motor_viejo_mira_el_plazo.py`, que corre tambien la
        medida y dice CUMPLE o NO CUMPLE.
@@ -330,6 +334,8 @@ def test_un_lector_su_frase_y_la_verja():
     assert len(frase) > 40, frase
     assert "64 horas" in frase and "millón" in frase, frase
     assert "sancionado" in frase and "lesionado" in frase, frase
+    # Dice a que guarda toca (la del cobro) y que las otras siguen igual.
+    assert "ACCEPT_RECOVERY_OFFER" in frase and "otras guardas" in frase, frase
     lectores = []
     for camino in sorted(list((RAIZ / "src").rglob("*.py")) + list((RAIZ / "scripts").rglob("*.py"))):
         if camino.name.startswith("test_") or "PRE_" in camino.name or "BACKUP" in camino.name:
@@ -337,10 +343,13 @@ def test_un_lector_su_frase_y_la_verja():
         if camino.name != "el_tablon.py" and ENV in camino.read_text(errors="ignore"):
             lectores.append(camino.relative_to(RAIZ).as_posix())
     assert lectores == ["src/analysis/el_motor_viejo_mira_el_plazo.py"], lectores
-    from scripts.los_interruptores import inventario, lectores as cuando_se_lee
+    # En el inventario: `inventario()` pasa `lectores` por cada fichero de
+    # `ficheros()`, asi que con el modulo dentro y su lectura, el
+    # interruptor esta (sin recorrer el repo entero otra vez: 10 s).
+    from scripts.los_interruptores import ficheros, lectores as cuando_se_lee
     ruta = RAIZ / "src" / "analysis" / "el_motor_viejo_mira_el_plazo.py"
     assert cuando_se_lee(ruta).get(ENV) == "AL_LLAMARSE", cuando_se_lee(ruta)
-    assert ENV in inventario()
+    assert ruta.resolve() in {f.resolve() for f in ficheros()}
     verja = (RAIZ / "scripts" / "run_validation_gate.py").read_text(encoding="utf-8")
     assert '"src.analysis.test_el_motor_viejo_mira_el_plazo_v1"' in verja
     # El patron de la casa, copiado: `in {...}` con los seis valores.
@@ -383,7 +392,9 @@ def test_apagado_el_plan_es_el_de_main():
 
 
 def test_lo_que_no_enciende_es_apagado():
-    for v in ("", "0", "no", "false", "off", "2"):
+    # Tres valores bastan (el lector ya se prueba con todos arriba): la
+    # verja corre en cada vuelta de produccion.
+    for v in ("", "0", "off"):
         with _Interruptores(**{ENV: v}):
             assert la_huella_del_suelo(600) == la_huella_del_suelo_sin(600), v
             assert la_huella_del_plan(200) == la_huella_del_plan_sin(200), v
@@ -455,29 +466,51 @@ def test_la_guarda_no_cuenta_al_sancionado_ni_al_lesionado():
         # Con mayusculas o espacios tambien es sancionado.
         raro = orq.position_floor_lookup(_defensas("ok", "ok", "ok", "ok", " Sanctioned "))
         assert raro[100] is True and raro[104] is False, raro
-        # Ya cortos de sanos: tampoco se vende al que no llega (no afloja).
+        # Cuatro cuerpos: vender al que no llega deja tres, y main ya lo
+        # bloqueaba (no afloja).
         cortos = orq.position_floor_lookup(_defensas("ok", "ok", "ok", "injured"))
         assert all(cortos.values()), cortos
+        # Tres sanos y dos lesionados: vender a un sano deja dos sanos
+        # (bloqueado); vender a un lesionado no quita a nadie que juegue y
+        # deja cuatro cuerpos: como en main, se puede.
+        dos = orq.position_floor_lookup(_defensas("ok", "ok", "ok", "injured", "injured"))
+        assert all(dos[100 + k] for k in range(3)), dos
+        assert dos[103] is False and dos[104] is False, dos
+        mezcla = orq.position_floor_lookup(_defensas("ok", "ok", "ok", "sanctioned", "injured"))
+        assert mezcla[103] is False and mezcla[104] is False and mezcla[100] is True, mezcla
         # El portero unico: bloqueado como siempre.
         assert orq.position_floor_lookup(cinco)[1] is True
+    # Main, con los mismos: cinco cuerpos, ningun defensa bloqueado.
+    with _Interruptores():
+        main = orq.position_floor_lookup(_defensas("ok", "ok", "ok", "injured", "injured"))
+    assert not any(main[100 + k] for k in range(5)), main
 
 
 def test_la_guarda_nunca_afloja():
-    vistos = cambian = 0
-    for foto, _, _ in las_fotos_del_suelo():
-        with _Interruptores():
-            apagado = orq.position_floor_lookup(copy.deepcopy(foto))
-        with _Interruptores(**{ENV: "1"}):
-            encendido = orq.position_floor_lookup(copy.deepcopy(foto))
+    # Una pasada apagado y otra encendido (cambiar el entorno en cada foto
+    # es lo que mas tarda).
+    fotos = list(las_fotos_del_suelo())
+    with _Interruptores():
+        apagados = [orq.position_floor_lookup(copy.deepcopy(f)) for f, _, _ in fotos]
+    with _Interruptores(**{ENV: "1"}):
+        encendidos = [orq.position_floor_lookup(copy.deepcopy(f)) for f, _, _ in fotos]
+    vistos = cambian = fuera_vistos = 0
+    for (foto, _, _), apagado, encendido in zip(fotos, apagados, encendidos):
         assert set(apagado) == set(encendido), (foto, apagado, encendido)
         for pid, bloqueado in apagado.items():
             vistos += 1
             assert not bloqueado or encendido[pid], (foto, pid)
             cambian += bloqueado != encendido[pid]
         equipo = foto.get("my_team") if isinstance(foto.get("my_team"), list) else []
-        if not M.los_que_no_cubren(equipo):
+        no_llegan = M.los_que_no_cubren(equipo)
+        if not no_llegan:
             assert apagado == encendido, foto
-    assert vistos > 10_000 and cambian > 100, (vistos, cambian)
+        # Vender al que no llega: exactamente lo de main (ni mas ni menos).
+        for pid in no_llegan & set(apagado):
+            fuera_vistos += 1
+            assert encendido[pid] == apagado[pid], (foto, pid)
+    assert vistos > 10_000 and cambian > 100 and fuera_vistos > 1_000, (
+        vistos, cambian, fuera_vistos)
 
 
 # ------------------------------------------------------------------
@@ -686,6 +719,71 @@ def test_el_plan_encendido_cobra_con_falta_de_caja_o_cerca():
         assert cobro["data"]["el_motor_viejo_mira_el_plazo"]["plazo"]["motivo"] == motivo
         assert cobro["reason"] == _cobranza(apagado)["reason"]
         assert encendido["state"]["no_se_cobran_por_el_plazo"] == []
+
+
+def _estado_con_lesionados(saldo, horas, ofertas):
+    """1 portero, 5 defensas (3 sanos y 2 lesionados: ids 13 y 14), 5 medios
+    y 3 delanteros, con las ofertas que se digan y nada que publicar."""
+    equipo = ([{"id": 1, "name": "Portero", "position": 1, "price": 1_000_000, "status": "ok"}]
+              + [{"id": 10 + k, "name": f"Defensa {k}", "position": 2, "price": 800_000,
+                  "status": "ok" if k < 3 else "injured"} for k in range(5)]
+              + [{"id": 20 + k, "name": f"Medio {k}", "position": 3, "price": 800_000,
+                  "status": "ok"} for k in range(5)]
+              + [{"id": 30 + k, "name": f"Delantero {k}", "position": 4, "price": 800_000,
+                  "status": "ok"} for k in range(3)])
+    foto, piezas = _estado_de_paron(saldo=saldo, horas=horas, publicar=False)
+    valor = sum(j["price"] for j in equipo)
+    foto = {**foto, "my_team": equipo,
+            "market": {"status": {"balance": saldo, "maximumBid": saldo + valor // 4},
+                       "offers": []}}
+    piezas["build_offer_board"] = {"offers": len(ofertas)}
+    piezas["build_offer_decision_board"] = {"decisions": ofertas}
+    return foto, piezas
+
+
+def _oferta(pid, nombre, importe, decision, oferta_id):
+    return {"offer_id": oferta_id, "player_id": pid, "player_name": nombre, "amount": importe,
+            "premium_percent": 4.0, "decision": decision, "protection": "NORMAL",
+            "sale_score": 80.0, "reasons": ["Buena prima."]}
+
+
+def test_el_plan_cobra_al_lesionado_y_no_a_un_sano():
+    """Vender al que no juega el proximo plazo no le quita a su puesto a
+    nadie que juegue: encendido se cobra su oferta como en main, y no la
+    de un sano de otro puesto."""
+    lesionado = _oferta(13, "Defensa 3", 600_000, "ACCEPT_FOR_SOLVENCY", 7101)
+    medio = _oferta(20, "Medio 0", 700_000, "ACCEPT_FOR_SOLVENCY", 7102)
+    casos = (
+        # (a) Deficit de 500.000 a 100 h: la mas pequeña que lo tapa.
+        (-500_000, 100.0, [lesionado, medio], M.FALTA_DE_CAJA),
+        # (b) Sin deficit, a 40 h: la mayor.
+        (3_000_000, 40.0, [{**lesionado, "amount": 900_000, "decision": "ACCEPT_NOW"},
+                           {**medio, "decision": "ACCEPT_NOW"}], M.CERCA_DEL_PLAZO),
+        # (c) Solo la del lesionado.
+        (-500_000, 100.0, [lesionado], M.FALTA_DE_CAJA),
+    )
+    for saldo, horas, ofertas, motivo in casos:
+        foto, piezas = _estado_con_lesionados(saldo, horas, ofertas)
+        with _Interruptores():
+            apagado = _planear(foto, piezas)
+        with _Interruptores(**{ENV: "1"}):
+            encendido = _planear(foto, piezas)
+        assert _se_vende(apagado, 13), (saldo, horas, apagado["action_decision"])
+        assert _se_vende(encendido, 13), (saldo, horas, encendido["action_decision"])
+        decision = copy.deepcopy(encendido["action_decision"])
+        plazo = decision["data"].pop("el_motor_viejo_mira_el_plazo")
+        assert plazo["plazo"]["motivo"] == motivo and plazo["fuera"] == [], plazo
+        assert decision == apagado["action_decision"], (saldo, horas)
+    # Y la de un defensa SANO si se frena (quedarian dos sanos): encendido se
+    # cobra la del medio; main cobraba la del defensa.
+    sano = _oferta(10, "Defensa 0", 600_000, "ACCEPT_FOR_SOLVENCY", 7103)
+    foto, piezas = _estado_con_lesionados(-500_000, 100.0, [sano, medio])
+    with _Interruptores():
+        apagado = _planear(foto, piezas)
+    with _Interruptores(**{ENV: "1"}):
+        encendido = _planear(foto, piezas)
+    assert _se_vende(apagado, 10), apagado["action_decision"]
+    assert _se_vende(encendido, 20), encendido["action_decision"]
 
 
 def test_el_gancho_va_donde_toca():
@@ -919,10 +1017,13 @@ def test_el_25_12_cada_freno_por_su_lado():
     assert plazo["motivo"] == M.FALTA_DE_CAJA
 
 
-def test_el_25_12_con_falta_de_caja_de_verdad_se_vende():
-    # La puja por Lago (1.489.900, puesta el 25/12 09:14 y ganada el 26/12),
-    # viva ya en esta vuelta: caja = 2.224.849 - 1.489.900 = 734.949 < 1 M.
-    # Con Abde sano (sin el, lo frena la guarda: arriba), se vende.
+def test_el_25_12_hipotetico_con_falta_de_caja_se_vende():
+    # CASO HIPOTETICO con falta de caja: la puja de Lago (1.489.900, puesta
+    # el 25/12 a las 09:14 y ganada el 26/12) adelantada a la vuelta de las
+    # 07:24: caja = 2.224.849 - 1.489.900 = 734.949 < 1 M. Y Abde puesto
+    # sano a mano (sancionado, lo frena la guarda: arriba). Se vende. En
+    # escrituras.jsonl no hay ningun ACCEPT_RECOVERY_OFFER del motor viejo con
+    # falta de caja que rehacer con ficheros.
     foto, piezas = _el_25_12(pujas=[(33474, 1_489_900)], estados={30510: "ok"})
     with _Interruptores(**{ENV: "1"}):
         plan = _planear(foto, piezas)
@@ -930,8 +1031,9 @@ def test_el_25_12_con_falta_de_caja_de_verdad_se_vende():
     plazo = _cobranza(plan)["data"]["el_motor_viejo_mira_el_plazo"]["plazo"]
     assert plazo["motivo"] == M.FALTA_DE_CAJA and plazo["caja"] == 734_949, plazo
     assert plazo["pujas"] == 1_489_900
-    # Con la plantilla de verdad y la falta de caja, se cobra la oferta que la
-    # guarda deja: si el motor de ofertas hubiera aprobado la de Isi (censo
+    # Con la plantilla del 25/12 (Abde sancionado) y la misma falta de caja
+    # hipotetica, se cobra la oferta que la guarda deja: si el motor de
+    # ofertas hubiera aprobado la de Isi (censo
     # de las 00:15, 3.126.200), la de un delantero (4 sanos, quedan 3); la de
     # Marc Santos sigue fuera (Abde). Main tambien cobraria la de Isi (la
     # mayor va primero).
@@ -942,7 +1044,8 @@ def test_el_25_12_con_falta_de_caja_de_verdad_se_vende():
     with _Interruptores(**{ENV: "1"}):
         plan = _planear(foto, piezas)
     assert _se_vende(plan, 5069) and not _se_vende(plan, 42277), plan["action_decision"]
-    # Saldo en rojo: se vende.
+    # Hipotetico, saldo en rojo (el deficit del 05/09, -421.792, aplicado a
+    # la plantilla del 25/12, con Abde sano): se vende.
     foto, piezas = _el_25_12(saldo=-421_792, estados={30510: "ok"})
     with _Interruptores(**{ENV: "1"}):
         assert _se_vende(_planear(foto, piezas))

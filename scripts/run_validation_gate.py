@@ -729,8 +729,9 @@ TESTS = [
     "src.analysis.test_la_ronda_no_pisa_el_cierre_v1",
 
     # El motor viejo mira el plazo (30/12/2026, V7, Marc Santos el 25/12):
-    # su guarda de posicion no cuenta a los sancionados ni a los lesionados
-    # del proximo plazo, y ACCEPT_RECOVERY_OFFER solo se propone con falta de
+    # la guarda de posicion de ACCEPT_RECOVERY_OFFER no cuenta a los
+    # sancionados ni a los lesionados del proximo plazo (vender a uno de
+    # ellos, como en main), y ACCEPT_RECOVERY_OFFER solo se propone con falta de
     # caja (saldo - pujas vivas < 1 M, el reloj de la solvencia) o a 64 h o
     # menos del primer partido de la proxima ronda; si no, NADA con el
     # motivo y la vuelta para la siguiente accion. Apagado, la guarda y el
