@@ -178,6 +178,16 @@ Rehacer el núcleo POR ETAPAS, sin parar la vuelta horaria:
   entra en Biwenger con su contraseña y, si la cambió, poner la nueva en el
   secreto BIWENGER_PASSWORD de GitHub. Si entra y no cambió nada, buscar
   arreglo en el cliente (src/biwenger/client.py) con su permiso.
+  12:20: EL DUEÑO: «Entro bien» (su contraseña de siempre, sin cambios). Así
+  que Biwenger rechaza la entrada automática de Pepe, no la cuenta (con un
+  correo inventado también responde 403 «Not allowed»). Decisión: NO se
+  disfraza a Pepe de navegador para saltarse el bloqueo (riesgo para la
+  cuenta). Mientras dure: Pepe sigue intentándolo en cada vuelta (una entrada
+  por vuelta); el gestor hace de consejero con los datos públicos
+  (cf.biwenger.com, FF, JP) y pide al dueño por el chat lo que haya que hacer
+  a mano (el once del sábado). El panel web está congelado desde las 00:17
+  (con la vuelta roja no se reconstruye ni se sube): lo arregla la pieza
+  V7-CAIDA (apagada hasta el martes).
 
 - Yamal se queda (regla del dueño). Venderlo no compra puntos esta semana y
   Pollo podría quedárselo.
