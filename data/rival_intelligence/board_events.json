@@ -295884,5 +295884,48 @@
         "reason": "dailyStreak"
       }
     ]
+  },
+  {
+    "event_id": "549c1287416fab78afd7b722",
+    "date": 1798615742,
+    "type": "playerMovements",
+    "fixed": false,
+    "title": "",
+    "author": null,
+    "content": [
+      {
+        "type": "join",
+        "player": 32456,
+        "team": {
+          "id": 2,
+          "name": "Atlético",
+          "slug": "atletico"
+        }
+      }
+    ]
+  },
+  {
+    "event_id": "2e0589b08034627995557673",
+    "date": 1798619311,
+    "type": "playerMovements",
+    "fixed": false,
+    "title": "",
+    "author": null,
+    "content": [
+      {
+        "type": "transfer",
+        "player": 25159,
+        "from": {
+          "id": 19,
+          "name": "Villarreal",
+          "slug": "villarreal"
+        },
+        "to": {
+          "id": 18,
+          "name": "Valencia",
+          "slug": "valencia"
+        }
+      }
+    ]
   }
 ]
