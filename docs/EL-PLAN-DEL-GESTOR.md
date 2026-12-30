@@ -208,6 +208,15 @@ Rehacer el núcleo POR ETAPAS, sin parar la vuelta horaria:
   22:07: PRIMERA VUELTA DE VERDAD con el nombre nuevo (#52840094004), verde:
   entra, saldo 1.922.449, once sin tocar, sin escrituras, panel web subido.
   La verja de CI (3.11 y 3.13) verde en 41e30413.
+  JUE 31/12 01:00: LA ESTRATEGIA PARA LO QUE QUEDA (docs/LA-ESTRATEGIA.md,
+  manda sobre esta pizarra en mercado, hitos y encendidos). Workflow
+  wf_6488f08b-ead: 5 medidas, 3 planes, juez y verificador; corregida con
+  los 12 puntos importantes del verificador. Objetivo realista 2.º (+4 por
+  jornada), máximo 1.º (+7). Una compra por jornada: Quagliata (J18),
+  un medio por Guido (J19), Suazo (J20, a mano o con la V8). Orden de la
+  J18 escrita a las 00:55: Quagliata 2.349.900, Hinojo (relevo Soria,
+  suelo 1.150.000), Javi (relevo Quagliata, suelo 1.280.000; fuera de
+  proteger como excepción, aviso al dueño el 31/12).
 
 - Yamal se queda (regla del dueño). Venderlo no compra puntos esta semana y
   Pollo podría quedárselo.

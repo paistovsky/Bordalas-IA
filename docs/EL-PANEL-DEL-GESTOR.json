@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-31T00:48+01:00",
+   "tipo": "lab",
+   "titulo": "La estrategia para ganar la liga",
+   "texto": "Objetivo realista: 2.º (hay que mejorar +4 por jornada). Máximo: 1.º (+7). El fallo está en la plantilla (medio y tercer defensa), no en el once. Una compra por jornada: Quagliata (J18, puja de 2.349.900 esta noche), un medio por Guido (J19), Suazo (J20). Versión de Pepe cada martes: V7 el 05/01, V8 el 12/01 (un solo login y ofertas a mánagers). Detalle en docs/LA-ESTRATEGIA.md."
+  },
+  {
    "fecha": "2026-12-30T23:38+01:00",
    "tipo": "once",
    "titulo": "Yamal, al derbi; Roberto se queda",
@@ -233,12 +239,6 @@
    "tipo": "once",
    "titulo": "Fofana y Roberto, a vigilar",
    "texto": "Fofana: FútbolFantasy (11:00) cuenta que se hace en Dubái pruebas de las molestias de rodilla que arrastra; revisión prevista, sin lesión nueva ni plazo de baja (Biwenger: ok). El Sevilla juega la J18 el dom 03/01 14:00 en Villarreal: se mira cada parte. Roberto: MARCA (11:06) dice que un club de la Premier va a hacer una oferta formal; sigue siendo rumor y el mercado abre el 02/01. Si se fuera, fichar delantero pasa a ser urgente."
-  },
-  {
-   "fecha": "2026-12-24T08:24+01:00",
-   "tipo": "mercado",
-   "titulo": "Mañana del 24/12",
-   "texto": "Mejoras: no salió ninguna (en el Computer no hay delantero de 5,5 por partido ni defensa o medio de 5; Joan García, 5,95 M, pasa del tope). La ronda puja por Robbie Ure (DEL Sevilla, 1.229.900, para revender; se resuelve mañana a las 07:00). Caja 3,20 M con 1,23 M en pujas: queda 1,97 M para la J18."
   }
  ]
 }
