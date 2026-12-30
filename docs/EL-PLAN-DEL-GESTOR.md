@@ -166,6 +166,19 @@ Rehacer el núcleo POR ETAPAS, sin parar la vuelta horaria:
 
 ## Decisiones del gestor
 
+- **Mié 30/12 08:30: PEPE NO PUEDE ENTRAR EN BIWENGER.** Desde la vuelta de
+  las 01:07 (00:07 UTC), todas fallan en `login()` con 403 («Not allowed») en
+  /api/v2/auth/login; la de las 00:07 (23:07 UTC) fue verde con el mismo
+  código (solo cambian datos y docs). No es un fallo nuestro de código. El
+  once guardado en Biwenger (vuelta verde de las 00:07) es 3-4-3 con Soria;
+  Kike, Iglesias, Javi; Fofana, Olasagasti, Guido, Iván; Yamal, Roberto, Boyé.
+  Abde no está. Caja 1.672.449 sin pujas: la J18 no empieza en rojo aunque
+  siga así. Mientras dure: sin pujas, sin ventas, sin cierre y sin cambios de
+  once (los hace el dueño a mano). Pedido al dueño por el chat: comprobar si
+  entra en Biwenger con su contraseña y, si la cambió, poner la nueva en el
+  secreto BIWENGER_PASSWORD de GitHub. Si entra y no cambió nada, buscar
+  arreglo en el cliente (src/biwenger/client.py) con su permiso.
+
 - Yamal se queda (regla del dueño). Venderlo no compra puntos esta semana y
   Pollo podría quedárselo.
 - Sáb 26/12 ~10:40: Raphinha (13,2 pts/partido) sale en el Computer por

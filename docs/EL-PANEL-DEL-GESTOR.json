@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-30T08:24+01:00",
+   "tipo": "urgente",
+   "titulo": "Pepe no puede entrar en Biwenger",
+   "texto": "Desde la 01:07 de hoy, cada vuelta falla al iniciar sesión (Biwenger responde «no permitido»). Mientras dure, Pepe no puja, no vende y no toca el once. El once guardado ya está bien para la J18 (3-4-3 con Yamal y Roberto, sin Abde) y la caja tiene 1,67 M sin pujas, así que el sábado no hacemos 0. Falta que el dueño compruebe si puede entrar en Biwenger con su contraseña de siempre."
+  },
+  {
    "fecha": "2026-12-29T23:38+01:00",
    "tipo": "once",
    "titulo": "Roberto: riesgo de que no juegue el derbi",
@@ -233,12 +239,6 @@
    "tipo": "mercado",
    "titulo": "Reparto del 23/12",
    "texto": "07:00: Pollo se llevó a Castrín (3.107.000) y a Kochorashvili (2.107.000); las dos pujas de la ronda se perdieron. Caja 3,20 M sin pujas vivas: la J18 está cubierta. Portero/medio: no salió ninguno (Joan García pasa del tope y tiene la fractura; Comesaña, sancionado). Orden: Ruibal sale de no_pujar (era hasta el final de la J17)."
-  },
-  {
-   "fecha": "2026-12-22T20:48+01:00",
-   "tipo": "lab",
-   "titulo": "Rivales, 22/12",
-   "texto": "Pollo se llevó a Drkusic (DEF, 41 pts) por 2.107.000, cuando vale 1,34 M: un +57 %. Luismi pujó 1.352.000 y nosotros 1.299.900 (la ronda). Luismi fichó a Espí (DEL, 49 pts, bajando) por 1.670.001, 1 euro por encima de DiosMande. Patrimonio: Pollo 161,9 M (caja 14,7 M), Luismi 127,9 M (caja -19,4 M), Pepe 78,9 M (caja 3,2 M). Sin encuestas ni cambios de reglas: el aviso del admin es publicidad de la Copa del Rey."
   }
  ]
 }
