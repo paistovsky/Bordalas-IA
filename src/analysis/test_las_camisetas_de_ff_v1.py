@@ -489,7 +489,13 @@ def test_sin_las_camisetas_es_el_fallo_del_22_12():
 
     assert tablero["cache"]["status"] == "STALE_FALLBACK", tablero["cache"]
     assert "ni un jugador" in tablero["cache"]["error"]
+    # QUE SE VEA SI FF FALLA (30/12/2026, V7): el fichero ya no se queda
+    # mudo. Lleva `aviso_del_refresco` (solo informa, sin interruptor); todo
+    # lo demas, jugadores y hora incluidos, sigue siendo el del 22/12.
+    aviso = en_disco.pop("aviso_del_refresco", None)
     assert en_disco == _tablero_del_22_12()
+    assert aviso and aviso["estado"] == "STALE_FALLBACK", aviso
+    assert aviso["tablero_de"] == _tablero_del_22_12()["updated_at"], aviso
     assert LAGO not in {p["player_id"] for p in tablero["players"]}
 
 

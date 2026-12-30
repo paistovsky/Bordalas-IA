@@ -335,13 +335,49 @@ def load_existing_file() -> dict | None:
 
 def calculate_refresh_seconds(
     seconds_to_deadline: int | None,
+    *,
+    para_ff: bool = False,
+    segundos_al_primer_partido=None,
+    horas_a_la_ronda=None,
 ) -> int:
     """
     El Autopilot de GitHub corre cada 15 minutos.
 
     Lejos del cierre no necesitamos golpear Jornada Perfecta
     en cada ciclo. Cerca de T-15 queremos información fresca.
+
+    QUE SE VEA SI FF FALLA (30/12/2026, V7). Con `para_ff` (el tablero de
+    FutbolFantasy, `autopilot.refresh_starter_intelligence`) y el
+    interruptor (`ff_se_ve_si_falla.ENV`), como poco 55 min, salvo en las
+    2 h antes del primer partido de una ronda, donde se queda el de aqui
+    abajo (`ff_se_ve_si_falla.el_ttl_de_ff`; `segundos_al_primer_partido` y
+    `horas_a_la_ronda` solo cuentan ahi). Sin `para_ff`, o apagado, lo de
+    siempre: Jornada Perfecta y el multifuente no cambian.
     """
+
+    ttl = _ttl_de_siempre(seconds_to_deadline)
+
+    if not para_ff:
+        return ttl
+
+    try:
+        from src.intelligence.ff_se_ve_si_falla import el_ttl_de_ff
+
+        return el_ttl_de_ff(
+            ttl,
+            seconds_to_deadline,
+            segundos_al_primer_partido,
+            horas_a_la_ronda,
+        )
+
+    except Exception:                               # noqa: BLE001
+        return ttl
+
+
+def _ttl_de_siempre(
+    seconds_to_deadline: int | None,
+) -> int:
+    """El TTL de `calculate_refresh_seconds` de siempre, tal cual."""
 
     if seconds_to_deadline is None:
         return 2 * 3600

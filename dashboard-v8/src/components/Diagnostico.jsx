@@ -401,6 +401,25 @@ export default function Diagnostico({ data, error = "", children = null }) {
           </div>
         )}
 
+        {/* QUE SE VEA SI FF FALLA (30/12/2026, V7): el estado del
+            refresco de FF de la ultima vuelta y lo que dice el fichero del
+            tablero (`pronostico_de_ff` de status.json). El 22/12 FF cambio
+            su HTML y la pantalla siguio diciendo REFRESHED cinco dias. Solo
+            sale si algo no va. */}
+        {data.pronosticoDeFf?.nivel === "AVISO" && data.pronosticoDeFf?.texto && (
+          <div className="alert warn">
+            {data.pronosticoDeFf.texto}
+            {data.pronosticoDeFf.tablero?.existe && (
+              <div className="dim" style={{ marginTop: 4 }}>
+                tablero de FF de {data.pronosticoDeFf.tablero.updated_at || "?"} ·{" "}
+                {data.pronosticoDeFf.tablero.jugadores ?? "?"} jugadores · jornada{" "}
+                {data.pronosticoDeFf.tablero.jornada ?? "?"} · caché{" "}
+                {data.pronosticoDeFf.tablero.cache_status || "?"}
+              </div>
+            )}
+          </div>
+        )}
+
         {data.lineup?.starter_data_total > 0 &&
           !data.lineup?.starter_data_ok && (
           <div className="alert warn">

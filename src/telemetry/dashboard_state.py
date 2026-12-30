@@ -7322,6 +7322,44 @@ def build_dashboard_state() -> dict:
     # auditado. Con `BORDALAS_LAS_ALARMAS` apagado no añade nada.
     dashboard = _publicar_las_alarmas(dashboard, snapshot, generado_en)
 
+    # QUE SE VEA SI FF FALLA (30/12/2026, V7, solo informa): el bloque
+    # `pronostico_de_ff`. No lo lee ningun motor.
+    dashboard = _publicar_el_pronostico_de_ff(dashboard)
+
+    return dashboard
+
+
+def _publicar_el_pronostico_de_ff(dashboard: dict) -> dict:
+    """
+    QUE SE VEA SI FF FALLA (30/12/2026, V7, solo informa, sin interruptor).
+
+    `dashboard["pronostico_de_ff"]`: como quedo el pronostico de FF en la
+    ultima vuelta (el `starter_refresh` del estado de V10) y lo que dice el
+    fichero del tablero (hora, edad, jornada, jugadores, sus errores y el
+    `aviso_del_refresco` si cayo al tablero de antes), con `nivel` OK o
+    AVISO y la frase (`ff_se_ve_si_falla.el_bloque_del_panel`). El 22/12 FF
+    cambio su HTML y la pantalla siguio diciendo REFRESHED cinco dias. Lee
+    dos ficheros, no sale a la red, no escribe nada. Nunca lanza.
+    """
+
+    try:
+        from src.intelligence.ff_se_ve_si_falla import el_bloque_del_panel
+        from src.intelligence.futbolfantasy_provider import load_board
+
+        dashboard["pronostico_de_ff"] = el_bloque_del_panel(
+            load_full_autonomous_status(),
+            load_board(),
+        )
+
+    except Exception as error:                      # noqa: BLE001
+        dashboard["pronostico_de_ff"] = {
+            "nivel": "AVISO",
+            "texto": (
+                f"No se pudo mirar el pronostico de FF: "
+                f"{type(error).__name__}"
+            ),
+        }
+
     return dashboard
 
 

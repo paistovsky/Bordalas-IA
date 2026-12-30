@@ -220,7 +220,23 @@ def _files_key() -> tuple:
     except Exception:                               # noqa: BLE001
         pass
 
+    # QUE SE VEA SI FF FALLA (30/12/2026, V7): con su interruptor los estados
+    # con apercibido salen clasificados, asi que encenderlo o apagarlo en el
+    # mismo proceso tiene que soltar la cache. Apagado, la firma de siempre.
+    if _ff_se_ve_si_falla():
+        firma.append(("ff_se_ve_si_falla", True, None))
+
     return tuple(firma)
+
+
+def _ff_se_ve_si_falla() -> bool:
+    try:
+        from src.intelligence.ff_se_ve_si_falla import activa
+
+        return activa()
+
+    except Exception:                               # noqa: BLE001
+        return False
 
 
 def _load(path: Path) -> dict | None:
@@ -309,6 +325,22 @@ def build_starter_lookup(board: dict | None = None) -> dict:
     except Exception:                               # noqa: BLE001
         marca_del_cero = None
 
+    # QUE SE VEA SI FF FALLA (30/12/2026, V7). Con su interruptor, los
+    # estados de FF 1, 31, 41 y 51 (con apercibido; hasta hoy SIN_CLASIFICAR
+    # y por eso `can_play` False) salen con su etiqueta y su `can_play`
+    # (`ff_se_ve_si_falla.la_disponibilidad`), tambien los de un tablero
+    # escrito antes de encenderlo. Apagado, ni se mira.
+    reclasificar = None
+
+    try:
+        if _ff_se_ve_si_falla():
+            from src.intelligence.ff_se_ve_si_falla import la_disponibilidad
+
+            reclasificar = la_disponibilidad
+
+    except Exception:                               # noqa: BLE001
+        reclasificar = None
+
     lookup: dict[int, dict] = {}
 
     for row in ((board or {}).get("players") or []):
@@ -323,6 +355,9 @@ def build_starter_lookup(board: dict | None = None) -> dict:
             continue
 
         disponibilidad = row.get("availability") or {}
+
+        if reclasificar is not None:
+            disponibilidad = reclasificar(disponibilidad) or {}
         jerarquia = row.get("hierarchy") or None
 
         lookup[int(player_id)] = {
@@ -433,7 +468,7 @@ def get_starter_lookup() -> dict:
     return _CACHE
 
 
-def board_stamps() -> dict:
+def board_stamps(ahora=None) -> dict:
     """
     Los sellos de raiz del tablero: cache, jornada y generado.
 
@@ -447,6 +482,9 @@ def board_stamps() -> dict:
 
         Devuelve siempre las tres claves. Si el tablero no se puede
         leer, valen None y la pantalla ensena "?" en vez de mentir.
+
+    `ahora` solo cuenta con QUE SE VEA SI FF FALLA (la hora contra la que se
+    mide la edad del tablero; sin pasarla, la del reloj).
     """
 
     board = _load(BOARD_FILE) or {}
@@ -507,7 +545,30 @@ def board_stamps() -> dict:
         "low_confidence": list(
             metadata.get("low_confidence") or []
         ),
+
+        # QUE SE VEA SI FF FALLA (30/12/2026, V7): con su interruptor, la
+        # edad del tablero y el aviso si tiene mas de 24 h. Solo avisa: el
+        # tablero se sigue sirviendo igual. Apagado, ni la clave.
+        **_la_edad_del_tablero(board, ahora),
     }
+
+
+def _la_edad_del_tablero(board: dict, ahora=None) -> dict:
+    """`{"edad_horas", "aviso_de_edad"}` con el interruptor de QUE SE VEA
+    SI FF FALLA; sin el, {}. Nunca lanza."""
+
+    try:
+        if not _ff_se_ve_si_falla():
+            return {}
+
+        from src.intelligence.ff_se_ve_si_falla import el_aviso_de_edad
+
+        edad, aviso = el_aviso_de_edad(board, ahora)
+
+        return {"edad_horas": edad, "aviso_de_edad": aviso}
+
+    except Exception:                               # noqa: BLE001
+        return {}
 
 
 def describe_lookup(lookup: dict | None = None) -> dict:
