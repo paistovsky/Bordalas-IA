@@ -1172,13 +1172,28 @@ def _entrar(estados):
     return error, salida.getvalue(), llamadas
 
 
+@contextlib.contextmanager
+def _el_reloj_del_libro_en(fijo):
+    """El cliente apunta sin pasar la hora (`M._utc()` mira el reloj de
+    verdad). Aqui esa hora es `fijo`: si no, la caida fija del libro
+    (30/12 09:07 UTC) pasaria a vieja a las 6 h y la prueba cambiaria de
+    color con el reloj. Luego lo deja como estaba."""
+    real = M._utc
+    M._utc = lambda t=None: real(fijo if t is None else t)
+    try:
+        yield
+    finally:
+        M._utc = real
+
+
 def test_entrar_es_login_y_cuenta():
     """Si Biwenger deja hacer login pero cierra GET /account, la vuelta cae
     igual: se dice la misma linea, se apunta la caida (paso «cuenta») y el
     libro NO se pone en ok. Que se entra se apunta al final de
     `select_league`, con la liga elegida."""
+    # Una hora despues de la caida del libro, en la misma vuelta de GitHub.
     with _Entorno(**{**LIMPIO, ENV: "1", **VUELTA}), tempfile.TemporaryDirectory() as d, \
-            _la_vuelta_de_verdad():
+            _la_vuelta_de_verdad(), _el_reloj_del_libro_en(_utc(2026, 12, 30, 10, 7, 5)):
         with _el_libro_en(Path(d) / "la_vuelta_caida.json") as libro:
             libro.write_text(LA_CAIDA_EN_EL_LIBRO, encoding="utf-8")
             error, dice, llamadas = _entrar({"/auth/login": BUEN_LOGIN,
