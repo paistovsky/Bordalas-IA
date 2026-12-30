@@ -209,7 +209,24 @@ def position_floor_lookup(snapshot: dict | None) -> dict:
         El camino de aceptar por caducidad si consulta el
         guardarrail de posiciones. El de cobrar, recien abierto,
         no consultaba nada.
+
+    EL MOTOR VIEJO MIRA EL PLAZO (30/12/2026): encendido, un sancionado o
+    un lesionado no cubre su puesto en el proximo plazo y no cuenta para
+    el minimo (el 25/12 contaba Abde, sancionado, y se vendio a Marc
+    Santos con tres defensas sanos). Apagado, `fuera` esta vacio y la
+    cuenta es la de siempre. Ver `el_motor_viejo_mira_el_plazo`.
     """
+
+    try:
+        from src.analysis.el_motor_viejo_mira_el_plazo import (
+            los_que_no_cubren_el_plazo,
+        )
+
+        fuera = frozenset(
+            los_que_no_cubren_el_plazo((snapshot or {}).get("my_team")) or ()
+        )
+    except Exception:                               # noqa: BLE001
+        fuera = frozenset()
 
     conteo = {}
 
@@ -222,6 +239,13 @@ def position_floor_lookup(snapshot: dict | None) -> dict:
             posicion = int(jugador.get("position") or 0)
         except (TypeError, ValueError):
             continue
+
+        if fuera:
+            try:
+                if int(jugador.get("id") or 0) in fuera:
+                    continue
+            except (TypeError, ValueError):
+                pass
 
         conteo[posicion] = conteo.get(posicion, 0) + 1
 
@@ -243,7 +267,13 @@ def position_floor_lookup(snapshot: dict | None) -> dict:
         if minimo is None:
             continue
 
-        # Si al venderlo bajamos del minimo, este no se toca.
+        # Si al venderlo bajamos del minimo, este no se toca. (Encendido,
+        # el que no cubre el plazo no esta en la cuenta: venderlo no la
+        # baja.)
+        if fuera and player_id in fuera:
+            bloqueados[player_id] = conteo.get(posicion, 0) < minimo
+            continue
+
         bloqueados[player_id] = (
             conteo.get(posicion, 0) - 1 < minimo
         )
@@ -1754,6 +1784,11 @@ def build_global_decision_uncached(
     # CONSERVAR SE RESPETA (23/12/2026): solo encendido, la lista.
     no_se_cobran_por_conservar = None
 
+    # EL MOTOR VIEJO MIRA EL PLAZO (30/12/2026): solo encendido, la lista.
+    no_se_cobran_por_el_plazo = None
+
+    el_plazo_del_cobro = None
+
     candidates = []
 
     # ========================================================
@@ -2456,6 +2491,41 @@ def build_global_decision_uncached(
 
             no_se_cobran_por_conservar = cobrables_sin_conservados["fuera"]
 
+        # EL MOTOR VIEJO MIRA EL PLAZO (30/12/2026): encendido, se cobra
+        # solo con falta de caja en el proximo plazo (saldo - pujas vivas
+        # por debajo del colchon de 1 M, la cuenta del reloj de la
+        # solvencia) o a 64 h o menos de su primer partido. Si no, NADA y
+        # la vuelta queda para la siguiente accion (el 25/12 se vendio a
+        # Marc Santos en pleno paron, con 2,2 M en caja). Apagado, None.
+        try:
+            from src.analysis.el_motor_viejo_mira_el_plazo import (
+                el_cobro_mira_el_plazo,
+            )
+
+            el_plazo_del_cobro = el_cobro_mira_el_plazo(
+                cobrables,
+                snapshot=snapshot,
+                balance=balance,
+                hours_to_deadline=hours_remaining(seconds_to_deadline),
+                deadline=deadline,
+            )
+
+            cobrables_del_plazo = (
+                None
+                if el_plazo_del_cobro is None
+                else (
+                    list(el_plazo_del_cobro["quedan"]),
+                    list(el_plazo_del_cobro["fuera"]),
+                )
+            )
+        except Exception:                           # noqa: BLE001
+            el_plazo_del_cobro = None
+
+            cobrables_del_plazo = None
+
+        if cobrables_del_plazo is not None:
+            cobrables, no_se_cobran_por_el_plazo = cobrables_del_plazo
+
         a_cobrar = cobrables[0] if cobrables else None
 
         candidates.append(
@@ -2539,6 +2609,30 @@ def build_global_decision_uncached(
                 },
             }
         )
+
+        # EL MOTOR VIEJO MIRA EL PLAZO: solo encendido, el veredicto en el
+        # candidato y, si frena el cobro, el motivo legible en su `reason`.
+        if el_plazo_del_cobro is not None:
+            try:
+                plazo_del_cobro = el_plazo_del_cobro.get("plazo") or {}
+
+                candidates[-1]["data"]["el_motor_viejo_mira_el_plazo"] = {
+                    "plazo": plazo_del_cobro,
+                    "fuera": el_plazo_del_cobro.get("fuera"),
+                }
+
+                if el_plazo_del_cobro.get("fuera") and plazo_del_cobro.get("texto"):
+                    candidates[-1]["reason"] = (
+                        str(plazo_del_cobro["texto"])
+                        + " Ofertas que no se cobran: "
+                        + ", ".join(
+                            f"{f.get('name')} ({_euros(f.get('amount'))})"
+                            for f in el_plazo_del_cobro["fuera"]
+                        )
+                        + "."
+                    )
+            except Exception:                       # noqa: BLE001
+                pass
 
 
     # ========================================================
@@ -3806,6 +3900,18 @@ def build_global_decision_uncached(
                         no_se_cobran_por_conservar,
                 }
                 if no_se_cobran_por_conservar is not None
+                else {}
+            ),
+
+            # EL MOTOR VIEJO MIRA EL PLAZO (30/12/2026): solo encendido, las
+            # ofertas que no se cobran por no faltar caja ni estar cerca del
+            # plazo (vacio si se cobra o no hay ninguna).
+            **(
+                {
+                    "no_se_cobran_por_el_plazo":
+                        no_se_cobran_por_el_plazo,
+                }
+                if no_se_cobran_por_el_plazo is not None
                 else {}
             ),
 

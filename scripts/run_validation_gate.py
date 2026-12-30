@@ -728,6 +728,15 @@ TESTS = [
     # ronda de main byte a byte (huella en 3.000 estados).
     "src.analysis.test_la_ronda_no_pisa_el_cierre_v1",
 
+    # El motor viejo mira el plazo (30/12/2026, V7, Marc Santos el 25/12):
+    # su guarda de posicion no cuenta a los sancionados ni a los lesionados
+    # del proximo plazo, y ACCEPT_RECOVERY_OFFER solo se propone con falta de
+    # caja (saldo - pujas vivas < 1 M, el reloj de la solvencia) o a 64 h o
+    # menos del primer partido de la proxima ronda; si no, NADA con el
+    # motivo y la vuelta para la siguiente accion. Apagado, la guarda y el
+    # plan de main byte a byte (huella en 3.000 y 1.500 estados).
+    "src.analysis.test_el_motor_viejo_mira_el_plazo_v1",
+
     # La puja segun la segunda (23/12/2026, V5): con el escaparate y el
     # tablon la ronda estima la puja rival mas alta (p20, p50, p75) de los
     # parecidos; si con lo que pujaria hoy ganaria menos de 1 de cada 5,
