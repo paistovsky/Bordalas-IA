@@ -295927,5 +295927,24 @@
         }
       }
     ]
+  },
+  {
+    "event_id": "a93f221bfac353353355cb61",
+    "date": 1798666824,
+    "type": "playerMovements",
+    "fixed": false,
+    "title": "",
+    "author": null,
+    "content": [
+      {
+        "type": "leave",
+        "player": 42389,
+        "from": {
+          "id": 18,
+          "name": "Valencia",
+          "slug": "valencia"
+        }
+      }
+    ]
   }
 ]
