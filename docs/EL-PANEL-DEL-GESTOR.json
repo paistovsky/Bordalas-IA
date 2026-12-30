@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-30T18:39+01:00",
+   "tipo": "once",
+   "titulo": "Parte del 30/12",
+   "texto": "Sin cambios. Yamal DUDA camino de titular (FF 70 %, segundo día con el grupo, aún sin el alta); Abde sancionado; el resto bien. Nada que hacer hoy; si el sábado Yamal no tiene el alta, el once se cambia a mano antes de las 13:45."
+  },
+  {
    "fecha": "2026-12-30T16:42+01:00",
    "tipo": "lab",
    "titulo": "V7 construida (apagada)",
@@ -233,12 +239,6 @@
    "tipo": "lab",
    "titulo": "Versión 5 lista (sale el sáb 26/12)",
    "texto": "Medido 16-23/12: en la J17 la única decisión que costó puntos fue Guido (1) por delante de Abde (8); de 6 pujas solo ganamos Guridi, sin rival: los rivales pujan +18/+65 % y la ronda +1 %. La V5 trae dos piezas apagadas: la puja según la segunda (estima la puja rival y deja de pujar donde vamos a perder; hacia atrás, mismas 11 ganadas y 7 perdidas que ya no bloquean 15,9 M) y conservar se respeta (nadie vende a los de conservar salvo la orden o el cierre para no quedar en negativo). Verjas y ensayos en verde; revisión: se puede publicar. El sáb se enciende la puja en sombra (solo apunta)."
-  },
-  {
-   "fecha": "2026-12-23T12:16+01:00",
-   "tipo": "hecho",
-   "titulo": "Caja de la vuelta y vuelta con turno, encendidas",
-   "texto": "Desde las 11:44, cada vuelta abre un libro de caja (saldo, pujas y plazos) y apunta cada escritura a Biwenger con el motor que la mandó. Solo apuntan: no cambian ni frenan nada. La vuelta de las 12:07 salió verde y sin escrituras."
   }
  ]
 }
