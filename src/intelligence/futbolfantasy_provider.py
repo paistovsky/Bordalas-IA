@@ -1729,13 +1729,16 @@ def build_player_entry(
             else None
         ),
 
-        "availability": {
+        # QUE SE VEA SI FF FALLA (V7): con su interruptor, los estados 1, 31,
+        # 41 y 51 (con apercibido) salen clasificados
+        # (`ff_se_ve_si_falla.la_disponibilidad`). Apagado, tal cual.
+        "availability": _la_disponibilidad({
             "code": estado,
             "label": AVAILABILITY_LABELS.get(estado, "SIN_CLASIFICAR"),
             "can_play": estado in AVAILABLE_CODES,
             "sanctioned": record.get("sanctioned"),
             "booked": record.get("booked"),
-        },
+        }),
 
         "market_flags": {
             "transferible": record.get("situation") in (2, 3),
@@ -1793,6 +1796,103 @@ def build_player_entry(
         )
 
     return entrada
+
+
+# ----------------------------------------------------------------
+# QUE SE VEA SI FF FALLA (30/12/2026, V7)
+#
+# Ver `src/intelligence/ff_se_ve_si_falla.py`. Sin interruptor, solo el
+# aviso en el fichero cuando se cae al tablero de antes
+# (`_con_el_aviso`). Con su interruptor (`ff_se_ve_si_falla.ENV`): la pagina sin
+# filas es un error, el tablero de 0 jugadores no sale REFRESHED y los
+# estados con apercibido se clasifican. Nada de esto lanza.
+# ----------------------------------------------------------------
+
+
+def _ff_se_ve_si_falla() -> bool:
+    try:
+        from src.intelligence.ff_se_ve_si_falla import activa
+
+        return activa()
+    except Exception:                               # noqa: BLE001
+        return False
+
+
+def _la_disponibilidad(disponibilidad: dict) -> dict:
+    try:
+        from src.intelligence.ff_se_ve_si_falla import la_disponibilidad
+
+        return la_disponibilidad(disponibilidad)
+    except Exception:                               # noqa: BLE001
+        return disponibilidad
+
+
+def _con_el_aviso(
+    salida: dict,
+    cache: dict | None,
+    motivo: str,
+    matchday: int,
+    *,
+    errores=None,
+    paginas=None,
+    objetivos=None,
+    completando: bool = False,
+    pendientes=None,
+    paginas_sin_filas=None,
+) -> dict:
+    """
+    SOLO INFORMA (sin interruptor). Cuando `refresh_board` cae al tablero
+    de antes, el fichero del tablero apunta `aviso_del_refresco` (estado,
+    motivo, hora, los errores de ESTA vuelta y las paginas que llegaron sin
+    filas), sin tocar los jugadores, ni `updated_at`, ni `cache`; y lo
+    devuelto lleva el mismo aviso.
+
+    COMPLETAR SIN NUEVOS NO ES UN AVISO. Si la vuelta solo completaba un
+    tablero fresco (dentro de su TTL y de esta jornada) con objetivos nuevos
+    que FF no lista (un canterano en el mercado), sin un error ni una pagina
+    sin filas, no ha fallado nada: el fichero no se toca y lo devuelto lleva
+    el aviso con estado `COMPLETAR_SIN_NUEVOS`, que el parte y el panel no
+    cuentan como AVISO. Si algo falla, `salida` tal cual. Nunca lanza.
+    """
+    try:
+        from src.intelligence.ff_se_ve_si_falla import (
+            CLAVE_DEL_AVISO,
+            ESTADO_COMPLETAR_SIN_NUEVOS,
+            apuntar_el_aviso,
+            el_aviso,
+        )
+
+        sin_fallo = bool(
+            completando and not errores and not paginas_sin_filas
+        )
+
+        aviso = el_aviso(
+            (
+                ESTADO_COMPLETAR_SIN_NUEVOS
+                if sin_fallo
+                else ((salida or {}).get("cache") or {}).get("status")
+            ),
+            motivo,
+            ahora=datetime.now(timezone.utc),
+            jornada=matchday,
+            tablero=cache,
+            errores=errores,
+            paginas=paginas,
+            objetivos=objetivos,
+            paginas_sin_filas=paginas_sin_filas,
+            pendientes=pendientes if completando else None,
+        )
+
+        if not sin_fallo:
+            apuntar_el_aviso(BOARD_FILE, aviso)
+
+        salida = dict(salida)
+        salida[CLAVE_DEL_AVISO] = aviso
+
+        return salida
+
+    except Exception:                               # noqa: BLE001
+        return salida
 
 
 def fetch(session, url: str) -> str:
@@ -2070,6 +2170,10 @@ def refresh_board(
     # EL QUE SE QUEDA SIN DATO, una vez por tablero tambien.
     sin_dato = _el_que_se_queda_sin_dato()
 
+    # QUE SE VEA SI FF FALLA (30/12/2026, V7), una vez por tablero. Apagado,
+    # el tablero de siempre (el aviso del respaldo va sin interruptor).
+    se_ve = _ff_se_ve_si_falla()
+
     cache = load_board()
 
     objetivos = build_targets(snapshot)
@@ -2148,11 +2252,17 @@ def refresh_board(
         )
 
         if cache and (cache.get("players") or []):
-            return stale_fallback(
+            return _con_el_aviso(
+                stale_fallback(
+                    cache,
+                    matchday,
+                    ttl_seconds,
+                    motivo,
+                ),
                 cache,
-                matchday,
-                ttl_seconds,
                 motivo,
+                matchday,
+                objetivos=0,
             )
 
         return {
@@ -2206,6 +2316,11 @@ def refresh_board(
     # (solo con EL QUE SE QUEDA SIN DATO).
     paginas_sin_dato = {}
 
+    # QUE SE VEA SI FF FALLA (V7, solo informa): los equipos cuya pagina
+    # llego sin ni una fila. Solo va en el aviso del respaldo; no cambia
+    # nada del tablero.
+    paginas_sin_filas = []
+
     for team_name, targets in sorted(por_equipo.items()):
 
         slug = team_slug(team_name)
@@ -2237,6 +2352,40 @@ def refresh_board(
             errores.append(
                 f"{team_name}: parser: {type(error).__name__}: {error}"
             )
+            continue
+
+        if not (pagina.get("players") or []):
+            paginas_sin_filas.append(team_name)
+
+        # QUE SE VEA SI FF FALLA (V7): con su interruptor, una pagina bajada
+        # sin ni una fila es un error, no una plantilla vacia. El 22/12 FF
+        # cambio su HTML y fueron 20 paginas asi sin que nadie lo dijera. No
+        # cuenta en `team_pages` y no deja ni equipo ni plantilla (al
+        # completar, la de la cache se queda).
+        #
+        # PERO EL QUE SE QUEDA SIN DATO LA SIGUE VIENDO. Su regla «nunca el
+        # ultimo dato con la confirmada de esta jornada» necesita saber de
+        # que jornada es la pagina aunque no traiga filas: si FF sirve la
+        # CONFIRMADA vacia y aqui se la quitara, al jugador de nuestro once
+        # se le copiaria la ficha de la manana (el fallo de Cabrera del
+        # 04/12). Asi que se apunta igual que apagado, con sus filas (cero).
+        if se_ve and not (pagina.get("players") or []):
+            paginas -= 1
+            try:
+                from src.intelligence.ff_se_ve_si_falla import la_pagina_vacia
+
+                errores.append(la_pagina_vacia(team_name))
+            except Exception:                       # noqa: BLE001
+                errores.append(f"{team_name}: pagina sin filas")
+            if sin_dato:
+                paginas_sin_dato[team_name] = {
+                    "page": (
+                        pagina.get("page")
+                        if cada_pagina
+                        else la_jornada_de_la_pagina(html)
+                    ) or {},
+                    "filas": pagina.get("players") or [],
+                }
             continue
 
         if cada_pagina:
@@ -2310,13 +2459,30 @@ def refresh_board(
     # Si el scrapeo entero se fue al garete, no se pisa lo que
     # habia: un tablero vacio recien escrito es peor que uno viejo,
     # porque parece dato.
+    #
+    # Y SE APUNTA (30/12/2026, V7, sin interruptor): el fichero lleva
+    # `aviso_del_refresco` con los errores de ESTA vuelta, sin tocar sus
+    # jugadores (`_con_el_aviso`). El 22/12 no lo decia nadie.
     if not jugadores and cache and (cache.get("players") or []):
 
-        return stale_fallback(
+        motivo = "FutbolFantasy no devolvio ni un jugador emparejado."
+
+        return _con_el_aviso(
+            stale_fallback(
+                cache,
+                matchday,
+                ttl_seconds,
+                motivo,
+            ),
             cache,
+            motivo,
             matchday,
-            ttl_seconds,
-            "FutbolFantasy no devolvio ni un jugador emparejado.",
+            errores=errores,
+            paginas=paginas,
+            objetivos=len(objetivos),
+            completando=completando,
+            pendientes=len(objetivos_a_bajar),
+            paginas_sin_filas=paginas_sin_filas,
         )
 
     # Al completar, lo bajado ahora se suma a lo que ya habia. Se
@@ -2529,6 +2695,22 @@ def refresh_board(
             equipos_meta,
             matchday,
         )
+
+    # QUE SE VEA SI FF FALLA (30/12/2026, V7): con su interruptor, un tablero
+    # de 0 jugadores no se escribe como REFRESHED (borrar la cache el 22/12
+    # habria escrito uno asi). Sale VACIO y con el motivo; los jugadores son
+    # los mismos (ninguno). Apagado, lo de siempre.
+    if se_ve and not jugadores:
+        try:
+            from src.intelligence.ff_se_ve_si_falla import (
+                ESTADO_VACIO,
+                el_motivo_del_vacio,
+            )
+
+            salida["cache"]["status"] = ESTADO_VACIO
+            salida["cache"]["error"] = el_motivo_del_vacio(errores, paginas)
+        except Exception:                           # noqa: BLE001
+            salida["cache"]["status"] = "VACIO"
 
     BOARD_FILE.parent.mkdir(parents=True, exist_ok=True)
 

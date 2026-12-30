@@ -289,6 +289,10 @@ export function normalizeStatus(raw = {}) {
     // con BORDALAS_LAS_ALARMAS puesto; sin la clave se queda en `null`
     // y AlarmasPanel no pinta nada.
     alarmas: raw.alarmas ?? null,
+    // QUE SE VEA SI FF FALLA (30/12/2026, V7, sin interruptor): como quedo
+    // el pronostico de FF en la ultima vuelta y lo que dice el fichero del
+    // tablero. Lo pinta Diagnostico solo si `nivel` es AVISO.
+    pronosticoDeFf: raw.pronostico_de_ff ?? null,
 
     // LA ORDEN DEL GESTOR (30/09/2026). A por quién va Pepe, a
     // quién vende para pagarlo y a quién no toca. La leen la

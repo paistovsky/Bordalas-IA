@@ -79,6 +79,10 @@ AJENOS = {
     # El once pesa la titularidad (16/12/2026): cambia la vara del once
     # (`--con BORDALAS_EL_ONCE_PESA_LA_TITULARIDAD`).
     "BORDALAS_EL_ONCE_PESA_LA_TITULARIDAD": None,
+    # Que se vea si FF falla (30/12/2026, V7): clasifica los estados con
+    # apercibido y marca la firma de la cache del lookup
+    # (`--con BORDALAS_FF_SE_VE_SI_FALLA`).
+    "BORDALAS_FF_SE_VE_SI_FALLA": None,
 }
 
 CABRERA, RAMON, YAMAL = caso.CABRERA, caso.RAMON, caso.YAMAL

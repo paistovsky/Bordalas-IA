@@ -1598,6 +1598,16 @@ def _abrir_la_caja_de_la_vuelta(cycle) -> dict:
         return {"activa": None, "motivo": f"ERROR: {type(error).__name__}"}
 
 
+def _el_refresco_de_ff_de_la_vuelta(cycle) -> dict:
+    """QUE SE VEA SI FF FALLA (V7): `{"starter_refresh": ...}` con el de
+    `run_cycle`; sin el, {}. Nunca lanza."""
+    try:
+        valor = (cycle or {}).get("starter_refresh")
+        return {"starter_refresh": valor} if isinstance(valor, dict) else {}
+    except Exception:                               # noqa: BLE001
+        return {}
+
+
 def run_full_autonomous_cycle() -> dict:
     print("\n" + "=" * 100)
     print("BORDALAS IA - V10.13.1 FULL AUTONOMOUS LIVE")
@@ -2074,6 +2084,11 @@ def run_full_autonomous_cycle() -> dict:
         # LA HUCHA (02/11/2026): solo con `BORDALAS_LA_HUCHA`; apagada
         # no esta y el estado es el de siempre.
         **_el_bloque_de_la_hucha(hucha, cycle),
+        # QUE SE VEA SI FF FALLA (30/12/2026, V7, solo informa): como quedo
+        # el pronostico de FF en esta vuelta (`autopilot.el_refresco_de_ff`),
+        # para status.json (`pronostico_de_ff`). No lo lee ningun motor. Sin
+        # dato, ni la clave: el estado de siempre.
+        **_el_refresco_de_ff_de_la_vuelta(cycle),
     }
 
     STATUS_PATH.parent.mkdir(parents=True, exist_ok=True)

@@ -241,6 +241,7 @@ def append_log(
     result: dict,
     execution: dict | None = None,
     phase: str = "PRE_ACTION",
+    starter_refresh: dict | None = None,
 ) -> None:
 
     ensure_log_directory()
@@ -669,6 +670,12 @@ def append_log(
         # estaba registrando.
         pass
 
+    # QUE SE VEA SI FF FALLA (30/12/2026, V7, solo informa): como quedo el
+    # pronostico de FF en esta vuelta (`el_refresco_de_ff`). Sin pasarlo, ni
+    # la clave: la linea de siempre.
+    if isinstance(starter_refresh, dict):
+        record["starter_refresh"] = starter_refresh
+
     if execution is not None:
 
         record[
@@ -959,11 +966,18 @@ def refresh_starter_intelligence(
             or 1
         )
 
+        # QUE SE VEA SI FF FALLA (30/12/2026, V7): con `para_ff` y su
+        # interruptor, el TTL de FF es de 55 min como poco, salvo en las 2 h
+        # antes del primer partido de una ronda. Apagado, el de siempre.
         tablero = refresh_board(
             snapshot,
             jornada,
             ttl_seconds=calculate_refresh_seconds(
-                calendario.get("seconds_to_deadline")
+                calendario.get("seconds_to_deadline"),
+                para_ff=True,
+                segundos_al_primer_partido=calendario.get(
+                    "seconds_to_first_kickoff"
+                ),
             ),
         )
 
@@ -993,6 +1007,13 @@ def refresh_starter_intelligence(
             "targets_market": meta.get("targets_market"),
             "errors": meta.get("errors") or [],
             "error": (tablero.get("cache") or {}).get("error"),
+
+            # QUE SE VEA SI FF FALLA (30/12/2026, V7, solo informa): la hora
+            # del tablero con el que se decide y, si se cayo al de antes, el
+            # aviso con los errores de esta vuelta (los de `metadata` son
+            # los del tablero viejo).
+            "updated_at": tablero.get("updated_at"),
+            "aviso": tablero.get("aviso_del_refresco"),
         }
 
     except Exception as error:
@@ -1002,6 +1023,46 @@ def refresh_starter_intelligence(
             "targets": None,
             "error": f"{type(error).__name__}: {error}",
         }
+
+
+def el_refresco_de_ff(acquisition_board) -> dict | None:
+    """
+    QUE SE VEA SI FF FALLA (30/12/2026, V7, solo informa). El estado del
+    refresco de FF de esta vuelta (`refresh_starter_intelligence`, colgado
+    del tablero de adquisicion) en su forma corta
+    (`ff_se_ve_si_falla.el_parte`): para el log, el registro de la vuelta y
+    el estado de V10. None si no hay. Nunca lanza.
+    """
+
+    try:
+        from src.intelligence.ff_se_ve_si_falla import el_parte
+
+        if not isinstance(acquisition_board, dict):
+            return None
+
+        return el_parte(acquisition_board.get("starter_refresh"))
+
+    except Exception:                               # noqa: BLE001
+        return None
+
+
+def print_starter_refresh(parte: dict | None) -> None:
+    """
+    QUE SE VEA SI FF FALLA (30/12/2026, V7, solo informa). Imprime en el log
+    de la vuelta como quedo el pronostico de titularidad: estado, jornada,
+    emparejados, hora y edad del tablero y, si algo fue mal, el aviso con
+    sus errores. El 22/12 FF cambio su HTML y durante cinco dias se decidio
+    con el tablero viejo sin que el log dijera nada. Nunca lanza.
+    """
+
+    try:
+        from src.intelligence.ff_se_ve_si_falla import las_lineas
+
+        for linea in las_lineas(parte):
+            print(linea)
+
+    except Exception:                               # noqa: BLE001
+        pass
 
 
 def build_cycle_acquisition_board(
@@ -3976,6 +4037,11 @@ def run_cycle(
             )
         )
 
+    # QUE SE VEA SI FF FALLA (30/12/2026, V7, solo informa): como quedo el
+    # pronostico de FF en esta vuelta, para el log, el registro de la vuelta
+    # y el estado de V10. Nunca lanza; sin dato, None.
+    starter_refresh = el_refresco_de_ff(acquisition_board)
+
     with cronometro.etapa("print_acquisition_board"):
         print_acquisition_board(
             acquisition_board,
@@ -3987,6 +4053,10 @@ def run_cycle(
                 }
             ),
         )
+
+        # QUE SE VEA SI FF FALLA (30/12/2026, V7, solo informa): el estado
+        # del refresco de FF, en el log. No decide nada.
+        print_starter_refresh(starter_refresh)
 
     with cronometro.etapa("build_global_decision"):
         result = (
@@ -4563,6 +4633,9 @@ def run_cycle(
 
         phase=
             "PRE_ACTION",
+
+        starter_refresh=
+            starter_refresh,
     )
 
     post_action = None
@@ -4659,6 +4732,9 @@ def run_cycle(
 
             phase=
                 "POST_ACTION",
+
+            starter_refresh=
+                starter_refresh,
         )
 
         print()
@@ -4698,6 +4774,11 @@ def run_cycle(
 
         "competitive_execution":
             competitive_execution,
+
+        # QUE SE VEA SI FF FALLA (30/12/2026, V7, solo informa): para el
+        # estado de V10 y de ahi status.json.
+        "starter_refresh":
+            starter_refresh,
     }
 
 

@@ -684,6 +684,20 @@ QUE_HACE = {
         "de poner a la venta por liquidez y la de aceptar antes de que caduque) "
         "siguen contando a todos. No cambia el cierre, la orden ni la ronda, "
         "que venden por su cuenta.",
+    "BORDALAS_FF_SE_VE_SI_FALLA":
+        "Que se vea si FutbolFantasy falla (el 22/12 cambió su HTML y se decidió "
+        "cinco días con el pronóstico viejo sin que nadie lo viera): una página de "
+        "equipo que llega sin ni una fila cuenta como error; nunca se escribe como "
+        "REFRESHED un tablero de 0 jugadores (sale VACIO); el parte de la vuelta "
+        "(log y registro) y el panel avisan si el tablero tiene más de 24 h (solo "
+        "avisan, se sigue usando); los estados "
+        "de FF con apercibido se leen (1 disponible y 31 tocado, que pueden jugar; "
+        "41 duda y 51 lesionado, que no), cuando hasta hoy salían sin clasificar y "
+        "como que no podían jugar; y FF se baja como mucho una vez cada 55 minutos, "
+        "salvo en las 2 horas antes del primer partido de una ronda (alineaciones "
+        "confirmadas), donde se baja como siempre. El aviso en el log, en el "
+        "registro de la vuelta, en el panel y en el fichero del tablero va siempre, "
+        "con o sin esto.",
 }
 
 
