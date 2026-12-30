@@ -1836,23 +1836,42 @@ def _con_el_aviso(
     errores=None,
     paginas=None,
     objetivos=None,
+    completando: bool = False,
+    pendientes=None,
+    paginas_sin_filas=None,
 ) -> dict:
     """
     SOLO INFORMA (sin interruptor). Cuando `refresh_board` cae al tablero
     de antes, el fichero del tablero apunta `aviso_del_refresco` (estado,
-    motivo, hora y los errores de ESTA vuelta), sin tocar los jugadores,
-    ni `updated_at`, ni `cache`; y lo devuelto lleva el mismo aviso. Si
-    algo falla, `salida` tal cual. Nunca lanza.
+    motivo, hora, los errores de ESTA vuelta y las paginas que llegaron sin
+    filas), sin tocar los jugadores, ni `updated_at`, ni `cache`; y lo
+    devuelto lleva el mismo aviso.
+
+    COMPLETAR SIN NUEVOS NO ES UN AVISO. Si la vuelta solo completaba un
+    tablero fresco (dentro de su TTL y de esta jornada) con objetivos nuevos
+    que FF no lista (un canterano en el mercado), sin un error ni una pagina
+    sin filas, no ha fallado nada: el fichero no se toca y lo devuelto lleva
+    el aviso con estado `COMPLETAR_SIN_NUEVOS`, que el parte y el panel no
+    cuentan como AVISO. Si algo falla, `salida` tal cual. Nunca lanza.
     """
     try:
         from src.intelligence.ff_se_ve_si_falla import (
             CLAVE_DEL_AVISO,
+            ESTADO_COMPLETAR_SIN_NUEVOS,
             apuntar_el_aviso,
             el_aviso,
         )
 
+        sin_fallo = bool(
+            completando and not errores and not paginas_sin_filas
+        )
+
         aviso = el_aviso(
-            ((salida or {}).get("cache") or {}).get("status"),
+            (
+                ESTADO_COMPLETAR_SIN_NUEVOS
+                if sin_fallo
+                else ((salida or {}).get("cache") or {}).get("status")
+            ),
             motivo,
             ahora=datetime.now(timezone.utc),
             jornada=matchday,
@@ -1860,9 +1879,12 @@ def _con_el_aviso(
             errores=errores,
             paginas=paginas,
             objetivos=objetivos,
+            paginas_sin_filas=paginas_sin_filas,
+            pendientes=pendientes if completando else None,
         )
 
-        apuntar_el_aviso(BOARD_FILE, aviso)
+        if not sin_fallo:
+            apuntar_el_aviso(BOARD_FILE, aviso)
 
         salida = dict(salida)
         salida[CLAVE_DEL_AVISO] = aviso
@@ -2294,6 +2316,11 @@ def refresh_board(
     # (solo con EL QUE SE QUEDA SIN DATO).
     paginas_sin_dato = {}
 
+    # QUE SE VEA SI FF FALLA (V7, solo informa): los equipos cuya pagina
+    # llego sin ni una fila. Solo va en el aviso del respaldo; no cambia
+    # nada del tablero.
+    paginas_sin_filas = []
+
     for team_name, targets in sorted(por_equipo.items()):
 
         slug = team_slug(team_name)
@@ -2327,11 +2354,21 @@ def refresh_board(
             )
             continue
 
+        if not (pagina.get("players") or []):
+            paginas_sin_filas.append(team_name)
+
         # QUE SE VEA SI FF FALLA (V7): con su interruptor, una pagina bajada
         # sin ni una fila es un error, no una plantilla vacia. El 22/12 FF
         # cambio su HTML y fueron 20 paginas asi sin que nadie lo dijera. No
         # cuenta en `team_pages` y no deja ni equipo ni plantilla (al
         # completar, la de la cache se queda).
+        #
+        # PERO EL QUE SE QUEDA SIN DATO LA SIGUE VIENDO. Su regla «nunca el
+        # ultimo dato con la confirmada de esta jornada» necesita saber de
+        # que jornada es la pagina aunque no traiga filas: si FF sirve la
+        # CONFIRMADA vacia y aqui se la quitara, al jugador de nuestro once
+        # se le copiaria la ficha de la manana (el fallo de Cabrera del
+        # 04/12). Asi que se apunta igual que apagado, con sus filas (cero).
         if se_ve and not (pagina.get("players") or []):
             paginas -= 1
             try:
@@ -2340,6 +2377,15 @@ def refresh_board(
                 errores.append(la_pagina_vacia(team_name))
             except Exception:                       # noqa: BLE001
                 errores.append(f"{team_name}: pagina sin filas")
+            if sin_dato:
+                paginas_sin_dato[team_name] = {
+                    "page": (
+                        pagina.get("page")
+                        if cada_pagina
+                        else la_jornada_de_la_pagina(html)
+                    ) or {},
+                    "filas": pagina.get("players") or [],
+                }
             continue
 
         if cada_pagina:
@@ -2434,6 +2480,9 @@ def refresh_board(
             errores=errores,
             paginas=paginas,
             objetivos=len(objetivos),
+            completando=completando,
+            pendientes=len(objetivos_a_bajar),
+            paginas_sin_filas=paginas_sin_filas,
         )
 
     # Al completar, lo bajado ahora se suma a lo que ya habia. Se

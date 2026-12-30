@@ -468,7 +468,7 @@ def get_starter_lookup() -> dict:
     return _CACHE
 
 
-def board_stamps(ahora=None) -> dict:
+def board_stamps() -> dict:
     """
     Los sellos de raiz del tablero: cache, jornada y generado.
 
@@ -482,9 +482,6 @@ def board_stamps(ahora=None) -> dict:
 
         Devuelve siempre las tres claves. Si el tablero no se puede
         leer, valen None y la pantalla ensena "?" en vez de mentir.
-
-    `ahora` solo cuenta con QUE SE VEA SI FF FALLA (la hora contra la que se
-    mide la edad del tablero; sin pasarla, la del reloj).
     """
 
     board = _load(BOARD_FILE) or {}
@@ -545,30 +542,7 @@ def board_stamps(ahora=None) -> dict:
         "low_confidence": list(
             metadata.get("low_confidence") or []
         ),
-
-        # QUE SE VEA SI FF FALLA (30/12/2026, V7): con su interruptor, la
-        # edad del tablero y el aviso si tiene mas de 24 h. Solo avisa: el
-        # tablero se sigue sirviendo igual. Apagado, ni la clave.
-        **_la_edad_del_tablero(board, ahora),
     }
-
-
-def _la_edad_del_tablero(board: dict, ahora=None) -> dict:
-    """`{"edad_horas", "aviso_de_edad"}` con el interruptor de QUE SE VEA
-    SI FF FALLA; sin el, {}. Nunca lanza."""
-
-    try:
-        if not _ff_se_ve_si_falla():
-            return {}
-
-        from src.intelligence.ff_se_ve_si_falla import el_aviso_de_edad
-
-        edad, aviso = el_aviso_de_edad(board, ahora)
-
-        return {"edad_horas": edad, "aviso_de_edad": aviso}
-
-    except Exception:                               # noqa: BLE001
-        return {}
 
 
 def describe_lookup(lookup: dict | None = None) -> dict:

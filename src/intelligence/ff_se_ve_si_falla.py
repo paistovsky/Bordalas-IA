@@ -34,8 +34,23 @@ DOS PARTES
             con el estado, el motivo, la hora y los errores de ESTA vuelta.
             Los jugadores, `updated_at`, `cache` y todo lo demas, tal cual
             (la edad del tablero no se toca: si se tocara, el viejo pasaria
-            por fresco). El siguiente refresco bueno reescribe el fichero
-            entero y el aviso desaparece.
+            por fresco; y el fichero conserva sus permisos). El siguiente
+            refresco bueno reescribe el fichero entero y el aviso
+            desaparece. El aviso dice tambien que paginas llegaron sin ni
+            una fila (`paginas_sin_filas`), aunque sin el interruptor eso no
+            cuente como error.
+          - COMPLETAR SIN NUEVOS no es un aviso: si la vuelta solo completaba
+            un tablero fresco (dentro de su TTL y de esta jornada) con
+            objetivos nuevos que FF no lista, sin errores ni paginas sin
+            filas, `refresh_board` cae a STALE_FALLBACK como siempre, pero
+            el fichero no se toca y lo devuelto lleva el aviso con su estado
+            propio (`ESTADO_COMPLETAR_SIN_NUEVOS`), que el parte y el panel
+            no cuentan como AVISO. Pasaba casi a diario (un canterano en el
+            mercado en la vuelta de las 04:50).
+          - Con HIT el tablero es el de la cache: los errores que trae son
+            los del refresco que lo escribio, no de esta vuelta. El parte lo
+            dice asi (`errores_del_tablero`) y no los cuenta contra la
+            vuelta; el panel los sigue contando por el fichero.
 
     (b) CON `BORDALAS_FF_SE_VE_SI_FALLA` (nace APAGADO; apagado, main):
 
@@ -44,16 +59,20 @@ DOS PARTES
              `team_pages`. El 22/12 eran 20 y no lo decia nadie.
           2. Nunca se escribe como REFRESHED un tablero de 0 jugadores: sale
              con `cache.status` VACIO y el motivo (`ESTADO_VACIO`).
-          3. El lookup avisa si el tablero tiene mas de 24 h
-             (`el_aviso_de_edad`, en `candidate_starter_lookup.board_stamps`
-             y en el parte). Solo avisa: no tira el tablero.
+          3. Aviso si el tablero tiene mas de 24 h (`el_aviso_de_edad`): en
+             el parte de la vuelta (log y registro) y en el panel
+             (`pronostico_de_ff`). Solo avisa: el lookup sirve el tablero
+             igual y sus sellos (`board_stamps`) son los de siempre (nadie
+             los llevaba a la pantalla). Con STALE_WRONG_MATCHDAY no: ese
+             tablero no se usa y ya se dice que no hay pronostico.
           4. Los estados de FF 1, 31, 41 y 51 (hoy SIN_CLASIFICAR, y por eso
              `can_play` False) se leen (`la_disponibilidad`). Ver LOS
              ESTADOS CON APERCIBIDO.
           5. FF se refresca como mucho una vez cada 55 min (`el_ttl_de_ff`,
              desde `calculate_refresh_seconds(..., para_ff=True)`), SALVO en
              las 2 h antes del primer partido de una ronda, donde manda el
-             TTL de siempre (10 min): alineaciones confirmadas.
+             TTL de siempre (10 min hasta el cierre real, 20 min entre el
+             cierre y el saque): alineaciones confirmadas.
 
 LOS ESTADOS CON APERCIBIDO (medido el 30/12/2026)
 
@@ -88,6 +107,7 @@ from __future__ import annotations
 
 import json
 import os
+import stat
 import tempfile
 
 from datetime import datetime, timezone
@@ -100,7 +120,7 @@ ENV = "BORDALAS_FF_SE_VE_SI_FALLA"
 def activa() -> bool:
     try:
         return str(os.environ.get(ENV, "")).strip().lower() in {
-            "1", "true", "si", "yes"}
+            "1", "true", "yes", "si", "sí", "on"}
     except Exception:                               # noqa: BLE001
         return False
 
@@ -115,6 +135,15 @@ CLAVE_DEL_AVISO = "aviso_del_refresco"
 # o uno fresco de verdad. Cualquier otro (STALE_FALLBACK,
 # STALE_WRONG_MATCHDAY, NO_TARGETS, FAILED, VACIO...) es un aviso.
 ESTADOS_BUENOS = ("HIT", "REFRESHED", "TOPPED_UP")
+
+# El estado del aviso cuando la vuelta solo completaba un tablero fresco con
+# objetivos nuevos que FF no lista, sin errores ni paginas sin filas. No va al
+# fichero y no es un AVISO: el tablero es el de la cache, dentro de su TTL.
+ESTADO_COMPLETAR_SIN_NUEVOS = "COMPLETAR_SIN_NUEVOS"
+
+# El de `stale_fallback` cuando el tablero de antes es de otra jornada: no se
+# sirve ningun pronostico.
+ESTADO_OTRA_JORNADA = "STALE_WRONG_MATCHDAY"
 
 # Cuantos errores viajan con su texto: el resto, contados.
 MAXIMO_DE_ERRORES = 25
@@ -187,24 +216,31 @@ def el_aviso(
     errores=None,
     paginas=None,
     objetivos=None,
+    paginas_sin_filas=None,
+    pendientes=None,
 ) -> dict:
     """
     El aviso que `refresh_board` apunta cuando cae al tablero de antes.
 
-        estado            STALE_FALLBACK o STALE_WRONG_MATCHDAY
+        estado            STALE_FALLBACK, STALE_WRONG_MATCHDAY o
+                          COMPLETAR_SIN_NUEVOS (este no va al fichero)
         at                cuando se intento refrescar
         motivo            el de `stale_fallback`
         jornada_pedida    la de esta vuelta
-        tablero_de        `updated_at` del tablero que se sigue usando
+        tablero_de        `updated_at` del tablero que se sigue usando (con
+                          STALE_WRONG_MATCHDAY, el que hay y no se usa)
         jornada_del_tablero
         errores           los de ESTA vuelta (el tablero viejo trae los suyos)
         n_errores, paginas_leidas, objetivos
+        paginas_sin_filas los equipos cuya pagina llego sin ni una fila
+        pendientes        al completar, cuantos objetivos nuevos se buscaban
+                          (solo si se pasa)
         jugadores_sin_tocar  cuantos jugadores tiene el tablero que se usa
     """
     tablero = tablero if isinstance(tablero, dict) else {}
     errores = _errores(errores)
     jugadores = tablero.get("players")
-    return {
+    aviso = {
         "estado": estado,
         "at": _ahora(ahora).isoformat(),
         "motivo": motivo,
@@ -215,8 +251,12 @@ def el_aviso(
         "n_errores": len(errores),
         "paginas_leidas": paginas,
         "objetivos": objetivos,
+        "paginas_sin_filas": _errores(paginas_sin_filas),
         "jugadores_sin_tocar": len(jugadores) if isinstance(jugadores, list) else 0,
     }
+    if pendientes is not None:
+        aviso["pendientes"] = pendientes
+    return aviso
 
 
 def apuntar_el_aviso(ruta, aviso) -> bool:
@@ -225,7 +265,9 @@ def apuntar_el_aviso(ruta, aviso) -> bool:
     NADA MAS: lee el fichero, cambia esa clave y lo vuelve a escribir entero
     (a un temporal en la misma carpeta y `os.replace`, para que un corte a
     medias no deje un tablero roto: un tablero ilegible si cambiaria lo que
-    se decide). Sin fichero o con basura, no hace nada. Nunca lanza.
+    se decide). El temporal nace 0600: antes de cambiarlo por el fichero
+    se le dan los permisos del original, que queda como estaba. Sin fichero
+    o con basura, no hace nada. Nunca lanza.
     """
     try:
         ruta = Path(ruta)
@@ -241,6 +283,7 @@ def apuntar_el_aviso(ruta, aviso) -> bool:
         try:
             with os.fdopen(fd, "w", encoding="utf-8") as fichero:
                 fichero.write(texto)
+            os.chmod(temporal, stat.S_IMODE(ruta.stat().st_mode))
             os.replace(temporal, ruta)
         finally:
             if os.path.exists(temporal):
@@ -257,42 +300,70 @@ def el_parte(starter, ahora=None) -> dict | None:
     para el log, el registro de la vuelta, el estado de V10 y status.json.
     Sin nada, None. Nunca lanza.
 
-    `ok` es True solo si el estado es bueno (HIT, REFRESHED, TOPPED_UP), sin
-    error y sin errores de pagina. Con el interruptor, ademas, `aviso_de_edad`
-    si el tablero tiene mas de 24 h (y entonces `ok` False).
+    `ok` es True si ESTA vuelta dejo el pronostico bien: estado bueno (HIT,
+    REFRESHED, TOPPED_UP), sin error y sin errores de pagina. Dos casos que
+    no son un fallo de esta vuelta:
+
+        - HIT: el tablero es el de la cache y los errores que trae son los
+          del refresco que lo escribio (`errores_del_tablero` True). Van en
+          `errors` pero no quitan el `ok`; el panel los cuenta por el
+          fichero.
+        - COMPLETAR SIN NUEVOS (`completar_sin_nuevos` True): se completaba
+          un tablero fresco con objetivos nuevos que FF no lista y no fallo
+          nada. `refresh_board` dice STALE_FALLBACK, pero el tablero es el
+          de la cache, dentro de su TTL. Tampoco quita el `ok`.
+
+    Con el interruptor, ademas, `aviso_de_edad` si el tablero tiene mas de
+    24 h (y entonces `ok` False).
     """
     try:
         if not isinstance(starter, dict):
             return None
         errores = _errores(starter.get("errors"))
         estado = starter.get("status")
+        aviso = starter.get("aviso")
+        aviso = aviso if isinstance(aviso, dict) else None
+        completar = bool(
+            aviso is not None
+            and aviso.get("estado") == ESTADO_COMPLETAR_SIN_NUEVOS
+        )
+        # Con HIT, y al completar sin nuevos, el tablero es el de la cache.
+        del_tablero = estado == "HIT" or completar
         # El aviso del fichero solo es de esta vuelta si esta vuelta cayo al
         # tablero de antes. Un HIT puede traer el de una vuelta anterior.
-        aviso = starter.get("aviso")
-        if not isinstance(aviso, dict) or estado in ESTADOS_BUENOS:
-            aviso = None
+        if estado in ESTADOS_BUENOS or completar:
+            aviso_de_la_vuelta = None
+        else:
+            aviso_de_la_vuelta = aviso
         parte = {
             "status": estado,
             "error": (str(starter.get("error"))[:500]
                       if starter.get("error") is not None else None),
             "errors": errores[:MAXIMO_DE_ERRORES],
             "n_errors": len(errores),
+            "errores_del_tablero": del_tablero,
+            "completar_sin_nuevos": completar,
+            "pendientes": aviso.get("pendientes") if completar else None,
             "matchday": starter.get("matchday"),
             "matched": starter.get("matched"),
             "targets": starter.get("targets"),
             "updated_at": starter.get("updated_at"),
             "edad_horas": la_edad_en_horas(starter.get("updated_at"), ahora),
-            "aviso": aviso,
+            "aviso": aviso_de_la_vuelta,
         }
         parte["ok"] = bool(
-            estado in ESTADOS_BUENOS
-            and not parte["error"]
-            and not errores
-            and not parte["aviso"]
+            (estado in ESTADOS_BUENOS or completar)
+            and (completar or not parte["error"])
+            and (del_tablero or not errores)
+            and not aviso_de_la_vuelta
         )
         if activa():
-            _edad, texto = el_aviso_de_edad(
-                {"updated_at": starter.get("updated_at")}, ahora)
+            # Con STALE_WRONG_MATCHDAY no se usa ningun tablero: su edad no
+            # cuenta (ya se dice que no hay pronostico).
+            _edad, texto = (
+                (None, None) if estado == ESTADO_OTRA_JORNADA
+                else el_aviso_de_edad({"updated_at": starter.get("updated_at")}, ahora)
+            )
             parte["aviso_de_edad"] = texto
             if texto:
                 parte["ok"] = False
@@ -301,14 +372,28 @@ def el_parte(starter, ahora=None) -> dict | None:
         return None
 
 
+def _la_lista(errores, total) -> str:
+    """`(N): a; b; c (+k)`."""
+    resto = total - min(len(errores), 3)
+    return (
+        f"({total}): " + "; ".join(errores[:3])
+        + (f" (+{resto})" if resto > 0 else "")
+    )
+
+
+def _jornada(valor) -> str:
+    return "?" if valor is None else str(valor)
+
+
 def las_lineas(parte) -> list:
     """Lo que se imprime en el log de la vuelta. Nunca lanza."""
     try:
         if not isinstance(parte, dict):
             return []
+        estado = parte.get("status")
         cabeza = (
-            f"Pronostico de titularidad (FF): {parte.get('status') or '?'}"
-            f" · jornada {parte.get('matchday') if parte.get('matchday') is not None else '?'}"
+            f"Pronostico de titularidad (FF): {estado or '?'}"
+            f" · jornada {_jornada(parte.get('matchday'))}"
             f" · {parte.get('matched') if parte.get('matched') is not None else '?'}"
             f"/{parte.get('targets') if parte.get('targets') is not None else '?'} emparejados"
         )
@@ -319,30 +404,84 @@ def las_lineas(parte) -> list:
                 + (f" ({str(edad).replace('.', ',')} h)" if edad is not None else "")
             )
         lineas = ["", cabeza]
-        if parte.get("ok"):
-            return lineas
-        aviso = parte.get("aviso") or {}
-        motivo = aviso.get("motivo") or parte.get("error")
-        lineas.append(
-            "  AVISO: FF no se ha refrescado bien en esta vuelta"
-            + (f" ({parte.get('status')})" if parte.get("status") else "")
-            + (f": {motivo}" if motivo else ".")
+        hora = _en_madrid(parte.get("updated_at")) or "?"
+        aviso = parte.get("aviso") if isinstance(parte.get("aviso"), dict) else {}
+        completar = bool(parte.get("completar_sin_nuevos"))
+        del_tablero = bool(parte.get("errores_del_tablero"))
+        # Si la vuelta cayo al tablero de antes, sus errores son los del
+        # aviso: los de `errors` son los del tablero viejo.
+        if aviso:
+            errores = list(aviso.get("errores") or [])
+            total = aviso.get("n_errores") or len(errores)
+        else:
+            errores = list(parte.get("errors") or [])
+            total = parte.get("n_errors") or len(errores)
+
+        if completar:
+            pendientes = parte.get("pendientes")
+            lineas.append(
+                "  Al completar: "
+                + (f"{pendientes} objetivos nuevos" if pendientes is not None
+                   else "objetivos nuevos")
+                + f" que FF no lista. Se sigue con el tablero de {hora}, que "
+                "esta dentro de su TTL (no es un fallo de FF)."
+            )
+
+        # Los errores de un tablero servido de la cache son de su refresco.
+        if del_tablero and errores:
+            lineas.append(
+                f"  AVISO: el tablero en uso (de {hora}) trae {total} errores de "
+                "su refresco; en esta vuelta no se ha bajado FF. "
+                + _la_lista(errores, total)
+            )
+
+        de_la_vuelta = bool(
+            not (estado in ESTADOS_BUENOS or completar)
+            or (parte.get("error") and not completar)
+            or (errores and not del_tablero)
+            or aviso
         )
-        if aviso.get("tablero_de") or parte.get("status") in (
-                "STALE_FALLBACK", "STALE_WRONG_MATCHDAY"):
-            lineas.append(
-                "         Se sigue con el tablero de "
-                f"{_en_madrid(aviso.get('tablero_de') or parte.get('updated_at')) or '?'}"
-                " (sus jugadores, sin tocar)."
-            )
-        errores = list(aviso.get("errores") or []) or list(parte.get("errors") or [])
-        total = aviso.get("n_errores") or parte.get("n_errors") or len(errores)
-        if errores:
-            resto = total - min(len(errores), 3)
-            lineas.append(
-                f"  Errores ({total}): " + "; ".join(errores[:3])
-                + (f" (+{resto})" if resto > 0 else "")
-            )
+        if de_la_vuelta:
+            if (estado in ESTADOS_BUENOS and not parte.get("error")
+                    and not aviso):
+                # REFRESHED o TOPPED_UP con paginas con error en esta vuelta.
+                lineas.append(
+                    f"  AVISO: el refresco de FF de esta vuelta ({estado}) tuvo "
+                    f"{total} paginas con error."
+                )
+            else:
+                motivo = aviso.get("motivo") or parte.get("error")
+                lineas.append(
+                    "  AVISO: FF no se ha refrescado bien en esta vuelta"
+                    + (f" ({estado})" if estado else "")
+                    + (f": {motivo}" if motivo else ".")
+                )
+                if estado == ESTADO_OTRA_JORNADA or aviso.get("estado") == ESTADO_OTRA_JORNADA:
+                    lineas.append(
+                        "         No se usa ningun pronostico: el tablero que hay "
+                        f"es de la jornada {_jornada(aviso.get('jornada_del_tablero', parte.get('matchday')))}"
+                        f" (de {_en_madrid(aviso.get('tablero_de') or parte.get('updated_at')) or '?'})"
+                        + (f" y esta vuelta pide la {aviso.get('jornada_pedida')}"
+                           if aviso.get("jornada_pedida") is not None else "")
+                        + "."
+                    )
+                elif aviso.get("tablero_de") or estado == "STALE_FALLBACK":
+                    lineas.append(
+                        "         Se sigue con el tablero de "
+                        f"{_en_madrid(aviso.get('tablero_de') or parte.get('updated_at')) or '?'}"
+                        " (sus jugadores, sin tocar)."
+                    )
+            if errores and not del_tablero:
+                lineas.append("  Errores " + _la_lista(errores, total))
+            # Con el interruptor ya van como errores: no se repiten.
+            sin_filas = list(aviso.get("paginas_sin_filas") or [])
+            if sin_filas and not any("sin ni una fila" in str(e) for e in errores):
+                lineas.append(
+                    f"  Paginas de FF sin ni una fila ({len(sin_filas)}): "
+                    + ", ".join(sin_filas[:6])
+                    + (f" (+{len(sin_filas) - 6})" if len(sin_filas) > 6 else "")
+                    + ". ¿Ha cambiado su HTML?"
+                )
         if parte.get("aviso_de_edad"):
             lineas.append(f"  AVISO: {parte['aviso_de_edad']}")
         return lineas
@@ -367,6 +506,9 @@ def el_bloque_del_panel(estado_v10=None, tablero=None, ahora=None) -> dict:
         cache = tablero.get("cache") if isinstance(tablero.get("cache"), dict) else {}
         aviso = tablero.get(CLAVE_DEL_AVISO)
         aviso = aviso if isinstance(aviso, dict) else None
+        # Completar sin nuevos no es un aviso (y no se apunta en el fichero).
+        if aviso is not None and aviso.get("estado") == ESTADO_COMPLETAR_SIN_NUEVOS:
+            aviso = None
         jugadores = tablero.get("players")
         bloque = {
             "nivel": "OK",
@@ -386,7 +528,17 @@ def el_bloque_del_panel(estado_v10=None, tablero=None, ahora=None) -> dict:
             },
         }
         motivos = []
-        if vuelta is not None and not vuelta.get("ok"):
+        # Una vuelta que refresco bien salvo algunas paginas: esos errores
+        # son los del fichero, y se dicen una vez (abajo).
+        solo_errores = bool(
+            vuelta is not None
+            and vuelta.get("status") in ESTADOS_BUENOS
+            and not vuelta.get("error")
+            and not vuelta.get("aviso")
+            and not vuelta.get("aviso_de_edad")
+            and bloque["tablero"]["errores"]
+        )
+        if vuelta is not None and not vuelta.get("ok") and not solo_errores:
             motivos.append(
                 "la ultima vuelta"
                 + (f" ({_en_madrid(estado_v10.get('timestamp'))})"
@@ -395,14 +547,34 @@ def el_bloque_del_panel(estado_v10=None, tablero=None, ahora=None) -> dict:
                 + (f": {_sin_punto(vuelta.get('error'))}" if vuelta.get("error") else "")
             )
         if aviso is not None:
-            motivos.append(
+            que = (
                 f"el {_en_madrid(aviso.get('at')) or '?'} FF no se pudo refrescar "
                 f"({aviso.get('estado')}"
                 + (f", {aviso.get('n_errores')} paginas con error"
                    if aviso.get("n_errores") else "")
-                + f") y se sigue con el tablero de "
-                f"{_en_madrid(aviso.get('tablero_de')) or '?'}"
+                + (f", {len(aviso.get('paginas_sin_filas'))} paginas sin filas"
+                   if isinstance(aviso.get("paginas_sin_filas"), list)
+                   and aviso.get("paginas_sin_filas")
+                   # Con el interruptor ya van como errores: no se repiten.
+                   and not any("sin ni una fila" in str(e)
+                               for e in (aviso.get("errores") or []))
+                   else "")
+                + ")"
             )
+            if aviso.get("estado") == ESTADO_OTRA_JORNADA:
+                que += (
+                    " y no se usa ningun pronostico: el tablero que hay es de la "
+                    f"jornada {_jornada(aviso.get('jornada_del_tablero'))} (de "
+                    f"{_en_madrid(aviso.get('tablero_de')) or '?'})"
+                    + (f" y se pedia la {aviso.get('jornada_pedida')}"
+                       if aviso.get("jornada_pedida") is not None else "")
+                )
+            else:
+                que += (
+                    " y se sigue con el tablero de "
+                    f"{_en_madrid(aviso.get('tablero_de')) or '?'}"
+                )
+            motivos.append(que)
         if not tablero:
             motivos.append("no hay tablero de FF")
         elif not bloque["tablero"]["jugadores"]:
@@ -411,7 +583,13 @@ def el_bloque_del_panel(estado_v10=None, tablero=None, ahora=None) -> dict:
             motivos.append(
                 f"{len(meta.get('errors') or [])} paginas con error en el ultimo refresco")
         if activa():
-            _edad, texto = el_aviso_de_edad(tablero, ahora)
+            # Si el tablero que hay es de otra jornada no se usa: su edad no
+            # cuenta (ya se dice que no hay pronostico).
+            _edad, texto = (
+                (None, None)
+                if (aviso or {}).get("estado") == ESTADO_OTRA_JORNADA
+                else el_aviso_de_edad(tablero, ahora)
+            )
             bloque["tablero"]["aviso_de_edad"] = texto
             if texto:
                 motivos.append(texto)
@@ -462,7 +640,10 @@ HORAS_DE_AVISO = 24
 
 def el_aviso_de_edad(tablero, ahora=None) -> tuple:
     """(edad en horas, texto del aviso o None). Aviso si tiene mas de
-    `HORAS_DE_AVISO` o si no dice cuando se bajo. Nunca lanza."""
+    `HORAS_DE_AVISO`, o si trae una hora que no se puede leer. Sin
+    `updated_at`, (None, None): sin hora no hay tablero que medir (no hay
+    fichero, o la vuelta fallo) y eso ya lo dicen el parte y el panel.
+    Nunca lanza."""
     try:
         tablero = tablero if isinstance(tablero, dict) else {}
         if not tablero.get("updated_at"):
@@ -584,7 +765,9 @@ def el_ttl_de_ff(
     El TTL del tablero de FF. Apagado, `ttl` (el de siempre) tal cual. Con
     el interruptor, como poco `TTL_MINIMO_SEGUNDOS` (55 min), salvo en las
     2 h antes del primer partido de una ronda (`la_ventana_de_las_
-    confirmadas`), donde se queda el de siempre (10 min).
+    confirmadas`), donde se queda el de siempre (10 min hasta el cierre
+    real y 20 min entre el cierre y el saque; con un aplazado o una fase,
+    el que toque por la distancia al cierre de la jornada objetivo).
 
     POR QUE 55 MIN. `calculate_refresh_seconds` se escribio para una vuelta
     cada 15 min: 30 min de TTL entre 12 h y 48 h antes del cierre, 20 min

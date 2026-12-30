@@ -30,20 +30,33 @@ QUE SE COMPRUEBA
        `aviso_del_refresco` (lo unico que cambia sin interruptor).
     3. SOLO INFORMA, SIN INTERRUPTOR: cuando se cae al tablero de antes, el
        fichero lleva el aviso con los errores de esta vuelta y sus jugadores,
-       `updated_at` y `cache` quedan tal cual; un refresco bueno lo quita;
-       el parte y sus lineas; el registro de la vuelta (`append_log`) con
-       `starter_refresh` solo si se pasa; `run_cycle`, V10 y status.json lo
-       llevan; `refresh_starter_intelligence` devuelve la hora del tablero y
-       el aviso.
+       `updated_at`, `cache` y sus permisos quedan tal cual; un refresco
+       bueno lo quita; completar un tablero fresco con un objetivo que FF no
+       lista NO es un aviso (ni en el fichero, ni en el parte, ni en el
+       panel); un HIT cuyo tablero trae errores lo dice como errores del
+       tablero, no de la vuelta; con STALE_WRONG_MATCHDAY se dice que no se
+       usa ningun pronostico; el parte y sus lineas; el registro de la
+       vuelta (`append_log`) con `starter_refresh` solo si se pasa;
+       `run_cycle`, V10 y status.json lo llevan;
+       `refresh_starter_intelligence` devuelve la hora del tablero y el
+       aviso.
     4. CON EL INTERRUPTOR: la pagina sin filas es un error (el 22/12: tres
-       paginas vacias, tres errores en el aviso); el tablero de 0 jugadores
-       sale VACIO y no REFRESHED; el lookup avisa a mas de 24 h (y no a
-       23,9); los estados 1, 31, 41 y 51 se clasifican (y los que no se
-       saben siguen SIN_CLASIFICAR), tambien en un tablero escrito antes; el
-       TTL de FF es de 55 min como poco salvo en las 2 h antes del primer
-       partido de una ronda (por el cierre, por el saque o por el calendario:
-       un aplazado), y nunca baja del de siempre.
+       paginas vacias, tres errores en el aviso), pero EL QUE SE QUEDA SIN
+       DATO la sigue viendo (una confirmada vacia no da el ultimo dato); el
+       tablero de 0 jugadores sale VACIO y no REFRESHED; el parte y el panel
+       avisan a mas de 24 h (y no a 23,9) y los sellos del lookup no cambian;
+       los estados 1, 31, 41 y 51 se clasifican (y los que no se saben siguen
+       SIN_CLASIFICAR), tambien en un tablero escrito antes; el TTL de FF es
+       de 55 min como poco salvo en las 2 h antes del primer partido de una
+       ronda (por el cierre, por el saque o por el calendario: un aplazado),
+       y nunca baja del de siempre.
     5. Con basura no lanza.
+    6. NINGUNA PRUEBA DEPENDE DEL RELOJ NI DEL CALENDARIO DE PRODUCCION: con
+       un calendario de produccion de mentira con una ronda a 1 h (y a
+       100 min) de la hora real, las demas siguen en verde, y ninguna llama
+       a `horas_al_proximo_cierre` sin calendario. La verja corre en cada
+       vuelta de produccion: una prueba que mirase la hora real se pondria
+       roja justo en las vueltas de las alineaciones confirmadas.
 
 Todo con HTML y tableros de mentira, sin red, con el reloj parado y los
 ficheros en carpetas temporales. La prueba pone y quita ella misma los
@@ -74,6 +87,7 @@ if str(RAIZ) not in sys.path:
     sys.path.insert(0, str(RAIZ))
 
 import src.analysis.candidate_starter_lookup as L                    # noqa: E402
+import src.analysis.la_proxima_jornada as P                          # noqa: E402
 import src.intelligence.ff_se_ve_si_falla as F                       # noqa: E402
 import src.intelligence.futbolfantasy_provider as ff                  # noqa: E402
 from src.intelligence.jornada_perfecta_provider import (             # noqa: E402
@@ -284,6 +298,17 @@ def la_pagina(equipo, vacia=False) -> str:
             f'</section>{filas}</body></html>')
 
 
+def la_confirmada_vacia(jornada=18) -> str:
+    """La CONFIRMADA de la jornada (la seccion con `past`, su cabecera y su
+    selector) sin ni una fila de jugador: un HTML nuevo solo en la
+    confirmada."""
+    return ('<html><body><section class="mod alineacion_wrapper past" data-equipo="22">'
+            f'<h2 class="lineup-title"><span class="jornada">{jornada}</span></h2>'
+            '<select class="past-alineaciones">'
+            f'<option data-jornada="{jornada}" selected>J{jornada}</option></select>'
+            '</section></body></html>')
+
+
 def la_foto(ids=None, mercado=()) -> dict:
     ids = list(JUGADORES) if ids is None else list(ids)
     ficha = lambda p: {"id": p, "name": JUGADORES[p][0], "teamID": JUGADORES[p][1],   # noqa: E731
@@ -359,6 +384,8 @@ def refrescar(modulo, foto, antes, paginas, **kwargs):
         modo = paginas.get(equipo, "ok")
         if modo == "error":
             raise RuntimeError(f"HTTP 503 en {equipo}")
+        if modo == "confirmada_vacia":
+            return la_confirmada_vacia()
         return la_pagina(equipo, vacia=(modo == "vacia"))
 
     with tempfile.TemporaryDirectory() as carpeta:
@@ -413,12 +440,13 @@ def test_un_lector_su_frase_y_la_verja():
     for v in ("", "0", "no", "false", "off", "2"):
         with _Entorno(**{ENV: v}):
             assert F.activa() is False, v
-    for v in ("1", "true", "si", "yes", " TRUE ", "Si"):
+    for v in ("1", "true", "si", "yes", " TRUE ", "Si", "sí", "on", " On "):
         with _Entorno(**{ENV: v}):
             assert F.activa() is True, v
-    # El patron de la casa, copiado de NO_PISA.
+    # El patron de la casa, con el conjunto de `los_interruptores_de_produccion`.
     fuente = inspect.getsource(F.activa)
     assert 'str(os.environ.get(ENV, "")).strip().lower() in {' in fuente, fuente
+    assert '"1", "true", "yes", "si", "sí", "on"' in fuente, fuente
     from src.telemetry.el_tablon import QUE_HACE
     frase = QUE_HACE.get(ENV) or ""
     assert len(frase) > 200, frase
@@ -553,6 +581,12 @@ def test_apuntar_el_aviso_no_rompe_nada():
         assert sorted(p.name for p in Path(carpeta).iterdir()) == ["board.json"]
         assert F.apuntar_el_aviso(None, {}) is False
         assert F.apuntar_el_aviso(Path(carpeta), {}) is False        # una carpeta
+        # Los permisos del fichero, los de antes (el temporal nace 0600).
+        for modo in (0o644, 0o664, 0o600):
+            os.chmod(ruta, modo)
+            assert F.apuntar_el_aviso(ruta, {"modo": modo}) is True
+            assert (ruta.stat().st_mode & 0o777) == modo, oct(ruta.stat().st_mode)
+        assert sorted(p.name for p in Path(carpeta).iterdir()) == ["board.json"]
 
 
 def _el_starter(devuelto):
@@ -595,6 +629,38 @@ def test_el_parte_y_sus_lineas():
                  "updated_at": AHORA.isoformat(), "aviso": {"estado": "STALE_FALLBACK"}}
         parte = F.el_parte(viejo, ahora=AHORA)
         assert parte["ok"] is True and parte["aviso"] is None
+
+        # Un HIT cuyo tablero trae errores (de su refresco, no de esta
+        # vuelta): se dice asi, y no quita el ok de la vuelta.
+        hit = F.el_parte({"status": "HIT", "matched": 3, "targets": 3, "error": None,
+                          "errors": ["Celta: RuntimeError: HTTP 503 en Celta"],
+                          "updated_at": (AHORA - timedelta(minutes=20)).isoformat()},
+                         ahora=AHORA)
+        assert hit["ok"] is True and hit["errores_del_tablero"] is True, hit
+        texto = "\n".join(F.las_lineas(hit))
+        assert "no se ha refrescado bien en esta vuelta" not in texto, texto
+        assert ("AVISO: el tablero en uso (de 27/12 17:47) trae 1 errores de su refresco; "
+                "en esta vuelta no se ha bajado FF. (1): Celta: RuntimeError") in texto, texto
+        # TOPPED_UP con una pagina con error EN ESTA vuelta: si cuenta.
+        topped = F.el_parte({"status": "TOPPED_UP", "error": None,
+                             "errors": ["Sevilla: HTTP 503"],
+                             "updated_at": AHORA.isoformat()}, ahora=AHORA)
+        assert topped["ok"] is False and topped["errores_del_tablero"] is False
+        texto = "\n".join(F.las_lineas(topped))
+        assert "AVISO: el refresco de FF de esta vuelta (TOPPED_UP) tuvo 1 paginas con error." \
+            in texto, texto
+        assert "Errores (1): Sevilla: HTTP 503" in texto, texto
+        assert "no se ha refrescado bien" not in texto, texto
+
+        # STALE_WRONG_MATCHDAY: no se usa ningun pronostico (no «se sigue
+        # con el tablero de...»).
+        otra, _e, _p = _escenario("todas_vacias_otra_jornada")
+        assert otra["players"] == [] and otra["cache"]["status"] == "STALE_WRONG_MATCHDAY"
+        texto = "\n".join(F.las_lineas(F.el_parte(_el_starter(otra), ahora=AHORA)))
+        assert "Se sigue con el tablero" not in texto, texto
+        assert ("No se usa ningun pronostico: el tablero que hay es de la jornada 17 "
+                "(de 26/12 12:07) y esta vuelta pide la 18.") in texto, texto
+        assert "Paginas de FF sin ni una fila (3): Celta, Getafe, Sevilla" in texto, texto
 
         fallo = F.el_parte({"status": "FAILED", "matched": None, "targets": None,
                             "error": "ValueError: x"}, ahora=AHORA)
@@ -669,20 +735,33 @@ def test_refresh_starter_intelligence_pasa_la_hora_el_aviso_y_el_ttl():
         llamadas.append(kwargs)
         return tablero
 
-    viejo = (C.build_calendar_state, ff.refresh_board, L._EXPECTED_MATCHDAY)
+    # Ni el reloj ni el calendario de produccion: la proxima ronda, a la
+    # hora que diga la prueba (`horas_al_proximo_cierre` es lo unico que
+    # mira el TTL de FF fuera de lo que se le pasa).
+    horas = []
+    viejo = (C.build_calendar_state, ff.refresh_board, L._EXPECTED_MATCHDAY,
+             P.horas_al_proximo_cierre)
     try:
         C.build_calendar_state = lambda snapshot: {
             "target_matchday": 18, "seconds_to_deadline": 20 * 3_600,
             "seconds_to_first_kickoff": 20 * 3_600 + 900}
         ff.refresh_board = espia
+        P.horas_al_proximo_cierre = lambda *a, **k: horas[-1]
+        horas.append(50.0)
         with _apagado():
             apagado = A.refresh_starter_intelligence({})
         with _encendido():
             encendido = A.refresh_starter_intelligence({})
+        # Un aplazado a 1 h: las 2 h antes de una ronda, el de siempre.
+        horas.append(1.0)
+        with _encendido():
+            A.refresh_starter_intelligence({})
     finally:
         C.build_calendar_state, ff.refresh_board = viejo[0], viejo[1]
         L.set_expected_matchday(viejo[2])
-    assert [x["ttl_seconds"] for x in llamadas] == [1_800, F.TTL_MINIMO_SEGUNDOS], llamadas
+        P.horas_al_proximo_cierre = viejo[3]
+    assert [x["ttl_seconds"] for x in llamadas] == \
+        [1_800, F.TTL_MINIMO_SEGUNDOS, 1_800], llamadas
     for salida in (apagado, encendido):
         assert salida["status"] == "STALE_FALLBACK"
         assert salida["updated_at"] == tablero["updated_at"]
@@ -735,6 +814,95 @@ def test_status_json_lleva_el_bloque():
     assert "_publicar_el_pronostico_de_ff(dashboard)" in inspect.getsource(D.build_dashboard_state)
 
 
+def _con_un_canterano(foto, equipo=11, pid=40099):
+    """`foto` con un objetivo de mercado de `equipo` que FF no lista."""
+    foto = json.loads(json.dumps(foto))
+    canterano = {"id": pid, "name": "Canterano Sevillista", "teamID": equipo,
+                 "price": 150_000, "status": "ok"}
+    foto["market"] = {"sales": [{"player": canterano, "price": 150_000}]}
+    foto["catalog"]["data"]["players"][str(pid)] = canterano
+    return foto
+
+
+def test_completar_sin_nuevos_no_es_un_aviso():
+    """El tablero esta fresco (12 min) y hay en el mercado un canterano que
+    FF no lista: `refresh_board` completa, no empareja a nadie y cae a
+    STALE_FALLBACK como siempre. No ha fallado nada: ni aviso en el fichero,
+    ni AVISO en el parte, ni en el panel. Con un error o una pagina sin
+    filas al completar, si."""
+    foto = _con_un_canterano(la_foto([33901, 33474, 40001]))
+    fresco = _tablero_viejo(horas=0.2)
+    for entorno in (_apagado, _encendido):
+        with entorno():
+            devuelto, en_disco, pedidas = refrescar(ff, foto, fresco, {})
+            parte = F.el_parte(_el_starter(devuelto), ahora=AHORA)
+            panel = F.el_bloque_del_panel({"starter_refresh": parte}, en_disco, ahora=AHORA)
+        assert pedidas == ["Sevilla"], pedidas
+        # Lo de main: STALE_FALLBACK con el tablero de la cache, y el fichero
+        # tal cual (sin la clave del aviso).
+        assert devuelto["cache"]["status"] == "STALE_FALLBACK", devuelto["cache"]
+        assert _sin_el_aviso(devuelto)["players"] == fresco["players"]
+        assert en_disco == fresco, en_disco.get("aviso_del_refresco")
+        aviso = devuelto["aviso_del_refresco"]
+        assert aviso["estado"] == F.ESTADO_COMPLETAR_SIN_NUEVOS and aviso["pendientes"] == 1
+        assert parte["ok"] is True and parte["completar_sin_nuevos"] is True, parte
+        assert parte["aviso"] is None
+        texto = "\n".join(F.las_lineas(parte))
+        assert "AVISO" not in texto, texto
+        assert ("Al completar: 1 objetivos nuevos que FF no lista. Se sigue con el tablero "
+                "de 27/12 17:55") in texto, texto
+        assert panel["nivel"] == "OK" and panel["texto"] is None, panel
+    # Con la pagina de Sevilla con error, o sin filas, si es un aviso.
+    for modo, campo in (("error", "n_errores"), ("vacia", "paginas_sin_filas")):
+        with _apagado():
+            devuelto, en_disco, _p = refrescar(ff, foto, fresco, {"Sevilla": modo})
+            parte = F.el_parte(_el_starter(devuelto), ahora=AHORA)
+        assert devuelto["cache"]["status"] == "STALE_FALLBACK"
+        aviso = en_disco["aviso_del_refresco"]
+        assert aviso["estado"] == "STALE_FALLBACK" and aviso[campo], (modo, aviso)
+        assert _sin_el_aviso(en_disco) == fresco
+        assert parte["ok"] is False and parte["completar_sin_nuevos"] is False
+        assert "AVISO: FF no se ha refrescado bien en esta vuelta (STALE_FALLBACK)" in \
+            "\n".join(F.las_lineas(parte))
+
+
+def test_otra_jornada_dice_que_no_hay_pronostico():
+    """STALE_WRONG_MATCHDAY: el panel dice que no se usa ningun pronostico,
+    no que se sigue con el tablero de antes."""
+    with _apagado():
+        devuelto, en_disco, _p = _escenario("todas_vacias_otra_jornada")
+        parte = F.el_parte(_el_starter(devuelto), ahora=AHORA)
+        panel = F.el_bloque_del_panel(
+            {"timestamp": AHORA.isoformat(), "starter_refresh": parte}, en_disco, ahora=AHORA)
+    assert devuelto["players"] == []
+    assert "se sigue con el tablero" not in panel["texto"], panel["texto"]
+    assert ("FF no se pudo refrescar (STALE_WRONG_MATCHDAY, 3 paginas sin filas) y no se "
+            "usa ningun pronostico: el tablero que hay es de la jornada 17 (de 26/12 12:07) "
+            "y se pedia la 18") in panel["texto"], panel["texto"]
+    # Encendido, la edad de un tablero que no se usa no cuenta.
+    with _encendido():
+        devuelto, en_disco, _p = _escenario("todas_vacias_otra_jornada")
+        parte = F.el_parte(_el_starter(devuelto), ahora=AHORA)
+        panel = F.el_bloque_del_panel({"starter_refresh": parte}, en_disco, ahora=AHORA)
+        texto = "\n".join(F.las_lineas(parte))
+    assert parte["aviso_de_edad"] is None and "puede ser viejo" not in texto, texto
+    assert panel["tablero"]["aviso_de_edad"] is None and "puede ser viejo" not in panel["texto"]
+    assert "no se usa ningun pronostico" in panel["texto"], panel["texto"]
+    # Con la misma jornada, el de siempre.
+    with _apagado():
+        devuelto, en_disco, _p = _escenario("todas_vacias_con_cache")
+        panel = F.el_bloque_del_panel({}, en_disco, ahora=AHORA)
+    assert "(STALE_FALLBACK, 3 paginas sin filas) y se sigue con el tablero de 26/12 12:07" \
+        in panel["texto"], panel["texto"]
+    # Una vuelta que refresco salvo una pagina: el panel lo dice una vez.
+    with _apagado():
+        devuelto, en_disco, _p = _escenario("una_vacia_y_un_error")
+        parte = F.el_parte(_el_starter(devuelto), ahora=AHORA)
+        panel = F.el_bloque_del_panel({"starter_refresh": parte}, en_disco, ahora=AHORA)
+    assert panel["texto"] == "Pronostico de FF: 1 paginas con error en el ultimo refresco.", \
+        panel["texto"]
+
+
 # ------------------------------------------------------------------
 # 4. CON EL INTERRUPTOR
 # ------------------------------------------------------------------
@@ -766,6 +934,42 @@ def test_la_pagina_sin_filas_es_un_error():
     assert disco["players"] == POR_NOMBRE["todas_vacias_con_cache"][2]["players"]
 
 
+def test_la_confirmada_vacia_no_da_el_ultimo_dato():
+    """Con EL QUE SE QUEDA SIN DATO (encendido en produccion): si FF sirve la
+    CONFIRMADA de la jornada sin filas (un HTML nuevo solo en la
+    confirmada), la pagina es un error con el interruptor, pero la regla
+    «nunca el ultimo dato con la confirmada de esta jornada» la sigue
+    viendo: al jugador de nuestro once no se le copia la ficha de la
+    manana (el fallo de Cabrera del 04/12). Igual que apagado."""
+    foto = la_foto([33901, 33474, 40001])
+    foto["user_lineup"] = {"lineup": {"type": "4-4-2", "players": [
+        {"id": p} for p in (33901, 33474, 40001)]}}
+    # El tablero de esta manana (mismo dia de Madrid), con 40001 al 60 %.
+    manana = _tablero_viejo(horas=2)
+    salidas = {}
+    for nombre, entorno in (("apagado", _apagado), ("encendido", _encendido)):
+        for cada_pagina in (None, "1"):
+            with entorno(BORDALAS_EL_QUE_SE_QUEDA_SIN_DATO="1",
+                         BORDALAS_LA_JORNADA_DE_CADA_PAGINA=cada_pagina):
+                devuelto, _d, _p = refrescar(ff, foto, manana, {"Getafe": "confirmada_vacia"})
+            salidas[(nombre, cada_pagina)] = devuelto
+    for (nombre, cada_pagina), devuelto in salidas.items():
+        ids = {x["player_id"] for x in devuelto["players"]}
+        assert 40001 not in ids, (nombre, cada_pagina, ids)
+        sin_dato = devuelto["metadata"]["sin_dato"]
+        assert sin_dato["sin_resolver"] == ["Mauro Arambarri"], (nombre, cada_pagina, sin_dato)
+        assert sin_dato["el_ultimo_dato_del_dia"] == [], (nombre, cada_pagina, sin_dato)
+        assert devuelto["cache"]["status"] == "REFRESHED"
+    # Encendido, ademas, la confirmada vacia es un error y no cuenta.
+    for cada_pagina in (None, "1"):
+        e = salidas[("encendido", cada_pagina)]
+        assert any(x.startswith("Getafe: la pagina de FF llego sin ni una fila")
+                   for x in e["metadata"]["errors"]), e["metadata"]["errors"]
+        assert "Getafe" not in e["plantillas"] and e["metadata"]["team_pages"] == 1
+        a = salidas[("apagado", cada_pagina)]
+        assert a["metadata"]["errors"] == [] and a["metadata"]["team_pages"] == 2
+
+
 def test_el_tablero_vacio_no_sale_refreshed():
     with _apagado():
         a, a_disco, _ = _escenario("todas_vacias_sin_cache")
@@ -786,46 +990,57 @@ def test_el_tablero_vacio_no_sale_refreshed():
     assert bien["cache"]["status"] == "REFRESHED"
 
 
-def _sellos(tablero, ahora):
+def _sellos(tablero):
     viejo = L.BOARD_FILE
     try:
         with tempfile.TemporaryDirectory() as carpeta:
             L.BOARD_FILE = Path(carpeta) / "board.json"
             L.BOARD_FILE.write_text(json.dumps(tablero), encoding="utf-8")
-            return L.board_stamps(ahora)
+            return L.board_stamps()
     finally:
         L.BOARD_FILE = viejo
 
 
-def test_el_lookup_avisa_a_mas_de_24_h():
+def test_el_aviso_de_mas_de_24_h():
+    """Lo dicen el parte de la vuelta (log y registro) y el panel. Solo
+    avisa: el lookup y sus sellos son los de apagado."""
     tablero = _tablero_viejo(horas=24.1)
     with _apagado():
-        sellos = _sellos(tablero, AHORA)
-        assert "aviso_de_edad" not in sellos and "edad_horas" not in sellos
-    with _encendido():
-        viejo = _sellos(tablero, AHORA)
-        joven = _sellos(_tablero_viejo(horas=23.9), AHORA)
-        sin_hora = _sellos({**tablero, "updated_at": None}, AHORA)
-        rara = _sellos({**tablero, "updated_at": "ayer"}, AHORA)
-        # Solo avisa: el lookup es el mismo que apagado.
-        lookup_on = L.build_starter_lookup(tablero)
-    with _apagado():
+        sellos_off = _sellos(tablero)
         lookup_off = L.build_starter_lookup(tablero)
-    assert viejo["edad_horas"] == 24.1 and "tiene 24,1 h" in viejo["aviso_de_edad"], viejo
-    assert joven["edad_horas"] == 23.9 and joven["aviso_de_edad"] is None
-    assert sin_hora["aviso_de_edad"] is None
-    assert "no dice cuando se bajo" in rara["aviso_de_edad"]
-    assert lookup_on == lookup_off and len(lookup_on) == 3
-    # El 22/12 a las 5 dias.
+        parte_off = F.el_parte({"status": "HIT", "errors": [],
+                                "updated_at": tablero["updated_at"]}, ahora=AHORA)
+        panel_off = F.el_bloque_del_panel({"starter_refresh": parte_off}, tablero, ahora=AHORA)
     with _encendido():
-        cinco = _sellos(_tablero_viejo(horas=5 * 24 + 4), AHORA)
-    assert "124,0 h" in cinco["aviso_de_edad"] and "26/12" not in cinco["aviso_de_edad"]
-    # El parte de la vuelta tambien avisa.
-    with _encendido():
+        sellos_on = _sellos(tablero)
+        lookup_on = L.build_starter_lookup(tablero)
+        assert F.el_aviso_de_edad(tablero, AHORA)[0] == 24.1
+        assert "tiene 24,1 h" in F.el_aviso_de_edad(tablero, AHORA)[1]
+        assert F.el_aviso_de_edad(_tablero_viejo(horas=23.9), AHORA) == (23.9, None)
+        assert F.el_aviso_de_edad({**tablero, "updated_at": None}, AHORA) == (None, None)
+        assert "no dice cuando se bajo" in F.el_aviso_de_edad(
+            {**tablero, "updated_at": "ayer"}, AHORA)[1]
+        cinco = F.el_aviso_de_edad(_tablero_viejo(horas=5 * 24 + 4), AHORA)[1]
         parte = F.el_parte({"status": "HIT", "errors": [],
                             "updated_at": tablero["updated_at"]}, ahora=AHORA)
+        panel = F.el_bloque_del_panel({"starter_refresh": parte}, tablero, ahora=AHORA)
+        joven = F.el_parte({"status": "HIT", "errors": [], "updated_at":
+                            _tablero_viejo(horas=23.9)["updated_at"]}, ahora=AHORA)
+    # Los sellos y el lookup, los de siempre (nadie llevaba los sellos de
+    # la edad a la pantalla: el aviso va por el parte y el panel).
+    assert sellos_on == sellos_off and "aviso_de_edad" not in sellos_on
+    assert lookup_on == lookup_off and len(lookup_on) == 3
+    # El 22/12 a los 5 dias.
+    assert "124,0 h" in cinco and "26/12" not in cinco
+    # El parte de la vuelta.
+    assert "aviso_de_edad" not in parte_off and parte_off["ok"] is True
     assert parte["ok"] is False and "24,1 h" in parte["aviso_de_edad"]
     assert any("AVISO: el tablero de FF tiene 24,1 h" in x for x in F.las_lineas(parte))
+    assert joven["ok"] is True and joven["aviso_de_edad"] is None
+    # El panel.
+    assert panel_off["nivel"] == "OK" and "aviso_de_edad" not in panel_off["tablero"]
+    assert panel["nivel"] == "AVISO" and "tiene 24,1 h" in panel["texto"], panel
+    assert "tiene 24,1 h" in panel["tablero"]["aviso_de_edad"]
     # La cache del lookup se suelta al encenderlo o apagarlo.
     with _apagado():
         assert not any(x[0] == "ff_se_ve_si_falla" for x in L._files_key())
@@ -1004,13 +1219,74 @@ def test_con_basura_no_lanza():
                 assert F.la_disponibilidad(b) is b
                 F.el_aviso_de_edad(b)
                 F.el_aviso(b, b, tablero=b, errores=b)
-                F.la_ventana_de_las_confirmadas(b, b, b, calendario=b)
+                # Sin calendario de produccion (None lo es): ninguna prueba
+                # mira la hora real.
+                F.la_ventana_de_las_confirmadas(
+                    b, b, b, calendario={} if b is None else b)
                 F.la_edad_en_horas(b)
             assert F.el_ttl_de_ff("x", 20 * 3_600, horas_a_la_ronda=50) in ("x", 3_300)
             assert F.el_ttl_de_ff(None) is None
             assert calculate_refresh_seconds(20 * 3_600, para_ff=True,
                                              segundos_al_primer_partido="x",
                                              horas_a_la_ronda="y") in (1_800, 3_300)
+
+
+# ------------------------------------------------------------------
+# 6. NINGUNA PRUEBA DEPENDE DEL RELOJ NI DEL CALENDARIO DE PRODUCCION
+# ------------------------------------------------------------------
+
+def _calendario_a(minutos) -> dict:
+    """Un calendario con una ronda que empieza `minutos` despues de `AHORA`
+    (y otra a una semana)."""
+    saque = AHORA + timedelta(minutes=minutos)
+    return _calendario((18, [saque.isoformat(), (saque + timedelta(hours=26)).isoformat()]),
+                       (19, [(saque + timedelta(days=7)).isoformat()]))
+
+
+def test_ninguna_prueba_depende_del_reloj_ni_del_calendario():
+    """La verja corre en cada vuelta de produccion despues de traer el
+    calendario de verdad. Se pone la produccion en la peor hora: el reloj
+    de `ff_se_ve_si_falla` (lo unico que mira la hora para el TTL de FF) en
+    `AHORA` y un calendario de produccion de mentira con una ronda a 1 h y a
+    100 min (las vueltas de las alineaciones confirmadas). Las demas pruebas
+    siguen en verde y ninguna llama a `horas_al_proximo_cierre` sin
+    calendario (es decir, con el de produccion), sea la hora que sea."""
+    otras = [t for t in TESTS if t is not test_ninguna_prueba_depende_del_reloj_ni_del_calendario]
+    assert len(otras) == len(TESTS) - 1
+    viejo = (P.CALENDARIO, P.horas_al_proximo_cierre, F._ahora)
+    sin_calendario = []
+
+    def espia(ahora, ruta=None):
+        if ruta is None:
+            sin_calendario.append(ahora)
+        return viejo[1](ahora, ruta)
+
+    try:
+        with tempfile.TemporaryDirectory() as carpeta:
+            F._ahora = lambda ahora=None: viejo[2](AHORA if ahora is None else ahora)
+            P.horas_al_proximo_cierre = espia
+            for minutos in (60, 100):
+                ruta = Path(carpeta) / f"laliga_calendar_{minutos}.json"
+                ruta.write_text(json.dumps(_calendario_a(minutos)), encoding="utf-8")
+                P.CALENDARIO = ruta
+                # La trampa esta puesta: a esta hora, quien mire el calendario
+                # de produccion ve una ronda a 2 h o menos y el TTL de FF se
+                # queda en el de siempre.
+                with _encendido():
+                    assert 0 < P.horas_al_proximo_cierre(AHORA) <= 2
+                    assert calculate_refresh_seconds(20 * 3_600, para_ff=True) == 1_800
+                sin_calendario.clear()
+                fallos = []
+                for test in otras:
+                    with _Entorno(**LIMPIO):
+                        try:
+                            test()
+                        except Exception as error:      # noqa: BLE001
+                            fallos.append(f"{test.__name__}: {type(error).__name__}: {error}")
+                assert fallos == [], (minutos, fallos)
+                assert sin_calendario == [], (minutos, len(sin_calendario))
+    finally:
+        P.CALENDARIO, P.horas_al_proximo_cierre, F._ahora = viejo
 
 
 TESTS = [
@@ -1022,17 +1298,21 @@ TESTS = [
     test_un_refresco_bueno_quita_el_aviso,
     test_apuntar_el_aviso_no_rompe_nada,
     test_el_parte_y_sus_lineas,
+    test_completar_sin_nuevos_no_es_un_aviso,
+    test_otra_jornada_dice_que_no_hay_pronostico,
     test_el_registro_de_la_vuelta,
     test_la_vuelta_lo_imprime_lo_apunta_y_lo_pasa,
     test_refresh_starter_intelligence_pasa_la_hora_el_aviso_y_el_ttl,
     test_status_json_lleva_el_bloque,
     test_la_pagina_sin_filas_es_un_error,
+    test_la_confirmada_vacia_no_da_el_ultimo_dato,
     test_el_tablero_vacio_no_sale_refreshed,
-    test_el_lookup_avisa_a_mas_de_24_h,
+    test_el_aviso_de_mas_de_24_h,
     test_los_estados_con_apercibido,
     test_el_ttl_de_ff,
     test_vueltas_cada_hora_alrededor_de_una_jornada,
     test_con_basura_no_lanza,
+    test_ninguna_prueba_depende_del_reloj_ni_del_calendario,
 ]
 
 
