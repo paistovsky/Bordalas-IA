@@ -24,22 +24,35 @@ QUE SE COMPRUEBA
        datos marcados como viejos, `generated_at` sin tocar, la bandera de
        subir y sin apilar el aviso de una vuelta caida anterior.
     4. Sin panel en el arbol, pide el de Cloudflare y lo lee aunque wrangler
-       le ponga su letrero delante; sin nada, uno minimo valido con la hora
-       de la foto de V10. Una caida de otra vuelta no se da por el login.
+       le ponga su letrero delante; si Cloudflare dice que no lo tiene, uno
+       minimo valido con la hora de la foto de V10; si Cloudflare no
+       contesta, NO sube nada (un minimo pisaria el panel bueno), y un
+       minimo que viene de Cloudflare no se da por un panel con datos. Una
+       caida de otra vuelta no se da por el login. Si el panel del gestor no
+       se lee, se quedan las entradas de la base. Las frases de otro dia
+       («desde el 29/12 a las 01:07»).
     5. El libro de la vuelta caida: desde cuando y cuantas seguidas (una
        vuelta de GitHub cuenta una vez), `ok` al primer login bueno, sin
-       reescribir lo que ya esta en `ok` ni crear nada si no hubo caida.
+       reescribir lo que ya esta en `ok` ni crear nada si no hubo caida; una
+       caida de hace mas de 6 h empieza de cero; un 429 no es una caida.
+       SOLO LA VUELTA DE VERDAD APUNTA: un login que no es el de V10
+       (`esta_es_la_vuelta`, solo en su `__main__`) no toca el libro, y la
+       sonda de `test_peticiones_v1` que la verja corre antes de V10 lo deja
+       igual byte a byte, encendido y con el libro en `caida` (en proceso y
+       como la corre la verja, con el libro en la ruta relativa de verdad).
     6. Nunca falla: con lo que reviente dentro, sale 0 y lo dice.
     7. La linea del login no lleva credenciales (espia sobre `requests`):
        ni el email ni la contraseña ni un email que devuelva Biwenger, como
-       mucho 200 caracteres, y la excepcion es la misma de siempre. Encendido,
+       mucho 200 caracteres, y la excepcion es la misma de siempre. Tambien
+       con una contraseña corta o con espacios dobles y tabuladores. Encendido,
        el libro tampoco las lleva, y si apuntar revienta la excepcion que
        sube sigue siendo la de Biwenger.
     8. El paso del YAML: justo despues de V10, con `if: failure()` y
-       `continue-on-error`, el comando de subida copiado letra a letra del
+       `continue-on-error` y tope de 4 min, el comando de subida copiado letra a letra del
        de «Update Cloudflare dashboard», y corrido de verdad con bash y un
        `npx` de mentira: apagado no deja nada ni llama a wrangler; encendido
-       sube (y lee antes el de Cloudflare si no hay panel).
+       sube (y lee antes el de Cloudflare si no hay panel); si Cloudflare no
+       contesta, no sube.
 
     Sin red, sin credenciales de verdad y sin tocar los libros de verdad:
     todo en carpetas temporales.
@@ -55,7 +68,7 @@ import subprocess
 import sys
 import tempfile
 import textwrap
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 RAIZ = Path(__file__).parents[2]
@@ -109,6 +122,18 @@ def _el_libro_en(ruta):
         yield Path(ruta)
     finally:
         M.LA_VUELTA_CAIDA = viejo
+
+
+@contextlib.contextmanager
+def _la_vuelta_de_verdad(si=True):
+    """Este proceso hace de vuelta de V10 (`esta_es_la_vuelta`), y luego
+    se deja como estaba."""
+    viejo = M.ES_LA_VUELTA
+    try:
+        M.ES_LA_VUELTA = si
+        yield
+    finally:
+        M.ES_LA_VUELTA = viejo
 
 
 def _utc(*a):
@@ -492,8 +517,9 @@ def test_encendido_sin_panel_pide_el_de_cloudflare():
         codigo, dice = _correr(rutas, antes=True)
         assert codigo == 0 and rutas["pide"].exists(), dice
         assert not rutas["arbol"].exists() and not rutas["sube"].exists()
-        # Lo que deja `wrangler kv key get`, con su letrero delante.
-        rutas["de_kv"].write_text("\n ⛅️ wrangler 4.120.1\n───────────────────\n"
+        # Lo que deja `wrangler kv key get`, con su letrero delante (y una
+        # llave suelta en el letrero, por si acaso).
+        rutas["de_kv"].write_text("\n ⛅️ wrangler 4.120.1 {beta}\n───────────────────\n"
                                   + json.dumps(un_status()) + "\n", encoding="utf-8")
         assert _correr(rutas)[0] == 0
         s = json.loads(rutas["arbol"].read_text(encoding="utf-8"))
@@ -503,12 +529,38 @@ def test_encendido_sin_panel_pide_el_de_cloudflare():
         assert s["summary"] == un_status()["summary"]
 
 
+def test_encendido_si_cloudflare_no_contesta_no_sube():
+    """Sin panel en el arbol y sin el de Cloudflare (red, permiso, formato):
+    NO se sube nada. Un minimo subido por un fallo de lectura pisaria el
+    panel entero de la ultima vuelta buena, y las vueltas caidas siguientes
+    partirian de el."""
+    with _Entorno(**{**LIMPIO, ENV: "1", **VUELTA}), tempfile.TemporaryDirectory() as d:
+        rutas = _preparar(d, status=False)
+        assert _correr(rutas, antes=True)[0] == 0 and rutas["pide"].exists()
+        rutas["de_kv"].parent.mkdir(parents=True, exist_ok=True)
+        for respuesta in ("✘ [ERROR] A request to the Cloudflare API failed.\n",
+                          "\n ⛅️ wrangler 4.120.1\n───────────\n", "", "{roto",
+                          '{"otra": "cosa"}', "✘ [ERROR] failed [code: 10009]\n",
+                          # Un panel cortado que dice «key not found» dentro.
+                          '{"meta": {"nota": "key not found", "saldo": 10009'):
+            rutas["de_kv"].write_text(respuesta, encoding="utf-8")
+            antes = _foto(d)
+            codigo, dice = _correr(rutas)
+            assert codigo == 0 and "no se pudo leer el de Cloudflare" in dice, (respuesta, dice)
+            assert not rutas["sube"].exists() and not rutas["arbol"].exists(), respuesta
+            assert _foto(d) == antes, respuesta
+        # Sin preguntar a Cloudflare (sin el fichero), tampoco.
+        rutas["de_kv"].unlink()
+        assert _correr(rutas)[0] == 0 and not rutas["sube"].exists()
+
+
 def test_encendido_sin_nada_el_minimo():
     with _Entorno(**{**LIMPIO, ENV: "1", **VUELTA}), tempfile.TemporaryDirectory() as d:
         rutas = _preparar(d, status=False)
-        # Cloudflare no contesto nada que sirva (un error de wrangler).
+        # Cloudflare dice que no tiene la clave (lo que deja `wrangler kv key
+        # get` con su letrero): solo entonces, el minimo.
         rutas["de_kv"].parent.mkdir(parents=True, exist_ok=True)
-        rutas["de_kv"].write_text("✘ [ERROR] A request to the Cloudflare API failed.\n",
+        rutas["de_kv"].write_text("\n ⛅️ wrangler 4.120.1\n───────────\nValue not found\n",
                                   encoding="utf-8")
         rutas["ultima_v10"].parent.mkdir(parents=True, exist_ok=True)
         rutas["ultima_v10"].write_text(json.dumps({"timestamp": "2026-12-30T00:07:12.5+00:00"}),
@@ -525,13 +577,66 @@ def test_encendido_sin_nada_el_minimo():
                                 "La última vuelta buena fue a las 01:07; sus datos no están "
                                 "aquí"), texto
         assert s["gestor"]["n"] == 3 and rutas["sube"].exists()
+        # La vuelta caida siguiente lee ESE minimo de Cloudflare: sigue sin
+        # datos, y el texto no dice que los haya.
+        minimo_de_kv = rutas["arbol"].read_text(encoding="utf-8")
+        rutas["arbol"].unlink()
+        rutas["de_kv"].write_text(" letrero\n" + minimo_de_kv, encoding="utf-8")
+        assert _correr(rutas, ahora=_utc(2026, 12, 30, 10, 7, 40))[0] == 0
+        s = json.loads(rutas["arbol"].read_text(encoding="utf-8"))
+        texto = s["alarmas"]["alarmas"][0]["texto"]
+        assert s["la_vuelta_caida"]["origen"] == "cloudflare" and s["meta"]["minimo"] is True
+        assert "Los datos son de la última vuelta buena" not in texto, texto
+        assert "La última vuelta buena fue a las 01:07; sus datos no están aquí" in texto, texto
+        assert len([a for a in s["alarmas"]["alarmas"] if a["tipo"] == "la_vuelta_caida"]) == 1
         # Sin la foto de V10 tampoco: lo dice, y la cabecera queda «sin dato».
+        rutas["de_kv"].write_text("Value not found\n", encoding="utf-8")
         rutas["ultima_v10"].unlink()
         rutas["arbol"].unlink()
         _correr(rutas)
         s = json.loads(rutas["arbol"].read_text(encoding="utf-8"))
         assert s["meta"]["generated_at"] is None
         assert "No hay aquí datos de la última vuelta buena" in s["alarmas"]["alarmas"][0]["texto"]
+
+
+def test_las_frases_de_otro_dia():
+    """Si la caida o la ultima vuelta buena son de otro dia: «desde el 29/12
+    a las 01:07», «de la última vuelta buena, del 29/12 a las 01:07» y
+    «fue el 29/12 a las 01:07» (no «desde las 29/12 a las...»)."""
+    caida = una_caida(desde_utc="2026-12-29T00:07:20Z", seguidas=30)
+    ahora = AHORA
+    ayer = _utc(2026, 12, 29, 0, 7, 12)
+    with _Entorno(**{**LIMPIO, ENV: "1", **VUELTA}):
+        texto = M.el_texto(caida, ahora=ahora, ultima_buena=ayer, de_esta_vuelta=True)
+        assert texto == ("La vuelta de las 10:07 no pudo entrar en Biwenger (HTTP 403). Los "
+                         "datos son de la última vuelta buena, del 29/12 a las 01:07. Biwenger "
+                         "dice: «Not allowed». Van 30 vueltas seguidas sin entrar, desde el "
+                         "29/12 a las 01:07."), texto
+        assert "desde las 29" not in texto and "a las 29" not in texto
+        texto = M.el_texto(caida, ahora=ahora, ultima_buena=ayer, de_esta_vuelta=True,
+                           minimo=True)
+        assert "La última vuelta buena fue el 29/12 a las 01:07; sus datos" in texto, texto
+        # El mismo dia, como siempre.
+        texto = M.el_texto(una_caida(), ahora=ahora, ultima_buena=_utc(2026, 12, 30, 0, 7),
+                           de_esta_vuelta=True, minimo=True)
+        assert "La última vuelta buena fue a las 01:07; sus datos" in texto, texto
+        assert texto.endswith("Van 10 vueltas seguidas sin entrar, desde las 01:07."), texto
+
+
+def test_si_el_gestor_no_se_lee_quedan_las_entradas_de_la_base():
+    with _Entorno(**{**LIMPIO, ENV: "1", **VUELTA}), tempfile.TemporaryDirectory() as d:
+        rutas = _preparar(d)
+        rutas["gestor_ruta"].write_text("no es json", encoding="utf-8")
+        assert _correr(rutas)[0] == 0
+        s = json.loads(rutas["arbol"].read_text(encoding="utf-8"))
+        assert s["gestor"] == un_status()["gestor"], s["gestor"]
+        assert s["alarmas"]["alarmas"][0]["tipo"] == "la_vuelta_caida"
+        # Sin fichero, lo mismo.
+        rutas["gestor_ruta"].unlink()
+        _escribir_status(rutas["arbol"])
+        assert _correr(rutas)[0] == 0
+        s = json.loads(rutas["arbol"].read_text(encoding="utf-8"))
+        assert s["gestor"] == un_status()["gestor"], s["gestor"]
 
 
 def test_la_caida_de_otra_vuelta_dice_que_se_cayo_antes():
@@ -567,7 +672,7 @@ def test_la_caida_de_otra_vuelta_dice_que_se_cayo_antes():
 # ------------------------------------------------------------------
 
 def test_la_vuelta_caida_desde_y_seguidas():
-    with tempfile.TemporaryDirectory() as d:
+    with tempfile.TemporaryDirectory() as d, _la_vuelta_de_verdad():
         ruta = Path(d) / "la_vuelta_caida.json"
         with _Entorno(**{**LIMPIO, ENV: "1", "GITHUB_RUN_ID": "100"}):
             f1 = M.apuntar_la_caida("login", 403, "Not allowed", ruta=ruta,
@@ -610,6 +715,174 @@ def test_la_vuelta_caida_desde_y_seguidas():
             assert M.apuntar_que_entra(ruta=otra) is None and not otra.exists()
 
 
+def test_una_caida_vieja_empieza_de_cero():
+    """Un libro en `caida` de hace mas de 6 h (se apago el interruptor a
+    media caida y se encendio dias despues) no se sigue contando."""
+    with tempfile.TemporaryDirectory() as d, _la_vuelta_de_verdad():
+        ruta = Path(d) / "la_vuelta_caida.json"
+        with _Entorno(**{**LIMPIO, ENV: "1", "GITHUB_RUN_ID": "200"}):
+            for horas, seguida in ((5.9, True), (6.0, True), (6.1, False), (72, False)):
+                ruta.write_text(json.dumps(una_caida()), encoding="utf-8")
+                ahora = _utc(2026, 12, 30, 9, 7, 5) + timedelta(hours=horas)
+                f = M.apuntar_la_caida("login", 403, "Not allowed", ruta=ruta, ahora=ahora)
+                if seguida:
+                    assert f["seguidas"] == 11 and f["desde_utc"] == "2026-12-30T00:07:20Z", f
+                else:
+                    assert f["seguidas"] == 1 and f["desde_utc"] == f["hora_utc"], (horas, f)
+                    assert f["intentos_en_la_vuelta"] == 1
+            # Una caida sin hora que se lea, tambien de cero.
+            ruta.write_text(json.dumps(una_caida(hora_utc="no")), encoding="utf-8")
+            f = M.apuntar_la_caida("login", 403, "x", ruta=ruta, ahora=AHORA)
+            assert f["seguidas"] == 1, f
+
+
+# ------------------------------------------------------------------
+# 5b. SOLO LA VUELTA DE VERDAD APUNTA (arreglo del 30/12)
+# ------------------------------------------------------------------
+#
+#     La verja de produccion corre ANTES de V10, en el mismo arbol y con
+#     los mismos interruptores. Su sonda `medir_un_ciclo` (por
+#     `test_peticiones_v1`) hace un login de mentira que sale bien; con el
+#     libro en `caida` lo ponia en `ok`, la verja salia roja («escribe en
+#     los libros de Pepe») y V10 no corria. Ahora el libro solo lo toca la
+#     vuelta de V10 (`esta_es_la_vuelta`, en su `__main__`), y la sonda,
+#     por si acaso, lo lleva a su carpeta temporal.
+
+LA_CAIDA_EN_EL_LIBRO = json.dumps(una_caida(), ensure_ascii=False, indent=2) + "\n"
+
+# El que corta la red en la verja (`VERJA_SIN_RED`, con el `sitecustomize`
+# de scripts/vigila_data). La sonda corre los colectores, y el del
+# calendario de LaLiga sale a la web si la sesion de mentira no lo tapa: aqui
+# nunca, ni dentro ni fuera de la verja.
+VIGILA_DATA = RAIZ / "scripts" / "vigila_data"
+
+
+@contextlib.contextmanager
+def _sin_red_y_en(carpeta):
+    """Corta la red de este proceso (solo deja la propia maquina, como el
+    vigilante de la verja) y trabaja en `carpeta`, para que ninguna ruta
+    relativa caiga en el `data/` de verdad. Luego lo deja todo como estaba."""
+    import socket
+    locales = {"127.0.0.1", "::1", "localhost", "0.0.0.0"}
+    viejos = (socket.socket.connect, socket.socket.connect_ex, os.getcwd())
+
+    def _corta(real):
+        def g(self, direccion):
+            if isinstance(direccion, tuple) and direccion and str(direccion[0]) not in locales:
+                raise OSError(f"esta prueba no sale a la red ({direccion[0]})")
+            return real(self, direccion)
+        return g
+
+    try:
+        socket.socket.connect = _corta(viejos[0])
+        socket.socket.connect_ex = _corta(viejos[1])
+        os.chdir(carpeta)
+        yield
+    finally:
+        os.chdir(viejos[2])
+        socket.socket.connect, socket.socket.connect_ex = viejos[0], viejos[1]
+
+
+def test_un_login_que_no_es_la_vuelta_no_toca_el_libro():
+    with _Entorno(**{**LIMPIO, ENV: "1", **VUELTA}), tempfile.TemporaryDirectory() as d, \
+            _la_vuelta_de_verdad(False):
+        with _el_libro_en(Path(d) / "la_vuelta_caida.json") as libro:
+            libro.write_text(LA_CAIDA_EN_EL_LIBRO, encoding="utf-8")
+            antes = libro.read_bytes()
+            error, _, _ = _login({"codigo": 200, "razon": "OK",
+                                  "cuerpo": _cuerpo(token="token-de-mentira")})
+            assert error is None and libro.read_bytes() == antes
+            error, dice, _ = _login({"codigo": 403, "razon": "Forbidden",
+                                     "cuerpo": _cuerpo(message="Not allowed")})
+            assert type(error) is requests.exceptions.HTTPError
+            assert dice == "Biwenger no deja entrar: HTTP 403 «Not allowed»\n", dice
+            assert libro.read_bytes() == antes
+            assert M.apuntar_que_entra() is None and M.apuntar_la_caida("login", 403, "x") is None
+            assert libro.read_bytes() == antes
+            libro.unlink()
+            _login({"lanza": "conexion"})
+            assert not libro.exists()
+    # Nadie ha marcado este proceso (la verja corre cada guardia aparte).
+    assert M.ES_LA_VUELTA is False
+
+
+def test_solo_el_main_de_v10_marca_la_vuelta():
+    """`esta_es_la_vuelta()` va en el bloque `if __name__ == "__main__"` de
+    V10 (lo que corre `python -m src.v10_full_autonomous_live` en el YAML),
+    antes de `main()`, y en ningun otro sitio: importar V10 no marca nada."""
+    import ast
+    v10 = RAIZ / "src" / "v10_full_autonomous_live.py"
+    arbol = ast.parse(v10.read_text(encoding="utf-8"))
+    bloques = [n for n in arbol.body if isinstance(n, ast.If)
+               and "__main__" in ast.unparse(n.test)]
+    assert len(bloques) == 1, len(bloques)
+    dentro = ast.unparse(bloques[0])
+    assert "esta_es_la_vuelta()" in dentro, dentro
+    assert dentro.index("esta_es_la_vuelta()") < dentro.index("SystemExit(main())"), dentro
+    fuera = ast.unparse(ast.Module(body=[n for n in arbol.body if n is not bloques[0]],
+                                   type_ignores=[]))
+    assert "esta_es_la_vuelta" not in fuera
+    import re
+    llamada = re.compile(r"esta_es_la_vuelta\s*\(")
+    llaman = sorted(
+        f.relative_to(RAIZ).as_posix()
+        for carpeta in ("src", "scripts") for f in (RAIZ / carpeta).rglob("*.py")
+        if llamada.search(f.read_text(encoding="utf-8", errors="ignore"))
+        and not f.name.startswith("test_")
+        and f.name != "el_panel_si_cae_la_vuelta.py")
+    assert llaman == ["src/v10_full_autonomous_live.py"], llaman
+    # Y marcar no lee ni escribe nada: solo la marca.
+    with _la_vuelta_de_verdad(False):
+        M.esta_es_la_vuelta()
+        assert M.ES_LA_VUELTA is True
+    assert M.ES_LA_VUELTA is False
+
+
+def test_la_sonda_de_la_verja_no_toca_el_libro():
+    """Encendido, con el libro en `caida` y AUNQUE el proceso estuviera
+    marcado como la vuelta, `medir_un_ciclo` (la sonda de
+    `test_peticiones_v1`) deja el libro igual byte a byte: lo lleva a su
+    carpeta temporal y luego lo devuelve."""
+    from scripts.contar_peticiones_del_ciclo import medir_un_ciclo
+    with _Entorno(**{**LIMPIO, ENV: "1", **VUELTA}), tempfile.TemporaryDirectory() as d, \
+            tempfile.TemporaryDirectory() as fuera, _la_vuelta_de_verdad():
+        with _el_libro_en(Path(d) / "la_vuelta_caida.json") as libro:
+            libro.write_text(LA_CAIDA_EN_EL_LIBRO, encoding="utf-8")
+            antes = libro.read_bytes()
+            with contextlib.redirect_stdout(io.StringIO()), _sin_red_y_en(fuera):
+                medido = medir_un_ciclo()
+            assert medido["total"] > 0, medido
+            assert libro.read_bytes() == antes
+            assert M.LA_VUELTA_CAIDA == libro, M.LA_VUELTA_CAIDA
+            assert _foto(d) == {"la_vuelta_caida.json": hashlib.sha256(antes).hexdigest()}
+
+
+def test_la_verja_de_produccion_no_toca_el_libro():
+    """Como en produccion: `test_peticiones_v1` corrido como lo corre la
+    verja (`python -m`, un proceso aparte, sin marcar), encendido y con el
+    libro en `caida` en su ruta relativa de verdad (data/telemetry/, aqui
+    bajo una carpeta temporal que hace de raiz). Sale verde y el libro
+    queda igual byte a byte."""
+    with tempfile.TemporaryDirectory() as d:
+        libro = Path(d) / M.LA_VUELTA_CAIDA
+        libro.parent.mkdir(parents=True)
+        libro.write_text(LA_CAIDA_EN_EL_LIBRO, encoding="utf-8")
+        antes = libro.read_bytes()
+        # Como la verja: sin proxies, con su vigilante que corta la red
+        # (`VERJA_SIN_RED` y su `sitecustomize` delante en PYTHONPATH) y la
+        # raiz del repo para los imports.
+        entorno = {k: v for k, v in os.environ.items()
+                   if k not in ("GITHUB_RUN_ID", "GITHUB_RUN_ATTEMPT", "BORDALAS_VIGILA_DATA",
+                                "HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY",
+                                "http_proxy", "https_proxy", "all_proxy")}
+        entorno.update({ENV: "1", "VERJA_SIN_RED": "1",
+                        "PYTHONPATH": os.pathsep.join((str(VIGILA_DATA), str(RAIZ)))})
+        r = subprocess.run([sys.executable, "-m", "src.analysis.test_peticiones_v1"], cwd=d,
+                           env=entorno, capture_output=True, text=True, timeout=300)
+        assert r.returncode == 0, (r.returncode, r.stdout[-2000:], r.stderr[-2000:])
+        assert libro.read_bytes() == antes
+
+
 # ------------------------------------------------------------------
 # 6. NUNCA FALLA
 # ------------------------------------------------------------------
@@ -631,10 +904,16 @@ def test_nunca_falla():
         assert not rutas["sube"].exists(), "sin panel nuevo no se sube"
         assert json.loads(rutas["arbol"].read_text(encoding="utf-8")) == un_status()
         # Basura por todas partes: un panel que es una lista, un libro roto
-        # y un panel del gestor ilegible. Sale 0 y monta el minimo.
+        # y un panel del gestor ilegible. Sale 0; sin respuesta de
+        # Cloudflare no sube nada, y con «no lo tengo» monta el minimo.
         rutas["arbol"].write_text("[1, 2]", encoding="utf-8")
         rutas["caida_ruta"].write_text("{roto", encoding="utf-8")
         rutas["gestor_ruta"].write_text("no es json", encoding="utf-8")
+        assert _correr(rutas)[0] == 0
+        assert rutas["arbol"].read_text(encoding="utf-8") == "[1, 2]"
+        assert not rutas["sube"].exists()
+        rutas["de_kv"].parent.mkdir(parents=True, exist_ok=True)
+        rutas["de_kv"].write_text("Value not found", encoding="utf-8")
         assert _correr(rutas)[0] == 0
         s = json.loads(rutas["arbol"].read_text(encoding="utf-8"))
         assert s["la_vuelta_caida"]["origen"] == "minimo"
@@ -643,7 +922,7 @@ def test_nunca_falla():
         # sin dejar el fichero a medias.
         carpeta = Path(d) / "una_carpeta"
         carpeta.mkdir()
-        with contextlib.redirect_stdout(io.StringIO()):
+        with contextlib.redirect_stdout(io.StringIO()), _la_vuelta_de_verdad():
             assert M.apuntar_la_caida("login", 403, "x", ruta=carpeta) is None
         assert carpeta.is_dir() and not (Path(d) / "una_carpeta.tmp").exists()
         # `main`, con lo que reviente dentro, 0.
@@ -682,7 +961,8 @@ def _cuerpo(**datos):
 
 def test_la_linea_del_login_no_lleva_credenciales():
     for v in (None, "1"):
-        with _Entorno(**{**LIMPIO, ENV: v}), tempfile.TemporaryDirectory() as d:
+        with _Entorno(**{**LIMPIO, ENV: v}), tempfile.TemporaryDirectory() as d, \
+                _la_vuelta_de_verdad():
             with _el_libro_en(Path(d) / "la_vuelta_caida.json"):
                 error, dice, llamadas = _login({"codigo": 403, "razon": "Forbidden",
                                                 "cuerpo": _cuerpo(status=403, message="Not allowed")})
@@ -724,8 +1004,38 @@ def test_la_linea_del_login_no_lleva_credenciales():
                     assert "token-de-mentira" not in texto
 
 
+def test_la_contraseña_se_tacha_aunque_sea_corta_o_con_espacios():
+    """Se tacha sobre el texto crudo, antes de juntar los espacios, otra
+    vez con los espacios juntados, y sea cual sea su largo."""
+    casos = (
+        # (contraseña, lo que devuelve Biwenger)
+        ("k9", "La clave k9 no vale"),
+        ("ab  cd\tef", "La clave ab  cd\tef no vale"),
+        ("ab  cd\tef", "La clave ab cd ef no vale"),
+        ("x  y", "Usa x  y otra vez"),
+    )
+    for clave, mensaje in casos:
+        for v in (None, "1"):
+            with _Entorno(**{**LIMPIO, ENV: v, "BIWENGER_PASSWORD": clave}), \
+                    tempfile.TemporaryDirectory() as d, _la_vuelta_de_verdad():
+                with _el_libro_en(Path(d) / "la_vuelta_caida.json") as libro:
+                    error, dice, llamadas = _login({"codigo": 401, "razon": "Unauthorized",
+                                                    "cuerpo": _cuerpo(message=mensaje)})
+                    assert type(error) is requests.exceptions.HTTPError
+                    assert llamadas[0][3]["password"] == clave
+                    junta = " ".join(clave.split())
+                    assert clave not in dice and junta not in dice, (clave, dice)
+                    assert "***" in dice, dice
+                    if v:
+                        texto = json.loads(libro.read_text(encoding="utf-8"))["mensaje"]
+                        assert clave not in texto and junta not in texto, texto
+    # Directo: el mas largo primero (uno dentro de otro) y sin vacios.
+    assert C._tachado("u=pepe1234 p=pepe", ("pepe", "pepe1234", "", None)) == "u=*** p=***"
+
+
 def test_el_login_apunta_la_caida_sin_tapar_la_excepcion():
-    with _Entorno(**{**LIMPIO, ENV: "1", **VUELTA}), tempfile.TemporaryDirectory() as d:
+    with _Entorno(**{**LIMPIO, ENV: "1", **VUELTA}), tempfile.TemporaryDirectory() as d, \
+            _la_vuelta_de_verdad():
         with _el_libro_en(Path(d) / "la_vuelta_caida.json") as libro:
             error, _, _ = _login({"codigo": 403, "razon": "Forbidden",
                                   "cuerpo": _cuerpo(status=403, message="Not allowed")})
@@ -757,6 +1067,19 @@ def test_el_login_apunta_la_caida_sin_tapar_la_excepcion():
                 assert type(error) is requests.Timeout, error
             finally:
                 M.apuntar_la_caida = viejo
+            # Un 429 que no cede no es una vuelta caida (V10 se retira con 0
+            # y el job sale verde): sube la misma excepcion y no se apunta.
+            antes = libro.read_bytes()
+            viejo_contador = P.CONTADOR
+            try:
+                P.CONTADOR = P.Contador()
+                error, dice, llamadas = _login({"codigo": 429, "razon": "Too Many Requests",
+                                                "cuerpo": b""})
+            finally:
+                P.CONTADOR = viejo_contador
+            assert type(error) is P.LimiteDePeticiones, error
+            assert len(llamadas) == P.REINTENTOS_429 + 1, llamadas
+            assert libro.read_bytes() == antes
             # El primer login bueno lo pone en ok.
             error, _, _ = _login({"codigo": 200, "razon": "OK",
                                   "cuerpo": _cuerpo(token="token-de-mentira")})
@@ -810,6 +1133,8 @@ def test_el_paso_del_yaml():
     assert yaml.index(f"- name: {nombre}") < yaml.index("- name: Build Sala de Operaciones telemetry")
     assert "if: ${{ failure() }}" in paso, paso
     assert "continue-on-error: true" in paso, paso
+    # Con tope: un wrangler colgado no se come el job ni «Guardar los libros».
+    assert "timeout-minutes: 4" in paso, paso
     assert "python -m src.telemetry.el_panel_si_cae_la_vuelta --antes || true" in paso
     assert "python -m src.telemetry.el_panel_si_cae_la_vuelta || true" in paso
     # La subida, letra a letra la de «Update Cloudflare dashboard».
@@ -887,8 +1212,15 @@ def test_el_paso_del_yaml_de_verdad():
         s = json.loads(rutas["arbol"].read_text(encoding="utf-8"))
         assert s["la_vuelta_caida"]["origen"] == "cloudflare"
         assert s["meta"]["generated_at"] == "2026-12-30T01:07:12"
+        # ENCENDIDO, sin panel y Cloudflare no contesta (solo el letrero):
+        # lo pide, pero no sube nada.
+        rutas["arbol"].unlink()
+        llamadas = _correr_el_paso(d, True)
+        assert len(llamadas) == 1 and "kv key get status.json" in llamadas[0], llamadas
+        assert not rutas["arbol"].exists() and not rutas["sube"].exists()
         # Y apagado otra vez: borra sus banderas viejas, si las hubiera, y
         # no sube nada.
+        rutas["sube"].write_text("1\n", encoding="utf-8")
         assert rutas["sube"].exists()
         assert _correr_el_paso(d, False) == []
         assert not rutas["sube"].exists() and not rutas["pide"].exists()

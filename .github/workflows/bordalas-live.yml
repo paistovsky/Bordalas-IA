@@ -922,10 +922,13 @@ jobs:
       #   arriba el aviso de la vuelta caida y las entradas del gestor de
       #   ahora, marca los datos como viejos y deja la bandera de subir; con
       #   ella se sube status.json con el mismo comando que «Update
-      #   Cloudflare dashboard». No toca Biwenger. Nunca rompe la vuelta.
-      #   Ver src/telemetry/el_panel_si_cae_la_vuelta.py.
+      #   Cloudflare dashboard». No toca Biwenger. Nunca rompe la vuelta:
+      #   tope de 4 min (dos wrangler como mucho) para que un Cloudflare o
+      #   un npm colgado no se coma el job y «Guardar los libros» llegue
+      #   siempre a correr. Ver src/telemetry/el_panel_si_cae_la_vuelta.py.
       - name: El panel si cae la vuelta
         if: ${{ failure() }}
+        timeout-minutes: 4
         continue-on-error: true
         shell: bash
         run: |

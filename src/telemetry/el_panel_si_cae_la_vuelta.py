@@ -25,10 +25,33 @@ QUE HACE (con `BORDALAS_EL_PANEL_SI_CAE_LA_VUELTA`, que nace APAGADO)
        codigo HTTP, mensaje (sin credenciales, como mucho 200 caracteres),
        desde cuando falla y cuantas vueltas seguidas. Al primer login bueno
        se pone en `ok`, con la ultima caida dentro; con `ok` ya puesto no se
-       reescribe (un libro que cambia en cada vuelta seria un commit por
-       vuelta). Es un libro (src/estado/los_libros.py): la cache de la
-       vuelta no se guarda cuando el job sale rojo, asi que solo git lo
-       lleva de una vuelta caida a la siguiente.
+       reescribe, para que las vueltas buenas no hagan un commit cada una.
+       Durante una caida SI hay un commit por cada vuelta caida: cambian la
+       hora y `seguidas`, y eso es lo que el libro tiene que llevar. Es un
+       libro (src/estado/los_libros.py): la cache de la vuelta no se guarda
+       cuando el job sale rojo, asi que solo git lo lleva de una vuelta
+       caida a la siguiente.
+
+       SOLO APUNTA LA VUELTA DE VERDAD (arreglo del 30/12). El login no es
+       solo de V10: la verja de produccion corre ANTES de V10, en el mismo
+       arbol y con los mismos interruptores, y una de sus sondas
+       (`scripts/contar_peticiones_del_ciclo.py`, por `test_peticiones_v1`)
+       hace un login de mentira que sale bien. Con el libro en `caida`, esa
+       sonda lo ponia en `ok`: la verja salia roja («escribe en los libros
+       de Pepe»), V10 no corria (tampoco la primera vuelta en que Biwenger
+       volviera a dejar entrar) y `seguidas` volvia a 1 en cada vuelta. Por
+       eso `apuntar_*` solo actuan si el proceso es la vuelta: lo marca
+       `esta_es_la_vuelta()`, que solo llama el bloque `__main__` de
+       src/v10_full_autonomous_live.py (`python -m ...` en el YAML). Un
+       login de una prueba, de una sonda o de un script a mano no toca el
+       libro. Y la sonda, por si acaso, lleva el libro a su carpeta
+       temporal.
+
+       Un 429 que no cede (`LimiteDePeticiones`) no es una vuelta caida: V10
+       se retira con 0 y el job sale verde. No se apunta. Y un libro en
+       `caida` de hace mas de `HORAS_DE_UNA_CAIDA_VIEJA` horas (el
+       interruptor se apago a media caida y se volvio a encender dias
+       despues) no se sigue contando: empieza una caida nueva.
 
     2. EL PANEL. Un paso de bordalas-live.yml, justo despues de V10 y solo
        si algo ha fallado (`if: failure()`), corre este modulo dos veces:
@@ -40,14 +63,21 @@ QUE HACE (con `BORDALAS_EL_PANEL_SI_CAE_LA_VUELTA`, que nace APAGADO)
                       vuelta buena (o el de la ultima caida, que lo lleva
                       dentro).
          sin nada     parte del status.json del arbol; si no hay, del de
-                      Cloudflare; si tampoco, de uno minimo valido para el
-                      panel. Le pone ARRIBA DEL TODO, en las alarmas de
+                      Cloudflare; si Cloudflare dice que no tiene ninguno,
+                      de uno minimo valido para el panel. Si Cloudflare no
+                      contesta (red, permiso, formato) NO se sube nada: un
+                      minimo subido por un fallo de lectura pisaria el panel
+                      entero de la ultima vuelta buena, y las vueltas caidas
+                      siguientes partirian de ese minimo. Le pone ARRIBA DEL
+                      TODO, en las alarmas de
                       INICIO, una URGENTE: «La vuelta de las HH:MM no pudo
                       entrar en Biwenger (HTTP 403). Los datos son de la
                       última vuelta buena, HH:MM.»; refresca `gestor` con las
                       entradas de docs/EL-PANEL-DEL-GESTOR.json (el mismo
                       `el_parte_del_gestor` del tablon); marca los datos como
-                      viejos y deja la bandera SUBE. El paso, solo con SUBE,
+                      viejos y deja la bandera SUBE (si el panel del gestor
+                      no se puede leer, se quedan las entradas que traia la
+                      base). El paso, solo con SUBE,
                       sube status.json al KV con el mismo comando de «Update
                       Cloudflare dashboard».
 
@@ -74,7 +104,10 @@ NUNCA ROMPE LA VUELTA
     Todo atrapa y apunta: `apuntar_*` nunca lanzan (y el login los llama
     dentro de un `try`, despues de haberse guardado la excepcion de
     Biwenger, que es la que sube), y el modulo sale 0 pase lo que pase.
-    El paso del YAML va con `continue-on-error` y `|| true`.
+    El paso del YAML va con `continue-on-error`, `|| true` y un tope de 4
+    minutos (`timeout-minutes`), para que un wrangler colgado no se coma
+    la vuelta y «Guardar los libros» llegue siempre a correr. Y ninguna
+    prueba ni sonda de la verja toca el libro de verdad (ver arriba).
 
 AL ENCENDERLO
 
@@ -116,6 +149,19 @@ def activo() -> bool:
         return False
 
 
+# Si este proceso es la vuelta de produccion (V10). Solo entonces
+# `apuntar_*` tocan el libro: ver «SOLO APUNTA LA VUELTA DE VERDAD».
+ES_LA_VUELTA = False
+
+
+def esta_es_la_vuelta() -> None:
+    """La llama SOLO el bloque `__main__` de src/v10_full_autonomous_live.py,
+    antes de la vuelta. No lee ni escribe nada (apagado, `apuntar_*` siguen
+    sin hacer nada). Nunca lanza."""
+    global ES_LA_VUELTA
+    ES_LA_VUELTA = True
+
+
 # Rutas relativas, como los libros y el panel (`dashboard_state`): el job
 # corre en la raiz del repo, y el paso del YAML y wrangler las nombran
 # igual. Las pruebas pasan las suyas.
@@ -145,6 +191,11 @@ MAX_MENSAJE = 200
 # vuelta de GitHub (run id y intento) o, sin ella, si es de hace menos de
 # esto (la vuelta tiene un tope de 30 min).
 MINUTOS_DE_LA_MISMA_VUELTA = 45
+
+# Una caida apuntada hace mas de esto no se sigue: empieza otra. Entre dos
+# vueltas seguidas nunca pasan mas de 3 h (la mas larga, de 04:50 a 07:15
+# de Madrid; ver la cabecera de bordalas-live.yml).
+HORAS_DE_UNA_CAIDA_VIEJA = 6
 
 _EMAIL = re.compile(r"[^\s@\"'«»<>()]+@[^\s@\"'«»<>()]+\.[A-Za-z]{2,}")
 
@@ -207,17 +258,42 @@ def _hhmm(t) -> str:
         return "?"
 
 
-def _cuando(t, respecto) -> str:
-    """«01:07» si es el mismo dia de Madrid que `respecto`; si no, «29/12
-    a las 23:07»."""
+def _mismo_dia(t, respecto) -> bool | None:
+    """Si `t` es del mismo dia de Madrid que `respecto` (None si no se sabe)."""
     try:
-        a = _utc(t).astimezone(MADRID)
-        b = _utc(respecto).astimezone(MADRID)
-        if a.date() == b.date():
-            return a.strftime("%H:%M")
-        return a.strftime("%d/%m a las %H:%M")
+        return _utc(t).astimezone(MADRID).date() == _utc(respecto).astimezone(MADRID).date()
+    except Exception:                               # noqa: BLE001
+        return None
+
+
+def _el_dia(t) -> str:
+    try:
+        return _utc(t).astimezone(MADRID).strftime("%d/%m")
     except Exception:                               # noqa: BLE001
         return "?"
+
+
+def _a_las(t, respecto) -> str:
+    """«a las 01:07» el mismo dia de Madrid que `respecto`; si no, «el
+    29/12 a las 01:07»."""
+    if _mismo_dia(t, respecto) is False:
+        return f"el {_el_dia(t)} a las {_hhmm(t)}"
+    return f"a las {_hhmm(t)}"
+
+
+def _desde(t, respecto) -> str:
+    """«desde las 01:07» o «desde el 29/12 a las 01:07»."""
+    if _mismo_dia(t, respecto) is False:
+        return f"desde el {_el_dia(t)} a las {_hhmm(t)}"
+    return f"desde las {_hhmm(t)}"
+
+
+def _la_de(t, respecto) -> str:
+    """«01:07» o «del 29/12 a las 01:07» (detras de «la última vuelta
+    buena,»)."""
+    if _mismo_dia(t, respecto) is False:
+        return f"del {_el_dia(t)} a las {_hhmm(t)}"
+    return _hhmm(t)
 
 
 def limpio(texto) -> str | None:
@@ -280,19 +356,25 @@ def la_vuelta(entorno=None) -> str | None:
 def apuntar_la_caida(paso, codigo, mensaje, *, ruta=None, ahora=None,
                      entorno=None) -> dict | None:
     """
-    Apunta que esta vuelta no pudo entrar. Apagado no lee ni escribe nada
-    y devuelve None. Encendido devuelve la fila escrita (None si no pudo).
-    Nunca lanza: lo que falle se dice en una linea y la vuelta sigue (la
+    Apunta que esta vuelta no pudo entrar. Apagado, o si el proceso no es
+    la vuelta (`esta_es_la_vuelta`), no lee ni escribe nada y devuelve
+    None. Encendido devuelve la fila escrita (None si no pudo). Nunca
+    lanza: lo que falle se dice en una linea y la vuelta sigue (la
     excepcion que sube es la de Biwenger, no esta).
     """
-    if not activo():
+    if not activo() or not ES_LA_VUELTA:
         return None
     try:
         ruta = Path(ruta or LA_VUELTA_CAIDA)
         ahora = _utc(ahora)
         vuelta = la_vuelta(entorno)
         antes = _leer(ruta) or {}
-        seguida = antes.get("estado") == CAIDA
+        # Una caida de hace mas de HORAS_DE_UNA_CAIDA_VIEJA (o sin hora que
+        # se lea) no se sigue: esta empieza otra.
+        hora_antes = _hora(antes.get("hora_utc"))
+        seguida = bool(
+            antes.get("estado") == CAIDA and hora_antes is not None
+            and (ahora - hora_antes).total_seconds() <= HORAS_DE_UNA_CAIDA_VIEJA * 3600)
         misma = bool(seguida and vuelta is not None and antes.get("vuelta") == vuelta)
         desde = (_hora(antes.get("desde_utc")) if seguida else None) or ahora
         try:
@@ -338,9 +420,10 @@ def apuntar_que_entra(*, ruta=None, ahora=None) -> dict | None:
     """
     Despues de un login bueno: si lo apuntado es una caida, lo pone en `ok`
     con la ultima caida dentro. Si no hay nada o ya esta en `ok`, no
-    escribe. Apagado no lee ni escribe nada. Nunca lanza.
+    escribe. Apagado, o si el proceso no es la vuelta, no lee ni escribe
+    nada. Nunca lanza.
     """
-    if not activo():
+    if not activo() or not ES_LA_VUELTA:
         return None
     try:
         ruta = Path(ruta or LA_VUELTA_CAIDA)
@@ -412,15 +495,54 @@ def leer_el_de_kv(ruta) -> dict | None:
     """
     try:
         texto = Path(ruta).read_text(encoding="utf-8", errors="replace")
+        decodificador = json.JSONDecoder()
         inicio = texto.find("{")
-        if inicio < 0:
-            return None
-        datos, _ = json.JSONDecoder().raw_decode(texto[inicio:])
-        if isinstance(datos, dict) and ("meta" in datos or "summary" in datos):
-            return datos
+        # Si el letrero trajera alguna llave suelta, se prueba desde la
+        # siguiente (como mucho unas pocas).
+        for _ in range(20):
+            if inicio < 0:
+                return None
+            try:
+                datos, _fin = decodificador.raw_decode(texto[inicio:])
+                if isinstance(datos, dict) and ("meta" in datos or "summary" in datos):
+                    return datos
+            except ValueError:
+                pass
+            inicio = texto.find("{", inicio + 1)
         return None
     except Exception:                               # noqa: BLE001
         return None
+
+
+# Lo que dice `wrangler kv key get` cuando la clave no existe («Value not
+# found»; la API, «key not found»). Solo con eso se monta el minimo:
+# cualquier otra respuesta que no sea un panel es que Cloudflare no
+# contesto, y entonces no se sube nada. Sin el codigo a secas (10009): un
+# panel roto lo podria llevar dentro, en un saldo o un id.
+_NO_EXISTE = ("value not found", "key not found")
+
+
+def kv_dice_que_no_existe(ruta) -> bool:
+    """Si lo que dejo `wrangler kv key get` dice que la clave no existe (y
+    no trae ningun objeto JSON: un panel que no se pudo leer no es «no
+    existe»). Nunca lanza."""
+    try:
+        texto = Path(ruta).read_text(encoding="utf-8", errors="replace").lower()
+        return "{" not in texto and any(frase in texto for frase in _NO_EXISTE)
+    except Exception:                               # noqa: BLE001
+        return False
+
+
+def es_minimo(status) -> bool:
+    """Si un panel es el minimo (el que se monta sin datos): el de esta
+    vuelta, o el de una vuelta caida anterior que viene de Cloudflare."""
+    try:
+        if not isinstance(status, dict):
+            return True
+        meta = status.get("meta")
+        return bool(isinstance(meta, dict) and meta.get("minimo"))
+    except Exception:                               # noqa: BLE001
+        return False
 
 
 def la_base(arbol=None, de_kv=None) -> tuple:
@@ -485,13 +607,13 @@ def el_texto(caida, *, ahora, ultima_buena, de_esta_vuelta, minimo=False) -> str
         texto += (" No hay aquí datos de la última vuelta buena: el panel solo trae "
                   "este aviso y las entradas del gestor.")
     elif minimo:
-        texto += (f" La última vuelta buena fue a las {_cuando(ultima_buena, hora)}; sus "
+        texto += (f" La última vuelta buena fue {_a_las(ultima_buena, hora)}; sus "
                   f"datos no están aquí: el panel solo trae este aviso y las entradas "
                   f"del gestor.")
     elif ultima_buena is None:
         texto += " Los datos son de la última vuelta buena (no se sabe de cuándo)."
     else:
-        texto += f" Los datos son de la última vuelta buena, {_cuando(ultima_buena, hora)}."
+        texto += f" Los datos son de la última vuelta buena, {_la_de(ultima_buena, hora)}."
     if de_esta_vuelta and caida.get("mensaje") and caida.get("codigo") is not None:
         texto += f" Biwenger dice: «{caida.get('mensaje')}»."
     try:
@@ -500,7 +622,7 @@ def el_texto(caida, *, ahora, ultima_buena, de_esta_vuelta, minimo=False) -> str
         seguidas = 0
     desde = _hora(caida.get("desde_utc")) if de_esta_vuelta else None
     if seguidas > 1 and desde is not None:
-        texto += f" Van {seguidas} vueltas seguidas sin entrar, desde las {_cuando(desde, hora)}."
+        texto += f" Van {seguidas} vueltas seguidas sin entrar, {_desde(desde, hora)}."
     return texto
 
 
@@ -535,7 +657,9 @@ def el_panel(base, *, caida, ahora, gestor, origen, ultima_buena, entorno=None) 
     como viejos. `meta.generated_at` no se toca.
     """
     ahora = _utc(ahora)
-    minimo = base is None
+    # Un minimo que viene de Cloudflare (de una vuelta caida anterior) sigue
+    # sin datos: el texto no puede decir que los hay.
+    minimo = base is None or es_minimo(base)
     status = json.loads(json.dumps(base if base is not None else el_minimo(ultima_buena)))
     caida = caida if isinstance(caida, dict) else {}
     de_esta = es_de_esta_vuelta(caida, ahora, entorno)
@@ -574,7 +698,11 @@ def el_panel(base, *, caida, ahora, gestor, origen, ultima_buena, entorno=None) 
     if not isinstance(status.get("summary"), dict):
         status["summary"] = {}
     status["la_vuelta_caida"] = resumen
-    status["gestor"] = gestor
+    # Si el panel del gestor no se pudo leer, se quedan las entradas que
+    # traia la base (las de la ultima vuelta buena) en vez de ninguna.
+    if (isinstance(gestor, dict) and gestor.get("ok")) or not isinstance(
+            status.get("gestor"), dict):
+        status["gestor"] = gestor
     if isinstance(status.get("cycle"), dict):
         status["cycle"]["stale"] = True
     return con_el_aviso(status, alarma, ahora)
@@ -609,6 +737,13 @@ def correr(antes=False, *, arbol=None, de_kv=None, pide=None, sube=None, caida_r
             return 0
         ahora = _utc(ahora)
         base, origen = la_base(arbol, de_kv)
+        if base is None and not kv_dice_que_no_existe(de_kv or LA_DE_KV):
+            # Ni panel en el arbol ni el de Cloudflare, y Cloudflare no ha
+            # dicho que no lo tenga: no contesto. No se sube nada y Cloudflare
+            # se queda con lo que tenia (el panel de la ultima vuelta buena).
+            print("EL PANEL SI CAE LA VUELTA: no hay panel en el arbol y no se pudo leer el "
+                  "de Cloudflare; no se sube nada (Cloudflare se queda como estaba).")
+            return 0
         ultima = la_ultima_buena(base, ultima_v10)
         caida = _leer(caida_ruta or LA_VUELTA_CAIDA)
         nuevo = el_panel(base, caida=caida, ahora=ahora, gestor=_el_gestor(gestor_ruta),

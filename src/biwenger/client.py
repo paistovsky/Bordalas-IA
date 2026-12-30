@@ -101,20 +101,36 @@ def reset_cliente_del_ciclo() -> None:
 #     y cualquier email tambien; el mensaje, como mucho 200 caracteres.
 #
 #     Apuntar la caida (data/telemetry/la_vuelta_caida.json) va aparte,
-#     detras de su interruptor: `src/telemetry/el_panel_si_cae_la_vuelta.py`.
+#     detras de su interruptor, y solo en la vuelta de V10 (un login de
+#     una prueba o de una sonda no lo toca):
+#     `src/telemetry/el_panel_si_cae_la_vuelta.py`.
 
 MAX_MENSAJE_DE_BIWENGER = 200
 
 
 def _tachado(texto, secretos=()) -> str:
     """Una linea, sin los secretos, sin emails y como mucho 200
-    caracteres (se tacha antes de cortar). Nunca lanza."""
+    caracteres (se tacha antes de cortar). Nunca lanza.
+
+    Los secretos se tachan sobre el texto CRUDO, antes de juntar los
+    espacios (una contraseña con dos espacios o un tabulador ya no se
+    pareceria a la del mensaje juntado), y despues otra vez con sus
+    espacios juntados. Cualquier secreto que no este vacio, sea cual sea
+    su largo, y el mas largo primero (por si uno va dentro de otro)."""
 
     try:
-        linea = " ".join(str(texto).split())
-        for secreto in secretos or ():
-            if isinstance(secreto, str) and len(secreto) >= 4:
-                linea = linea.replace(secreto, "***")
+        validos = sorted(
+            {s for s in (secretos or ()) if isinstance(s, str) and s},
+            key=len, reverse=True,
+        )
+        crudo = str(texto)
+        for secreto in validos:
+            crudo = crudo.replace(secreto, "***")
+        linea = " ".join(crudo.split())
+        for secreto in validos:
+            junto = " ".join(secreto.split())
+            if junto:
+                linea = linea.replace(junto, "***")
         from src.telemetry.el_panel_si_cae_la_vuelta import limpio
 
         return (limpio(linea) or "")[:MAX_MENSAJE_DE_BIWENGER]
@@ -154,9 +170,20 @@ def la_linea_de_no_deja_entrar(codigo, mensaje) -> str:
     )
 
 
+def _es_el_limite(error) -> bool:
+    """Si es el 429 que no cede (`LimiteDePeticiones`). Nunca lanza."""
+
+    try:
+        from src.biwenger.peticiones import LimiteDePeticiones
+
+        return isinstance(error, LimiteDePeticiones)
+    except Exception:                               # noqa: BLE001
+        return False
+
+
 def _apuntar_la_caida(paso, codigo, mensaje) -> None:
     """Detras de BORDALAS_EL_PANEL_SI_CAE_LA_VUELTA (lo lee su modulo;
-    apagado no hace nada). Nunca lanza."""
+    apagado, o fuera de la vuelta de V10, no hace nada). Nunca lanza."""
 
     try:
         from src.telemetry import el_panel_si_cae_la_vuelta as _caida
@@ -247,8 +274,11 @@ class BiwengerClient:
             )
         except Exception as error:
             # Sin respuesta (red, tiempo): se apunta, si su interruptor
-            # esta puesto, y sube la misma excepcion.
-            _apuntar_la_caida("login", None, type(error).__name__)
+            # esta puesto, y sube la misma excepcion. Un 429 que no cede
+            # no es una vuelta caida (V10 se retira con 0 y el job sale
+            # verde): no se apunta.
+            if not _es_el_limite(error):
+                _apuntar_la_caida("login", None, type(error).__name__)
             raise
 
         try:

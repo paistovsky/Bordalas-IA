@@ -496,7 +496,9 @@ LIBROS = (
             "VUELTA, V7): hora UTC y de Madrid, paso, codigo HTTP, mensaje, "
             "desde cuando falla y cuantas vueltas seguidas; al primer login "
             "bueno se pone en `ok` con la ultima caida dentro, y con `ok` ya "
-            "no se reescribe. Solo con `BORDALAS_EL_PANEL_SI_CAE_LA_VUELTA`."
+            "no se reescribe (durante una caida si cambia en cada vuelta "
+            "caida). Solo lo escribe el login de la vuelta de V10, nunca una "
+            "prueba ni una sonda. Solo con `BORDALAS_EL_PANEL_SI_CAE_LA_VUELTA`."
         ),
         "por_que_no_se_reconstruye": (
             "Desde cuando falla el login y cuantas vueltas seguidas no lo "
