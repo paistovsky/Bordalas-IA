@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-30T16:42+01:00",
+   "tipo": "lab",
+   "titulo": "V7 construida (apagada)",
+   "texto": "Tres piezas nuevas, las tres apagadas: (1) el motor viejo no vende en el parón por precio, solo si falta caja o a menos de 64 h de la jornada, y no cuenta a sancionados ni lesionados (con la caja en rojo, sí); (2) se ve en el panel si el pronóstico de FutbolFantasy falla; (3) si una vuelta cae (como el 403 de hoy), el panel lo dice en vez de quedarse congelado. Revisión de 3 y arreglos; verjas en verde, también con el reloj del martes. Ensayo: verja verde y login 403, como todas las vueltas de hoy. Se publica el mar 05/01 y se encienden de una en una."
+  },
+  {
    "fecha": "2026-12-30T08:24+01:00",
    "tipo": "urgente",
    "titulo": "Pepe no puede entrar en Biwenger",
@@ -233,12 +239,6 @@
    "tipo": "hecho",
    "titulo": "Caja de la vuelta y vuelta con turno, encendidas",
    "texto": "Desde las 11:44, cada vuelta abre un libro de caja (saldo, pujas y plazos) y apunta cada escritura a Biwenger con el motor que la mandó. Solo apuntan: no cambian ni frenan nada. La vuelta de las 12:07 salió verde y sin escrituras."
-  },
-  {
-   "fecha": "2026-12-23T10:44+01:00",
-   "tipo": "mercado",
-   "titulo": "Reparto del 23/12",
-   "texto": "07:00: Pollo se llevó a Castrín (3.107.000) y a Kochorashvili (2.107.000); las dos pujas de la ronda se perdieron. Caja 3,20 M sin pujas vivas: la J18 está cubierta. Portero/medio: no salió ninguno (Joan García pasa del tope y tiene la fractura; Comesaña, sancionado). Orden: Ruibal sale de no_pujar (era hasta el final de la J17)."
   }
  ]
 }
