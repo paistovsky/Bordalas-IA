@@ -21,6 +21,27 @@ from dotenv import load_dotenv
 _CLIENTE_DEL_CICLO: dict = {}
 
 
+# ============================================================
+# PEPE CON NOMBRE PROPIO (30/12/2026, orden del dueño)
+# ============================================================
+#
+#     Desde la noche del 29 al 30/12 (la vuelta de las 00:17 entro,
+#     la de la 01:07 ya no), Biwenger contesta 403 «Not allowed» a
+#     todo lo que llega con el nombre por defecto de la libreria
+#     (`python-requests/x.y`), tambien al catalogo publico. No es la
+#     cuenta ni GitHub: desde otro servidor, la misma peticion vacia
+#     de login con ese nombre da 403 y con otro nombre da 401
+#     («E-mail o contraseña no válidos»), que es la respuesta normal.
+#
+#     Pepe se presenta con su propio nombre: dice lo que es, un
+#     programa llamado Pepe. NO se hace pasar por un navegador ni por
+#     la app (ni Mozilla, ni Chrome, ni la cabecera de la app). Todas
+#     las llamadas a Biwenger salen de `BiwengerClient.session`, asi
+#     que basta con ponerlo aqui. Si Biwenger cerrara tambien este
+#     nombre, NO se cambia por uno de navegador: se le dice al dueño.
+NOMBRE_DE_PEPE = "Pepe/1.0"
+
+
 def cliente_del_ciclo() -> "BiwengerClient":
     """
     El cliente de esta vuelta, con sesión ya iniciada.
@@ -132,6 +153,9 @@ class BiwengerClient:
                 "Content-Type": "application/json",
                 "Accept": "application/json, text/plain, */*",
                 "X-Lang": "es",
+                # PEPE CON NOMBRE PROPIO (30/12/2026, orden del dueño).
+                # Ver `NOMBRE_DE_PEPE`.
+                "User-Agent": NOMBRE_DE_PEPE,
             }
         )
 

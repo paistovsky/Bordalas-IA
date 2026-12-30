@@ -909,6 +909,12 @@ TESTS = [
     # primero, y con la pagina nueva el tablero se rehace y se escribe.
     # Sin interruptor: solo devuelve el pronostico que ya se leia.
     "src.analysis.test_las_camisetas_de_ff_v1",
+    # Pepe con nombre propio (30/12/2026, orden del dueño): desde la 01:07
+    # del 30/12 Biwenger contesta 403 «Not allowed» a lo que llega como
+    # `python-requests`. Toda peticion de BiwengerClient.session sale con
+    # NOMBRE_DE_PEPE, que dice lo que es (nunca un navegador ni la app).
+    # Sin interruptor: solo cambia como se presenta Pepe.
+    "src.analysis.test_pepe_con_nombre_propio_v1",
 ]
 
 
