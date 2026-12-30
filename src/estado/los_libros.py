@@ -490,6 +490,24 @@ LIBROS = (
         ),
     },
     {
+        "ruta": "data/telemetry/la_vuelta_caida.json",
+        "que_es": (
+            "La vuelta que no pudo entrar en Biwenger (EL PANEL SI CAE LA "
+            "VUELTA, V7): hora UTC y de Madrid, paso, codigo HTTP, mensaje, "
+            "desde cuando falla y cuantas vueltas seguidas; al primer login "
+            "bueno se pone en `ok` con la ultima caida dentro, y con `ok` ya "
+            "no se reescribe (durante una caida si cambia en cada vuelta "
+            "caida). Solo lo escribe el login de la vuelta de V10, nunca una "
+            "prueba ni una sonda. Solo con `BORDALAS_EL_PANEL_SI_CAE_LA_VUELTA`."
+        ),
+        "por_que_no_se_reconstruye": (
+            "Desde cuando falla el login y cuantas vueltas seguidas no lo "
+            "dice ninguna foto, y la cache de la vuelta no se guarda cuando "
+            "el job sale rojo: sin git, cada vuelta caida empezaria de cero "
+            "y el aviso del panel diria siempre «1 vuelta»."
+        ),
+    },
+    {
         "ruta": "data/intelligence/scout_accuracy_ledger.json",
         "que_es": (
             "Quien dijo que un precio subiria, y si acerto."
@@ -608,6 +626,24 @@ NO_SON_LIBROS = (
         "data/ensayo/escrituras_no_enviadas.jsonl",
         "solo existe en el ensayo (bordalas-ensayo.yml) y viaja en su "
         "artefacto; en produccion no se escribe",
+    ),
+    # El panel si cae la vuelta (30/12/2026, V7): banderas de una sola
+    # vuelta caida. Las escribe el modulo encendido y las borra el propio
+    # paso del YAML al empezar; apagado no existen.
+    (
+        "data/telemetry/el_panel_si_cae_la_vuelta.pide",
+        "bandera de una vuelta caida: pide el panel de Cloudflare; el paso "
+        "del YAML la borra al empezar",
+    ),
+    (
+        "data/telemetry/el_panel_si_cae_la_vuelta.sube",
+        "bandera de una vuelta caida: hay panel que subir; el paso del YAML "
+        "la borra al empezar",
+    ),
+    (
+        "data/telemetry/el_panel_si_cae_la_vuelta.de_kv.json",
+        "copia del panel que ya esta en Cloudflare, bajada en la misma "
+        "vuelta caida; el paso del YAML la borra al empezar",
     ),
     (
         "data/rival_intelligence/board_latest_raw.json",

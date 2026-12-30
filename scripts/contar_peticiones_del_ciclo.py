@@ -275,6 +275,19 @@ class _entorno_de_mentira:
         )
         cache_mod.FICHERO = fuera / "cache_biwenger.json"
 
+        # EL LIBRO DE LA VUELTA CAIDA (30/12/2026, V7). El login de
+        # mentira de esta sonda sale bien, y la verja la corre ANTES de
+        # V10 en cada vuelta, en el mismo arbol y con los mismos
+        # interruptores. Con el libro en `caida` lo ponia en `ok`: la
+        # verja salia roja y V10 no corria. Solo apunta la vuelta de
+        # verdad (`esta_es_la_vuelta`), pero por si acaso el libro va
+        # tambien a la carpeta temporal.
+        from src.telemetry import el_panel_si_cae_la_vuelta as caida_mod
+
+        self.caida_mod = caida_mod
+        self.caida_libro = caida_mod.LA_VUELTA_CAIDA
+        caida_mod.LA_VUELTA_CAIDA = fuera / "la_vuelta_caida.json"
+
         # El cliente compartido es de una vuelta. Sin reiniciar,
         # la segunda medicion heredaria el login de la primera y
         # saldrian dos peticiones de menos.
@@ -309,6 +322,7 @@ class _entorno_de_mentira:
         tablon_mod.BOARD_RAW_FILE = board_raw
         tablon_mod.PROFILES_FILE = profiles_file
         self.cache_mod.FICHERO = cache_file
+        self.caida_mod.LA_VUELTA_CAIDA = self.caida_libro
 
         cliente_mod.reset_cliente_del_ciclo()
 

@@ -910,6 +910,47 @@ jobs:
         run: |
           python -m src.v10_full_autonomous_live
 
+      # EL PANEL SI CAE LA VUELTA (30/12/2026, V7). Desde las 00:07 UTC del
+      #   30/12 Biwenger no deja entrar a Pepe (403 en el login): la vuelta
+      #   cae en el paso de arriba, GitHub se salta el panel y la subida a
+      #   Cloudflare, y el panel del dueño se queda congelado en la ultima
+      #   vuelta buena sin ningun aviso. Este paso SOLO corre si algo ha
+      #   fallado antes. APAGADO por su interruptor, que lee el modulo y no
+      #   va en este fichero: el modulo no escribe nada, no hay banderas y
+      #   no se lee ni se sube nada. Encendido: si no hay panel en el arbol
+      #   (la cache no guarda dashboard/data) pide el de Cloudflare; le pone
+      #   arriba el aviso de la vuelta caida y las entradas del gestor de
+      #   ahora, marca los datos como viejos y deja la bandera de subir; con
+      #   ella se sube status.json con el mismo comando que «Update
+      #   Cloudflare dashboard». No toca Biwenger. Nunca rompe la vuelta:
+      #   tope de 4 min (dos wrangler como mucho) para que un Cloudflare o
+      #   un npm colgado no se coma el job y «Guardar los libros» llegue
+      #   siempre a correr. Ver src/telemetry/el_panel_si_cae_la_vuelta.py.
+      - name: El panel si cae la vuelta
+        if: ${{ failure() }}
+        timeout-minutes: 4
+        continue-on-error: true
+        shell: bash
+        run: |
+          rm -f data/telemetry/el_panel_si_cae_la_vuelta.pide \
+            data/telemetry/el_panel_si_cae_la_vuelta.sube \
+            data/telemetry/el_panel_si_cae_la_vuelta.de_kv.json
+          python -m src.telemetry.el_panel_si_cae_la_vuelta --antes || true
+          if [ -f data/telemetry/el_panel_si_cae_la_vuelta.pide ]; then
+            npx --yes wrangler@4.120.1 kv key get \
+              "status.json" \
+              --namespace-id "dbb7542f31b34d8ab0590bf774538b21" \
+              --remote > data/telemetry/el_panel_si_cae_la_vuelta.de_kv.json || true
+          fi
+          python -m src.telemetry.el_panel_si_cae_la_vuelta || true
+          if [ -f data/telemetry/el_panel_si_cae_la_vuelta.sube ]; then
+            npx --yes wrangler@4.120.1 kv key put \
+              "status.json" \
+              --path "dashboard/data/status.json" \
+              --namespace-id "dbb7542f31b34d8ab0590bf774538b21" \
+              --remote
+          fi
+
       - name: Build Sala de Operaciones telemetry
         shell: bash
         run: |

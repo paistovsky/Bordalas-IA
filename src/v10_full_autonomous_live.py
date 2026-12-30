@@ -2246,4 +2246,16 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    # EL PANEL SI CAE LA VUELTA (30/12/2026, V7): este proceso es la
+    # vuelta. Solo con esta marca el login apunta en el libro de la vuelta
+    # caida; el login de una prueba o de una sonda de la verja (que corre
+    # antes, en el mismo arbol) no lo toca. Solo marca: no lee ni escribe
+    # nada, y apagado su interruptor no cambia nada. Nunca rompe la vuelta.
+    try:
+        from src.telemetry import el_panel_si_cae_la_vuelta as _la_vuelta_caida
+
+        _la_vuelta_caida.esta_es_la_vuelta()
+    except Exception:                               # noqa: BLE001
+        pass
+
     raise SystemExit(main())

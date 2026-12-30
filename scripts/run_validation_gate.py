@@ -928,6 +928,16 @@ TESTS = [
     # primero, y con la pagina nueva el tablero se rehace y se escribe.
     # Sin interruptor: solo devuelve el pronostico que ya se leia.
     "src.analysis.test_las_camisetas_de_ff_v1",
+
+    # El panel si cae la vuelta (30/12/2026, V7): desde el 30/12 a las 00:07
+    # UTC Biwenger contesta 403 al login, la vuelta cae en V10 y el panel del
+    # dueño se quedaba congelado sin aviso. El login dice en una linea que
+    # contesto Biwenger (sin credenciales, sin interruptor: solo el texto del
+    # log; huella de 1.500 estados igual a main). Con su interruptor, el libro
+    # de la vuelta caida y un paso del YAML (solo si algo fallo) que sube el
+    # panel de la ultima vuelta buena con el aviso arriba y las entradas del
+    # gestor de ahora. Apagado no lee, ni escribe, ni sube nada.
+    "src.analysis.test_el_panel_si_cae_la_vuelta_v1",
 ]
 
 
