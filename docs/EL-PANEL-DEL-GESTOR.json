@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-30T20:48+01:00",
+   "tipo": "lab",
+   "titulo": "Rivales: sin datos hoy",
+   "texto": "Pepe no entra en Biwenger desde la 01:07 (403), así que no hay tablón: no se ven las compras y ventas de Luismi y Pollo ni encuestas nuevas. Lo último visto (29/12): Pollo 149,0 M, Luismi 133,0 M, Pepe 81,4 M. Se retoma cuando Pepe vuelva a entrar."
+  },
+  {
    "fecha": "2026-12-30T18:39+01:00",
    "tipo": "once",
    "titulo": "Parte del 30/12",
@@ -233,12 +239,6 @@
    "tipo": "once",
    "titulo": "Parte del 23/12",
    "texto": "J18 (sáb 02/01 14:00): en riesgo solo Yamal (duda 70 %; FF sigue con «baja hasta finales de diciembre») y Abde (sancionado), que desde hoy es defensa en Biwenger. Con Abde defensa quedan 3 delanteros: si Yamal no llega, el once va con 2 y gana peso fichar un delantero en el parón. Nada que hacer hoy."
-  },
-  {
-   "fecha": "2026-12-23T15:58+01:00",
-   "tipo": "lab",
-   "titulo": "Versión 5 lista (sale el sáb 26/12)",
-   "texto": "Medido 16-23/12: en la J17 la única decisión que costó puntos fue Guido (1) por delante de Abde (8); de 6 pujas solo ganamos Guridi, sin rival: los rivales pujan +18/+65 % y la ronda +1 %. La V5 trae dos piezas apagadas: la puja según la segunda (estima la puja rival y deja de pujar donde vamos a perder; hacia atrás, mismas 11 ganadas y 7 perdidas que ya no bloquean 15,9 M) y conservar se respeta (nadie vende a los de conservar salvo la orden o el cierre para no quedar en negativo). Verjas y ensayos en verde; revisión: se puede publicar. El sáb se enciende la puja en sombra (solo apunta)."
   }
  ]
 }
