@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-30T22:16+01:00",
+   "tipo": "hecho",
+   "titulo": "Pepe vuelve a entrar en Biwenger",
+   "texto": "Desde la 01:07 Biwenger cerraba a los programas que llegan como Python. Ahora Pepe se presenta con su propio nombre («Pepe/1.0»), sin hacerse pasar por navegador. La vuelta de las 22:07 entró bien: saldo 1.922.449, once sin tocar, nada comprado ni vendido. Vuelven pujas, ventas y panel."
+  },
+  {
    "fecha": "2026-12-30T20:48+01:00",
    "tipo": "lab",
    "titulo": "Rivales: sin datos hoy",
@@ -233,12 +239,6 @@
    "tipo": "lab",
    "titulo": "Rivales, 23/12",
    "texto": "Pollo se llevó a Deossa (MED, 75 pts) por 3.470.000 (+12,7 %; Luismi pujó 3.206.000), además de Castrín y Kochorashvili: le quedan 6,0 M. Luismi lo perdió todo (pujó +4/+15 %) y solo vendió a Brahim (604.600): sigue en -18,8 M y tiene que vender unos 19 M antes del sáb 02/01 14:00 o su once de la J18 hace 0. Patrimonio: Pollo 161,5 M, Luismi 128,4 M, Pepe 79,2 M. Sin encuestas ni cambios de reglas; Biwenger pasó a defensa a Abde, Ángel Pérez y Dolan."
-  },
-  {
-   "fecha": "2026-12-23T18:39+01:00",
-   "tipo": "once",
-   "titulo": "Parte del 23/12",
-   "texto": "J18 (sáb 02/01 14:00): en riesgo solo Yamal (duda 70 %; FF sigue con «baja hasta finales de diciembre») y Abde (sancionado), que desde hoy es defensa en Biwenger. Con Abde defensa quedan 3 delanteros: si Yamal no llega, el once va con 2 y gana peso fichar un delantero en el parón. Nada que hacer hoy."
   }
  ]
 }

@@ -188,6 +188,26 @@ Rehacer el núcleo POR ETAPAS, sin parar la vuelta horaria:
   a mano (el once del sábado). El panel web está congelado desde las 00:17
   (con la vuelta roja no se reconstruye ni se sube): lo arregla la pieza
   V7-CAIDA (apagada hasta el martes).
+  21:00: LA CAUSA Y EL ARREGLO. Desde otro servidor (no GitHub), la misma
+  petición de login vacía da 403 «Not allowed» con el nombre por defecto de
+  la librería (`python-requests/x.y`) y 401 («contraseña no válida», la
+  respuesta normal) con otro nombre; el catálogo público, 403 frente a 200.
+  No es GitHub ni la cuenta: Biwenger cierra a los programas que llegan como
+  Python. EL DUEÑO: «Pepe con nombre propio». Pepe se presenta como
+  «Pepe/1.0» (`NOMBRE_DE_PEPE` en src/biwenger/client.py; prueba
+  test_pepe_con_nombre_propio_v1 en la verja). No se hace pasar por navegador
+  ni por la app, y si Biwenger cerrara también este nombre NO se cambia por
+  uno de navegador: se avisa al dueño. Ensayo #52831930506 (rama de
+  desarrollo): entra, lee liga, saldo (1.922.449) y mercado, y no habría
+  escrito nada. Revisión: todas las llamadas a Biwenger salen de
+  `BiwengerClient.session` (las herramientas a mano src/inspect_*.py no, y
+  ahora reciben 403). Verja 273/273. Riesgo aceptado por el dueño: es
+  saltarse un cierre puesto a propósito; si Biwenger lo endurece, puede
+  tocar la cuenta. Pendiente para la V8: menos logins por día (reusar el
+  token).
+  22:07: PRIMERA VUELTA DE VERDAD con el nombre nuevo (#52840094004), verde:
+  entra, saldo 1.922.449, once sin tocar, sin escrituras, panel web subido.
+  La verja de CI (3.11 y 3.13) verde en 41e30413.
 
 - Yamal se queda (regla del dueño). Venderlo no compra puntos esta semana y
   Pollo podría quedárselo.
