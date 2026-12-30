@@ -82,6 +82,101 @@ def reset_cliente_del_ciclo() -> None:
     _CLIENTE_DEL_CICLO.clear()
 
 
+# ============================================================
+# BIWENGER NO DEJA ENTRAR (30/12/2026)
+# ============================================================
+#
+#     Desde las 00:07 UTC del 30/12 cada vuelta cae en `login()` con
+#     «403 Client Error: Forbidden» a secas, y el registro no decia que
+#     habia contestado Biwenger ({"status":403,"message":"Not allowed"}).
+#     Ahora, antes de lanzar la MISMA excepcion de siempre, una linea:
+#
+#         Biwenger no deja entrar: HTTP 403 «Not allowed»
+#
+#     SIN INTERRUPTOR porque solo cambia el texto del log: el mismo tipo
+#     de excepcion, el mismo efecto y el mismo codigo de salida (la huella
+#     de `test_el_panel_si_cae_la_vuelta_v1`). Nunca el email, la
+#     contraseña ni el token: el registro de Actions de un repo publico lo
+#     lee cualquiera. Si Biwenger los devolviera en el mensaje se tachan,
+#     y cualquier email tambien; el mensaje, como mucho 200 caracteres.
+#
+#     Apuntar la caida (data/telemetry/la_vuelta_caida.json) va aparte,
+#     detras de su interruptor: `src/telemetry/el_panel_si_cae_la_vuelta.py`.
+
+MAX_MENSAJE_DE_BIWENGER = 200
+
+
+def _tachado(texto, secretos=()) -> str:
+    """Una linea, sin los secretos, sin emails y como mucho 200
+    caracteres (se tacha antes de cortar). Nunca lanza."""
+
+    try:
+        linea = " ".join(str(texto).split())
+        for secreto in secretos or ():
+            if isinstance(secreto, str) and len(secreto) >= 4:
+                linea = linea.replace(secreto, "***")
+        from src.telemetry.el_panel_si_cae_la_vuelta import limpio
+
+        return (limpio(linea) or "")[:MAX_MENSAJE_DE_BIWENGER]
+    except Exception:                               # noqa: BLE001
+        return "sin mensaje"
+
+
+def lo_que_dice_biwenger(response, secretos=()) -> tuple:
+    """`(codigo, mensaje)` de una respuesta: el codigo HTTP y el `message`
+    de su JSON (si no lo trae, la razon HTTP), ya tachado. Nunca lanza."""
+
+    try:
+        codigo = int(getattr(response, "status_code", None))
+    except (TypeError, ValueError):
+        codigo = None
+
+    mensaje = None
+
+    try:
+        datos = response.json()
+        if isinstance(datos, dict) and isinstance(datos.get("message"), str):
+            mensaje = datos["message"].strip() or None
+    except Exception:                               # noqa: BLE001
+        mensaje = None
+
+    if not mensaje:
+        razon = getattr(response, "reason", None)
+        mensaje = razon if isinstance(razon, str) and razon.strip() else "sin mensaje"
+
+    return codigo, _tachado(mensaje, secretos)
+
+
+def la_linea_de_no_deja_entrar(codigo, mensaje) -> str:
+    return (
+        f"Biwenger no deja entrar: HTTP "
+        f"{codigo if codigo is not None else '?'} «{mensaje}»"
+    )
+
+
+def _apuntar_la_caida(paso, codigo, mensaje) -> None:
+    """Detras de BORDALAS_EL_PANEL_SI_CAE_LA_VUELTA (lo lee su modulo;
+    apagado no hace nada). Nunca lanza."""
+
+    try:
+        from src.telemetry import el_panel_si_cae_la_vuelta as _caida
+
+        _caida.apuntar_la_caida(paso, codigo, mensaje)
+    except Exception:                               # noqa: BLE001
+        pass
+
+
+def _apuntar_que_entra() -> None:
+    """Lo mismo, despues de un login bueno. Nunca lanza."""
+
+    try:
+        from src.telemetry import el_panel_si_cae_la_vuelta as _caida
+
+        _caida.apuntar_que_entra()
+    except Exception:                               # noqa: BLE001
+        pass
+
+
 class BiwengerClient:
     """Cliente básico para interactuar con la API de Biwenger."""
 
@@ -142,15 +237,34 @@ class BiwengerClient:
     def login(self) -> None:
         """Inicia sesión y obtiene el token de Biwenger."""
 
-        response = self.session.post(
-            f"{self.BASE_URL}/auth/login",
-            json={
-                "email": self.username,
-                "password": self.password,
-            },
-        )
+        try:
+            response = self.session.post(
+                f"{self.BASE_URL}/auth/login",
+                json={
+                    "email": self.username,
+                    "password": self.password,
+                },
+            )
+        except Exception as error:
+            # Sin respuesta (red, tiempo): se apunta, si su interruptor
+            # esta puesto, y sube la misma excepcion.
+            _apuntar_la_caida("login", None, type(error).__name__)
+            raise
 
-        response.raise_for_status()
+        try:
+            response.raise_for_status()
+        except Exception:
+            # BIWENGER NO DEJA ENTRAR (30/12/2026): la linea y, detras de
+            # su interruptor, la vuelta caida. Luego, la misma excepcion.
+            codigo, mensaje = lo_que_dice_biwenger(
+                response, (self.username, self.password)
+            )
+            try:
+                print(la_linea_de_no_deja_entrar(codigo, mensaje))
+            except Exception:                       # noqa: BLE001
+                pass
+            _apuntar_la_caida("login", codigo, mensaje)
+            raise
 
         data = response.json()
 
@@ -164,6 +278,8 @@ class BiwengerClient:
                 "Authorization": f"Bearer {self.token}",
             }
         )
+
+        _apuntar_que_entra()
 
     # --------------------------------------------------
     # CUENTA / LIGA

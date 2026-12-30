@@ -667,6 +667,15 @@ QUE_HACE = {
         "hace el dueño a mano, y es opcional. Si no puede leer la oferta, se "
         "acepta como siempre. Con la orden del gestor apagada o caducada, todo "
         "como siempre.",
+    "BORDALAS_EL_PANEL_SI_CAE_LA_VUELTA":
+        "Si una vuelta se cae (desde el 30/12 Biwenger no deja entrar a Pepe: 403 "
+        "al iniciar sesión), el panel ya no se queda congelado sin avisar: arriba "
+        "del todo, en rojo, «La vuelta de las HH:MM no pudo entrar en Biwenger "
+        "(HTTP 403). Los datos son de la última vuelta buena, HH:MM.», con las "
+        "entradas del gestor de ahora, y se sube a Cloudflare igual. Apunta desde "
+        "cuándo falla y cuántas vueltas seguidas, y lo pone en ok al primer login "
+        "bueno. No intenta entrar en Biwenger de otra forma: solo hace que se vea. "
+        "No puja, no vende y no toca el once.",
 }
 
 

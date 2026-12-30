@@ -93,6 +93,7 @@ data/
 !/data/telemetry/
 /data/telemetry/*
 !/data/telemetry/las_alarmas_desde.json
+!/data/telemetry/la_vuelta_caida.json
 
 !/data/trading/
 /data/trading/*
