@@ -667,6 +667,23 @@ QUE_HACE = {
         "hace el dueño a mano, y es opcional. Si no puede leer la oferta, se "
         "acepta como siempre. Con la orden del gestor apagada o caducada, todo "
         "como siempre.",
+    "BORDALAS_EL_MOTOR_VIEJO_MIRA_EL_PLAZO":
+        "El motor viejo ya no vende por buen precio en pleno parón. Al aceptar "
+        "una oferta (ACCEPT_RECOVERY_OFFER), la guarda que mira si vender a uno "
+        "deja su puesto sin el mínimo para alinear no cuenta al sancionado ni "
+        "al lesionado, que no juegan el próximo partido (el 25/12 contó a Abde, "
+        "sancionado, y vendió a Marc Santos con tres defensas sanos para la "
+        "J18); vender a uno de esos se frena solo si ya se frenaba antes. Y "
+        "solo acepta una oferta (vende) si falta caja para el primer partido "
+        "de la próxima jornada (saldo menos pujas vivas por debajo del colchón "
+        "de un millón, la cuenta del reloj de la caja) o si quedan 64 horas o "
+        "menos para ese partido; si no, esa vuelta no vende y lo apunta "
+        "(«EN_EL_PARON_SIN_FALTA_DE_CAJA»), y la escritura queda para lo "
+        "siguiente que tenga que hacer. Si no puede hacer la cuenta de la caja, "
+        "acepta como siempre. Las otras guardas de puesto del motor viejo (la "
+        "de poner a la venta por liquidez y la de aceptar antes de que caduque) "
+        "siguen contando a todos. No cambia el cierre, la orden ni la ronda, "
+        "que venden por su cuenta.",
 }
 
 
