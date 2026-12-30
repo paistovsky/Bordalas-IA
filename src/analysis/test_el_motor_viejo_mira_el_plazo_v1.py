@@ -511,6 +511,15 @@ def test_la_guarda_nunca_afloja():
             assert encendido[pid] == apagado[pid], (foto, pid)
     assert vistos > 10_000 and cambian > 100 and fuera_vistos > 1_000, (
         vistos, cambian, fuera_vistos)
+    # Con el saldo del plan en rojo, encendido es main exacto; en verde, la
+    # de sin los que no llegan (la de arriba, que nunca afloja).
+    pocas = fotos[:600]
+    with _Interruptores(**{ENV: "1"}):
+        rojos = [orq.position_floor_lookup(copy.deepcopy(f), balance=-1) for f, _, _ in pocas]
+        verdes = [orq.position_floor_lookup(copy.deepcopy(f), balance=10**12)
+                  for f, _, _ in pocas]
+    assert rojos == apagados[:600]
+    assert verdes == encendidos[:600]
 
 
 # ------------------------------------------------------------------
@@ -774,16 +783,113 @@ def test_el_plan_cobra_al_lesionado_y_no_a_un_sano():
         plazo = decision["data"].pop("el_motor_viejo_mira_el_plazo")
         assert plazo["plazo"]["motivo"] == motivo and plazo["fuera"] == [], plazo
         assert decision == apagado["action_decision"], (saldo, horas)
-    # Y la de un defensa SANO si se frena (quedarian dos sanos): encendido se
-    # cobra la del medio; main cobraba la del defensa.
-    sano = _oferta(10, "Defensa 0", 600_000, "ACCEPT_FOR_SOLVENCY", 7103)
-    foto, piezas = _estado_con_lesionados(-500_000, 100.0, [sano, medio])
+    # Y la de un defensa SANO si se frena (quedarian dos sanos) con la caja
+    # por debajo del colchon pero en verde (400.000, FALTA_DE_CAJA sin rojo):
+    # encendido se cobra la del medio; main cobraba la del defensa (la mayor).
+    sano = _oferta(10, "Defensa 0", 900_000, "ACCEPT_FOR_SOLVENCY", 7103)
+    foto, piezas = _estado_con_lesionados(400_000, 100.0, [sano, medio])
     with _Interruptores():
         apagado = _planear(foto, piezas)
     with _Interruptores(**{ENV: "1"}):
         encendido = _planear(foto, piezas)
     assert _se_vende(apagado, 10), apagado["action_decision"]
     assert _se_vende(encendido, 20), encendido["action_decision"]
+    plazo = _cobranza(encendido)["data"]["el_motor_viejo_mira_el_plazo"]
+    assert plazo["plazo"]["motivo"] == M.FALTA_DE_CAJA, plazo
+    assert plazo["la_guarda"] == "SIN_LOS_QUE_NO_LLEGAN", plazo
+    # Con la caja EN ROJO (-500.000), la guarda de siempre: encendido = main,
+    # la del defensa sano (600.000, la mas pequeña que tapa el agujero).
+    sano = {**sano, "amount": 600_000}
+    foto, piezas = _estado_con_lesionados(-500_000, 100.0, [sano, medio])
+    with _Interruptores():
+        apagado = _planear(foto, piezas)
+    with _Interruptores(**{ENV: "1"}):
+        encendido = _planear(foto, piezas)
+    assert _se_vende(apagado, 10), apagado["action_decision"]
+    assert _se_vende(encendido, 10), encendido["action_decision"]
+    decision = copy.deepcopy(encendido["action_decision"])
+    plazo = decision["data"].pop("el_motor_viejo_mira_el_plazo")
+    assert plazo["la_guarda"] == "LA_DE_SIEMPRE_CON_LA_CAJA_EN_ROJO", plazo
+    assert decision == apagado["action_decision"]
+
+
+def test_con_la_caja_en_rojo_la_guarda_es_la_de_siempre():
+    """Un hueco cuesta un jugador; empezar en rojo, el once entero. Con la
+    caja en rojo (saldo, o saldo - pujas vivas, por debajo de 0) la guarda
+    cuenta a todos, como en main, tambien encendido: si no, con la plantilla
+    de la J18 (5 defensas, Abde sancionado) ninguna oferta de un defensa
+    sano se podia cobrar, y o la ronda empezaba en rojo o se cobraba una
+    oferta mucho mayor que la que tapa el agujero."""
+    # (1) La plantilla REAL del 25/12 (Abde sancionado), en rojo y cerca del
+    # saque (y a 30 h): encendido se vende a Marc Santos, como en main.
+    for saldo, horas in ((-421_792, 2.0), (-421_792, 30.0), (-100_000, 0.5),
+                         (-421_792, 198.6)):
+        foto, piezas = _el_25_12(saldo=saldo, segundos=int((horas - 0.25) * 3600))
+        with _Interruptores():
+            apagado = _planear(foto, piezas)
+            suelo_apagado = orq.position_floor_lookup(foto, balance=saldo)
+        with _Interruptores(**{ENV: "1"}):
+            encendido = _planear(foto, piezas)
+            suelo = orq.position_floor_lookup(foto, balance=saldo)
+            # Sin saldo (como la llamaban antes): sin los que no llegan.
+            assert orq.position_floor_lookup(foto)[42277] is True
+        assert suelo == suelo_apagado and suelo[42277] is False, (saldo, suelo)
+        assert _se_vende(apagado) and _se_vende(encendido), (saldo, horas,
+                                                             encendido["action_decision"])
+        decision = copy.deepcopy(encendido["action_decision"])
+        plazo = decision["data"].pop("el_motor_viejo_mira_el_plazo")
+        assert plazo["plazo"]["motivo"] == M.FALTA_DE_CAJA, plazo
+        assert plazo["la_guarda"] == "LA_DE_SIEMPRE_CON_LA_CAJA_EN_ROJO", plazo
+        assert decision == apagado["action_decision"], (saldo, horas)
+    # (2) Saldo en verde y una puja viva que lo deja en rojo (300.000 -
+    # 500.000): tambien es rojo, la guarda de siempre.
+    foto, piezas = _el_25_12(saldo=300_000, pujas=[(33474, 500_000)])
+    with _Interruptores(**{ENV: "1"}):
+        assert M.la_caja_en_rojo(foto, 300_000) is True
+        assert orq.position_floor_lookup(foto, balance=300_000)[42277] is False
+        plan = _planear(foto, piezas)
+    assert _se_vende(plan), plan["action_decision"]
+    plazo = _cobranza(plan)["data"]["el_motor_viejo_mira_el_plazo"]
+    assert plazo["plazo"]["caja"] == -200_000 and plazo["la_guarda"].startswith("LA_DE_SIEMPRE")
+    # En verde por poco (0 y 1): sin los que no llegan.
+    for saldo in (0, 1, 400_000):
+        foto, piezas = _el_25_12(saldo=saldo)
+        with _Interruptores(**{ENV: "1"}):
+            assert M.la_caja_en_rojo(foto, saldo) is False, saldo
+            assert orq.position_floor_lookup(foto, balance=saldo)[42277] is True, saldo
+            assert not _se_vende(_planear(foto, piezas)), saldo
+    # (3) Deficit de 500.000 a 20 h, ofertas del Defensa 0 sano (600.000) y del
+    # Medio 0 titular (3.200.000): se cobra lo justo, el defensa, como en
+    # main (no el medio, cinco veces lo que hacia falta).
+    sano = _oferta(10, "Defensa 0", 600_000, "ACCEPT_FOR_SOLVENCY", 7103)
+    medio = _oferta(20, "Medio 0", 3_200_000, "ACCEPT_FOR_SOLVENCY", 7104)
+    for saldo, horas in ((-500_000, 20.0), (-500_000, 2.0), (-2_000_000, 10.0)):
+        foto, piezas = _estado_con_lesionados(saldo, horas, [sano, medio])
+        with _Interruptores():
+            apagado = _planear(foto, piezas)
+        with _Interruptores(**{ENV: "1"}):
+            encendido = _planear(foto, piezas)
+        assert _se_vende(apagado, 10 if -saldo <= 600_000 else 20), apagado["action_decision"]
+        decision = copy.deepcopy(encendido["action_decision"])
+        decision["data"].pop("el_motor_viejo_mira_el_plazo")
+        assert decision == apagado["action_decision"], (saldo, horas)
+    # (4) Solo la oferta del defensa sano, en rojo: se cobra (main tambien).
+    foto, piezas = _estado_con_lesionados(-500_000, 2.0, [sano])
+    with _Interruptores(**{ENV: "1"}):
+        assert _se_vende(_planear(foto, piezas), 10)
+    # (5) Sin saldo que se lea, la de siempre (no se sabe si hay agujero).
+    with _Interruptores(**{ENV: "1"}):
+        for raro in ("x", float("nan"), [], {}):
+            assert M.la_caja_en_rojo(foto, raro) is None, raro
+            assert M.los_que_no_cubren_el_plazo(foto["my_team"], snapshot=foto,
+                                                balance=raro) == frozenset()
+        assert M.la_caja_en_rojo(foto, None) is None
+        # Sin `balance`, no se mira la caja.
+        assert M.los_que_no_cubren_el_plazo(foto["my_team"]) == frozenset({13, 14})
+    # Apagado, nada de esto se mira.
+    with _Interruptores():
+        assert M.los_que_no_cubren_el_plazo(foto["my_team"], snapshot=foto,
+                                            balance=-1) is None
 
 
 def test_el_gancho_va_donde_toca():
@@ -796,6 +902,8 @@ def test_el_gancho_va_donde_toca():
     assert fuente[:importa].rstrip().endswith("try:"), "el import, dentro de un try"
     # Y lo devuelto se lee solo si no es None (apagado, nada).
     assert "if el_plazo_del_cobro is not None:" in fuente
+    # La guarda del cobro, con el saldo (con la caja en rojo, la de siempre).
+    assert "position_floor=position_floor_lookup(snapshot, balance=balance)" in fuente
     suelo = inspect.getsource(orq.position_floor_lookup)
     importa = suelo.index("from src.analysis.el_motor_viejo_mira_el_plazo import")
     assert suelo[:importa].rstrip().endswith("try:"), "el import, dentro de un try"
@@ -815,6 +923,10 @@ def test_con_basura_no_lanza():
         for b in basura:
             assert isinstance(M.los_que_no_cubren_el_plazo(b), frozenset)
             assert isinstance(orq.position_floor_lookup(b if isinstance(b, dict) else None), dict)
+            assert isinstance(orq.position_floor_lookup(b if isinstance(b, dict) else None,
+                                                        balance=b), dict)
+            assert M.la_caja_en_rojo(b, b) in (True, False, None)
+            assert isinstance(M.los_que_no_cubren_el_plazo(b, snapshot=b, balance=b), frozenset)
             for horas in (None, "x", -3, float("nan"), 1e30):
                 r = M.el_cobro_mira_el_plazo(b, snapshot=b, balance=b, hours_to_deadline=horas,
                                              deadline=b)

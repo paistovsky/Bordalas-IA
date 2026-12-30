@@ -18,12 +18,15 @@ LO QUE PASO
 
 QUE HACE (con `BORDALAS_EL_PANEL_SI_CAE_LA_VUELTA`, que nace APAGADO)
 
-    1. LA VUELTA CAIDA. `login()` (src/biwenger/client.py) llama a
-       `apuntar_la_caida` cuando Biwenger no deja entrar, y a
-       `apuntar_que_entra` despues de un login bueno. Queda en
+    1. LA VUELTA CAIDA. `login()` y `get_account()` (src/biwenger/client.py,
+       el paso «login» y el paso «cuenta») llaman a `apuntar_la_caida`
+       cuando Biwenger no deja entrar, y `select_league()` a
+       `apuntar_que_entra` cuando se ha entrado de verdad: token, cuenta y
+       liga (arreglo de la revision del 30/12: con el token solo, un 403 en
+       GET /account dejaba el libro en `ok`). Queda en
        data/telemetry/la_vuelta_caida.json: hora UTC y de Madrid, paso,
        codigo HTTP, mensaje (sin credenciales, como mucho 200 caracteres),
-       desde cuando falla y cuantas vueltas seguidas. Al primer login bueno
+       desde cuando falla y cuantas vueltas seguidas. Al primer entrar bueno
        se pone en `ok`, con la ultima caida dentro; con `ok` ya puesto no se
        reescribe, para que las vueltas buenas no hagan un commit cada una.
        Durante una caida SI hay un commit por cada vuelta caida: cambian la
@@ -85,7 +88,19 @@ QUE HACE (con `BORDALAS_EL_PANEL_SI_CAE_LA_VUELTA`, que nace APAGADO)
        vuelta buena, y la cabecera del panel («Última vuelta de Pepe») se
        pone roja sola a las 3 h. Si la vuelta se cayo por otra cosa (la
        verja, un secreto que falta) y no en el login de esta vuelta, el
-       aviso lo dice asi: «se cayó antes de montar el panel».
+       aviso lo dice asi: «se cayó antes de montar el panel»; y si el libro
+       sigue en caida de una vuelta anterior reciente (menos de
+       `HORAS_DE_UNA_CAIDA_VIEJA`, y despues de la ultima vuelta buena), lo
+       añade: «La última vuelta que llegó a Biwenger (a las HH:MM) no pudo
+       entrar (HTTP 403)...», con la cuenta de vueltas seguidas.
+
+       LA CUENTA NO CHOCA CON LA ULTIMA VUELTA BUENA. Si el libro empezo a
+       contar mucho despues de la ultima vuelta buena (mas de
+       `HORAS_ENTRE_VUELTAS`: se encendio con la caida ya en marcha, o hubo
+       vueltas que no llegaron al login), su `desde` no es el inicio de la
+       caida, y el aviso no dice «desde las HH:MM» como si lo fuera: dice
+       «No entra desde la última vuelta buena (este aviso cuenta desde las
+       HH:MM: N vueltas seguidas)».
 
 APAGADO = MAIN
 
@@ -196,6 +211,12 @@ MINUTOS_DE_LA_MISMA_VUELTA = 45
 # vueltas seguidas nunca pasan mas de 3 h (la mas larga, de 04:50 a 07:15
 # de Madrid; ver la cabecera de bordalas-live.yml).
 HORAS_DE_UNA_CAIDA_VIEJA = 6
+
+# Si el `desde` del libro es posterior a la ultima vuelta buena en mas de
+# esto (las 3 h entre dos vueltas y la media hora de tope de una vuelta), el
+# libro no vio el principio de la caida: no se cuenta «desde» como si lo
+# fuera (ver LA CUENTA NO CHOCA CON LA ULTIMA VUELTA BUENA).
+HORAS_ENTRE_VUELTAS = 3.5
 
 _EMAIL = re.compile(r"[^\s@\"'«»<>()]+@[^\s@\"'«»<>()]+\.[A-Za-z]{2,}")
 
@@ -418,7 +439,8 @@ def apuntar_la_caida(paso, codigo, mensaje, *, ruta=None, ahora=None,
 
 def apuntar_que_entra(*, ruta=None, ahora=None) -> dict | None:
     """
-    Despues de un login bueno: si lo apuntado es una caida, lo pone en `ok`
+    Despues de entrar de verdad (login, cuenta y liga: lo llama el final de
+    `select_league`): si lo apuntado es una caida, lo pone en `ok`
     con la ultima caida dentro. Si no hay nada o ya esta en `ok`, no
     escribe. Apagado, o si el proceso no es la vuelta, no lee ni escribe
     nada. Nunca lanza.
@@ -587,6 +609,61 @@ def el_minimo(ultima_buena=None) -> dict:
     }
 
 
+def _la_cuenta(caida, hora, ultima_buena) -> str:
+    """La frase de cuantas vueltas van sin entrar (vacia si no hay nada que
+    contar). Si el libro empezo a contar mucho despues de la ultima vuelta
+    buena, no dice «desde» como si fuera el inicio de la caida. Nunca
+    lanza."""
+    try:
+        try:
+            seguidas = int(caida.get("seguidas") or 0)
+        except (TypeError, ValueError):
+            seguidas = 0
+        desde = _hora(caida.get("desde_utc"))
+        if desde is None or seguidas < 1:
+            return ""
+        if (ultima_buena is not None
+                and (desde - _utc(ultima_buena)).total_seconds()
+                > HORAS_ENTRE_VUELTAS * 3600):
+            return (f" No entra desde la última vuelta buena (este aviso cuenta "
+                    f"{_desde(desde, hora)}: {seguidas} "
+                    f"{'vuelta' if seguidas == 1 else 'vueltas seguidas'}).")
+        if seguidas > 1:
+            return f" Van {seguidas} vueltas seguidas sin entrar, {_desde(desde, hora)}."
+        return ""
+    except Exception:                               # noqa: BLE001
+        return ""
+
+
+def _la_caida_reciente(caida, hora, ultima_buena) -> str:
+    """Cuando la vuelta se cayo antes de llegar a Biwenger: si el libro
+    sigue en caida de una vuelta anterior reciente (menos de
+    `HORAS_DE_UNA_CAIDA_VIEJA` y despues de la ultima vuelta buena), la
+    frase que lo dice, con su codigo y su cuenta. Vacia si no. Nunca
+    lanza."""
+    try:
+        if not isinstance(caida, dict) or caida.get("estado") != CAIDA:
+            return ""
+        cuando = _hora(caida.get("hora_utc"))
+        if cuando is None:
+            return ""
+        edad = (_utc(hora) - cuando).total_seconds()
+        if edad < -300 or edad > HORAS_DE_UNA_CAIDA_VIEJA * 3600:
+            return ""
+        if ultima_buena is not None and _utc(ultima_buena) > cuando:
+            return ""
+        codigo = caida.get("codigo")
+        que = (f"HTTP {codigo}" if codigo is not None
+               else f"sin respuesta: {caida.get('mensaje') or 'no se sabe'}")
+        texto = (f" La última vuelta que llegó a Biwenger ({_a_las(cuando, hora)}) no pudo "
+                 f"entrar ({que}).")
+        if caida.get("mensaje") and codigo is not None:
+            texto += f" Biwenger dijo: «{caida.get('mensaje')}»."
+        return texto + _la_cuenta(caida, hora, ultima_buena)
+    except Exception:                               # noqa: BLE001
+        return ""
+
+
 def el_texto(caida, *, ahora, ultima_buena, de_esta_vuelta, minimo=False) -> str:
     """La frase del aviso, en llano."""
     if de_esta_vuelta:
@@ -616,13 +693,10 @@ def el_texto(caida, *, ahora, ultima_buena, de_esta_vuelta, minimo=False) -> str
         texto += f" Los datos son de la última vuelta buena, {_la_de(ultima_buena, hora)}."
     if de_esta_vuelta and caida.get("mensaje") and caida.get("codigo") is not None:
         texto += f" Biwenger dice: «{caida.get('mensaje')}»."
-    try:
-        seguidas = int(caida.get("seguidas") or 0) if de_esta_vuelta else 0
-    except (TypeError, ValueError):
-        seguidas = 0
-    desde = _hora(caida.get("desde_utc")) if de_esta_vuelta else None
-    if seguidas > 1 and desde is not None:
-        texto += f" Van {seguidas} vueltas seguidas sin entrar, {_desde(desde, hora)}."
+    if de_esta_vuelta:
+        texto += _la_cuenta(caida, hora, ultima_buena)
+    else:
+        texto += _la_caida_reciente(caida, hora, ultima_buena)
     return texto
 
 

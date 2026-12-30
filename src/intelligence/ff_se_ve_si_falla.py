@@ -19,7 +19,8 @@ DOS PARTES
 
     (a) SOLO INFORMA, SIN INTERRUPTOR. No cambia ninguna decision, ni el
         once, ni una puja, ni una escritura a Biwenger, ni los jugadores del
-        tablero:
+        tablero, ni ningun fichero de data/ (el aviso en el fichero del
+        tablero va con el interruptor: ver abajo):
 
           - `el_parte` / `las_lineas`: el estado del refresco de la vuelta
             (estado, error, errores de las paginas, jornada, emparejados,
@@ -28,10 +29,13 @@ DOS PARTES
             vuelta (`autopilot_log.jsonl`, clave `starter_refresh`), en el
             estado de V10 y de ahi en status.json (`el_bloque_del_panel`,
             clave `pronostico_de_ff`).
-          - `el_aviso` / `apuntar_el_aviso`: cuando `refresh_board` cae al
-            tablero de antes (STALE_FALLBACK o STALE_WRONG_MATCHDAY), el
-            fichero del tablero lleva una clave mas, `aviso_del_refresco`,
-            con el estado, el motivo, la hora y los errores de ESTA vuelta.
+          - `el_aviso`: cuando `refresh_board` cae al tablero de antes
+            (STALE_FALLBACK o STALE_WRONG_MATCHDAY), lo devuelto lleva una
+            clave mas, `aviso_del_refresco`, con el estado, el motivo, la
+            hora y los errores de ESTA vuelta, y de ahi va al parte.
+            `apuntar_el_aviso`, SOLO CON EL INTERRUPTOR (arreglo de la
+            revision del 30/12: apagado, el fichero de main byte a byte),
+            apunta la misma clave en el fichero del tablero.
             Los jugadores, `updated_at`, `cache` y todo lo demas, tal cual
             (la edad del tablero no se toca: si se tocara, el viejo pasaria
             por fresco; y el fichero conserva sus permisos). El siguiente
@@ -370,6 +374,38 @@ def el_parte(starter, ahora=None) -> dict | None:
         return parte
     except Exception:                               # noqa: BLE001
         return None
+
+
+# Cuantos errores van con su texto en el registro de la vuelta
+# (`autopilot_log.jsonl`): el resto, solo contados (`n_errors`, `n_errores`).
+ERRORES_EN_EL_REGISTRO = 5
+
+
+def para_el_registro(parte, maximo=ERRORES_EN_EL_REGISTRO):
+    """
+    El parte para el registro de la vuelta (`autopilot_log.jsonl`), con las
+    listas de errores recortadas a los `maximo` primeros (los totales ya van
+    en `n_errors` y en `n_errores` del aviso): con FF fallando en todas las
+    paginas, cada linea del registro llevaba hasta ~15 KB. El log y el estado
+    de V10 llevan el parte entero. Sin nada que recortar, el mismo contenido.
+    Con basura, lo mismo que entro. Nunca lanza.
+    """
+    try:
+        if not isinstance(parte, dict):
+            return parte
+        corto = dict(parte)
+        if isinstance(corto.get("errors"), list):
+            corto["errors"] = corto["errors"][:maximo]
+        aviso = corto.get("aviso")
+        if isinstance(aviso, dict):
+            aviso = dict(aviso)
+            for clave in ("errores", "paginas_sin_filas"):
+                if isinstance(aviso.get(clave), list):
+                    aviso[clave] = aviso[clave][:maximo]
+            corto["aviso"] = aviso
+        return corto
+    except Exception:                               # noqa: BLE001
+        return parte
 
 
 def _la_lista(errores, total) -> str:

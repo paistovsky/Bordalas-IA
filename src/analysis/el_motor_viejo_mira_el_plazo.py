@@ -38,6 +38,20 @@ QUE HACE, ENCENDIDO
        bloqueando (con los que cubren <= cuerpos, la cuenta solo puede
        bajar). 'doubt' cubre (puede jugar), como en el cierre.
 
+       CON LA CAJA EN ROJO, LA GUARDA DE SIEMPRE (arreglo del 30/12). Si
+       la ronda empezaria en rojo (`la_caja_en_rojo`: el saldo del plan, o
+       saldo - pujas vivas, el peor caso, por debajo de 0), la guarda
+       cuenta a todos, como en main. Un hueco cuesta un jugador; empezar
+       en rojo, el once entero (la doctrina del cierre). Sin esto, con la
+       plantilla de la J18 (5 defensas, Abde sancionado) y el saldo en
+       rojo cerca del saque, ninguna oferta de un defensa sano se podia
+       cobrar (4 - 1 < 4): o no se cobraba nada y la ronda empezaba en
+       rojo, o se cobraba una mucho mayor que la que tapaba el agujero
+       (`offers_to_collect` elige la mas pequeña que tapa entre las que la
+       guarda deja). Con la caja por debajo del colchon pero en verde
+       (FALTA_DE_CAJA sin rojo) la guarda sigue sin contar a los que no
+       llegan: ahi un hueco si cuesta mas que quedarse corto de colchon.
+
     2. EL COBRO MIRA EL PLAZO (`el_cobro_mira_el_plazo`, desde la cobranza
        de `build_global_decision_uncached`, despues de los protegidos y de
        conservar). ACCEPT_RECOVERY_OFFER solo se propone si:
@@ -71,6 +85,15 @@ QUE HACE, ENCENDIDO
     SI EL RELOJ NO SE PUEDE CALCULAR, se cobra como siempre (motivo
     SIN_RELOJ): no se sabe si falta caja, y frenar una venta que tapa un
     agujero es peor que dejar pasar una de buen precio.
+
+    SIN FECHA DEL PRIMER PARTIDO PERO CON RELOJ (SIN_PLAZO_SIN_FALTA_DE_CAJA)
+    NO se cobra, mientras no se sepa la fecha: la caja si se sabe y esta por
+    encima del colchon, asi que no hay agujero que tapar ni riesgo de
+    empezar en rojo, y lo que se pierde es, como mucho, una venta por
+    precio (la oferta suele seguir en la vuelta siguiente). Es a proposito:
+    sin la fecha tampoco se sabe si se esta a 64 h o menos, y el freno es
+    justo para no vender por precio sin saberlo. Con falta de caja se cobra
+    igual (FALTA_DE_CAJA va antes que mirar la fecha).
 
 QUE NO HACE
 
@@ -190,12 +213,43 @@ def los_que_no_cubren(jugadores) -> frozenset:
         return frozenset()
 
 
-def los_que_no_cubren_el_plazo(jugadores) -> frozenset | None:
-    """Apagado, None: la guarda de siempre. Encendido, `los_que_no_cubren`.
-    Nunca lanza."""
+def la_caja_en_rojo(snapshot=None, balance=None) -> bool | None:
+    """Si la ronda empezaria en rojo: `balance` (el saldo del plan) menos
+    las pujas vivas (`las_pujas_vivas`, el peor caso: la caja del reloj de
+    `el_plazo_del_cobro`) por debajo de 0. Como las pujas nunca restan
+    menos de 0, un saldo negativo ya es rojo. None si `balance` no se lee.
+    Puro: no lee el interruptor. Nunca lanza."""
+
+    try:
+        if balance is None or isinstance(balance, bool):
+            return None
+        saldo = int(balance)
+    except (TypeError, ValueError, OverflowError):
+        return None
+
+    try:
+        comprometido = max(0, int(las_pujas_vivas(snapshot, saldo).get("committed") or 0))
+    except Exception:                               # noqa: BLE001
+        comprometido = 0
+
+    return saldo - comprometido < 0
+
+
+def los_que_no_cubren_el_plazo(jugadores, snapshot=None, balance=None) -> frozenset | None:
+    """Apagado, None: la guarda de siempre. Encendido, `los_que_no_cubren`;
+    pero si se pasa `balance` y la caja esta en rojo (`la_caja_en_rojo`), o
+    ese `balance` no se lee, vacio: la guarda de siempre (ver CON LA CAJA EN
+    ROJO, LA GUARDA DE SIEMPRE). Sin `balance`, no se mira la caja. Nunca
+    lanza."""
 
     if not activo():
         return None
+
+    try:
+        if balance is not None and la_caja_en_rojo(snapshot, balance) is not False:
+            return frozenset()
+    except Exception:                               # noqa: BLE001
+        return frozenset()
 
     return los_que_no_cubren(jugadores)
 

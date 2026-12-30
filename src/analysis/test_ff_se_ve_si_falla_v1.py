@@ -27,11 +27,13 @@ QUE SE COMPRUEBA
        objetivos...), con y sin LA JORNADA DE CADA PAGINA y EL QUE SE QUEDA
        SIN DATO, es la de origin/main (d0e4e940), sacada antes de tocar
        nada. En `refresh_board` la huella se toma sin la clave nueva
-       `aviso_del_refresco` (lo unico que cambia sin interruptor).
-    3. SOLO INFORMA, SIN INTERRUPTOR: cuando se cae al tablero de antes, el
-       fichero lleva el aviso con los errores de esta vuelta y sus jugadores,
-       `updated_at`, `cache` y sus permisos quedan tal cual; un refresco
-       bueno lo quita; completar un tablero fresco con un objetivo que FF no
+       `aviso_del_refresco` en lo devuelto (lo unico que cambia sin
+       interruptor); el fichero, apagado, es el de main.
+    3. SOLO INFORMA, SIN INTERRUPTOR: cuando se cae al tablero de antes, lo
+       devuelto lleva el aviso con los errores de esta vuelta; con el
+       interruptor tambien el fichero (y sus jugadores, `updated_at`,
+       `cache` y sus permisos quedan tal cual; apagado, el fichero ni se
+       toca); un refresco bueno lo quita; completar un tablero fresco con un objetivo que FF no
        lista NO es un aviso (ni en el fichero, ni en el parte, ni en el
        panel); un HIT cuyo tablero trae errores lo dice como errores del
        tablero, no de la vuelta; con STALE_WRONG_MATCHDAY se dice que no se
@@ -459,10 +461,14 @@ def test_un_lector_su_frase_y_la_verja():
         if camino.name != "el_tablon.py" and ENV in camino.read_text(errors="ignore"):
             lectores.append(camino.name)
     assert lectores == ["ff_se_ve_si_falla.py"], lectores
-    from scripts.los_interruptores import inventario, lectores as cuando_se_lee
+    # En el inventario: `inventario()` pasa `lectores` por cada fichero de
+    # `ficheros()`, asi que con el modulo dentro y su lectura, el
+    # interruptor esta. Sin recorrer el repo entero (el inventario entero
+    # son unos 14 s, y la verja corre en cada vuelta de produccion).
+    from scripts.los_interruptores import ficheros, lectores as cuando_se_lee
     ruta = RAIZ / "src" / "intelligence" / "ff_se_ve_si_falla.py"
     assert cuando_se_lee(ruta).get(ENV) == "AL_LLAMARSE", cuando_se_lee(ruta)
-    assert ENV in inventario()
+    assert ruta.resolve() in {f.resolve() for f in ficheros()}
     verja = (RAIZ / "scripts" / "run_validation_gate.py").read_text(encoding="utf-8")
     assert '"src.analysis.test_ff_se_ve_si_falla_v1"' in verja
     # La opcion nueva de `calculate_refresh_seconds` nace sin efecto.
@@ -520,8 +526,10 @@ def test_apagado_el_ttl_para_ff_es_el_de_siempre():
 # ------------------------------------------------------------------
 
 def test_el_respaldo_se_apunta_sin_tocar_los_jugadores():
-    """El 22/12 (las paginas sin filas) y los otros respaldos: el fichero
-    lleva el aviso y nada mas cambia, con el interruptor y sin el."""
+    """El 22/12 (las paginas sin filas) y los otros respaldos: lo devuelto
+    lleva el aviso, con el interruptor y sin el. El fichero lo lleva SOLO
+    con el interruptor (y nada mas cambia); apagado, el fichero es el de
+    main byte a byte (arreglo de la revision del 30/12)."""
     for entorno in (_apagado, _encendido):
         for nombre in ("todas_vacias_con_cache", "todas_con_error_con_cache",
                        "sin_objetivos_con_cache", "todas_vacias_otra_jornada",
@@ -529,15 +537,19 @@ def test_el_respaldo_se_apunta_sin_tocar_los_jugadores():
             with entorno():
                 devuelto, en_disco, _ = _escenario(nombre)
             antes = POR_NOMBRE[nombre][2]
-            aviso = en_disco.get("aviso_del_refresco")
-            assert aviso, (nombre, en_disco)
+            aviso = devuelto.get("aviso_del_refresco")
+            assert aviso, (nombre, devuelto)
+            if entorno is _apagado:
+                # Apagado, el fichero ni se toca: el de antes, sin el aviso.
+                assert en_disco == antes, (nombre, en_disco.get("aviso_del_refresco"))
+            else:
+                assert en_disco.get("aviso_del_refresco") == aviso, (nombre, en_disco)
             # Lo demas del fichero, tal cual: jugadores, hora, cache.
             assert _sin_el_aviso(en_disco) == antes, nombre
             assert en_disco["updated_at"] == antes["updated_at"]
             assert en_disco["players"] == antes["players"]
             assert en_disco["cache"] == antes["cache"]
-            # Lo devuelto lleva el mismo aviso, y su estado es el de main.
-            assert devuelto["aviso_del_refresco"] == aviso, nombre
+            # Lo devuelto lleva el aviso, y su estado es el de main.
             assert aviso["estado"] == devuelto["cache"]["status"], (nombre, aviso)
             assert aviso["at"] == AHORA.isoformat()
             assert aviso["tablero_de"] == antes["updated_at"]
@@ -547,20 +559,28 @@ def test_el_respaldo_se_apunta_sin_tocar_los_jugadores():
     # Los errores de ESTA vuelta van en el aviso (el tablero viejo trae los suyos).
     with _apagado():
         devuelto, en_disco, _ = _escenario("todas_con_error_con_cache")
-    assert en_disco["aviso_del_refresco"]["n_errores"] == 3
+    assert devuelto["aviso_del_refresco"]["n_errores"] == 3
     assert devuelto["metadata"]["errors"] == []          # los del tablero viejo, como en main
+    assert "HTTP 503 en Celta" in devuelto["aviso_del_refresco"]["errores"][0]
+    assert "aviso_del_refresco" not in en_disco
+    with _encendido():
+        devuelto, en_disco, _ = _escenario("todas_con_error_con_cache")
+    assert en_disco["aviso_del_refresco"]["n_errores"] == 3
     assert "HTTP 503 en Celta" in en_disco["aviso_del_refresco"]["errores"][0]
 
 
 def test_un_refresco_bueno_quita_el_aviso():
-    with _apagado():
+    with _encendido():
         _d, en_disco, _ = _escenario("todas_vacias_con_cache")
-        assert en_disco.get("aviso_del_refresco")
-        # La vuelta siguiente FF vuelve: se reescribe entero y sin aviso.
-        devuelto, despues, _ = refrescar(ff, la_foto(), en_disco, {})
-    assert devuelto["cache"]["status"] == "REFRESHED"
-    assert "aviso_del_refresco" not in despues and "aviso_del_refresco" not in devuelto
-    assert despues["updated_at"] == AHORA.isoformat()
+    assert en_disco.get("aviso_del_refresco")
+    # La vuelta siguiente FF vuelve: se reescribe entero y sin aviso (con
+    # el interruptor y sin el: si se apago entre medias, tambien se quita).
+    for entorno in (_encendido, _apagado):
+        with entorno():
+            devuelto, despues, _ = refrescar(ff, la_foto(), en_disco, {})
+        assert devuelto["cache"]["status"] == "REFRESHED"
+        assert "aviso_del_refresco" not in despues and "aviso_del_refresco" not in devuelto
+        assert despues["updated_at"] == AHORA.isoformat()
 
 
 def test_apuntar_el_aviso_no_rompe_nada():
@@ -690,6 +710,27 @@ def test_el_registro_de_la_vuelta():
     assert con["starter_refresh"] == parte
     quita = lambda r: {k: v for k, v in r.items() if k not in ("timestamp", "starter_refresh")}  # noqa: E731
     assert quita(sin) == quita(con) == quita(otra)
+    # Con FF fallando en todas las paginas, el registro lleva los 5 primeros
+    # errores (y los totales); el parte que se le pasa no se toca.
+    errores = [f"Equipo {k}: HTTP 503 " + "x" * 200 for k in range(20)]
+    grande = {"status": "STALE_FALLBACK", "ok": False, "errors": errores, "n_errors": 20,
+              "aviso": {"estado": "STALE_FALLBACK", "errores": errores, "n_errores": 20,
+                        "paginas_sin_filas": [f"Equipo {k}" for k in range(20)]}}
+    copia = json.loads(json.dumps(grande))
+    try:
+        with tempfile.TemporaryDirectory() as carpeta:
+            A.LOG_DIRECTORY, A.LOG_FILE = Path(carpeta), Path(carpeta) / "log.jsonl"
+            A.append_log("foto.json", resultado, None, "PRE_ACTION", starter_refresh=grande)
+            linea = A.LOG_FILE.read_text().splitlines()[0]
+    finally:
+        A.LOG_DIRECTORY, A.LOG_FILE = viejo
+    registrado = json.loads(linea)["starter_refresh"]
+    assert grande == copia, "el parte de la vuelta no se toca"
+    assert registrado["errors"] == errores[:5] and registrado["n_errors"] == 20
+    assert registrado["aviso"]["errores"] == errores[:5]
+    assert registrado["aviso"]["n_errores"] == 20
+    assert registrado["aviso"]["paginas_sin_filas"] == [f"Equipo {k}" for k in range(5)]
+    assert F.para_el_registro(None) is None and F.para_el_registro("x") == "x"
 
 
 def test_la_vuelta_lo_imprime_lo_apunta_y_lo_pasa():
@@ -852,15 +893,21 @@ def test_completar_sin_nuevos_no_es_un_aviso():
         assert ("Al completar: 1 objetivos nuevos que FF no lista. Se sigue con el tablero "
                 "de 27/12 17:55") in texto, texto
         assert panel["nivel"] == "OK" and panel["texto"] is None, panel
-    # Con la pagina de Sevilla con error, o sin filas, si es un aviso.
+    # Con la pagina de Sevilla con error, o sin filas, si es un aviso (en lo
+    # devuelto siempre; en el fichero, con el interruptor).
     for modo, campo in (("error", "n_errores"), ("vacia", "paginas_sin_filas")):
+        with _encendido():
+            _d, en_disco, _p = refrescar(ff, foto, fresco, {"Sevilla": modo})
+        aviso = en_disco["aviso_del_refresco"]
+        assert aviso["estado"] == "STALE_FALLBACK", (modo, aviso)
+        assert _sin_el_aviso(en_disco) == fresco
         with _apagado():
             devuelto, en_disco, _p = refrescar(ff, foto, fresco, {"Sevilla": modo})
             parte = F.el_parte(_el_starter(devuelto), ahora=AHORA)
         assert devuelto["cache"]["status"] == "STALE_FALLBACK"
-        aviso = en_disco["aviso_del_refresco"]
+        aviso = devuelto["aviso_del_refresco"]
         assert aviso["estado"] == "STALE_FALLBACK" and aviso[campo], (modo, aviso)
-        assert _sin_el_aviso(en_disco) == fresco
+        assert en_disco == fresco
         assert parte["ok"] is False and parte["completar_sin_nuevos"] is False
         assert "AVISO: FF no se ha refrescado bien en esta vuelta (STALE_FALLBACK)" in \
             "\n".join(F.las_lineas(parte))
@@ -868,15 +915,25 @@ def test_completar_sin_nuevos_no_es_un_aviso():
 
 def test_otra_jornada_dice_que_no_hay_pronostico():
     """STALE_WRONG_MATCHDAY: el panel dice que no se usa ningun pronostico,
-    no que se sigue con el tablero de antes."""
+    no que se sigue con el tablero de antes. (Lo que el panel lee del aviso
+    del fichero va con el interruptor, que es quien lo apunta; apagado, el
+    panel lo dice por el parte de la vuelta.)"""
     with _apagado():
         devuelto, en_disco, _p = _escenario("todas_vacias_otra_jornada")
         parte = F.el_parte(_el_starter(devuelto), ahora=AHORA)
         panel = F.el_bloque_del_panel(
             {"timestamp": AHORA.isoformat(), "starter_refresh": parte}, en_disco, ahora=AHORA)
     assert devuelto["players"] == []
+    assert panel["nivel"] == "AVISO" and "STALE_WRONG_MATCHDAY" in panel["texto"], panel
     assert "se sigue con el tablero" not in panel["texto"], panel["texto"]
-    assert ("FF no se pudo refrescar (STALE_WRONG_MATCHDAY, 3 paginas sin filas) y no se "
+    with _encendido():
+        devuelto, en_disco, _p = _escenario("todas_vacias_otra_jornada")
+        parte = F.el_parte(_el_starter(devuelto), ahora=AHORA)
+        panel = F.el_bloque_del_panel(
+            {"timestamp": AHORA.isoformat(), "starter_refresh": parte}, en_disco, ahora=AHORA)
+    assert "se sigue con el tablero" not in panel["texto"], panel["texto"]
+    # (Encendido las tres vacias ya van como errores.)
+    assert ("FF no se pudo refrescar (STALE_WRONG_MATCHDAY, 3 paginas con error) y no se "
             "usa ningun pronostico: el tablero que hay es de la jornada 17 (de 26/12 12:07) "
             "y se pedia la 18") in panel["texto"], panel["texto"]
     # Encendido, la edad de un tablero que no se usa no cuenta.
@@ -888,11 +945,12 @@ def test_otra_jornada_dice_que_no_hay_pronostico():
     assert parte["aviso_de_edad"] is None and "puede ser viejo" not in texto, texto
     assert panel["tablero"]["aviso_de_edad"] is None and "puede ser viejo" not in panel["texto"]
     assert "no se usa ningun pronostico" in panel["texto"], panel["texto"]
-    # Con la misma jornada, el de siempre.
-    with _apagado():
+    # Con la misma jornada, el de siempre (el aviso del fichero, encendido:
+    # las tres vacias ya van como errores).
+    with _encendido():
         devuelto, en_disco, _p = _escenario("todas_vacias_con_cache")
         panel = F.el_bloque_del_panel({}, en_disco, ahora=AHORA)
-    assert "(STALE_FALLBACK, 3 paginas sin filas) y se sigue con el tablero de 26/12 12:07" \
+    assert "(STALE_FALLBACK, 3 paginas con error) y se sigue con el tablero de 26/12 12:07" \
         in panel["texto"], panel["texto"]
     # Una vuelta que refresco salvo una pagina: el panel lo dice una vez.
     with _apagado():

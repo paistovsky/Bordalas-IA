@@ -104,6 +104,14 @@ def reset_cliente_del_ciclo() -> None:
 #     detras de su interruptor, y solo en la vuelta de V10 (un login de
 #     una prueba o de una sonda no lo toca):
 #     `src/telemetry/el_panel_si_cae_la_vuelta.py`.
+#
+#     ENTRAR ES LOGIN Y CUENTA (arreglo de la revision del 30/12). El
+#     login con token no basta: si Biwenger deja hacer login pero cierra
+#     GET /account (la cuenta, que pide `select_league`), la vuelta cae
+#     igual. Asi que `get_account` dice lo mismo que el login cuando
+#     Biwenger no contesta bien (la linea y, con su interruptor, la caida
+#     con el paso «cuenta»), y que se entra (`apuntar_que_entra`) se apunta
+#     al final de `select_league`, con la liga ya elegida, y no en el login.
 
 MAX_MENSAJE_DE_BIWENGER = 200
 
@@ -193,8 +201,35 @@ def _apuntar_la_caida(paso, codigo, mensaje) -> None:
         pass
 
 
+def _no_deja_entrar(paso, error, response=None, secretos=()) -> None:
+    """Cuando Biwenger no contesta bien en un paso de entrar: con
+    respuesta, la linea «Biwenger no deja entrar» y la caida con su codigo y
+    su mensaje; sin respuesta (red, tiempo), la caida con el nombre del
+    error. Un 429 que no cede no es una vuelta caida: nada. Nunca lanza."""
+
+    try:
+        if _es_el_limite(error):
+            return
+
+        if response is None:
+            _apuntar_la_caida(paso, None, type(error).__name__)
+            return
+
+        codigo, mensaje = lo_que_dice_biwenger(response, secretos)
+
+        try:
+            print(la_linea_de_no_deja_entrar(codigo, mensaje))
+        except Exception:                           # noqa: BLE001
+            pass
+
+        _apuntar_la_caida(paso, codigo, mensaje)
+    except Exception:                               # noqa: BLE001
+        pass
+
+
 def _apuntar_que_entra() -> None:
-    """Lo mismo, despues de un login bueno. Nunca lanza."""
+    """Lo mismo, despues de entrar de verdad (login, cuenta y liga: el final
+    de `select_league`). Nunca lanza."""
 
     try:
         from src.telemetry import el_panel_si_cae_la_vuelta as _caida
@@ -309,8 +344,6 @@ class BiwengerClient:
             }
         )
 
-        _apuntar_que_entra()
-
     # --------------------------------------------------
     # CUENTA / LIGA
     # --------------------------------------------------
@@ -320,11 +353,25 @@ class BiwengerClient:
 
         self._check_login()
 
-        response = self.session.get(
-            f"{self.BASE_URL}/account"
-        )
+        try:
+            response = self.session.get(
+                f"{self.BASE_URL}/account"
+            )
+        except Exception as error:
+            # ENTRAR ES LOGIN Y CUENTA (30/12/2026): sin respuesta, se
+            # apunta (con su interruptor) y sube la misma excepcion.
+            _no_deja_entrar("cuenta", error)
+            raise
 
-        response.raise_for_status()
+        try:
+            response.raise_for_status()
+        except Exception as error:
+            # La linea y, detras de su interruptor, la vuelta caida. Luego,
+            # la misma excepcion.
+            _no_deja_entrar(
+                "cuenta", error, response, (self.username, self.password)
+            )
+            raise
 
         data = response.json()
 
@@ -401,6 +448,10 @@ class BiwengerClient:
                 "X-User": str(self.user_id),
             }
         )
+
+        # ENTRAR ES LOGIN Y CUENTA (30/12/2026): se ha entrado de verdad
+        # (token, cuenta y liga). Detras de su interruptor; nunca lanza.
+        _apuntar_que_entra()
 
         return league
 

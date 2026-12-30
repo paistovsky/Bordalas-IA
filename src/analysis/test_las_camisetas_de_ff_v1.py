@@ -484,19 +484,38 @@ def test_sin_las_camisetas_es_el_fallo_del_22_12():
     """Lo que pasaba: 0 filas, `stale_fallback` y el disco sin tocar,
     diciendo REFRESHED. Si esto deja de pasar sin el lector, la prueba
     de arriba ya no prueba el arreglo."""
-    with _interruptores():
-        tablero, en_disco, _ = _refresca(sin_camisetas=True)
+    # QUE SE VEA SI FF FALLA (30/12/2026, V7): el aviso va siempre en lo
+    # que devuelve el refresco (`aviso_del_refresco`); en el fichero, solo
+    # con BORDALAS_FF_SE_VE_SI_FALLA. Apagado, el disco sin tocar, como en
+    # main; encendido, lleva el aviso y todo lo demas, jugadores y hora
+    # incluidos, sigue siendo el del 22/12.
+    ENV_FF = "BORDALAS_FF_SE_VE_SI_FALLA"
+    antes = os.environ.get(ENV_FF)
+    try:
+        for valor in (None, "1"):
+            if valor is None:
+                os.environ.pop(ENV_FF, None)
+            else:
+                os.environ[ENV_FF] = valor
+            with _interruptores():
+                tablero, en_disco, _ = _refresca(sin_camisetas=True)
 
-    assert tablero["cache"]["status"] == "STALE_FALLBACK", tablero["cache"]
-    assert "ni un jugador" in tablero["cache"]["error"]
-    # QUE SE VEA SI FF FALLA (30/12/2026, V7): el fichero ya no se queda
-    # mudo. Lleva `aviso_del_refresco` (solo informa, sin interruptor); todo
-    # lo demas, jugadores y hora incluidos, sigue siendo el del 22/12.
-    aviso = en_disco.pop("aviso_del_refresco", None)
-    assert en_disco == _tablero_del_22_12()
-    assert aviso and aviso["estado"] == "STALE_FALLBACK", aviso
-    assert aviso["tablero_de"] == _tablero_del_22_12()["updated_at"], aviso
-    assert LAGO not in {p["player_id"] for p in tablero["players"]}
+            assert tablero["cache"]["status"] == "STALE_FALLBACK", tablero["cache"]
+            assert "ni un jugador" in tablero["cache"]["error"]
+            assert tablero["aviso_del_refresco"]["estado"] == "STALE_FALLBACK", tablero
+            aviso = en_disco.pop("aviso_del_refresco", None)
+            assert en_disco == _tablero_del_22_12()
+            if valor is None:
+                assert aviso is None, aviso
+            else:
+                assert aviso and aviso["estado"] == "STALE_FALLBACK", aviso
+                assert aviso["tablero_de"] == _tablero_del_22_12()["updated_at"], aviso
+            assert LAGO not in {p["player_id"] for p in tablero["players"]}
+    finally:
+        if antes is None:
+            os.environ.pop(ENV_FF, None)
+        else:
+            os.environ[ENV_FF] = antes
 
 
 TESTS = [

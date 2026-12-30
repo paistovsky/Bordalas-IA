@@ -642,21 +642,41 @@ def test_si_el_gestor_no_se_lee_quedan_las_entradas_de_la_base():
 def test_la_caida_de_otra_vuelta_dice_que_se_cayo_antes():
     """Si lo apuntado no es de esta vuelta (la verja o un secreto tumbaron
     la vuelta antes de V10) no se le echa la culpa al login."""
+    base = ("La vuelta de las 10:07 se cayó antes de montar el panel (mira el "
+            "registro de la vuelta en GitHub). Los datos son de la última "
+            "vuelta buena, 01:07.")
     casos = (
-        ({**VUELTA}, una_caida(vuelta="52599999999.1")),
-        ({**VUELTA}, una_caida(estado="ok")),
-        ({**VUELTA}, None),
-        ({"GITHUB_RUN_ID": None}, una_caida(vuelta=None, hora_utc="2026-12-30T07:07:05Z")),
+        # El libro sigue en caida de otra vuelta reciente: se dice, con su
+        # codigo y su cuenta (arreglo de la revision del 30/12: en plena
+        # caida, una vuelta que cae antes de V10 no borra el 403 del panel).
+        ({**VUELTA}, una_caida(vuelta="52599999999.1"),
+         " La última vuelta que llegó a Biwenger (a las 10:07) no pudo entrar (HTTP 403)."
+         " Biwenger dijo: «Not allowed». Van 10 vueltas seguidas sin entrar, desde las"
+         " 01:07."),
+        ({**VUELTA}, una_caida(estado="ok"), ""),
+        ({**VUELTA}, None, ""),
+        ({"GITHUB_RUN_ID": None}, una_caida(vuelta=None, hora_utc="2026-12-30T07:07:05Z"),
+         " La última vuelta que llegó a Biwenger (a las 08:07) no pudo entrar (HTTP 403)."
+         " Biwenger dijo: «Not allowed». Van 10 vueltas seguidas sin entrar, desde las"
+         " 01:07."),
+        # Una caida de hace mas de 6 h, o de antes de la ultima vuelta buena,
+        # ya no se cuenta.
+        ({**VUELTA}, una_caida(vuelta="52599999999.1", hora_utc="2026-12-30T03:07:00Z"), ""),
+        ({**VUELTA}, una_caida(vuelta="52599999999.1", hora_utc="2026-12-29T23:07:00Z",
+                               desde_utc="2026-12-29T22:07:00Z"), ""),
+        # Sin codigo (sin respuesta), lo que se sabe.
+        ({**VUELTA}, una_caida(vuelta="52599999999.1", codigo=None, mensaje="ConnectionError",
+                               seguidas=1),
+         " La última vuelta que llegó a Biwenger (a las 10:07) no pudo entrar (sin"
+         " respuesta: ConnectionError)."),
     )
-    for entorno, caida in casos:
+    for entorno, caida, cola in casos:
         with _Entorno(**{**LIMPIO, ENV: "1", **entorno}), tempfile.TemporaryDirectory() as d:
             rutas = _preparar(d, caida=caida if caida is not None else False)
             assert _correr(rutas)[0] == 0
             s = json.loads(rutas["arbol"].read_text(encoding="utf-8"))
             texto = s["alarmas"]["alarmas"][0]["texto"]
-            assert texto == ("La vuelta de las 10:07 se cayó antes de montar el panel (mira el "
-                             "registro de la vuelta en GitHub). Los datos son de la última "
-                             "vuelta buena, 01:07."), (caida, texto)
+            assert texto == base + cola, (caida, texto)
             assert s["la_vuelta_caida"]["en_el_login"] is False
     # Fuera de Actions, la de hace 3 minutos si es de esta vuelta.
     with _Entorno(**{**LIMPIO, ENV: "1"}), tempfile.TemporaryDirectory() as d:
@@ -869,18 +889,27 @@ def test_la_verja_de_produccion_no_toca_el_libro():
         libro.write_text(LA_CAIDA_EN_EL_LIBRO, encoding="utf-8")
         antes = libro.read_bytes()
         # Como la verja: sin proxies, con su vigilante que corta la red
-        # (`VERJA_SIN_RED` y su `sitecustomize` delante en PYTHONPATH) y la
-        # raiz del repo para los imports.
+        # (`VERJA_SIN_RED` y su `sitecustomize` delante en PYTHONPATH), el
+        # vigilante de data/ puesto (`BORDALAS_VIGILA_DATA`: lo que el hijo
+        # escriba lo dice en su stderr, que aqui se mira, porque la verja
+        # solo ve el de esta prueba) y la raiz del repo para los imports.
         entorno = {k: v for k, v in os.environ.items()
-                   if k not in ("GITHUB_RUN_ID", "GITHUB_RUN_ATTEMPT", "BORDALAS_VIGILA_DATA",
+                   if k not in ("GITHUB_RUN_ID", "GITHUB_RUN_ATTEMPT",
                                 "HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY",
                                 "http_proxy", "https_proxy", "all_proxy")}
-        entorno.update({ENV: "1", "VERJA_SIN_RED": "1",
+        entorno.update({ENV: "1", "VERJA_SIN_RED": "1", "BORDALAS_VIGILA_DATA": "1",
                         "PYTHONPATH": os.pathsep.join((str(VIGILA_DATA), str(RAIZ)))})
         r = subprocess.run([sys.executable, "-m", "src.analysis.test_peticiones_v1"], cwd=d,
                            env=entorno, capture_output=True, text=True, timeout=300)
         assert r.returncode == 0, (r.returncode, r.stdout[-2000:], r.stderr[-2000:])
         assert libro.read_bytes() == antes
+        # Y el hijo no ha escrito en el data/ de verdad (el del repo): el
+        # vigilante lo diria con su marca.
+        de_verdad = str(RAIZ.resolve() / "data") + os.sep
+        escritos = [linea.split("VIGILANTE-ESCRIBE:", 1)[1].strip()
+                    for linea in r.stderr.splitlines() if "VIGILANTE-ESCRIBE:" in linea]
+        assert not [e for e in escritos
+                    if os.path.realpath(e).startswith(de_verdad)], escritos
 
 
 # ------------------------------------------------------------------
@@ -1080,12 +1109,167 @@ def test_el_login_apunta_la_caida_sin_tapar_la_excepcion():
             assert type(error) is P.LimiteDePeticiones, error
             assert len(llamadas) == P.REINTENTOS_429 + 1, llamadas
             assert libro.read_bytes() == antes
-            # El primer login bueno lo pone en ok.
+            # Un login bueno solo (el token) ya NO lo pone en ok: entrar es
+            # login, cuenta y liga (arreglo de la revision del 30/12).
+            antes = libro.read_bytes()
             error, _, _ = _login({"codigo": 200, "razon": "OK",
                                   "cuerpo": _cuerpo(token="token-de-mentira")})
             assert error is None
+            assert libro.read_bytes() == antes
+            # Login, cuenta y liga buenos: ok.
+            error, _, _ = _entrar({"/auth/login": BUEN_LOGIN, "/account": BUENA_CUENTA})
+            assert error is None, error
             f = json.loads(libro.read_text(encoding="utf-8"))
             assert f["estado"] == "ok" and f["ultima_caida"]["mensaje"] == "ConnectionError", f
+
+
+LIGA_DE_MENTIRA = "2165477"
+BUEN_LOGIN = {"codigo": 200, "razon": "OK", "cuerpo": _cuerpo(token="token-de-mentira")}
+BUENA_CUENTA = {"codigo": 200, "razon": "OK", "cuerpo": _cuerpo(status=200, data={
+    "leagues": [{"id": int(LIGA_DE_MENTIRA), "name": "Liga de mentira", "user": {"id": 5}}]})}
+CUENTA_CERRADA = {"codigo": 403, "razon": "Forbidden",
+                  "cuerpo": _cuerpo(status=403, message="Not allowed")}
+
+
+@contextlib.contextmanager
+def _biwenger_por_url(estados, llamadas):
+    """Como `_biwenger_de_mentira`, pero cada URL contesta lo suyo (por el
+    final de la ruta); lo que no esta, 404."""
+    viejo, viejo_sleep = requests.Session.request, P.time.sleep
+
+    def falso(self, method, url, **kw):
+        llamadas.append([method, url, sorted(kw), kw.get("json")])
+        for final, estado in estados.items():
+            if url.split("?")[0].endswith(final):
+                if "lanza" in estado:
+                    raise (requests.ConnectionError if estado["lanza"] == "conexion"
+                           else requests.Timeout)("de mentira")
+                return la_respuesta(estado, url)
+        return la_respuesta({"codigo": 404, "razon": "Not Found", "cuerpo": b""}, url)
+
+    try:
+        requests.Session.request = falso
+        P.time.sleep = lambda s: None
+        yield
+    finally:
+        requests.Session.request, P.time.sleep = viejo, viejo_sleep
+
+
+def _entrar(estados):
+    """Login y `select_league` (lo que hace `cliente_del_ciclo`) contra un
+    Biwenger que contesta por URL: (excepcion, salida, llamadas)."""
+    llamadas = []
+    salida = io.StringIO()
+    with _biwenger_por_url(estados, llamadas), contextlib.redirect_stdout(salida), \
+            _Entorno(BIWENGER_LEAGUE_ID=LIGA_DE_MENTIRA):
+        c = C.BiwengerClient()
+        try:
+            c.login()
+            c.select_league()
+            error = None
+        except BaseException as e:   # noqa: BLE001
+            error = e
+    return error, salida.getvalue(), llamadas
+
+
+def test_entrar_es_login_y_cuenta():
+    """Si Biwenger deja hacer login pero cierra GET /account, la vuelta cae
+    igual: se dice la misma linea, se apunta la caida (paso «cuenta») y el
+    libro NO se pone en ok. Que se entra se apunta al final de
+    `select_league`, con la liga elegida."""
+    with _Entorno(**{**LIMPIO, ENV: "1", **VUELTA}), tempfile.TemporaryDirectory() as d, \
+            _la_vuelta_de_verdad():
+        with _el_libro_en(Path(d) / "la_vuelta_caida.json") as libro:
+            libro.write_text(LA_CAIDA_EN_EL_LIBRO, encoding="utf-8")
+            error, dice, llamadas = _entrar({"/auth/login": BUEN_LOGIN,
+                                             "/account": CUENTA_CERRADA})
+            assert type(error) is requests.exceptions.HTTPError, error
+            assert str(error).startswith("403 Client Error: Forbidden for url: "), error
+            assert dice == "Biwenger no deja entrar: HTTP 403 «Not allowed»\n", dice
+            assert [ll[1].rsplit("/", 1)[-1] for ll in llamadas] == ["login", "account"]
+            f = json.loads(libro.read_text(encoding="utf-8"))
+            assert (f["estado"], f["paso"], f["codigo"], f["mensaje"]) == \
+                ("caida", "cuenta", 403, "Not allowed"), f
+            # La misma vuelta de GitHub que la caida del libro: no cuenta otra.
+            assert f["seguidas"] == 10 and f["intentos_en_la_vuelta"] == 2, f
+            # Sin respuesta en la cuenta: el nombre del error, sin linea.
+            libro.unlink()
+            error, dice, _ = _entrar({"/auth/login": BUEN_LOGIN, "/account": {"lanza": "tiempo"}})
+            assert type(error) is requests.Timeout and dice == "", (error, dice)
+            f = json.loads(libro.read_text(encoding="utf-8"))
+            assert (f["paso"], f["codigo"], f["mensaje"]) == ("cuenta", None, "Timeout"), f
+            # Todo bueno: ok, con la ultima caida dentro.
+            error, dice, _ = _entrar({"/auth/login": BUEN_LOGIN, "/account": BUENA_CUENTA})
+            assert error is None and dice == "", (error, dice)
+            f = json.loads(libro.read_text(encoding="utf-8"))
+            assert f["estado"] == "ok" and f["ultima_caida"]["paso"] == "cuenta", f
+            # Si la liga no esta en la cuenta, no se ha entrado: no se pone ok.
+            libro.write_text(LA_CAIDA_EN_EL_LIBRO, encoding="utf-8")
+            antes = libro.read_bytes()
+            otra = {**BUENA_CUENTA, "cuerpo": _cuerpo(status=200, data={
+                "leagues": [{"id": 1, "name": "Otra", "user": {"id": 5}}]})}
+            error, _, _ = _entrar({"/auth/login": BUEN_LOGIN, "/account": otra})
+            assert type(error) is RuntimeError and libro.read_bytes() == antes, error
+    # Apagado: la misma excepcion, la misma linea (solo el texto del log) y
+    # ni un fichero.
+    for v in (None, "0"):
+        with _Entorno(**{**LIMPIO, ENV: v, **VUELTA}), tempfile.TemporaryDirectory() as d, \
+                _la_vuelta_de_verdad():
+            with _el_libro_en(Path(d) / "la_vuelta_caida.json"):
+                error, dice, llamadas = _entrar({"/auth/login": BUEN_LOGIN,
+                                                 "/account": CUENTA_CERRADA})
+                assert type(error) is requests.exceptions.HTTPError, error
+                assert dice == "Biwenger no deja entrar: HTTP 403 «Not allowed»\n", dice
+                assert len(llamadas) == 2
+                error, _, _ = _entrar({"/auth/login": BUEN_LOGIN, "/account": BUENA_CUENTA})
+                assert error is None
+            assert _foto(d) == {}, _foto(d)
+
+
+def test_si_se_enciende_con_la_caida_en_marcha():
+    """Encendido el 31/12 con el 403 desde el 30/12 01:07: el libro empieza a
+    contar en la primera vuelta con el interruptor. El aviso no dice «desde
+    las 10:07» como si la caida empezara ahi (choca con la ultima vuelta
+    buena, del 30/12 00:17): dice que no entra desde la ultima vuelta buena
+    y desde cuando cuenta el aviso."""
+    with tempfile.TemporaryDirectory() as d, _la_vuelta_de_verdad():
+        ruta = Path(d) / "la_vuelta_caida.json"
+        with _Entorno(**{**LIMPIO, ENV: "1", "GITHUB_RUN_ID": "1"}):
+            M.apuntar_la_caida("login", 403, "Not allowed", ruta=ruta,
+                               ahora=_utc(2026, 12, 31, 9, 7))
+        with _Entorno(**{**LIMPIO, ENV: "1", "GITHUB_RUN_ID": "2"}):
+            M.apuntar_la_caida("login", 403, "Not allowed", ruta=ruta,
+                               ahora=_utc(2026, 12, 31, 10, 7))
+            caida = json.loads(ruta.read_text(encoding="utf-8"))
+            assert caida["seguidas"] == 2
+            base = {"meta": {"generated_at": "2026-12-30T00:17:35"}}
+            ultima = M.la_ultima_buena(base)
+            s = M.el_panel(base, caida=caida, ahora=_utc(2026, 12, 31, 10, 7, 30), gestor={},
+                           origen="arbol", ultima_buena=ultima)
+        texto = s["la_vuelta_caida"]["texto"]
+        assert texto == ("La vuelta de las 11:07 no pudo entrar en Biwenger (HTTP 403). Los datos "
+                         "son de la última vuelta buena, del 30/12 a las 00:17. Biwenger dice: "
+                         "«Not allowed». No entra desde la última vuelta buena (este aviso "
+                         "cuenta desde las 10:07: 2 vueltas seguidas)."), texto
+        assert "Van 2 vueltas seguidas sin entrar" not in texto
+        # Con una sola vuelta contada, lo mismo en singular.
+        texto = M.el_texto({**caida, "seguidas": 1, "desde_utc": caida["hora_utc"]},
+                           ahora=_utc(2026, 12, 31, 10, 7, 30), ultima_buena=ultima,
+                           de_esta_vuelta=True)
+        assert texto.endswith("(este aviso cuenta desde las 11:07: 1 vuelta)."), texto
+        # Si el libro vio el principio (la ultima buena, una vuelta antes que
+        # `desde`), la cuenta de siempre.
+        texto = M.el_texto(caida, ahora=_utc(2026, 12, 31, 10, 7, 30),
+                           ultima_buena=_utc(2026, 12, 31, 8, 7), de_esta_vuelta=True)
+        assert texto.endswith("Van 2 vueltas seguidas sin entrar, desde las 10:07."), texto
+        # La frontera: 3,5 h entre la ultima buena y `desde`, la de siempre;
+        # un minuto mas, la otra.
+        desde = _utc(2026, 12, 31, 9, 7)
+        for antes, dice in ((timedelta(hours=3.5), "Van 2 vueltas seguidas"),
+                            (timedelta(hours=3.5, minutes=1), "No entra desde la última")):
+            texto = M.el_texto(caida, ahora=_utc(2026, 12, 31, 10, 7, 30),
+                               ultima_buena=desde - antes, de_esta_vuelta=True)
+            assert dice in texto, (antes, texto)
 
 
 # ------------------------------------------------------------------

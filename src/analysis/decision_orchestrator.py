@@ -189,7 +189,7 @@ COLLECTABLE_DECISIONS = {
 }
 
 
-def position_floor_lookup(snapshot: dict | None) -> dict:
+def position_floor_lookup(snapshot: dict | None, balance=None) -> dict:
     """
     Por cada jugador nuestro, si venderlo dejaria su posicion por
     debajo del minimo para poder alinear.
@@ -216,8 +216,11 @@ def position_floor_lookup(snapshot: dict | None) -> dict:
     Santos con tres defensas sanos). Vender a un sano se mira con los
     sanos; vender al que no llega, con la cuenta de siempre (venderlo no
     quita a nadie que juegue el plazo, y asi nunca se bloquea mas que
-    antes). Apagado, `fuera` esta vacio y la cuenta es la de siempre.
-    Ver `el_motor_viejo_mira_el_plazo`.
+    antes). Con `balance` (el saldo del plan, desde la cobranza) y la caja
+    en rojo (saldo - pujas vivas < 0), la cuenta es la de siempre tambien
+    encendido: un hueco cuesta un jugador; empezar en rojo, el once entero.
+    Apagado, `fuera` esta vacio y la cuenta es la de siempre. Ver
+    `el_motor_viejo_mira_el_plazo`.
     """
 
     try:
@@ -226,7 +229,11 @@ def position_floor_lookup(snapshot: dict | None) -> dict:
         )
 
         fuera = frozenset(
-            los_que_no_cubren_el_plazo((snapshot or {}).get("my_team")) or ()
+            los_que_no_cubren_el_plazo(
+                (snapshot or {}).get("my_team"),
+                snapshot=snapshot,
+                balance=balance,
+            ) or ()
         )
     except Exception:                               # noqa: BLE001
         fuera = frozenset()
@@ -2466,7 +2473,10 @@ def build_global_decision_uncached(
 
         cobrables = offers_to_collect(
             actionable,
-            position_floor=position_floor_lookup(snapshot),
+            # EL MOTOR VIEJO MIRA EL PLAZO: con el saldo, la guarda sabe si
+            # la caja esta en rojo (y entonces cuenta como siempre).
+            # Apagado, la de siempre.
+            position_floor=position_floor_lookup(snapshot, balance=balance),
 
             # Con el saldo en rojo, entre las ofertas ya
             # aprobadas se cobra la mas pequeña que lo tape.
@@ -2631,6 +2641,23 @@ def build_global_decision_uncached(
                     "plazo": plazo_del_cobro,
                     "fuera": el_plazo_del_cobro.get("fuera"),
                 }
+
+                # Que guarda de posicion se uso: con la caja en rojo, la
+                # de siempre (cuenta a todos); si no, sin los que no llegan.
+                try:
+                    from src.analysis.el_motor_viejo_mira_el_plazo import (
+                        la_caja_en_rojo,
+                    )
+
+                    candidates[-1]["data"]["el_motor_viejo_mira_el_plazo"][
+                        "la_guarda"
+                    ] = (
+                        "LA_DE_SIEMPRE_CON_LA_CAJA_EN_ROJO"
+                        if la_caja_en_rojo(snapshot, balance) is not False
+                        else "SIN_LOS_QUE_NO_LLEGAN"
+                    )
+                except Exception:                   # noqa: BLE001
+                    pass
 
                 if el_plazo_del_cobro.get("fuera") and plazo_del_cobro.get("texto"):
                     candidates[-1]["reason"] = (

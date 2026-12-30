@@ -673,14 +673,19 @@ QUE_HACE = {
         "deja su puesto sin el mínimo para alinear no cuenta al sancionado ni "
         "al lesionado, que no juegan el próximo partido (el 25/12 contó a Abde, "
         "sancionado, y vendió a Marc Santos con tres defensas sanos para la "
-        "J18); vender a uno de esos se frena solo si ya se frenaba antes. Y "
+        "J18); vender a uno de esos se frena solo si ya se frenaba antes. Con "
+        "la caja en rojo (saldo, o saldo menos pujas vivas, por debajo de cero) "
+        "esa guarda cuenta a todos, como siempre: empezar la jornada en rojo "
+        "cuesta el once entero, un hueco solo un jugador. Y "
         "solo acepta una oferta (vende) si falta caja para el primer partido "
         "de la próxima jornada (saldo menos pujas vivas por debajo del colchón "
         "de un millón, la cuenta del reloj de la caja) o si quedan 64 horas o "
         "menos para ese partido; si no, esa vuelta no vende y lo apunta "
         "(«EN_EL_PARON_SIN_FALTA_DE_CAJA»), y la escritura queda para lo "
         "siguiente que tenga que hacer. Si no puede hacer la cuenta de la caja, "
-        "acepta como siempre. Las otras guardas de puesto del motor viejo (la "
+        "acepta como siempre; si no sabe la fecha de ese partido y no falta "
+        "caja, no vende por precio («SIN_PLAZO_SIN_FALTA_DE_CAJA»). Las otras "
+        "guardas de puesto del motor viejo (la "
         "de poner a la venta por liquidez y la de aceptar antes de que caduque) "
         "siguen contando a todos. No cambia el cierre, la orden ni la ronda, "
         "que venden por su cuenta.",
@@ -695,17 +700,19 @@ QUE_HACE = {
         "41 duda y 51 lesionado, que no), cuando hasta hoy salían sin clasificar y "
         "como que no podían jugar; y FF se baja como mucho una vez cada 55 minutos, "
         "salvo en las 2 horas antes del primer partido de una ronda (alineaciones "
-        "confirmadas), donde se baja como siempre. El aviso en el log, en el "
-        "registro de la vuelta, en el panel y en el fichero del tablero va siempre, "
-        "con o sin esto.",
+        "confirmadas), donde se baja como siempre. Con esto, además, el fichero "
+        "del tablero apunta el aviso cuando se cae al de antes. El aviso en el "
+        "log, en el registro de la vuelta y en el panel va siempre, con o sin "
+        "esto.",
     "BORDALAS_EL_PANEL_SI_CAE_LA_VUELTA":
         "Si una vuelta se cae (desde el 30/12 Biwenger no deja entrar a Pepe: 403 "
         "al iniciar sesión), el panel ya no se queda congelado sin avisar: arriba "
         "del todo, en rojo, «La vuelta de las HH:MM no pudo entrar en Biwenger "
         "(HTTP 403). Los datos son de la última vuelta buena, HH:MM.», con las "
         "entradas del gestor de ahora, y se sube a Cloudflare igual. Apunta desde "
-        "cuándo falla y cuántas vueltas seguidas, y lo pone en ok al primer login "
-        "bueno. No intenta entrar en Biwenger de otra forma: solo hace que se vea. "
+        "cuándo falla y cuántas vueltas seguidas, y lo pone en ok la primera vez "
+        "que entra de verdad (sesión, cuenta y liga). No intenta entrar en "
+        "Biwenger de otra forma: solo hace que se vea. "
         "No puja, no vende y no toca el once.",
 }
 

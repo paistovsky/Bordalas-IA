@@ -739,8 +739,8 @@ TESTS = [
     "src.analysis.test_el_motor_viejo_mira_el_plazo_v1",
 
     # Que se vea si FF falla (30/12/2026, V7): el estado del refresco de FF
-    # en el log, el registro de la vuelta, status.json y el fichero del
-    # tablero (solo informa, sin interruptor); con su interruptor, la pagina
+    # en el log, el registro de la vuelta y status.json (solo informa, sin
+    # interruptor); con su interruptor, el aviso en el fichero del tablero, la pagina
     # sin filas es un error, nunca un tablero de 0 jugadores REFRESHED, aviso
     # a mas de 24 h, los estados 1/31/41/51 y TTL de 55 min salvo en las 2 h
     # antes de una ronda. Apagado, main (huella del TTL, la clasificacion,

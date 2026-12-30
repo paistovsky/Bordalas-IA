@@ -1802,10 +1802,11 @@ def build_player_entry(
 # QUE SE VEA SI FF FALLA (30/12/2026, V7)
 #
 # Ver `src/intelligence/ff_se_ve_si_falla.py`. Sin interruptor, solo el
-# aviso en el fichero cuando se cae al tablero de antes
-# (`_con_el_aviso`). Con su interruptor (`ff_se_ve_si_falla.ENV`): la pagina sin
-# filas es un error, el tablero de 0 jugadores no sale REFRESHED y los
-# estados con apercibido se clasifican. Nada de esto lanza.
+# aviso en lo devuelto cuando se cae al tablero de antes (`_con_el_aviso`);
+# el fichero, como en main. Con su interruptor (`ff_se_ve_si_falla.ENV`): el
+# aviso tambien en el fichero, la pagina sin filas es un error, el tablero de
+# 0 jugadores no sale REFRESHED y los estados con apercibido se clasifican.
+# Nada de esto lanza.
 # ----------------------------------------------------------------
 
 
@@ -1841,11 +1842,14 @@ def _con_el_aviso(
     paginas_sin_filas=None,
 ) -> dict:
     """
-    SOLO INFORMA (sin interruptor). Cuando `refresh_board` cae al tablero
-    de antes, el fichero del tablero apunta `aviso_del_refresco` (estado,
-    motivo, hora, los errores de ESTA vuelta y las paginas que llegaron sin
-    filas), sin tocar los jugadores, ni `updated_at`, ni `cache`; y lo
-    devuelto lleva el mismo aviso.
+    SOLO INFORMA. Cuando `refresh_board` cae al tablero de antes, lo
+    devuelto lleva `aviso_del_refresco` (estado, motivo, hora, los errores
+    de ESTA vuelta y las paginas que llegaron sin filas): sin interruptor,
+    para el parte de la vuelta (log, registro, estado de V10 y status.json).
+    SOLO CON SU INTERRUPTOR el fichero del tablero apunta tambien el mismo
+    aviso, sin tocar los jugadores, ni `updated_at`, ni `cache`. Apagado el
+    fichero es el de main byte a byte (arreglo de la revision del 30/12:
+    era la unica escritura del lado apagado).
 
     COMPLETAR SIN NUEVOS NO ES UN AVISO. Si la vuelta solo completaba un
     tablero fresco (dentro de su TTL y de esta jornada) con objetivos nuevos
@@ -1883,7 +1887,7 @@ def _con_el_aviso(
             pendientes=pendientes if completando else None,
         )
 
-        if not sin_fallo:
+        if not sin_fallo and _ff_se_ve_si_falla():
             apuntar_el_aviso(BOARD_FILE, aviso)
 
         salida = dict(salida)
@@ -2171,7 +2175,8 @@ def refresh_board(
     sin_dato = _el_que_se_queda_sin_dato()
 
     # QUE SE VEA SI FF FALLA (30/12/2026, V7), una vez por tablero. Apagado,
-    # el tablero de siempre (el aviso del respaldo va sin interruptor).
+    # el tablero de siempre (el aviso del respaldo va sin interruptor solo en
+    # lo devuelto; en el fichero, solo con el).
     se_ve = _ff_se_ve_si_falla()
 
     cache = load_board()
@@ -2460,9 +2465,10 @@ def refresh_board(
     # habia: un tablero vacio recien escrito es peor que uno viejo,
     # porque parece dato.
     #
-    # Y SE APUNTA (30/12/2026, V7, sin interruptor): el fichero lleva
-    # `aviso_del_refresco` con los errores de ESTA vuelta, sin tocar sus
-    # jugadores (`_con_el_aviso`). El 22/12 no lo decia nadie.
+    # Y SE APUNTA (30/12/2026, V7): lo devuelto lleva `aviso_del_refresco`
+    # con los errores de ESTA vuelta (sin interruptor, para el parte) y, con
+    # su interruptor, tambien el fichero, sin tocar sus jugadores
+    # (`_con_el_aviso`). El 22/12 no lo decia nadie.
     if not jugadores and cache and (cache.get("players") or []):
 
         motivo = "FutbolFantasy no devolvio ni un jugador emparejado."

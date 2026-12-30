@@ -671,10 +671,16 @@ def append_log(
         pass
 
     # QUE SE VEA SI FF FALLA (30/12/2026, V7, solo informa): como quedo el
-    # pronostico de FF en esta vuelta (`el_refresco_de_ff`). Sin pasarlo, ni
-    # la clave: la linea de siempre.
+    # pronostico de FF en esta vuelta (`el_refresco_de_ff`), con las listas
+    # de errores recortadas a los 5 primeros (los totales van contados).
+    # Sin pasarlo, ni la clave: la linea de siempre.
     if isinstance(starter_refresh, dict):
-        record["starter_refresh"] = starter_refresh
+        try:
+            from src.intelligence.ff_se_ve_si_falla import para_el_registro
+
+            record["starter_refresh"] = para_el_registro(starter_refresh)
+        except Exception:                           # noqa: BLE001
+            record["starter_refresh"] = starter_refresh
 
     if execution is not None:
 
