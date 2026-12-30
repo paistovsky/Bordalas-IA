@@ -938,6 +938,12 @@ TESTS = [
     # panel de la ultima vuelta buena con el aviso arriba y las entradas del
     # gestor de ahora. Apagado no lee, ni escribe, ni sube nada.
     "src.analysis.test_el_panel_si_cae_la_vuelta_v1",
+    # Pepe con nombre propio (30/12/2026, orden del dueño): desde la 01:07
+    # del 30/12 Biwenger contesta 403 «Not allowed» a lo que llega como
+    # `python-requests`. Toda peticion de BiwengerClient.session sale con
+    # NOMBRE_DE_PEPE, que dice lo que es (nunca un navegador ni la app).
+    # Sin interruptor: solo cambia como se presenta Pepe.
+    "src.analysis.test_pepe_con_nombre_propio_v1",
 ]
 
 
