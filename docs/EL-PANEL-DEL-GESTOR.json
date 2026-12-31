@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-31T15:32+01:00",
+   "tipo": "lab",
+   "titulo": "V8.2 en la rama (apagada)",
+   "texto": "Con el freno, Pepe ya no escribe datos rotos y un bloqueo para el panel. Una prueba nueva falló solo en GitHub por una caché; arreglado en la V8.2.1. Verja 280/280 y ensayo verde, sin escrituras. Ronda V8.3 en marcha."
+  },
+  {
    "fecha": "2026-12-31T13:32+01:00",
    "tipo": "lab",
    "titulo": "V8.1 en la rama (apagada)",
@@ -233,12 +239,6 @@
    "tipo": "mercado",
    "titulo": "Mañana del 26/12",
    "texto": "Lago ganado (1.489.900): es el recambio de defensa para la J18, en proteger hasta el final de la jornada. Robbie Ure (ronda): el Computer ofrece 1.255.300 (+2,1 % sobre lo pagado). Caja: 1.479.549, sin pujas (por encima de 1 M en la J18). Mejoras de titular: no salió ninguna."
-  },
-  {
-   "fecha": "2026-12-25T20:49+01:00",
-   "tipo": "lab",
-   "titulo": "Rivales, 25/12",
-   "texto": "Luismi vende a Gerard Martín (6.656.600) y sigue en -1,02 M: le falta muy poco para salir del rojo antes del sáb 02/01. Pollo, quieto (caja 6,29 M). Patrimonio: Pollo 164,3 M, Luismi 130,4 M, Pepe 80,6 M. Racha diaria de 250.000 cobrada hoy (Pepe, Pollo y Mex). Sin encuestas ni cambios de reglas. Novedad: Biwenger muestra posiciones dobles (Ciss también defensa); se comprueba el sábado si nuestra liga las permite."
   }
  ]
 }

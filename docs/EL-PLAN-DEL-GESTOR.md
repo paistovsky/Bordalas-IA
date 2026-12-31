@@ -250,6 +250,19 @@ Rehacer el núcleo POR ETAPAS, sin parar la vuelta horaria:
   verde, sin escrituras. La revisión dejó 6 menores (marcador con el freno, que
   un 403 siga tumbando el panel, textos, sin_puja con 403, dos pruebas, --con
   repetido en la verja): ronda V8.2 en marcha, también antes del 13/01.
+  JUE 31/12 ~15:40: V8.2 + V8.2.1 en la rama de desarrollo (e3832d7e). La
+  V8.2 (7aaefe7b) cierra los 6 menores: con el freno del 429 no se escriben
+  libros rotos (el marcador guarda nuestro id); un 403 en el tablón tumba el
+  panel; sin_puja/la_vieja_sigue también con 403; --con repetido suma en la
+  verja. Su ensayo cayó (#52975872855) en una prueba nueva: en Actions la caché
+  de managers estaba fresca y la prueba no llegaba al 403. Mi verja no lo vio
+  porque aquí esas cachés no existen. V8.2.1 hace que la prueba quite de su
+  copia de data/ las 3 cachés que no están en git; reproducido con la caché
+  fresca y arreglado. Verja 280/280 (normal y con los cuatro); ensayo
+  #52980876343 verde, 280/280 en Actions, sin escrituras. LECCIÓN: una prueba
+  que monta el panel sobre data/ tiene que probarse también con las cachés de
+  Actions puestas; el ensayo manda sobre mi verja. Ronda V8.3 (5 menores) en
+  marcha.
 
 - Yamal se queda (regla del dueño). Venderlo no compra puntos esta semana y
   Pollo podría quedárselo.
