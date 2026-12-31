@@ -31,7 +31,12 @@ QUE HACE, ENCENDIDA
        (modo seguro, ensayo, la caja de la vuelta). Una escritura por
        jugador y vuelta como mucho; si ya hay una oferta nuestra viva a ese
        manager por ese jugador, igual o mayor, nada. Si la hay menor, se
-       sube como sube la orden una puja del Computer (`sustituye`).
+       sube en dos vueltas (revision del 31/12): en esta se retira la vieja
+       (`CANCELAR_PUJA`, SE_SUBE) y en la siguiente sale la nueva, si la
+       caja la sigue pagando. Nunca `sustituye`: lo de «Biwenger no admite
+       dos pujas por el mismo» esta medido para el Computer, no para un
+       manager, y poner, retirar y volver a poner eran hasta tres
+       escrituras (y la vieja perdida si fallaba la tercera).
 
     2. SI LA LINEA NO SE PUEDE CUMPLIR, UN NADA CON MOTIVO (punto (8) de
        la V7), en `guardia` y al principio de `motivo`:
@@ -53,12 +58,28 @@ QUE HACE, ENCENDIDA
        Las vivas son las de la foto con la funcion del reloj del panel
        (`pujas_del_dueno.pujas_comprometidas`, con el tablon y la resta de
        la linea de credito, la mayor; como `el_motor_viejo_mira_el_plazo`),
-       mas lo que la orden ya pujo en esta vuelta. Si se sube una oferta
-       nuestra, la vieja se descuenta solo del tablon (la resta no se sabe
-       si la lleva: se cuenta de mas, nunca de menos). El cobro de
-       `vender_si_ficha` NO cuenta como credito (ni aqui ni en el cierre:
-       `no_tiene_credito`). Sin saldo o sin saber las vivas, no sale
-       (LA_CAJA_NO_LA_PAGA).
+       mas TODO lo que la orden puja al Computer en esta vuelta: `decidir`
+       mira las lineas con vendedor DESPUES de todas las del Computer
+       (revision del 31/12; antes, un PUJAR del Computer de una linea que
+       venia detras no contaba, y con 7 M de saldo salian 4,9 M al manager
+       y 5 M al Computer). Si se sube una oferta nuestra, la vieja se
+       descuenta solo del tablon (la resta no se sabe si la lleva: se
+       cuenta de mas, nunca de menos). El cobro de `vender_si_ficha` NO
+       cuenta como credito (ni aqui ni en el cierre: `no_tiene_credito`).
+       Sin saldo o sin saber las vivas, no sale (LA_CAJA_NO_LA_PAGA).
+
+       LA VIVA SE VUELVE A MIRAR CADA VUELTA (revision del 31/12). Si la
+       caja baja despues (una puja ganada a las 07:00, una puja de esta
+       vuelta), la oferta viva que ya no paga la caja propia se retira
+       (CANCELAR_PUJA, LA_CAJA_NO_LA_PAGA):
+
+           su importe > saldo - (tablon - ella) - lo de esta vuelta - COLCHON
+
+       Solo con el tablon, que sabe cuanto es ella (la resta no se sabe si
+       la lleva y la retiraria de mas). Sin saldo o sin tablon, se queda:
+       no se retira por no saber. Como para ponerla hace falta la misma
+       cuenta con la mayor de las dos vias, lo que se pone no se retira en
+       la vuelta siguiente si nada cambia.
 
        LA OFERTA VIVA YA CUENTA COMO PUJA VIVA. Biwenger pone nuestras
        ofertas a un manager en `market.offers`, con `from` = nosotros y
@@ -91,14 +112,30 @@ QUE HACE, ENCENDIDA
          - el fichaje cae lesionado, en duda o sancionado (el parte);
          - el vendedor esta en `sin_rescate` y su caja esta en rojo o no se
            sabe;
-         - el jugador entra en `no_pujar`.
-       Sin oferta viva, lo mismo es un NADA con el motivo. Y si la orden
-       deja de valer (caducada o mal escrita), se retiran las ofertas vivas
-       de sus lineas con vendedor (LA_ORDEN_NO_VALE): una oferta a un
-       manager no caduca sola a las 07:00 como una puja al Computer. Una
-       oferta cuya linea se borra de la orden ya no es de la orden: para
-       retirarla, a `no_pujar` (que ya retira cualquier puja viva nuestra,
-       tambien a un manager).
+         - el jugador entra en `no_pujar`;
+         - la caja propia ya no la paga (ver 3).
+       Sin oferta viva, lo mismo es un NADA con el motivo.
+
+       LAS QUE NADIE VIGILARIA (revision del 31/12, con el libro del
+       punto 8). Una oferta a un manager no caduca sola a las 07:00 como
+       una puja al Computer. Por eso tambien se retira cualquier oferta
+       viva del libro (las que puso la orden), este o no su linea:
+         - si su linea ya no esta en la orden valida (el gestor la borro o
+           le quito el vendedor, que es la forma natural de pararla):
+           YA_NO_ESTA_EN_LA_ORDEN, a cualquier hora;
+         - si la orden deja de valer (caducada, mal escrita o que no se
+           puede leer, SIN_ORDEN): LA_ORDEN_NO_VALE, las del libro y las
+           de sus lineas con vendedor;
+         - si se apaga la orden (`BORDALAS_LA_ORDEN_DEL_GESTOR` fuera) con
+           este interruptor puesto: LA_ORDEN_APAGADA, las del libro.
+       Las ofertas nuestras a un manager que no estan en el libro ni en
+       una linea (las de la mano del dueño) no se tocan.
+
+       LA MARCHA ATRAS. Quitado este interruptor, nada de esto corre (nace
+       apagado y apagado es la base): las ofertas vivas se quedarian sin
+       nadie que las retire. Antes de quitarlo, borrar de la orden las
+       lineas con vendedor (o poner esos jugadores en `no_pujar`) y dejar
+       pasar una vuelta: la orden retira sus ofertas. Lo dice el tablon.
 
     5. SIN RESCATES. La orden puede llevar `"sin_rescate": [user_id, ...]`
        (Pollo17 y Luismi_Haz: 14145555 y 14156489). A uno de esos no se le
@@ -124,21 +161,49 @@ QUE HACE, ENCENDIDA
        un `hasta` que no sea una fecha ISO (HASTA_MAL_ESCRITO) o un
        `sin_rescate` que no sea una lista de enteros
        (SIN_RESCATE_MAL_ESCRITO), como rechaza un fichaje mal escrito.
+       OJO (revision del 31/12): es la orden ENTERA la que deja de valer,
+       como con FICHAJE_MAL_ESCRITO. Mientras, `proteger`, `conservar` y
+       `no_pujar` tampoco valen (`protegidos`, `conservados` y `vetados`
+       dan vacio) y la ronda, la rotacion o el parte podrian vender a uno
+       de `proteger`. Se pidio asi («rechaza los malos») y se deja; lo
+       dice el tablon para que el gestor revise esos campos al escribirlos.
+
+    8. EL LIBRO DE LAS OFERTAS (revision del 31/12). Solo con el
+       interruptor, la orden apunta en `LIBRO`
+       (`data/trading/las_ofertas_a_managers.json`, en la cache del estado
+       como el resto de `data/trading`) las ofertas que puso:
+
+           {"puestas":    [{player_id, vendedor, importe, nombre, cuando,
+                            offer_id}],
+            "rechazadas": [{player_id, vendedor, importe, nombre, cuando}]}
+
+       Cada vuelta se casa con la foto (`casar_el_libro`): una puesta que
+       sigue viva se queda (con su `offer_id`); si el jugador ya es
+       nuestro, se borra (ganada); si desaparecio sin que la retiraramos,
+       el manager la rechazo (o caduco) y pasa a `rechazadas`. Una
+       rechazada vale mientras ese manager siga vendiendo al jugador.
+       Con una rechazada igual o mayor que la puja de la linea, no se
+       vuelve a ofertar (NADA, LA_RECHAZO): antes se mandaba la misma
+       oferta cada hora, 24 escrituras al dia y un aviso al rival cada
+       vez. Para volver, el gestor sube la puja por encima. Lo que se
+       retira con exito sale del libro (no es un rechazo). El libro solo
+       se escribe si cambia. Sin el libro (cache perdida) se vuelve a
+       empezar: la primera oferta sale y la rechazada se recuerda otra vez.
 
 QUE NO HACE
 
     No elige a quien comprar ni cuanto pagar: lo escribe el gestor. No
     acepta ni contesta ofertas de managers (eso es Competitive V2). No mira
     lo que pide el manager: la oferta es la `puja` de la linea. No usa
-    `hasta` en una linea sin vendedor. No escribe en `data/` ni en la
-    orden.
+    `hasta` en una linea sin vendedor. No escribe en la orden. En `data/`
+    solo escribe su libro, y solo encendida.
 
 APAGADO
 
     Ni se lee nada ni cambia nada: `la_orden_del_gestor` llama a `decidir`
-    como siempre (sin `a_managers`), `validar` no mira los campos nuevos y
+    como siempre (sin `a_managers`), `validar` no mira los campos nuevos,
     la linea con vendedor se ignora como hoy (no esta en el mercado del
-    Computer: nada, en silencio). Huella de
+    Computer: nada, en silencio) y el libro ni se abre. Huella de
     `test_la_orden_oferta_a_managers_v1`, igual a la base de la V8.
 
 NUNCA LANZA. El interruptor se lee aqui y solo aqui, al llamarse.
@@ -146,11 +211,19 @@ NUNCA LANZA. El interruptor se lee aqui y solo aqui, al llamarse.
 
 from __future__ import annotations
 
+import json
 import os
 from datetime import datetime, timezone
+from pathlib import Path
 
 
 ENV = "BORDALAS_LA_ORDEN_OFERTA_A_MANAGERS"   # nace APAGADO
+
+RAIZ = Path(__file__).parents[2]
+
+# 8. EL LIBRO DE LAS OFERTAS (revision del 31/12/2026): solo se lee y se
+# escribe con el interruptor. Las pruebas lo mandan a una carpeta temporal.
+LIBRO = RAIZ / "data" / "trading" / "las_ofertas_a_managers.json"
 
 # Desde cuantas horas al primer partido de la proxima jornada se retira la
 # oferta (= el_cierre_de_la_jornada.HORAS_CIERRE): ahi manda el cierre.
@@ -176,6 +249,11 @@ EN_NO_PUJAR = "EN_NO_PUJAR"
 SUPERA_EL_TOPE = "SUPERA_EL_TOPE"
 LA_CAJA_NO_LA_PAGA = "LA_CAJA_NO_LA_PAGA"
 LA_ORDEN_NO_VALE = "LA_ORDEN_NO_VALE"
+# Los de la revision del 31/12.
+LA_RECHAZO = "LA_RECHAZO"                       # 8: ya nos la rechazo
+SE_SUBE = "SE_SUBE"                             # 1: se retira para subirla
+YA_NO_ESTA_EN_LA_ORDEN = "YA_NO_ESTA_EN_LA_ORDEN"   # 4: su linea se borro
+LA_ORDEN_APAGADA = "LA_ORDEN_APAGADA"           # 4: la orden se apago
 
 # Los de `validar`.
 VENDEDOR_MAL_ESCRITO = "VENDEDOR_MAL_ESCRITO"
@@ -291,17 +369,24 @@ def las_ofertas_a_managers(snapshot, yo) -> dict:
     """
     `{player_id: [{"offer_id", "amount", "vendedor"}]}`: nuestras ofertas
     vivas a un manager en `market.offers` (`from` nosotros, `to` un
-    manager, 'waiting', de compra, por UN jugador que no es nuestro). Las
-    del Computer (`to` vacio) no van: no son de esta pieza. Nunca lanza.
+    manager, viva, de compra, por UN jugador que no es nuestro). Las del
+    Computer (`to` vacio) no van: no son de esta pieza. Nunca lanza.
+
+    VIVA = LA DEL TABLON (revision del 31/12): los estados de
+    `bid_exposure_engine.ACTIVE_BID_STATUS` ('waiting', 'pending' y sin
+    estado). Con solo 'waiting', una oferta 'pending' contaba en la caja
+    (el tablon) pero aqui no se veia y se mandaba otra.
     """
     salida = {}
     try:
+        from src.analysis.bid_exposure_engine import ACTIVE_BID_STATUS
+
         foto = _dict(snapshot)
         mios = {_id(j) for j in foto.get("my_team") or [] if _id(j) is not None}
         for o in (_dict(foto.get("market")).get("offers") or []):
             if not isinstance(o, dict) or yo is None or _id(o.get("from")) != yo:
                 continue
-            if str(o.get("status", "waiting")) != "waiting":
+            if str(o.get("status") or "").lower() not in ACTIVE_BID_STATUS:
                 continue
             if str(o.get("type") or "purchase").lower() == "counteroffer":
                 continue
@@ -388,7 +473,212 @@ def las_pujas_vivas(snapshot) -> dict:
                 "available": False, "error": f"{type(error).__name__}: {error}"}
 
 
-def lo_de_la_vuelta(cycle, orden, de_managers) -> dict:
+# ============================================================
+# 8. EL LIBRO DE LAS OFERTAS (revision del 31/12/2026)
+# ============================================================
+
+def _libro_vacio() -> dict:
+    return {"puestas": [], "rechazadas": []}
+
+
+def _la_fila(x, *campos) -> dict | None:
+    """Una fila del libro con `player_id` y `vendedor` enteros, o None."""
+    if not isinstance(x, dict):
+        return None
+    pid, vendedor = _int(x.get("player_id")), _int(x.get("vendedor"))
+    if pid is None or vendedor is None:
+        return None
+    fila = {"player_id": pid, "vendedor": vendedor,
+            "importe": max(0, _int(x.get("importe"), 0) or 0),
+            "nombre": x.get("nombre") if isinstance(x.get("nombre"), str) else None,
+            "cuando": x.get("cuando") if isinstance(x.get("cuando"), str) else None}
+    for c in campos:
+        fila[c] = _int(x.get(c))
+    return fila
+
+
+def el_libro(x) -> dict:
+    """El libro bien formado (lo que no se entiende, fuera). Nunca lanza."""
+    try:
+        x = _dict(x)
+        libro = _libro_vacio()
+        for f in x.get("puestas") or []:
+            fila = _la_fila(f, "offer_id")
+            if fila is not None:
+                libro["puestas"].append(fila)
+        for f in x.get("rechazadas") or []:
+            fila = _la_fila(f)
+            if fila is not None:
+                libro["rechazadas"].append(fila)
+        return libro
+    except Exception:                               # noqa: BLE001
+        return _libro_vacio()
+
+
+def leer_el_libro(ruta=None) -> dict:
+    """
+    El libro del disco (`LIBRO`, leido al llamarse). Si no existe, vacio
+    y sin abrir nada; si no se entiende, vacio. Solo se llama encendida.
+    Nunca lanza.
+    """
+    try:
+        ruta = Path(LIBRO if ruta is None else ruta)
+        if not ruta.exists():
+            return _libro_vacio()
+        return el_libro(json.loads(ruta.read_text(encoding="utf-8")))
+    except Exception:                               # noqa: BLE001
+        return _libro_vacio()
+
+
+def guardar_el_libro(libro, antes, ruta=None) -> str | None:
+    """
+    Escribe el libro si cambio respecto de `antes` (de una vez: a un
+    `.tmp` y `os.replace`). None si fue bien o no hacia falta; si no, el
+    error. Solo se llama encendida. Nunca lanza.
+    """
+    try:
+        libro, antes = el_libro(libro), el_libro(antes)
+        if libro == antes:
+            return None
+        ruta = Path(LIBRO if ruta is None else ruta)
+        ruta.parent.mkdir(parents=True, exist_ok=True)
+        tmp = ruta.with_name(ruta.name + ".tmp")
+        tmp.write_text(json.dumps(libro, indent=2, ensure_ascii=False) + "\n",
+                       encoding="utf-8")
+        os.replace(tmp, ruta)
+        return None
+    except Exception as error:                      # noqa: BLE001
+        return f"{type(error).__name__}: {error}"
+
+
+def casar_el_libro(libro, snapshot, yo, ahora=None) -> dict:
+    """
+    El libro con la foto de la vuelta. Pura. Nunca lanza.
+
+      - una puesta viva en la foto (nuestra, a ese manager, por ese
+        jugador) se queda, con el `offer_id` y el importe de la foto;
+      - si el jugador ya es nuestro, se borra (la gano);
+      - si no esta viva y no la retiramos nosotros (eso ya la borro
+        `apuntar_lo_hecho`), el manager la rechazo o caduco: pasa a
+        `rechazadas` (la mayor por jugador y manager);
+      - una rechazada vale mientras ese manager siga vendiendo al jugador
+        (si deja de venderlo y lo vuelve a poner, es otra venta).
+
+    Sin saber quien somos, o con una foto sin `market.offers`, no se toca
+    nada: no se apunta un rechazo por no ver.
+    """
+    libro = el_libro(libro)
+    try:
+        foto = _dict(snapshot)
+        mercado = _dict(foto.get("market"))
+        if yo is None or not isinstance(mercado.get("offers"), list):
+            return libro
+        vivas = las_ofertas_a_managers(foto, yo)
+        mios = {_id(j) for j in foto.get("my_team") or [] if _id(j) is not None}
+        vende = {}
+        for venta in mercado.get("sales") or []:
+            if not isinstance(venta, dict) or venta.get("user") is None:
+                continue
+            pid, quien = _id(venta.get("player")), _id(venta.get("user"))
+            if pid is not None and quien is not None and quien != yo:
+                vende[pid] = quien
+        cuando = ahora.isoformat() if isinstance(ahora, datetime) else None
+
+        rechazadas = {(r["player_id"], r["vendedor"]): r for r in libro["rechazadas"]}
+        puestas = []
+        for p in libro["puestas"]:
+            pid, vendedor = p["player_id"], p["vendedor"]
+            if pid in mios:
+                continue
+            suyas = [o for o in vivas.get(pid) or [] if o.get("vendedor") == vendedor]
+            if suyas:
+                o = max(suyas, key=lambda o: _int(o.get("amount"), 0) or 0)
+                puestas.append({**p, "offer_id": _int(o.get("offer_id")),
+                                "importe": _int(o.get("amount"), 0) or p["importe"]})
+                continue
+            ya = rechazadas.get((pid, vendedor))
+            if ya is None or p["importe"] > ya["importe"]:
+                rechazadas[(pid, vendedor)] = {
+                    "player_id": pid, "vendedor": vendedor, "importe": p["importe"],
+                    "nombre": p.get("nombre"), "cuando": cuando or p.get("cuando"),
+                }
+        return {
+            "puestas": puestas,
+            "rechazadas": [r for (pid, vendedor), r in rechazadas.items()
+                           if pid not in mios and vende.get(pid) == vendedor],
+        }
+    except Exception:                               # noqa: BLE001
+        return libro
+
+
+def apuntar_lo_hecho(libro, hechas, ahora=None) -> dict:
+    """
+    El libro despues de las escrituras de la vuelta (`hechas` de
+    `la_orden_del_gestor.ejecutar`). Solo cuenta lo enviado con exito:
+
+      - un `PUJAR` con `vendedor` es una puesta (sin `offer_id`: lo da la
+        foto de la vuelta siguiente);
+      - un `CANCELAR_PUJA` borra la puesta de ese `offer_id` o, si lleva
+        `vendedor`, la de ese jugador y manager: retirada por nosotros, no
+        rechazada.
+
+    Pura. Nunca lanza.
+    """
+    libro = el_libro(libro)
+    try:
+        cuando = ahora.isoformat() if isinstance(ahora, datetime) else None
+        for h in hechas or []:
+            if not (isinstance(h, dict) and h.get("enviada") and h.get("exito")):
+                continue
+            pid, vendedor = _int(h.get("player_id")), _int(h.get("vendedor"))
+            if h.get("accion") == "PUJAR" and pid is not None and vendedor is not None:
+                libro["puestas"] = [p for p in libro["puestas"]
+                                    if (p["player_id"], p["vendedor"]) != (pid, vendedor)]
+                libro["puestas"].append({
+                    "player_id": pid, "vendedor": vendedor,
+                    "importe": max(0, _int(h.get("importe"), 0) or 0),
+                    "nombre": h.get("nombre") if isinstance(h.get("nombre"), str) else None,
+                    "cuando": cuando, "offer_id": None,
+                })
+            elif h.get("accion") == "CANCELAR_PUJA":
+                oid = _int(h.get("offer_id"))
+                libro["puestas"] = [
+                    p for p in libro["puestas"]
+                    if not ((oid is not None and p.get("offer_id") == oid)
+                            or (vendedor is not None
+                                and (p["player_id"], p["vendedor"]) == (pid, vendedor)))
+                ]
+        return libro
+    except Exception:                               # noqa: BLE001
+        return libro
+
+
+def el_libro_de_la_vuelta(cycle, ahora=None, ruta=None) -> dict:
+    """`{"leido", "libro"}`: el del disco y el casado con la foto de la
+    vuelta. Solo se llama encendida. Nunca lanza."""
+    try:
+        snapshot = _dict(_dict(cycle).get("snapshot"))
+        yo = _id(_dict(snapshot.get("league")).get("user"))
+        leido = leer_el_libro(ruta)
+        return {"leido": leido, "libro": casar_el_libro(leido, snapshot, yo, ahora)}
+    except Exception:                               # noqa: BLE001
+        return {"leido": _libro_vacio(), "libro": _libro_vacio()}
+
+
+def cerrar_el_libro(a_managers, hechas, ahora=None, ruta=None) -> str | None:
+    """
+    Al final de la vuelta (encendida): apunta lo hecho en el libro casado
+    y lo guarda si cambio respecto del leido. None o el error. Nunca lanza.
+    """
+    try:
+        a = _dict(a_managers)
+        libro = apuntar_lo_hecho(a.get("libro"), hechas, ahora)
+        return guardar_el_libro(libro, a.get("libro_leido"), ruta)
+    except Exception as error:                      # noqa: BLE001
+        return f"{type(error).__name__}: {error}"
+
+
+def lo_de_la_vuelta(cycle, orden, de_managers, ahora=None) -> dict:
     """
     Lo que `la_orden_del_gestor.correr` le pasa a `decidir` como
     `a_managers` (solo encendido):
@@ -398,12 +688,15 @@ def lo_de_la_vuelta(cycle, orden, de_managers) -> dict:
         sin_rescate  {user_id} de la orden
         cajas        `las_cajas_de_los_rivales` ({} = no se sabe)
         vivas        `las_pujas_vivas`
+        libro        el libro casado con la foto (8)
+        libro_leido  el del disco (para no escribirlo si no cambia)
 
     Nunca lanza.
     """
     salida = {"de_managers": {}, "ofertas": {}, "sin_rescate": set(), "cajas": {},
               "vivas": {"tablon": None, "resta": None, "committed": 0,
-                        "source": None, "available": False}}
+                        "source": None, "available": False},
+              "libro": _libro_vacio(), "libro_leido": _libro_vacio()}
     try:
         snapshot = _dict(_dict(cycle).get("snapshot"))
         yo = _id(_dict(snapshot.get("league")).get("user"))
@@ -418,6 +711,8 @@ def lo_de_la_vuelta(cycle, orden, de_managers) -> dict:
         }
         salida["cajas"] = las_cajas_de_los_rivales(cycle)
         salida["vivas"] = las_pujas_vivas(snapshot)
+        libro = el_libro_de_la_vuelta(cycle, ahora)
+        salida["libro"], salida["libro_leido"] = libro["libro"], libro["leido"]
     except Exception:                               # noqa: BLE001
         pass
     return salida
@@ -428,12 +723,15 @@ def el_resumen(a_managers) -> dict:
     try:
         a = _dict(a_managers)
         vivas = _dict(a.get("vivas"))
+        libro = el_libro(a.get("libro"))
         return {
             "activa": True,
             "cajas_de_los_rivales": "FIABLES" if a.get("cajas") else "NO_SE_SABE",
             "ofertas_vivas": sorted(_dict(a.get("ofertas"))),
             "comprometido": vivas.get("committed"),
             "fuente": vivas.get("source"),
+            "libro": {"puestas": len(libro["puestas"]),
+                      "rechazadas": len(libro["rechazadas"])},
         }
     except Exception:                               # noqa: BLE001
         return {"activa": True}
@@ -538,10 +836,13 @@ def la_linea(linea, *, a_managers, mercado, saldo, maximo_de_puja, ahora,
              horas_jornada, estados, acciones, no_pujar=frozenset()) -> list:
     """
     Lo que toca en esta vuelta con una linea de `fichar` con vendedor:
-    `[]` (nada), `[NADA]`, `[CANCELAR_PUJA]` o `[PUJAR]` con `vendedor` y
-    `sustituye` (la hucha la mira `decidir` despues). `acciones` son las
-    que la orden ya decidio en esta vuelta (lo pujado cuenta en la caja).
-    Pura. Nunca lanza: con basura, `[]`.
+    `[]` (nada), `[NADA]`, `[CANCELAR_PUJA]` o `[PUJAR]` con `vendedor`
+    (la hucha la mira `decidir` despues). Nunca `sustituye`: subir una
+    oferta es retirarla en esta vuelta (SE_SUBE, con `puja_nueva`) y
+    ponerla en la siguiente. `acciones` son las que la orden ya decidio en
+    esta vuelta: `decidir` mira las lineas con vendedor despues de todas
+    las del Computer, asi que lo pujado al Computer en la vuelta cuenta
+    entero en la caja. Pura. Nunca lanza: con basura, `[]`.
     """
     try:
         a_managers = _dict(a_managers)
@@ -559,6 +860,14 @@ def la_linea(linea, *, a_managers, mercado, saldo, maximo_de_puja, ahora,
         ya_offer = _int((ya or {}).get("offer_id"))
         ya_importe = _int((ya or {}).get("amount"), 0) or 0
 
+        def _retirar(guardia, texto, **extra):
+            return [{
+                "accion": "CANCELAR_PUJA", "player_id": pid, "nombre": nombre,
+                "offer_id": ya_offer, "vendedor": vendedor, "guardia": guardia,
+                "motivo": f"{guardia}: {texto}; se retira la oferta viva ({_euros(ya_importe)})",
+                **extra,
+            }]
+
         # 4. LA RETIRADA AUTOMATICA (y el NADA si no hay nada que retirar).
         no = _por_que_no(linea, pid, vendedor, a_managers=a_managers, mercado=mercado,
                          ahora=ahora, horas_jornada=horas_jornada, estados=estados,
@@ -566,16 +875,47 @@ def la_linea(linea, *, a_managers, mercado, saldo, maximo_de_puja, ahora,
         if no is not None:
             guardia, texto = no
             if ya_offer:
-                return [{
-                    "accion": "CANCELAR_PUJA", "player_id": pid, "nombre": nombre,
-                    "offer_id": ya_offer, "vendedor": vendedor, "guardia": guardia,
-                    "motivo": f"{guardia}: {texto}; se retira la oferta viva ({_euros(ya_importe)})",
-                }]
+                return _retirar(guardia, texto)
             return [_la_nada(pid, nombre, vendedor, guardia, texto)]
+
+        # 3. LA CAJA: lo que ya esta vivo y lo de esta vuelta.
+        vivas = _dict(a_managers.get("vivas"))
+        tablon, resta = vivas.get("tablon"), vivas.get("resta")
+        pujado_aqui = sum(
+            (_int(x.get("importe"), 0) or 0)
+            - (_int(_dict(x.get("sustituye")).get("amount"), 0) or 0)
+            for x in acciones or [] if isinstance(x, dict) and x.get("accion") == "PUJAR")
+
+        # 3. LA VIVA SE VUELVE A MIRAR (revision del 31/12): si la caja
+        # propia ya no la paga, se retira. Solo con el tablon (sabe cuanto
+        # es ella); sin saldo o sin tablon, se queda.
+        if ya_offer and saldo is not None and tablon is not None:
+            libre_viva = saldo - max(0, tablon - ya_importe) - pujado_aqui - COLCHON
+            if ya_importe > libre_viva:
+                return _retirar(
+                    LA_CAJA_NO_LA_PAGA,
+                    f"saldo {_euros(saldo)} - las demas pujas vivas "
+                    f"{_euros(max(0, tablon - ya_importe) + pujado_aqui)} - colchon "
+                    f"{_euros(COLCHON)} = {_euros(libre_viva)}, menos que la oferta viva "
+                    "(el manager puede aceptarla en cualquier momento)",
+                    libre=libre_viva)
 
         # 1. Ya hay una oferta nuestra igual o mayor: nada.
         if ya and ya_importe >= puja:
             return []
+
+        # 8. YA NOS LA RECHAZO (revision del 31/12): con una rechazada igual
+        # o mayor, no se vuelve a mandar cada hora la misma oferta.
+        rechazada = max(
+            (r["importe"] for r in el_libro(a_managers.get("libro"))["rechazadas"]
+             if (r["player_id"], r["vendedor"]) == (pid, vendedor)),
+            default=None)
+        if rechazada is not None and rechazada >= puja:
+            return [_la_nada(pid, nombre, vendedor, LA_RECHAZO,
+                             f"el manager {vendedor} ya rechazo (o dejo caducar) una oferta "
+                             f"nuestra de {_euros(rechazada)}: no se le vuelve a mandar "
+                             f"{_euros(puja)}; para volver, sube la puja por encima",
+                             rechazada=rechazada)]
 
         # 6. EL PARTE: sin estado, no se pone ni se sube (la viva se queda).
         if estados is not None:
@@ -594,17 +934,12 @@ def la_linea(linea, *, a_managers, mercado, saldo, maximo_de_puja, ahora,
             return [_la_nada(pid, nombre, vendedor, SUPERA_EL_TOPE,
                              f"la oferta {_euros(puja)} supera el tope {_euros(tope)}")]
 
-        # 3. LA CAJA: la paga la caja propia, con todas las vivas y el colchon.
-        vivas = _dict(a_managers.get("vivas"))
-        tablon, resta = vivas.get("tablon"), vivas.get("resta")
+        # 3. LA CAJA de la nueva: la paga la caja propia, con todas las vivas
+        # (la que se sube, fuera del tablon) y el colchon.
         de_la_foto = [x for x in (
             None if tablon is None else max(0, tablon - ya_importe),
             resta,
         ) if x is not None]
-        pujado_aqui = sum(
-            (_int(x.get("importe"), 0) or 0)
-            - (_int(_dict(x.get("sustituye")).get("amount"), 0) or 0)
-            for x in acciones or [] if isinstance(x, dict) and x.get("accion") == "PUJAR")
         if saldo is None or not de_la_foto:
             return [_la_nada(pid, nombre, vendedor, LA_CAJA_NO_LA_PAGA,
                              "sin saldo o sin saber las pujas vivas no se oferta")]
@@ -617,51 +952,117 @@ def la_linea(linea, *, a_managers, mercado, saldo, maximo_de_puja, ahora,
                 f"{_euros(puja)} (el manager puede aceptar en cualquier momento)",
                 libre=libre)]
 
+        # 1. SUBIR (revision del 31/12): primero se retira la vieja; la nueva,
+        # en la vuelta siguiente. Una escritura por jugador y vuelta.
+        if ya_offer:
+            return _retirar(
+                SE_SUBE,
+                f"la linea sube la oferta a {_euros(puja)}: se retira la viva en esta "
+                "vuelta y la nueva sale en la siguiente si la caja la sigue pagando "
+                "(una escritura por jugador y vuelta)",
+                puja_nueva=puja, importe_viejo=ya_importe)
+
         return [{
             "accion": "PUJAR", "player_id": pid, "nombre": nombre, "importe": puja,
-            "sustituye": ({"offer_id": ya_offer, "amount": ya_importe} if ya else None),
-            "vendedor": vendedor, "guardia": GUARDIA,
+            "sustituye": None, "vendedor": vendedor, "guardia": GUARDIA,
         }]
     except Exception:                               # noqa: BLE001
         return []
 
 
 # ============================================================
-# 4. LA RETIRADA CUANDO LA ORDEN YA NO VALE
+# 4. LAS QUE NADIE VIGILARIA: SU LINEA SE BORRO, LA ORDEN NO VALE O SE APAGO
 # ============================================================
 
-def la_retirada_sin_orden(orden, cycle, motivo) -> list:
-    """
-    Con la orden caducada o mal escrita no se decide nada, pero una oferta
-    a un manager no caduca sola como una puja al Computer (se puede aceptar
-    cualquier dia): `CANCELAR_PUJA` de nuestras ofertas vivas a un manager
-    cuyo jugador y vendedor estan en una linea de `fichar` de esa orden.
-    Las demas no son de la orden y no se tocan. Pura. Nunca lanza.
-    """
+def _las_lineas_con_vendedor(orden) -> dict:
+    """`{(player_id, vendedor): linea}` de las lineas de `fichar` con un
+    vendedor bien escrito. Nunca lanza."""
+    salida = {}
     try:
-        snapshot = _dict(_dict(cycle).get("snapshot"))
-        yo = _id(_dict(snapshot.get("league")).get("user"))
-        ofertas = las_ofertas_a_managers(snapshot, yo)
-        acciones, vistas = [], set()
         for f in (_dict(orden).get("fichar") or []):
             if not isinstance(f, dict):
                 continue
             pid, vendedor = _int(f.get("player_id")), f.get("vendedor")
-            if pid is None or not _un_entero_de_verdad(vendedor):
+            if pid is not None and _un_entero_de_verdad(vendedor):
+                salida.setdefault((pid, vendedor), f)
+    except Exception:                               # noqa: BLE001
+        return {}
+    return salida
+
+
+def _cancelar(pid, nombre, oferta, vendedor, guardia, texto) -> dict:
+    return {
+        "accion": "CANCELAR_PUJA", "player_id": pid, "nombre": nombre,
+        "offer_id": _int(oferta.get("offer_id")), "vendedor": vendedor, "guardia": guardia,
+        "motivo": f"{guardia}: {texto}; se retira la oferta viva ({_euros(oferta.get('amount'))})",
+    }
+
+
+def las_huerfanas(orden, a_managers) -> list:
+    """
+    4. Con la orden valida: `CANCELAR_PUJA` de las ofertas vivas del libro
+    (las que puso la orden) cuya linea ya no esta en `fichar` con ese
+    vendedor: el gestor la borro (o le quito el vendedor) para pararla.
+    YA_NO_ESTA_EN_LA_ORDEN, a cualquier hora. Las nuestras que no estan en
+    el libro no se tocan. Pura. Nunca lanza.
+    """
+    try:
+        a = _dict(a_managers)
+        lineas = _las_lineas_con_vendedor(orden)
+        ofertas = _dict(a.get("ofertas"))
+        acciones, vistas = [], set()
+        for p in el_libro(a.get("libro"))["puestas"]:
+            pid, vendedor = p["player_id"], p["vendedor"]
+            if (pid, vendedor) in lineas:
                 continue
             for o in ofertas.get(pid) or []:
                 oid = _int(o.get("offer_id"))
                 if oid is None or oid in vistas or _int(o.get("vendedor")) != vendedor:
                     continue
                 vistas.add(oid)
-                acciones.append({
-                    "accion": "CANCELAR_PUJA", "player_id": pid, "nombre": f.get("nombre"),
-                    "offer_id": oid, "vendedor": vendedor, "guardia": LA_ORDEN_NO_VALE,
-                    "motivo": (
-                        f"{LA_ORDEN_NO_VALE}: la orden no vale ({motivo}); se retira la "
-                        f"oferta viva ({_euros(o.get('amount'))}) que nadie vigilaria"
-                    ),
-                })
+                acciones.append(_cancelar(
+                    pid, p.get("nombre"), o, vendedor, YA_NO_ESTA_EN_LA_ORDEN,
+                    f"la puso la orden y su linea (jugador {pid}, vendedor {vendedor}) ya "
+                    "no esta en `fichar`"))
+        return acciones
+    except Exception:                               # noqa: BLE001
+        return []
+
+
+def la_retirada_sin_orden(orden, cycle, motivo, libro=None) -> list:
+    """
+    Con la orden caducada, mal escrita, sin leer (SIN_ORDEN) o apagada
+    (`motivo` "APAGADA") no se decide nada, pero una oferta a un manager no
+    caduca sola como una puja al Computer (se puede aceptar cualquier dia):
+    `CANCELAR_PUJA` de nuestras ofertas vivas a un manager que puso la orden
+    (en el `libro`, casado con la foto) o cuyo jugador y vendedor estan en
+    una linea de `fichar` de esa orden. Las demas no son de la orden y no
+    se tocan. Pura. Nunca lanza.
+    """
+    try:
+        snapshot = _dict(_dict(cycle).get("snapshot"))
+        yo = _id(_dict(snapshot.get("league")).get("user"))
+        ofertas = las_ofertas_a_managers(snapshot, yo)
+        if motivo == "APAGADA":
+            guardia = LA_ORDEN_APAGADA
+            texto = ("la orden esta apagada y este interruptor no: nadie vigilaria la "
+                     "oferta que puso")
+        else:
+            guardia = LA_ORDEN_NO_VALE
+            texto = f"la orden no vale ({motivo}) y nadie vigilaria la oferta"
+        de_quien = {}
+        for p in el_libro(libro)["puestas"]:
+            de_quien.setdefault((p["player_id"], p["vendedor"]), p.get("nombre"))
+        for (pid, vendedor), f in _las_lineas_con_vendedor(orden).items():
+            de_quien.setdefault((pid, vendedor), f.get("nombre"))
+        acciones, vistas = [], set()
+        for (pid, vendedor), nombre in de_quien.items():
+            for o in ofertas.get(pid) or []:
+                oid = _int(o.get("offer_id"))
+                if oid is None or oid in vistas or _int(o.get("vendedor")) != vendedor:
+                    continue
+                vistas.add(oid)
+                acciones.append(_cancelar(pid, nombre, o, vendedor, guardia, texto))
         return acciones
     except Exception:                               # noqa: BLE001
         return []

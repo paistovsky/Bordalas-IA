@@ -83,13 +83,19 @@ apagado, `src/actions/la_orden_oferta_a_managers.py`)
 
     Una linea de `fichar` con `vendedor` (y, si se quiere, `hasta`) le hace
     la oferta a ese manager si vende al jugador en la foto, solo si la paga
-    la caja propia (saldo - pujas y ofertas vivas - 1 M, sin credito de
-    `vender_si_ficha`), y la retira sola a 64 h o menos de la jornada, al
-    pasar el `hasta`, si ya no se vende, si cae lesionado, en `no_pujar`, o
-    si la orden deja de valer. `sin_rescate`: no a un manager en rojo o con
-    la caja sin saber. Una linea que no se puede cumplir deja un NADA con
-    el motivo. Apagado, todo lo de arriba sigue igual (la linea con vendedor
-    no esta en el mercado del Computer: se salta en silencio).
+    la caja propia (saldo - pujas y ofertas vivas - lo pujado al Computer
+    en la vuelta - 1 M, sin credito de `vender_si_ficha`; las lineas con
+    vendedor se deciden despues de las del Computer), y la retira sola a
+    64 h o menos de la jornada, al pasar el `hasta`, si ya no se vende, si
+    cae lesionado, en `no_pujar`, si la caja ya no la paga, si se borra su
+    linea, si la orden deja de valer o si se apaga. Lleva un libro de las
+    que puso (`data/trading/las_ofertas_a_managers.json`) para no repetir
+    una rechazada y retirar las que nadie vigilaria. Subir una oferta es
+    retirarla y ponerla en la vuelta siguiente. `sin_rescate`: no a un
+    manager en rojo o con la caja sin saber. Una linea que no se puede
+    cumplir deja un NADA con el motivo. Apagado, todo lo de arriba sigue
+    igual (la linea con vendedor no esta en el mercado del Computer: se
+    salta en silencio).
 """
 
 from __future__ import annotations
@@ -312,10 +318,12 @@ def decidir(
                        de siempre (la linea con `vendedor` no esta en el
                        mercado del Computer y se salta en silencio). Con el:
                        la linea con `vendedor` hace, sube o retira la oferta
-                       a ese manager (`la_linea`; la hucha, aqui, sin
-                       credito), y la del Computer que no esta en su mercado
-                       deja un NADA (LO_VENDE_UN_MANAGER o
-                       NO_ESTA_EN_EL_MERCADO).
+                       a ese manager (`la_linea`, en «1 BIS», despues de las
+                       del Computer; la hucha, aqui, sin credito), se
+                       retiran las ofertas del libro cuya linea se borro
+                       (`las_huerfanas`), y la del Computer que no esta en
+                       su mercado deja un NADA (LO_VENDE_UN_MANAGER o
+                       NO_ESTA_EN_EL_MERCADO), tambien con el parte malo.
     """
 
     acciones = []
@@ -338,6 +346,9 @@ def decidir(
         de_no_pujar = {_int(n.get("player_id")) for n in orden.get("no_pujar") or []
                        if isinstance(n, dict)}
         con_oferta = set()          # una escritura por jugador y vuelta
+        # Las lineas con vendedor se deciden DESPUES de las del Computer
+        # (revision del 31/12, ver «1 BIS»).
+        de_los_managers = []
 
     # 1. FICHAR
     for f in orden.get("fichar") or []:
@@ -350,45 +361,12 @@ def decidir(
         ya = nuestras_pujas.get(pid)
 
         # LA ORDEN OFERTA A MANAGERS (31/12/2026, V8): la linea con
-        # `vendedor` no es del Computer. La decide `la_linea` (la oferta, la
-        # subida, la retirada o el NADA con su motivo) y, si sale la oferta,
-        # pasa por la hucha como un fichaje pero sin credito de ventas.
-        # Apagado (`a_managers` None) sigue como siempre: no esta en el
-        # mercado del Computer y se salta en silencio.
+        # `vendedor` no es del Computer: se aparta y la decide `la_linea`
+        # en «1 BIS», cuando ya estan todas las del Computer. Apagado
+        # (`a_managers` None) sigue como siempre: no esta en el mercado del
+        # Computer y se salta en silencio.
         if _a_managers is not None and _a_managers.es_de_manager(f):
-            if pid in con_oferta:
-                continue
-            for accion in _a_managers.la_linea(
-                f, a_managers=a_managers, mercado=mercado, saldo=saldo,
-                maximo_de_puja=maximo_de_puja, ahora=ahora,
-                horas_jornada=horas_jornada, estados=estados, acciones=acciones,
-                no_pujar=de_no_pujar,
-            ):
-                if accion["accion"] == "PUJAR" and hucha is not None:
-                    ya_importe = _int((accion.get("sustituye") or {}).get("amount"), 0) or 0
-                    if pid != _int(hucha.get("player_id")):
-                        pujado_aqui = sum(
-                            (_int(x.get("importe"), 0) or 0)
-                            - (_int((x.get("sustituye") or {}).get("amount"), 0) or 0)
-                            for x in acciones if x.get("accion") == "PUJAR")
-                        maximo_h = _int(hucha.get("maximo_para_gastar"))
-                        tope_h = (None if maximo_h is None
-                                  else maximo_h - pujado_aqui + ya_importe)
-                        if (tope_h is not None and accion["importe"] > tope_h) or not \
-                                _la_hucha.cabe(hucha, accion["importe"], sustituye=ya_importe,
-                                               credito=0, ya=gastado_de_la_hucha):
-                            nada = _la_hucha.la_nada(
-                                {"player_id": pid, "nombre": f.get("nombre"),
-                                 "importe": accion["importe"]}, hucha)
-                            nada["vendedor"] = accion.get("vendedor")
-                            acciones.append(nada)
-                            continue
-                    gastado_de_la_hucha += max(0, accion["importe"] - ya_importe)
-                if accion["accion"] == "CANCELAR_PUJA":
-                    retiradas.add(pid)
-                if accion["accion"] != "NADA":
-                    con_oferta.add(pid)
-                acciones.append(accion)
+            de_los_managers.append(f)
             continue
 
         # EL PARTE DEL FICHAJE (13/10/2026): Ivan Romero juega la J8 el
@@ -426,6 +404,15 @@ def decidir(
                             "no se puja"
                         ),
                     })
+                elif _a_managers is not None:
+                    # LA ORDEN OFERTA A MANAGERS (revision del 31/12/2026):
+                    # con su interruptor, la linea del Computer que no esta
+                    # en su mercado deja su NADA con el motivo tambien con
+                    # el parte malo (punto (8) de la V7). Apagado, en
+                    # silencio como siempre.
+                    nada = _a_managers.fuera_del_mercado(f, pid, a_managers)
+                    nada["estado_del_fichaje"] = parte
+                    acciones.append(nada)
                 continue
             if (
                 parte not in SANOS and pid in mercado
@@ -528,6 +515,67 @@ def decidir(
         if pagan_sus_ventas and horas_jornada is not None and horas_jornada < HORAS_SIN_FICHAR:
             accion["guardia"] = "LA_PAGAN_SUS_VENTAS"
         acciones.append(accion)
+
+    # 1 BIS. LAS OFERTAS A MANAGERS (31/12/2026, V8; revision del 31/12).
+    #
+    #     Solo con `a_managers` (su interruptor). Van DESPUES de todas las
+    #     lineas del Computer: la caja de la oferta (`la_linea`) cuenta lo
+    #     pujado en la vuelta, y antes un PUJAR del Computer de una linea
+    #     que venia detras no contaba (con 7 M de saldo salian 4,9 M al
+    #     manager y 5 M al Computer). Primero se retiran las del libro cuya
+    #     linea se borro (`las_huerfanas`); luego cada linea con vendedor
+    #     (la oferta, la retirada, SE_SUBE o el NADA con su motivo). La que
+    #     sale pasa por la hucha como un fichaje, sin credito de ventas; la
+    #     retirada para subirla (SE_SUBE) solo si la nueva cabria, para no
+    #     perder la vieja por nada. Una escritura por jugador y vuelta.
+    if _a_managers is not None:
+        for accion in _a_managers.las_huerfanas(orden, a_managers):
+            if accion["player_id"] in con_oferta:
+                continue
+            retiradas.add(accion["player_id"])
+            con_oferta.add(accion["player_id"])
+            acciones.append(accion)
+
+        for f in de_los_managers:
+            pid = _int(f.get("player_id"))
+            if pid in con_oferta:
+                continue
+            for accion in _a_managers.la_linea(
+                f, a_managers=a_managers, mercado=mercado, saldo=saldo,
+                maximo_de_puja=maximo_de_puja, ahora=ahora,
+                horas_jornada=horas_jornada, estados=estados, acciones=acciones,
+                no_pujar=de_no_pujar,
+            ):
+                sube = (accion["accion"] == "CANCELAR_PUJA"
+                        and accion.get("guardia") == _a_managers.SE_SUBE)
+                if (accion["accion"] == "PUJAR" or sube) and hucha is not None:
+                    importe = _int(accion.get("puja_nueva") if sube else accion.get("importe"),
+                                   0) or 0
+                    ya_importe = (_int(accion.get("importe_viejo"), 0) or 0) if sube else 0
+                    if pid != _int(hucha.get("player_id")):
+                        pujado_aqui = sum(
+                            (_int(x.get("importe"), 0) or 0)
+                            - (_int((x.get("sustituye") or {}).get("amount"), 0) or 0)
+                            for x in acciones if x.get("accion") == "PUJAR")
+                        maximo_h = _int(hucha.get("maximo_para_gastar"))
+                        tope_h = (None if maximo_h is None
+                                  else maximo_h - pujado_aqui + ya_importe)
+                        if (tope_h is not None and importe > tope_h) or not \
+                                _la_hucha.cabe(hucha, importe, sustituye=ya_importe,
+                                               credito=0, ya=gastado_de_la_hucha):
+                            nada = _la_hucha.la_nada(
+                                {"player_id": pid, "nombre": f.get("nombre"),
+                                 "importe": importe}, hucha)
+                            nada["vendedor"] = accion.get("vendedor")
+                            acciones.append(nada)
+                            continue
+                    if not sube:
+                        gastado_de_la_hucha += max(0, importe)
+                if accion["accion"] == "CANCELAR_PUJA":
+                    retiradas.add(pid)
+                if accion["accion"] != "NADA":
+                    con_oferta.add(pid)
+                acciones.append(accion)
 
     # 2. NO PUJAR
     for n in orden.get("no_pujar") or []:
@@ -1234,6 +1282,11 @@ def correr(
     try:
         if not salida["activa"]:
             salida["motivo"] = "APAGADA"
+            # LA ORDEN OFERTA A MANAGERS (revision del 31/12/2026): con SU
+            # interruptor puesto y la orden apagada, nadie vigilaria las
+            # ofertas a managers que puso la orden: se retiran las de su
+            # libro (LA_ORDEN_APAGADA). Sin su interruptor, ni se mira.
+            _la_retirada_sin_orden(salida, None, cycle, escritor_factory, ahora)
             return salida
 
         orden = leer_la_orden(ruta)
@@ -1255,10 +1308,11 @@ def correr(
         if invalida:
             salida["motivo"] = invalida
             # LA ORDEN OFERTA A MANAGERS (31/12/2026, V8): con su
-            # interruptor, una orden que ya no vale (caducada, mal escrita)
-            # no deja viva una oferta a un manager que nadie vigila: se
-            # retiran las de sus lineas con vendedor. Apagado, nada.
-            _la_retirada_sin_orden(salida, orden, cycle, escritor_factory)
+            # interruptor, una orden que ya no vale (caducada, mal escrita,
+            # SIN_ORDEN) no deja viva una oferta a un manager que nadie
+            # vigila: se retiran las de su libro y las de sus lineas con
+            # vendedor. Apagado, nada.
+            _la_retirada_sin_orden(salida, orden, cycle, escritor_factory, ahora)
             return salida
 
         snapshot = (cycle or {}).get("snapshot") or {}
@@ -1280,7 +1334,7 @@ def correr(
 
         if _a_managers.activo():
             con_los_managers["a_managers"] = _a_managers.lo_de_la_vuelta(
-                cycle, orden, de_managers)
+                cycle, orden, de_managers, ahora=ahora)
             salida["a_managers"] = _a_managers.el_resumen(con_los_managers["a_managers"])
         reloj = el_reloj(ahora, calendario)
         salida["reloj"] = reloj
@@ -1304,6 +1358,7 @@ def correr(
 
         if not [a for a in acciones if a["accion"] != "NADA"]:
             salida["motivo"] = "NADA_QUE_HACER"
+            _cerrar_el_libro_de_los_managers(salida, con_los_managers, ahora)
             return salida
 
         if escritor_factory is None:
@@ -1316,6 +1371,7 @@ def correr(
         # cambia nada.
         salida["hechas"] = ejecutar(acciones, escritor_factory(), de_la_orden=True)
         salida["motivo"] = "EJECUTADA"
+        _cerrar_el_libro_de_los_managers(salida, con_los_managers, ahora)
 
     except Exception as error:                      # noqa: BLE001
         salida["motivo"] = f"ERROR: {type(error).__name__}: {error}"
@@ -1323,31 +1379,64 @@ def correr(
     return salida
 
 
-def _la_retirada_sin_orden(salida, orden, cycle, escritor_factory) -> None:
+def _cerrar_el_libro_de_los_managers(salida, con_los_managers, ahora) -> None:
     """
-    LA ORDEN OFERTA A MANAGERS (31/12/2026, V8): con su interruptor y una
-    orden que no vale, retira (por el `ejecutar` de la orden) nuestras
-    ofertas vivas a un manager de sus lineas con vendedor
-    (`la_orden_oferta_a_managers.la_retirada_sin_orden`). Lo que hizo va a
-    `salida["acciones"]` y `salida["hechas"]`; el motivo sigue siendo el de
-    `validar`. Apagado, ni se lee la foto. Nunca lanza.
+    LA ORDEN OFERTA A MANAGERS (revision del 31/12/2026): con su
+    interruptor (`a_managers` en `con_los_managers`), apunta en su libro lo
+    hecho en la vuelta y lo guarda si cambio
+    (`la_orden_oferta_a_managers.cerrar_el_libro`). Un error queda en
+    `salida["a_managers"]["error_del_libro"]`. Apagado, ni se mira. Nunca
+    lanza.
+    """
+    try:
+        a_managers = (con_los_managers or {}).get("a_managers")
+        if a_managers is None:
+            return
+        from src.actions import la_orden_oferta_a_managers as _a_managers
+
+        error = _a_managers.cerrar_el_libro(a_managers, salida.get("hechas") or [], ahora)
+        if error:
+            salida.setdefault("a_managers", {"activa": True})["error_del_libro"] = error
+    except Exception as error:                      # noqa: BLE001
+        salida.setdefault("a_managers", {"activa": True})["error_del_libro"] = (
+            f"{type(error).__name__}: {error}")
+
+
+def _la_retirada_sin_orden(salida, orden, cycle, escritor_factory, ahora=None) -> None:
+    """
+    LA ORDEN OFERTA A MANAGERS (31/12/2026, V8; revision del 31/12): con
+    su interruptor y una orden que no vale (o apagada: `orden` None),
+    retira (por el `ejecutar` de la orden) nuestras ofertas vivas a un
+    manager que puso la orden (su libro) o de sus lineas con vendedor
+    (`la_orden_oferta_a_managers.la_retirada_sin_orden`), y apunta lo
+    retirado en el libro. Lo que hizo va a `salida["acciones"]` y
+    `salida["hechas"]`; el motivo sigue siendo el de `validar` (o
+    APAGADA). Apagado, ni se lee la foto ni el libro. Nunca lanza.
     """
     try:
         from src.actions import la_orden_oferta_a_managers as _a_managers
 
         if not _a_managers.activo():
             return
-        acciones = _a_managers.la_retirada_sin_orden(orden, cycle, salida.get("motivo"))
-        if not acciones:
-            return
-        salida["acciones"] = acciones
-        if escritor_factory is None:
-            from src.biwenger.write_client import BiwengerWriteClient
+        ahora = ahora or datetime.now(timezone.utc)
+        libro = _a_managers.el_libro_de_la_vuelta(cycle, ahora)
+        a_managers = {"libro": libro["libro"], "libro_leido": libro["leido"]}
+        acciones = _a_managers.la_retirada_sin_orden(
+            orden, cycle, salida.get("motivo"), libro=libro["libro"])
+        hechas = []
+        if acciones:
+            salida["acciones"] = acciones
+            if escritor_factory is None:
+                from src.biwenger.write_client import BiwengerWriteClient
 
-            escritor_factory = BiwengerWriteClient
-        # Solo retiradas (CANCELAR_PUJA): sin el permiso de vender a un
-        # conservado (`de_la_orden`), que es solo de `correr`.
-        salida["hechas"] = ejecutar(acciones, escritor_factory())
+                escritor_factory = BiwengerWriteClient
+            # Solo retiradas (CANCELAR_PUJA): sin el permiso de vender a un
+            # conservado (`de_la_orden`), que es solo de `correr`.
+            hechas = ejecutar(acciones, escritor_factory())
+            salida["hechas"] = hechas
+        error = _a_managers.cerrar_el_libro(a_managers, hechas, ahora)
+        if error:
+            salida["a_managers"] = {"activa": True, "error_del_libro": error}
     except Exception as error:                      # noqa: BLE001
         salida["a_managers"] = {"activa": True, "error": f"{type(error).__name__}: {error}"}
 

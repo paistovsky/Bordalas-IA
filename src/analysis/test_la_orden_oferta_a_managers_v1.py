@@ -341,8 +341,9 @@ def la_huella(n=600):
 
 def _apagado(**extra):
     """Los interruptores de la huella: la orden encendida (si no, `correr`
-    no hace nada) y nada mas."""
-    return _Interruptores(BORDALAS_LA_ORDEN_DEL_GESTOR="1", **extra)
+    no hace nada) y nada mas. Con `BORDALAS_LA_ORDEN_DEL_GESTOR=None`, la
+    orden apagada."""
+    return _Interruptores(**{"BORDALAS_LA_ORDEN_DEL_GESTOR": "1", **extra})
 
 
 
@@ -412,9 +413,35 @@ def _linea(pid=SUAZO, puja=4_909_900, vendedor=MANZAGOOL, **extra):
     return linea
 
 
-def _corre(orden, foto, *, ahora=LEJOS, rivales=None, calendario=True, escritor=None, **env):
-    """`correr` de la orden con su interruptor (o sin el), la orden y el
-    calendario en una carpeta temporal y un escritor de mentira."""
+class _ElLibroEn:
+    """El libro de las ofertas (`M.LIBRO`) en una carpeta temporal, con lo
+    que se quiera dentro (None: no existe). Nunca el de `data/`."""
+
+    def __init__(self, carpeta, libro=None):
+        self.ruta = Path(carpeta) / "las_ofertas_a_managers.json"
+        self.libro = libro
+
+    def __enter__(self):
+        self.antes = M.LIBRO
+        M.LIBRO = self.ruta
+        if self.libro is not None:
+            self.ruta.write_text(json.dumps(self.libro), encoding="utf-8")
+        return self
+
+    def leido(self):
+        return json.loads(self.ruta.read_text(encoding="utf-8")) if self.ruta.exists() else None
+
+    def __exit__(self, *a):
+        M.LIBRO = self.antes
+
+
+def _corre(orden, foto, *, ahora=LEJOS, rivales=None, calendario=True, escritor=None,
+           libro=None, **env):
+    """`correr` de la orden con su interruptor (o sin el), la orden, el
+    calendario y el libro de las ofertas en una carpeta temporal y un
+    escritor de mentira. `orden` None: el fichero de la orden no se puede
+    leer (SIN_ORDEN). `salida["_libro"]`, el libro despues (None si no se
+    escribio ni existia)."""
     escritores = []
 
     def fabrica():
@@ -426,13 +453,15 @@ def _corre(orden, foto, *, ahora=LEJOS, rivales=None, calendario=True, escritor=
         vuelta["competitive_observer"] = rivales
     with tempfile.TemporaryDirectory() as carpeta:
         ruta = Path(carpeta) / "orden.json"
-        ruta.write_text(json.dumps(orden), encoding="utf-8")
+        ruta.write_text("{ esto no es json" if orden is None else json.dumps(orden),
+                        encoding="utf-8")
         cal = Path(carpeta) / "calendario.json"
         if calendario:
             cal.write_text(json.dumps(CALENDARIO), encoding="utf-8")
-        with _apagado(**env):
+        with _ElLibroEn(carpeta, libro) as el_libro, _apagado(**env):
             salida = orden_mod.correr(vuelta, escritor_factory=fabrica, ruta=ruta,
                                       ahora=ahora, calendario=cal)
+            salida["_libro"] = el_libro.leido()
     salida["_log"] = [linea for e in escritores for linea in e.log]
     salida["_escritores"] = len(escritores)
     return salida
@@ -759,11 +788,18 @@ def test_oferta_ya_viva_nada():
         s = _encendido(_orden(_linea()), _foto(ofertas=[_oferta_nuestra(SUAZO, importe, MANZAGOOL)]))
         assert s["acciones"] == [] and s["motivo"] == "NADA_QUE_HACER", s
         assert s["_escritores"] == 0
-    # Menor: se sube (la nueva y luego se retira la vieja).
+    # Menor: se sube en dos vueltas (revision del 31/12): en esta se
+    # retira la vieja (una escritura) y en la siguiente sale la nueva.
     s = _encendido(_orden(_linea()), _foto(ofertas=[_oferta_nuestra(SUAZO, 4_000_000, MANZAGOOL)]))
     (a,) = _de_la_linea(s)
-    assert a["accion"] == "PUJAR" and a["sustituye"] == {"offer_id": OFERTA, "amount": 4_000_000}, a
-    assert s["_log"] == [("place", SUAZO, 4_909_900, MANZAGOOL), ("cancel", OFERTA)], s["_log"]
+    assert a["accion"] == "CANCELAR_PUJA" and a["guardia"] == M.SE_SUBE, a
+    assert a["offer_id"] == OFERTA and a["puja_nueva"] == 4_909_900, a
+    assert a["importe_viejo"] == 4_000_000 and "importe" not in a, a
+    assert s["_log"] == [("cancel", OFERTA)], s["_log"]
+    s = _encendido(_orden(_linea()), _foto())
+    (a,) = _de_la_linea(s)
+    assert a["accion"] == "PUJAR" and a["sustituye"] is None, a
+    assert s["_log"] == [("place", SUAZO, 4_909_900, MANZAGOOL)], s["_log"]
     # Una oferta viva a OTRO manager no es la de la linea.
     s = _encendido(_orden(_linea()), _foto(ofertas=[_oferta_nuestra(SUAZO, 6_000_000, MEX)]))
     (a,) = _de_la_linea(s)
@@ -887,6 +923,276 @@ def test_la_oferta_cuenta_como_puja_viva_en_la_caja():
 
 
 # ------------------------------------------------------------------
+# 7. LA REVISION DEL 31/12
+# ------------------------------------------------------------------
+
+def _puesta(pid=SUAZO, vendedor=MANZAGOOL, importe=4_909_900, offer_id=OFERTA):
+    return {"player_id": pid, "vendedor": vendedor, "importe": importe,
+            "nombre": f"Jugador {pid}", "cuando": "2027-01-03T10:00:00+00:00",
+            "offer_id": offer_id}
+
+
+def _claves(filas):
+    return [(f["player_id"], f["vendedor"], f["importe"]) for f in filas or []]
+
+
+def test_la_caja_no_depende_del_orden_de_las_lineas():
+    """Hallazgo 1: con 7 M de saldo, [Suazo a Manzagool 4,9 M] y [50001 al
+    Computer 5 M]. En cualquier orden sale la del Computer y la del manager
+    no (7 - 5 - 1 = 1 M < 4,9 M). Antes, con la del manager delante, salian
+    las dos: 9,9 M de pujas vivas sobre 7 M."""
+    ventas = [_venta(SUAZO, 4_730_000, MANZAGOOL), _venta(50_001, 4_990_000)]
+    foto = _foto(saldo=7_000_000, ventas=ventas)
+    manager, computer = _linea(), _linea(50_001, 5_000_000, vendedor=None)
+    for lineas in ((manager, computer), (computer, manager)):
+        s = _encendido(_orden(*lineas), copy.deepcopy(foto))
+        assert [a["accion"] for a in _de_la_linea(s, 50_001)] == ["PUJAR"], s["acciones"]
+        (a,) = _de_la_linea(s, SUAZO)
+        assert a["accion"] == "NADA" and a["guardia"] == M.LA_CAJA_NO_LA_PAGA, a
+        assert a["libre"] == 1_000_000, a
+        assert s["_log"] == [("place", 50_001, 5_000_000, None)], s["_log"]
+    # Con 10.909.900 caben las dos, y en cualquier orden.
+    foto = _foto(saldo=10_909_900, ventas=ventas)
+    for lineas in ((manager, computer), (computer, manager)):
+        s = _encendido(_orden(*lineas), copy.deepcopy(foto))
+        assert sorted(s["_log"]) == [("place", SUAZO, 4_909_900, MANZAGOOL),
+                                     ("place", 50_001, 5_000_000, None)], s["_log"]
+
+
+def test_la_rechazada_no_se_manda_cada_hora():
+    """Hallazgo 2: el libro recuerda la oferta que el manager rechazo y no
+    se vuelve a mandar la misma cada hora."""
+    orden = _orden(_linea())
+    viva = _oferta_nuestra(SUAZO, 4_909_900, MANZAGOOL)
+    # Vuelta 1: sale la oferta y el libro la apunta (sin offer_id aun).
+    s = _encendido(orden, _foto())
+    assert s["_log"] == [("place", SUAZO, 4_909_900, MANZAGOOL)], s["_log"]
+    libro = s["_libro"]
+    assert _claves(libro["puestas"]) == [(SUAZO, MANZAGOOL, 4_909_900)], libro
+    assert libro["puestas"][0]["offer_id"] is None and libro["rechazadas"] == [], libro
+    # Vuelta 2: viva en la foto; el libro aprende su offer_id. Nada que hacer.
+    s = _encendido(orden, _foto(ofertas=[viva]), libro=libro)
+    assert s["acciones"] == [] and s["_escritores"] == 0, s
+    libro = s["_libro"]
+    assert libro["puestas"][0]["offer_id"] == OFERTA, libro
+    # Vuelta 3: Manzagool la rechaza (desaparece, o sale 'rejected') y lo
+    # sigue vendiendo: NADA LA_RECHAZO, sin escribir.
+    for ofertas in ([], [dict(viva, status="rejected")]):
+        s = _encendido(orden, _foto(ofertas=ofertas), libro=libro)
+        (a,) = _de_la_linea(s)
+        assert a["accion"] == "NADA" and a["guardia"] == M.LA_RECHAZO, a
+        assert a["rechazada"] == 4_909_900 and a["motivo"].startswith("LA_RECHAZO: "), a
+        assert s["_escritores"] == 0 and s["motivo"] == "NADA_QUE_HACER", s
+        assert s["_libro"]["puestas"] == [], s["_libro"]
+        assert _claves(s["_libro"]["rechazadas"]) == [(SUAZO, MANZAGOOL, 4_909_900)], s["_libro"]
+    rechazada = s["_libro"]
+    # Una hora despues, igual; y el libro no cambia.
+    s = _encendido(orden, _foto(), libro=rechazada,
+                   ahora=datetime(2027, 1, 4, 11, 0, tzinfo=timezone.utc))
+    assert _de_la_linea(s)[0]["guardia"] == M.LA_RECHAZO and s["_escritores"] == 0, s
+    assert s["_libro"] == rechazada, s["_libro"]
+    # Mas baja tampoco; por encima de la rechazada, sale.
+    s = _encendido(_orden(_linea(puja=4_000_000)), _foto(), libro=rechazada)
+    assert _de_la_linea(s)[0]["guardia"] == M.LA_RECHAZO, s["acciones"]
+    s = _encendido(_orden(_linea(puja=5_200_000)), _foto(), libro=rechazada)
+    assert s["_log"] == [("place", SUAZO, 5_200_000, MANZAGOOL)], s["_log"]
+    # Si Manzagool deja de venderlo, la rechazada se olvida: si lo vuelve a
+    # poner, es otra venta y la oferta sale.
+    s = _encendido(orden, _foto(ventas=[]), libro=rechazada)
+    assert _de_la_linea(s)[0]["guardia"] == M.NO_ESTA_EN_EL_MERCADO, s["acciones"]
+    assert s["_libro"]["rechazadas"] == [], s["_libro"]
+    s = _encendido(orden, _foto(), libro=s["_libro"])
+    assert s["_log"] == [("place", SUAZO, 4_909_900, MANZAGOOL)], s["_log"]
+    # Lo que retiramos nosotros no es un rechazo: paso el `hasta`, se
+    # retira, sale del libro, y con un `hasta` nuevo vuelve a salir.
+    vieja = _orden(_linea(hasta="2027-01-04T09:00:00+00:00"))
+    s = _encendido(vieja, _foto(ofertas=[viva]), libro={"puestas": [_puesta()], "rechazadas": []})
+    assert s["_log"] == [("cancel", OFERTA)] and s["_libro"]["puestas"] == [], s
+    s = _encendido(_orden(_linea(hasta="2027-01-08T09:00:00+00:00")), _foto(), libro=s["_libro"])
+    assert s["_log"] == [("place", SUAZO, 4_909_900, MANZAGOOL)], (s["acciones"], s["_libro"])
+    # Una retirada que falla no sale del libro (la oferta sigue viva).
+    malo = _Escritor()
+    malo._r = lambda: {"sent": True, "success": False}
+    s = _encendido(vieja, _foto(ofertas=[viva]), libro={"puestas": [_puesta()], "rechazadas": []},
+                   escritor=malo)
+    assert s["_log"] == [("cancel", OFERTA)] and _claves(s["_libro"]["puestas"]) == [
+        (SUAZO, MANZAGOOL, 4_909_900)], s["_libro"]
+    # Ganada: el jugador es nuestro y sale del libro (ni puesta ni rechazada).
+    s = _encendido(orden, _foto(plantilla=NUESTROS + (SUAZO,), ventas=[]),
+                   libro={"puestas": [_puesta()], "rechazadas": []})
+    assert s["_libro"] == {"puestas": [], "rechazadas": []}, s["_libro"]
+
+
+def test_la_que_nadie_vigilaria_se_retira():
+    """Hallazgo 3: la oferta del libro se retira aunque su linea se borre,
+    la orden no se pueda leer o se apague la orden."""
+    viva = _oferta_nuestra(SUAZO, 4_909_900, MANZAGOOL)
+    libro = {"puestas": [_puesta()], "rechazadas": []}
+    otra = _linea(PAPE, 10_000_000, vendedor=None)
+
+    def _retiradas(s):
+        return [(a["offer_id"], a["guardia"]) for a in s["acciones"]
+                if a["accion"] == "CANCELAR_PUJA"]
+
+    # (1) El gestor borra la linea: se retira, lejos de la jornada.
+    s = _encendido(_orden(otra), _foto(ofertas=[viva]), libro=libro)
+    assert _retiradas(s) == [(OFERTA, M.YA_NO_ESTA_EN_LA_ORDEN)], s["acciones"]
+    assert s["_log"] == [("cancel", OFERTA)] and s["_libro"]["puestas"] == [], s
+    assert s["_libro"]["rechazadas"] == [], s["_libro"]
+    # O le quita el vendedor.
+    s = _encendido(_orden(_linea(vendedor=None)), _foto(ofertas=[viva]), libro=libro)
+    assert _retiradas(s) == [(OFERTA, M.YA_NO_ESTA_EN_LA_ORDEN)], s["acciones"]
+    # Una nuestra que no esta en el libro (la de la mano del dueño) no se toca.
+    s = _encendido(_orden(otra), _foto(ofertas=[viva]))
+    assert _retiradas(s) == [] and s["_escritores"] == 0, s
+    # (2) La orden no se puede leer (SIN_ORDEN): se retira la del libro.
+    s = _encendido(None, _foto(ofertas=[viva]), libro=libro)
+    assert s["motivo"] == "SIN_ORDEN" and _retiradas(s) == [(OFERTA, M.LA_ORDEN_NO_VALE)], s
+    assert s["_log"] == [("cancel", OFERTA)] and s["_libro"]["puestas"] == [], s
+    # Sin libro, SIN_ORDEN no sabe de quien es: no toca nada.
+    s = _encendido(None, _foto(ofertas=[viva]))
+    assert s["motivo"] == "SIN_ORDEN" and s["_escritores"] == 0 and s["_libro"] is None, s
+    # Caducada: las del libro y las de sus lineas, una vez cada una.
+    caducada = dict(_orden(_linea()), caduca="2026-12-01T00:00:00+00:00")
+    s = _encendido(caducada, _foto(ofertas=[viva, _oferta_nuestra(PAPE, 9_000_000, MEX, oid=9_124)]),
+                   libro={"puestas": [_puesta(), _puesta(PAPE, MEX, 9_000_000, 9_124)],
+                          "rechazadas": []})
+    assert sorted(_retiradas(s)) == [(OFERTA, M.LA_ORDEN_NO_VALE), (9_124, M.LA_ORDEN_NO_VALE)], s
+    assert sorted(s["_log"]) == [("cancel", OFERTA), ("cancel", 9_124)], s["_log"]
+    # (3) La orden apagada con este interruptor puesto: se retira la del libro.
+    s = _corre(_orden(_linea()), _foto(ofertas=[viva]), libro=libro,
+               BORDALAS_LA_ORDEN_DEL_GESTOR=None, **{ENV: "1"})
+    assert s["motivo"] == "APAGADA" and _retiradas(s) == [(OFERTA, M.LA_ORDEN_APAGADA)], s
+    assert s["_log"] == [("cancel", OFERTA)] and s["_libro"]["puestas"] == [], s
+    # Sin nada vivo, la orden apagada no escribe ni el libro.
+    s = _corre(_orden(_linea()), _foto(), libro=None, BORDALAS_LA_ORDEN_DEL_GESTOR=None, **{ENV: "1"})
+    assert s["acciones"] == [] and s["_escritores"] == 0 and s["_libro"] is None, s
+    # (4) Sin este interruptor no se mira nada (la base): ni la orden
+    # apagada ni la que no se lee retiran, y el libro ni se toca.
+    for orden, env in ((_orden(_linea()), {"BORDALAS_LA_ORDEN_DEL_GESTOR": None}), (None, {})):
+        s = _corre(orden, _foto(ofertas=[viva]), libro=libro, **env)
+        assert s["acciones"] == [] and s["_escritores"] == 0, s
+        assert s["_libro"] == libro, s["_libro"]
+
+
+def test_la_pendiente_cuenta_como_viva():
+    """Hallazgo 6: los estados vivos son los del tablon ('waiting',
+    'pending' y sin estado): con una 'pending' no se manda otra."""
+    for estado in ("pending", "", "WAITING"):
+        s = _encendido(_orden(_linea()),
+                       _foto(ofertas=[dict(_oferta_nuestra(SUAZO, 4_909_900, MANZAGOOL), status=estado)]))
+        assert s["acciones"] == [] and s["_escritores"] == 0, (estado, s)
+    for estado in ("accepted", "rejected", "cancelled"):
+        s = _encendido(_orden(_linea()),
+                       _foto(ofertas=[dict(_oferta_nuestra(SUAZO, 4_909_900, MANZAGOOL), status=estado)]))
+        assert s["_log"] == [("place", SUAZO, 4_909_900, MANZAGOOL)], (estado, s["_log"])
+
+
+def test_la_viva_que_la_caja_ya_no_paga_se_retira():
+    """Hallazgo 7: la caja se vuelve a mirar con la oferta viva."""
+    viva = _oferta_nuestra(SUAZO, 4_909_900, MANZAGOOL)
+    s = _encendido(_orden(_linea()), _foto(saldo=2_000_000, ofertas=[viva]))
+    (a,) = _de_la_linea(s)
+    assert a["accion"] == "CANCELAR_PUJA" and a["guardia"] == M.LA_CAJA_NO_LA_PAGA, a
+    assert a["offer_id"] == OFERTA and a["libre"] == 1_000_000, a
+    assert s["_log"] == [("cancel", OFERTA)], s["_log"]
+    # Justo (saldo - colchon = la oferta): se queda; uno menos, se retira.
+    s = _encendido(_orden(_linea()), _foto(saldo=5_909_900, ofertas=[viva]))
+    assert s["acciones"] == [] and s["_escritores"] == 0, s
+    s = _encendido(_orden(_linea()), _foto(saldo=5_909_899, ofertas=[viva]))
+    assert [a["guardia"] for a in _de_la_linea(s)] == [M.LA_CAJA_NO_LA_PAGA], s["acciones"]
+    # Sin saldo no se sabe: se queda.
+    s = _encendido(_orden(_linea()), _foto(saldo=None, maximo=30_000_000, ofertas=[viva]))
+    assert s["acciones"] == [] and s["_escritores"] == 0, s
+    # Lo que se pone no se retira en la vuelta siguiente si nada cambia:
+    # puesta con lo justo, la vuelta de despues (viva en la foto) se queda.
+    ventas = [_venta(SUAZO, 4_730_000, MANZAGOOL)]
+    s = _encendido(_orden(_linea()), _foto(saldo=5_909_900, ventas=ventas))
+    assert s["_log"] == [("place", SUAZO, 4_909_900, MANZAGOOL)], s["acciones"]
+    s = _encendido(_orden(_linea()), _foto(saldo=5_909_900, ventas=ventas, ofertas=[viva]),
+                   libro=s["_libro"])
+    assert s["acciones"] == [] and s["_escritores"] == 0, s
+    # Una puja al Computer de esta vuelta tambien la deja sin caja: con
+    # 10 M, la viva de 4,9 M y 5 M al Computer (10 - 5 - 1 = 4 < 4,9).
+    ventas = [_venta(SUAZO, 4_730_000, MANZAGOOL), _venta(50_001, 4_990_000)]
+    s = _encendido(_orden(_linea(), _linea(50_001, 5_000_000, vendedor=None)),
+                   _foto(saldo=10_000_000, ventas=ventas, ofertas=[viva]))
+    assert s["_log"] == [("place", 50_001, 5_000_000, None), ("cancel", OFERTA)], s["_log"]
+
+
+def test_subir_es_una_escritura_y_no_pierde_la_vieja():
+    """Hallazgo 5: subir una oferta a un manager es retirarla (SE_SUBE) y
+    ponerla en la vuelta siguiente: nunca tres escrituras, y con un
+    escritor que falla, una sola."""
+    menor = _oferta_nuestra(SUAZO, 4_000_000, MANZAGOOL)
+    malo = _Escritor()
+    malo._r = lambda: {"sent": True, "success": False}
+    s = _encendido(_orden(_linea()), _foto(ofertas=[menor]), escritor=malo,
+                   libro={"puestas": [_puesta(importe=4_000_000)], "rechazadas": []})
+    assert s["_log"] == [("cancel", OFERTA)], s["_log"]
+    assert _claves(s["_libro"]["puestas"]) == [(SUAZO, MANZAGOOL, 4_000_000)], s["_libro"]
+    # Si la nueva no la paga la caja, ni se retira la vieja.
+    s = _encendido(_orden(_linea()), _foto(saldo=5_000_000, ofertas=[menor]))
+    (a,) = _de_la_linea(s)
+    assert a["accion"] == "NADA" and a["guardia"] == M.LA_CAJA_NO_LA_PAGA, a
+    assert s["_escritores"] == 0
+    # Ni si no cabe en la hucha.
+    from src.analysis import la_hucha
+
+    foto = _foto(ofertas=[menor])
+    orden = _orden(_linea())
+    with tempfile.TemporaryDirectory() as carpeta, _ElLibroEn(carpeta), _apagado(**{ENV: "1"}):
+        f = orden_mod.leer_la_foto(foto, YO)
+        a_managers = M.lo_de_la_vuelta({"snapshot": foto}, orden, f.pop("de_managers"), ahora=LEJOS)
+
+        def _con(libre):
+            return [x for x in orden_mod.decidir(
+                orden, **f, ahora=LEJOS, horas_jornada=123.0, en_curso=False,
+                estados=orden_mod.leer_los_estados(foto),
+                hucha={"activa": True, "libre": libre, "player_id": PAPE},
+                a_managers=a_managers) if x["player_id"] == SUAZO]
+
+        (x,) = _con(909_899)
+        assert x["accion"] == "NADA" and x["guardia"] == la_hucha.GUARDIA, x
+        (x,) = _con(909_900)
+        assert x["accion"] == "CANCELAR_PUJA" and x["guardia"] == M.SE_SUBE, x
+
+
+def test_la_del_computer_con_el_parte_malo_fuera_del_mercado_deja_su_nada():
+    """Hallazgo 8: la linea del Computer con el parte malo que no esta en su
+    mercado deja su NADA con el motivo (encendido); apagado, en silencio."""
+    for parte in ("injured", "doubt", "sanctioned"):
+        s = _encendido(_orden(_linea(70_001, 3_000_000, vendedor=None)),
+                       _foto(ventas=[], estados={70_001: parte}))
+        (a,) = _de_la_linea(s, 70_001)
+        assert a["accion"] == "NADA" and a["guardia"] == M.NO_ESTA_EN_EL_MERCADO, a
+        assert a["estado_del_fichaje"] == parte, a
+        s = _encendido(_orden(_linea(SUAZO, 3_000_000, vendedor=None)),
+                       _foto(estados={SUAZO: parte}))
+        (a,) = _de_la_linea(s)
+        assert a["guardia"] == M.LO_VENDE_UN_MANAGER and a["vendedor_en_la_foto"] == MANZAGOOL, a
+        s = _corre(_orden(_linea(70_001, 3_000_000, vendedor=None)),
+                   _foto(ventas=[], estados={70_001: parte}))
+        assert s["acciones"] == [] and s["motivo"] == "NADA_QUE_HACER", s
+
+
+def test_el_libro_solo_se_escribe_si_cambia():
+    with tempfile.TemporaryDirectory() as carpeta:
+        ruta = Path(carpeta) / "libro.json"
+        libro = {"puestas": [_puesta()], "rechazadas": []}
+        assert M.guardar_el_libro(libro, copy.deepcopy(libro), ruta) is None
+        assert not ruta.exists()
+        assert M.guardar_el_libro(libro, {}, ruta) is None and ruta.exists()
+        assert M.leer_el_libro(ruta) == M.el_libro(libro)
+        assert not (Path(carpeta) / "libro.json.tmp").exists()
+    # Casar sin saber quien somos o sin `market.offers` no apunta rechazos.
+    foto = _foto()
+    for yo, f in ((None, foto), (YO, {**foto, "market": {"sales": foto["market"]["sales"]}})):
+        assert M.casar_el_libro({"puestas": [_puesta()]}, f, yo, LEJOS)["puestas"] == [
+            M.el_libro({"puestas": [_puesta()]})["puestas"][0]], yo
+
+
+# ------------------------------------------------------------------
 # 5. VALIDAR
 # ------------------------------------------------------------------
 
@@ -936,15 +1242,22 @@ def test_con_basura_no_lanza():
                {"snapshot": {"market": {"offers": [None, 5, {"from": 5}]}}},
                {"competitive_observer": {"rival_intelligence": {"cash_check": {"ok": True},
                                                                 "managers": [None, {"user_id": "x"}]}}})
-    with _apagado(**{ENV: "1"}):
+    with tempfile.TemporaryDirectory() as carpeta, _ElLibroEn(carpeta), _apagado(**{ENV: "1"}):
         for b in basuras:
+            assert M.el_libro(b) == {"puestas": [], "rechazadas": []}, b
+            assert M.casar_el_libro(b, b, YO, b) == {"puestas": [], "rechazadas": []}, b
+            assert M.apuntar_lo_hecho(b, b, b) == {"puestas": [], "rechazadas": []}, b
+            assert isinstance(M.las_huerfanas(b, b), list)
+            assert isinstance(M.el_libro_de_la_vuelta(b, b), dict)
+            assert M.cerrar_el_libro(b, b, b) is None
             assert M.validar(b) in (None, M.VENDEDOR_MAL_ESCRITO, M.HASTA_MAL_ESCRITO,
                                     M.SIN_RESCATE_MAL_ESCRITO)
             assert isinstance(M.las_ofertas_a_managers(b, YO), dict)
             assert isinstance(M.las_cajas_de_los_rivales(b), dict)
             assert isinstance(M.las_pujas_vivas(b), dict)
             a = M.lo_de_la_vuelta(b, b, b)
-            assert set(a) == {"de_managers", "ofertas", "sin_rescate", "cajas", "vivas"}, a
+            assert set(a) == {"de_managers", "ofertas", "sin_rescate", "cajas", "vivas",
+                              "libro", "libro_leido"}, a
             assert isinstance(M.la_retirada_sin_orden(b, b, "X"), list)
             assert isinstance(M.fuera_del_mercado(b, SUAZO, b), dict)
             assert M.la_linea(b if isinstance(b, dict) else {}, a_managers=b, mercado=None,
@@ -955,6 +1268,18 @@ def test_con_basura_no_lanza():
                                          estados=None, acciones=b), list)
             assert M.no_tiene_credito(b) is False
             assert isinstance(M.el_resumen(b), dict)
+    # Un libro roto se lee vacio, y uno que no se puede escribir da el
+    # error sin lanzar.
+    with tempfile.TemporaryDirectory() as carpeta:
+        roto = Path(carpeta) / "roto.json"
+        for texto in ("{ no es json", "[1, 2]", '{"puestas": 5, "rechazadas": [null, {"player_id": "x"}]}'):
+            roto.write_text(texto, encoding="utf-8")
+            assert M.leer_el_libro(roto) == {"puestas": [], "rechazadas": []}, texto
+        assert M.leer_el_libro(Path(carpeta) / "no_existe.json") == {"puestas": [], "rechazadas": []}
+        lleno = {"puestas": [{"player_id": SUAZO, "vendedor": MANZAGOOL, "importe": 1}],
+                 "rechazadas": []}
+        error = M.guardar_el_libro(lleno, {}, Path(carpeta) / "roto.json" / "no_cabe.json")
+        assert isinstance(error, str) and error, error
     # Con una foto rota, `correr` dice lo mismo que apagado (lo que no
     # lee la foto de siempre tampoco lo lee esto).
     for foto in ({"league": {"user": {"id": YO}}, "market": "x"},
