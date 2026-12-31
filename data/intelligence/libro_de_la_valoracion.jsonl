@@ -5673,3 +5673,6 @@
 {"dia":"2026-12-30","id":34483,"name":"Pedro Díaz","value":0,"price":650000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":null,"seller":"MANAGER"}
 {"dia":"2026-12-30","id":39357,"name":"Maciá","value":0,"price":1050000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":null,"seller":"MANAGER"}
 {"dia":"2026-12-30","id":41940,"name":"Tsitaishvili","value":0,"price":1050000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":null,"seller":"MANAGER"}
+{"dia":"2026-12-30","id":17756,"name":"Camello","value":8633276,"price":8480000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":"SPECULATION","seller":"MANAGER"}
+{"dia":"2026-12-30","id":18398,"name":"Budimir","value":5271168,"price":13000000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":"SPECULATION","seller":"MANAGER"}
+{"dia":"2026-12-30","id":2253,"name":"Rüdiger","value":3502178,"price":3440000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":"SPECULATION","seller":"MANAGER"}
