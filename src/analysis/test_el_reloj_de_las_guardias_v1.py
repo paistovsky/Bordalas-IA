@@ -140,6 +140,15 @@ PUEDEN_MIRAR_EL_RELOJ = {
         "dias (sin ronda). Afirma sobre esa diferencia, nunca sobre "
         "un dia; el caso de hoy y los bordes llevan su hora fija."
     ),
+    "test_un_solo_login_v1.py": (
+        "`test_el_panel_termina_con_el_freno_puesto` monta el panel "
+        "entero, y el calendario mira el reloj de verdad para saber "
+        "si su cache esta fresca: la cache de prueba se fabrica con "
+        "`fetched_at` de `now` y jornadas a dentro de 2 y 9 dias, y "
+        "la foto con la hora de `now`. Solo afirma que el montaje "
+        "TERMINA con el freno y la nota del freno, nunca un dia ni "
+        "una palabra de tiempo."
+    ),
 }
 
 

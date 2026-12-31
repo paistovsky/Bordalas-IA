@@ -36,15 +36,30 @@ QUE HACE (con `BORDALAS_UN_SOLO_LOGIN`, que nace APAGADO)
        (el escritor que ya tenia uno se queda con el suyo); no suelta el
        freno ni pone la cuenta a cero: los dos son del proceso.
 
-    2. EL FRENO. Si Biwenger contesta 403 o 429, al login o a cualquier
-       otra peticion, Pepe deja de llamarle en lo que queda de ESTE
-       PROCESO: una sola linea en el log, «Biwenger frena: HTTP 403 «Not
-       allowed» en POST /auth/login. Pepe no le vuelve a llamar en lo que
-       queda de este proceso.» (el mensaje tachado como el de «Biwenger no
-       deja entrar»: sin email, contraseña ni token), y cada llamada de
-       despues falla en el acto con `BiwengerFrena`, sin salir a la red y
-       sin reintentos. `cliente_del_ciclo()` (y con el, cada escritor
-       nuevo) tambien falla en el acto: no se intenta entrar otra vez.
+    2. EL FRENO. Si Biwenger contesta 403, al login o a cualquier otra
+       peticion, Pepe deja de llamarle en lo que queda de ESTE PROCESO, a
+       la primera: una sola linea en el log, «Biwenger frena: HTTP 403
+       «Not allowed» en POST /auth/login. Pepe no le vuelve a llamar en lo
+       que queda de este proceso.» (el mensaje tachado como el de
+       «Biwenger no deja entrar»: sin email, contraseña ni token), y cada
+       llamada de despues falla en el acto con `BiwengerFrena`, sin salir
+       a la red y sin reintentos. `cliente_del_ciclo()` (y con el, cada
+       escritor nuevo) tambien falla en el acto: no se intenta entrar otra
+       vez.
+
+       UN 429 NO FRENA A LA PRIMERA (V8.1, revision final del 31/12). Un
+       429 se aguanta UNA vez: una espera corta (la que pida `Retry-After`,
+       con tope de `TOPE_DE_LA_ESPERA`, 5 s; sin cabecera, 1 s, la primera
+       espera de la base) y la MISMA peticion una vez mas (tambien un POST:
+       un 429 dice que Biwenger no la hizo, y la base tambien lo repite).
+       Si esa vuelve a dar 429, el freno, como arriba, con su linea
+       «Biwenger frena: HTTP 429 ...». La espera y los 429 se anotan en el
+       contador de peticiones (`anota_limite`), y la peticion repetida
+       tambien se cuenta. Sin esto, un 429 pasajero en la reposicion de una
+       puja (la orden cancela la vieja y vuelve a pujar) dejaba al jugador
+       sin ninguna, y en el paso del panel tumbaba «Build Sala de
+       Operaciones telemetry». La base aguanta mas (cuatro reintentos,
+       15 s): un 429 que dura mas de 5 s frena aqui y alli no.
 
        EL FRENO ES DEL PROCESO, NO DE LA HORA (arreglo de la revision del
        31/12). La vuelta de V10 es un proceso; el panel
@@ -66,15 +81,28 @@ QUE HACE (con `BORDALAS_UN_SOLO_LOGIN`, que nace APAGADO)
            paso queda en rojo, corre «El panel si cae la vuelta» y GitHub
            se salta los pasos de despues, que volverian a entrar en
            Biwenger justo despues de un «no».
-         · Un 429 ya no se reintenta (sin esto: cuatro reintentos con 1 + 2
-           + 4 + 8 s de espera): el freno lanza en el acto
+         · Un 429 se espera y se repite una vez (sin esto: cuatro
+           reintentos con 1 + 2 + 4 + 8 s de espera). Si el repetido entra,
+           la vuelta sigue como si nada. Si vuelve a dar 429, el freno lanza
            `BiwengerFrenaPorElLimite`, que tambien es `LimiteDePeticiones`,
            asi que V10 se retira con 0 como siempre que el 429 no cede (el
            job sigue en verde y los pasos de despues entran cada uno), y la
-           vuelta caida (V7) no lo apunta. El 429 se anota en el contador
-           de peticiones (`anota_limite`, sin espera), asi que la vuelta
-           sigue diciendo «Limitadas por Biwenger: 1» y el registro de la
-           vuelta lleva su `rate_limited`.
+           vuelta caida (V7) no lo apunta. Los dos 429 se anotan en el
+           contador de peticiones (`anota_limite`, el primero con su
+           espera), asi que la vuelta sigue diciendo «Limitadas por
+           Biwenger: N» y el registro de la vuelta lleva su `rate_limited`.
+         · En el panel (`build_dashboard_state`, otro proceso), si el freno
+           le cae al tablon (`collect_board_history`), el panel no se cae:
+           sigue con el tablon vacio y una nota «Biwenger frena: ...» en
+           `meta.biwenger_frena` y en el log. Las demas lecturas del panel
+           ya iban dentro de un `try`. Apagado no hay freno y nada cambia.
+         · En la orden (`la_orden_del_gestor.ejecutar`, camino
+           'sustituye'), si el freno ya esta puesto cuando tocaria cancelar
+           la puja vieja, no se cancela: la vieja sigue viva y la hecha
+           lleva `la_vieja_sigue` con el motivo. Si la vieja ya se cancelo y
+           la nueva cae en el freno (429 dos veces), la hecha lleva
+           `sin_puja`: el jugador se queda sin puja hasta la vuelta
+           siguiente.
 
     3. UN 401, UN LOGIN MAS. Si una peticion que no es el login contesta
        401 (el token caducado a mitad de vuelta), se entra otra vez UNA
@@ -82,7 +110,8 @@ QUE HACE (con `BORDALAS_UN_SOLO_LOGIN`, que nace APAGADO)
        vez. Una escritura que contesta 401 NO se repite (la regla de
        `peticiones._una_lectura`: repetir un POST podria pujar o vender dos
        veces): devuelve su 401 y la siguiente ya sale con el token nuevo.
-       Si al volver a entrar Biwenger frena (403/429), manda el freno.
+       Si al volver a entrar Biwenger frena (un 403, o un 429 que no cede
+       a su espera), manda el freno.
 
     4. LA CUENTA. Al acabar la vuelta (el bloque `__main__` de
        src/v10_full_autonomous_live.py, tambien si la vuelta cae), una
@@ -104,8 +133,10 @@ COMO VA POR DENTRO
 
     `por_encima` mira el freno ANTES de contar: una llamada frenada no
     sale ni se cuenta como peticion. `por_debajo` ve cada respuesta de
-    verdad antes que el reintento del 429: cuenta los logins, frena con
-    403/429 y entra otra vez con 401. El freno y la cuenta son del proceso
+    verdad antes que el reintento del 429 de `envolver`: cuenta los
+    logins, frena con 403, aguanta un 429 una vez (espera y repite; al
+    segundo seguido, frena) y entra otra vez con 401; el reintento de
+    `envolver` ya no ve ningun 429. El freno y la cuenta son del proceso
     (la vuelta de V10 es uno; cada paso suelto del workflow, otro).
     `por_encima` solo se pone si el interruptor esta puesto y la de abajo
     dejo su marca en la propia sesion (no vale un atributo que conteste
@@ -140,11 +171,21 @@ AL ENCENDERLO
     src/analysis/test_un_solo_login_v1.py (pasa a
     `test_encendido_va_en_el_yaml`, assert ENV in yaml). Los comentarios
     del YAML no lo nombran mientras este apagado.
+
+    Lo que cambia al encenderlo, en corto (V8.1): un 403 frena a la
+    primera; un 429, al segundo seguido (una espera de hasta 5 s y un
+    reintento de la misma peticion; la base aguanta cuatro reintentos y
+    15 s). Con el freno, el panel sigue sin el tablon de la vuelta y con
+    la nota en `meta.biwenger_frena`; la orden no cancela una puja vieja
+    con el freno puesto (`la_vieja_sigue`) y dice si un jugador se quedo
+    sin puja (`sin_puja`). Con LA_ALARMA_DE_LA_RACHA, un 403 tras entrar
+    no se ve como entrada (ver su modulo).
 """
 
 from __future__ import annotations
 
 import os
+import time
 
 from src.biwenger.peticiones import LimiteDePeticiones
 
@@ -153,7 +194,8 @@ ENV = "BORDALAS_UN_SOLO_LOGIN"
 
 
 # Los codigos con los que Biwenger dice «basta»: 403 (no deja) y 429
-# (demasiadas). Con cualquiera de los dos, el freno.
+# (demasiadas). Con el 403, el freno a la primera; con el 429, al segundo
+# seguido (V8.1: el primero se espera y se repite).
 FRENAN = frozenset({403, 429})
 
 # El token ya no vale: se puede entrar otra vez, una vez.
@@ -161,6 +203,13 @@ PIDE_ENTRAR = 401
 
 # Cuantas veces por proceso se vuelve a entrar por un 401.
 OTRA_VEZ = 1
+
+# UN 429 NO FRENA A LA PRIMERA (V8.1): una espera y la misma peticion otra
+# vez. La espera es la que pida `Retry-After`, como mucho esto; sin
+# cabecera (o sin un numero que se lea), la primera espera de la base
+# (`peticiones.ESPERA_BASE`, 1 s).
+TOPE_DE_LA_ESPERA = 5.0
+ESPERA_SIN_CABECERA = 1.0
 
 LOS_METODOS = ("get", "post", "put", "delete")
 
@@ -190,14 +239,16 @@ def lo_usa_el_escritor() -> bool:
 
 
 class BiwengerFrena(RuntimeError):
-    """Biwenger ha contestado 403 o 429 en este proceso: Pepe no le vuelve
-    a llamar en lo que queda de este proceso. Si llega a `main()` de V10,
-    la vuelta sale 1 (ver «EL FRENO» arriba)."""
+    """Biwenger ha contestado 403 (o 429 dos veces seguidas a la misma
+    peticion) en este proceso: Pepe no le vuelve a llamar en lo que queda
+    de este proceso. Si llega a `main()` de V10, la vuelta sale 1 (ver «EL
+    FRENO» arriba)."""
 
 
 class BiwengerFrenaPorElLimite(BiwengerFrena, LimiteDePeticiones):
-    """El freno por un 429. Tambien es `LimiteDePeticiones`: V10 se retira
-    con 0, como cuando el 429 no cede."""
+    """El freno por el 429 (el segundo seguido, tras la espera y el
+    reintento). Tambien es `LimiteDePeticiones`: V10 se retira con 0, como
+    cuando el 429 no cede."""
 
 
 def reiniciar() -> None:
@@ -312,18 +363,40 @@ def si_frena_que_pare() -> None:
         raise _el_error()
 
 
+def la_espera_del_429(respuesta) -> float:
+    """Los segundos que se espera antes de repetir una peticion que dio
+    429: los de `Retry-After` (un numero de segundos mayor que 0), como
+    mucho `TOPE_DE_LA_ESPERA`; si no viene o no se lee (una fecha, basura),
+    `ESPERA_SIN_CABECERA`. Nunca lanza."""
+
+    try:
+        cabecera = (getattr(respuesta, "headers", None) or {}).get("Retry-After")
+        if cabecera is not None:
+            segundos = float(str(cabecera).strip())
+            if segundos > 0:                        # NaN no pasa
+                return min(segundos, TOPE_DE_LA_ESPERA)
+    except Exception:                               # noqa: BLE001
+        pass
+    return ESPERA_SIN_CABECERA
+
+
 def _lo_que_contesta(cliente, metodo, url, args, kwargs, real, respuesta,
-                     es_login, puede_otra_vez):
+                     es_login, puede_otra_vez, puede_esperar=True):
     codigo = _codigo(respuesta)
+
+    if codigo == 429 and puede_esperar:
+        # UN 429 NO FRENA A LA PRIMERA (V8.1): una espera y otra vez.
+        return _esperar_y_otra_vez(cliente, metodo, url, args, kwargs, real,
+                                   respuesta, es_login, puede_otra_vez)
 
     if codigo in FRENAN:
         _frenar(codigo, metodo, url, respuesta, cliente)
         if codigo == 429:
             # El 429 no llega a `envolver` (se lanza aqui debajo): se anota
-            # aqui en el contador, una limitada sin espera, para que la
-            # vuelta siga diciendo «Limitadas por Biwenger: N» y el registro
-            # de la vuelta lleve su `rate_limited` (arreglo de la revision
-            # del 31/12).
+            # aqui en el contador, una limitada sin espera (la del primer
+            # 429 ya se anoto con la suya), para que la vuelta siga diciendo
+            # «Limitadas por Biwenger: N» y el registro de la vuelta lleve
+            # su `rate_limited` (arreglo de la revision del 31/12).
             _anota_el_limite()
             raise _el_error()
         return respuesta
@@ -335,16 +408,46 @@ def _lo_que_contesta(cliente, metodo, url, args, kwargs, real, respuesta,
     return respuesta
 
 
-def _anota_el_limite() -> None:
-    """Un 429 en el contador de peticiones del proceso, sin espera. Nunca
-    lanza."""
+def _anota_el_limite(esperado: float = 0) -> None:
+    """Un 429 en el contador de peticiones del proceso, con la espera que
+    se hizo por el (0 si no se espero). Nunca lanza."""
 
     try:
         from src.biwenger import peticiones
 
-        peticiones.CONTADOR.anota_limite(0)
+        peticiones.CONTADOR.anota_limite(esperado)
     except Exception:                               # noqa: BLE001
         pass
+
+
+def _esperar_y_otra_vez(cliente, metodo, url, args, kwargs, real, respuesta,
+                        es_login, puede_otra_vez):
+    """UN 429 NO FRENA A LA PRIMERA (V8.1, revision final del 31/12). Una
+    espera corta (`la_espera_del_429`), anotada en el contador, y la misma
+    peticion otra vez (contada como peticion y, si es el login, como
+    login). Lo que conteste se mira como cualquier respuesta, salvo que un
+    segundo 429 ya no espera: frena."""
+
+    espera = la_espera_del_429(respuesta)
+    _anota_el_limite(espera)
+    time.sleep(espera)
+
+    if _LA_VUELTA.get("freno") is not None:
+        raise _el_error()
+
+    try:
+        from src.biwenger import peticiones
+
+        peticiones.CONTADOR.anota(metodo, url)
+    except Exception:                               # noqa: BLE001
+        pass
+
+    if es_login:
+        _LA_VUELTA["logins"] = int(_LA_VUELTA.get("logins") or 0) + 1
+
+    otra = real(url, *args, **kwargs)
+    return _lo_que_contesta(cliente, metodo, url, args, kwargs, real, otra,
+                            es_login, puede_otra_vez, puede_esperar=False)
 
 
 def _entrar_otra_vez(cliente, metodo, url, args, kwargs, real, respuesta):

@@ -124,14 +124,30 @@ login).
 | Qué | Apagado (hoy) | Con el interruptor puesto |
 |---|---|---|
 | `BiwengerWriteClient()` (todos los escritores de este mapa que corren en un mismo proceso) | Cada uno crea su `BiwengerClient`: un login y dos GET /account. En los registros del 26 al 29/12, el proceso de V10 entró 23, 27, 25 y 26 veces en 23, 23, 21 y 23 vueltas (la de la ronda de la mañana, 3 logins y 5 GET /account). | Usa `cliente_del_ciclo()`, el de los colectores: un login por proceso. La versión (X-Version) sale de la cuenta que ya leyó `select_league`. Los pasos sueltos que corren en su propio proceso (el panel, la mejora, el cierre, el parte, la rotación) siguen entrando una vez cada uno, si entran. |
-| Biwenger contesta 403 o 429 | El 403 sube y el siguiente escritor vuelve a entrar; el 429 se reintenta cuatro veces (15 s) en cada petición. | Freno: una línea «Biwenger frena: HTTP …» (sin credenciales) y nada más sale a Biwenger en ese proceso; cada escritura de después falla en el acto (`BiwengerFrena`). El freno es del proceso: los pasos sueltos de después empiezan sin él. Con un 429 la vuelta de V10 se retira con 0, como cuando el 429 no cede (se apunta como una limitada sin espera): el job sigue en verde y los pasos de después entran cada uno. Con un 403 que llega a `main()` (porque un `try` aguantó el 403 y la siguiente llamada se encontró el freno), la vuelta de V10 sale 1 a propósito, sin traceback y con el recuento publicado, como un 403 al login con o sin el interruptor: corre «El panel si cae la vuelta» y GitHub se salta los pasos de después. |
+| Biwenger contesta 403 o 429 | El 403 sube y el siguiente escritor vuelve a entrar; el 429 se reintenta cuatro veces (15 s) en cada petición. | Un 403 frena a la primera. Un 429 no (V8.1): una espera corta (la de `Retry-After`, como mucho 5 s; sin ella, 1 s) y la misma petición una vez más, también un POST; solo si vuelve el 429, frena. La espera y los 429 se apuntan en el recuento de peticiones (`rate_limited`, `waited_seconds`). Un 429 que dura más de 5 s frena aquí; sin el interruptor, los cuatro reintentos lo habrían aguantado. Freno: una línea «Biwenger frena: HTTP …» (sin credenciales) y nada más sale a Biwenger en ese proceso; cada escritura de después falla en el acto (`BiwengerFrena`). El freno es del proceso: los pasos sueltos de después empiezan sin él. Con el freno de un 429 la vuelta de V10 se retira con 0, como cuando el 429 no cede: el job sigue en verde y los pasos de después entran cada uno. Si el freno le cae al panel (`build_dashboard_state`), no se cae: sigue con el tablón vacío y la nota «Biwenger frena: …» en `meta.biwenger_frena` y en el log (con un 403 que aguantó un `try` y luego se encontró el freno, tampoco: el paso queda en verde y los de después entran). Si les cae a la mejora, el cierre, el parte o la rotación, fallan con su `\|\| true`, como ya pasaba con un 429 que no cedía. Con un 403 que llega a `main()` (porque un `try` aguantó el 403 y la siguiente llamada se encontró el freno), la vuelta de V10 sale 1 a propósito, sin traceback y con el recuento publicado, como un 403 al login con o sin el interruptor: corre «El panel si cae la vuelta» y GitHub se salta los pasos de después. |
+| La orden del gestor sustituye una puja viva (`ejecutar`, camino 'sustituye': puja nueva, Biwenger la rechaza, se cancela la vieja y se vuelve a pujar) | Un 429 pasajero en la reposición se aguanta (la base espera y reintenta) y la puja entra. | Igual con un 429 pasajero (la espera y el reintento). Si el freno ya está puesto cuando tocaría cancelar la vieja, no se cancela: sigue viva y la hecha lleva `la_vieja_sigue` con el motivo. Si la vieja ya se canceló y la nueva cae en el freno (429 dos veces), la hecha lleva `sin_puja` además del error: el jugador queda sin puja hasta la vuelta siguiente. |
 | Un 401 a mitad de vuelta | Sube como error. | Un login más (uno por proceso); la lectura se repite una vez, la escritura no. |
 | Ensayo y modo seguro | Deciden en cada escritura. | Igual: no dependen del login. |
 | Vista previa de las cabeceras de cada escritura | Sin User-Agent. | Con el User-Agent que se manda («Pepe/1.0»). |
 
 Al final de la vuelta de V10 dice «Logins en esta vuelta: N». La prueba es
 `test_un_solo_login_v1` (apagado, la huella de su batería es la de la base
-de la V8).
+de la V8). También fija, con el escritor de verdad y el Biwenger de mentira,
+la orden que sustituye una puja (429 pasajero, 429 que no cede y freno ya
+puesto), la orden a managers con su interruptor (429 en la oferta: el libro
+no la apunta; 403 al retirarla: el libro la conserva) y el panel entero con
+el freno puesto.
+
+Con `LA_ALARMA_DE_LA_RACHA` también encendida (V8.1): con `UN_SOLO_LOGIN`,
+un 403 tras entrar no se ve como entrada. Biwenger corta la vuelta después de un login bueno,
+V10 sale con 1 sin escribir su estado y el panel de cada vuelta no se monta,
+así que la alarma no ve ese login ni un cobro de la racha hecho antes del
+403: en el panel caído puede adelantar el día o decir que el cobro no se ha
+hecho cuando sí se hizo. Se deja anotado y no se arregla: de una vuelta en
+rojo solo queda lo que commitea «Guardar los libros» (la caché del estado,
+con `data/trading`, solo se guarda si el job acaba en verde, y
+`data/telemetry` no está en ella), y apuntar el login sería un libro nuevo en
+git escrito desde el login de cada proceso que tampoco vería el cobro.
 
 ## El mapa: escritores en producción
 
@@ -149,7 +165,7 @@ Los escritores van en el orden de la vuelta.
 | 2 | **Competitive V2** (ofertas de managers): autopilot.py:4231 | `counter_offer` (competitive_live_executor.py:703); `accept_offer` (:815) | Freno: `LA_ORDEN_EN_LOS_MANAGERS` (yml:581) | Sí |
 | 3 | **La cesta del reset**: `_pujar_en_el_reset` (v10:1621) | `place_bid` (v10:562) | `BORDALAS_SIN_SUBASTA` (yml:568) la **apaga** | **No** (apagada desde el 31/10) |
 | 4 | **La renovación de la ventana**: `_renovar_en_la_ventana` (v10:1642) | `list_player_for_sale` (renovar_executor.py:258) | `RENOVACION_EN_VIVO = True` (v10:927). Es una constante, **no hay interruptor de entorno**: se apaga con un commit. | Sí |
-| 5 | **La racha**: v10:1654 | `redeem_daily_streak` (la_racha.py:94) | `BORDALAS_COBRA_LA_RACHA` (yml:174). Nuevo el 31/12 (V8, apagado, fuera del YAML): `LA_ALARMA_DE_LA_RACHA` (no escribe en Biwenger: solo avisa en el panel si Pepe lleva 18 h sin entrar o si el cobro que tocaba no consta). | Sí |
+| 5 | **La racha**: v10:1654 | `redeem_daily_streak` (la_racha.py:94) | `BORDALAS_COBRA_LA_RACHA` (yml:174). Nuevo el 31/12 (V8, apagado, fuera del YAML): `LA_ALARMA_DE_LA_RACHA` (no escribe en Biwenger: solo avisa en el panel si Pepe lleva 18 h sin entrar o si el cobro que tocaba no consta; con `UN_SOLO_LOGIN`, un 403 tras entrar no se ve como entrada, ver «Un solo login»). | Sí |
 | 6 | **BUY V10**: `build_controlled_run` (v10:1698) | `place_bid` (live_bid_executor.py:359; la de :306 es la vista previa, `execute=False`) | `BORDALAS_SIN_COMPRA_V10` (nuevo) | Sí. Con el interruptor puesto: en sombra. |
 | 7 | **V10.7 CANCEL_COUNTER** (guardia): v10:1751 | `cancel_bid` (v10:1754) | Ninguno, **a propósito** | Sí, y sigue |
 | 8 | **V10.7 RAISE_COUNTER**: v10:1770 | `counter_offer` (v10:1776) | Ninguno | Sí, y sigue |

@@ -4132,6 +4132,98 @@ def _noticias_de_la_prensa() -> list:
         return []
 
 
+# ============================================================
+# EL FRENO DE BIWENGER NO TUMBA EL PANEL (V8.1, revision final del 31/12)
+# ============================================================
+#
+#     Con `BORDALAS_UN_SOLO_LOGIN` (src/biwenger/un_solo_login.py, nace
+#     apagado), si Biwenger contesta 403, o 429 dos veces seguidas a la
+#     misma peticion, Pepe no le vuelve a llamar en lo que queda del
+#     proceso: cada llamada lanza `BiwengerFrena` (el del 429,
+#     `BiwengerFrenaPorElLimite`). El panel es su propio proceso y solo
+#     el tablon (`collect_board_history`) iba sin `try`: un freno ahi
+#     tumbaba «Build Sala de Operaciones telemetry» y GitHub se saltaba
+#     la mejora del once, el cierre, el parte y la rotacion de esa vuelta.
+#     Ahora el panel sigue con el tablon vacio (la misma forma) y la nota
+#     «Biwenger frena: ...» en `meta.biwenger_frena` y en el log. Las
+#     demas lecturas de Biwenger del panel (`_saldo_fresco`) ya atrapaban.
+#     Apagado no hay freno: las clases no se lanzan nunca y la nota no se
+#     pone. Cualquier otro error del tablon sube como siempre.
+
+class _ElFrenoQueNoHay(Exception):
+    """Si el freno no se pudiera importar: una clase que nadie lanza."""
+
+
+def _la_clase_del_freno():
+    """`BiwengerFrena` (de la que tambien es `BiwengerFrenaPorElLimite`) o,
+    si el modulo no se pudiera importar, una clase que nadie lanza. Nunca
+    lanza."""
+
+    try:
+        from src.biwenger.un_solo_login import BiwengerFrena
+
+        return BiwengerFrena
+
+    except Exception:                               # noqa: BLE001
+        return _ElFrenoQueNoHay
+
+
+def _la_nota_del_freno(error=None) -> str | None:
+    """«Biwenger frena: HTTP N «mensaje» en METODO /ruta. ...» si el freno
+    esta puesto en este proceso (solo con su interruptor); si no, con
+    `error`, «Biwenger frena: <error>»; sin el, None. Nunca lanza."""
+
+    try:
+        from src.biwenger import un_solo_login as _uno
+
+        freno = _uno.el_freno() if _uno.activo() else None
+
+        if freno:
+            return _uno.la_linea_del_freno(
+                freno.get("codigo"), freno.get("mensaje"), freno.get("donde"),
+            )
+
+    except Exception:                               # noqa: BLE001
+        pass
+
+    if error is not None:
+        return f"Biwenger frena: {error}"
+
+    return None
+
+
+def _el_tablon_de_la_vuelta() -> dict:
+    """`collect_board_history()`; si le cae el freno de Biwenger, el tablon
+    vacio con la misma forma (ver arriba). Cualquier otro error sube."""
+
+    freno = _la_clase_del_freno()
+
+    try:
+        return collect_board_history()
+
+    except freno as error:
+        try:
+            print(f"{_la_nota_del_freno(error)} El panel sigue con el tablon "
+                  f"vacio en esta vuelta.")
+        except Exception:                           # noqa: BLE001
+            pass
+
+        return {
+            "collected_at": None,
+            "league_id": None,
+            "current_user_id": None,
+            "api_events": 0,
+            "current_era_events": 0,
+            "persisted_events": 0,
+            "new_events": 0,
+            "reset": None,
+            "users": [],
+            "profiles": [],
+            "own_finances": {},
+            "events": [],
+        }
+
+
 def build_dashboard_state() -> dict:
     snapshot_file = get_latest_snapshot()
     snapshot = load_snapshot(snapshot_file)
@@ -4184,7 +4276,9 @@ def build_dashboard_state() -> dict:
         {},
     )
 
-    board = collect_board_history()
+    # EL FRENO DE BIWENGER NO TUMBA EL PANEL (V8.1): con el freno, el
+    # tablon vacio. Ver `_el_tablon_de_la_vuelta`.
+    board = _el_tablon_de_la_vuelta()
 
     # El marcador. `/rounds/league` solo devuelve la jornada en
     # curso: cuando cierra y salta a la siguiente, sus puntos
@@ -7340,6 +7434,14 @@ def build_dashboard_state() -> dict:
     from src.telemetry.dashboard_consistency import (
         build_consistency_report,
     )
+
+    # EL FRENO DE BIWENGER NO TUMBA EL PANEL (V8.1): si en este proceso
+    # Biwenger freno (solo con `BORDALAS_UN_SOLO_LOGIN`), que se vea. Apagado
+    # no se pone nada.
+    _nota_del_freno = _la_nota_del_freno()
+
+    if _nota_del_freno is not None:
+        dashboard["meta"]["biwenger_frena"] = _nota_del_freno
 
     dashboard["consistency"] = build_consistency_report(
         dashboard,

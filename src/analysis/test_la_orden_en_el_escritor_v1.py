@@ -905,7 +905,14 @@ def _huella_de(fuentes: dict) -> str:
 # y `_la_vista_previa_con_el_nombre`. Con `--medir` en 3.13 (aqui no hay
 # `requests` para 3.11): apagado, la bateria da la MISMA huella que antes
 # (`HUELLAS_DE_MAIN` sin tocar, 4228 llamadas); solo cambia el texto.
-FUENTES_DE_MAIN = "c8b7bcf526b973999801b6846a25eeae9c629df7dcf56399e11af98b96945278"
+#
+# Remedida el 31/12/2026 (V8.1, revision final): `ejecutar`, con UN SOLO
+# LOGIN puesto y el freno echado, no cancela la puja vieja del camino
+# 'sustituye' (`la_vieja_sigue`) y dice si el jugador se quedo sin puja
+# (`sin_puja`), con `_el_freno_de_biwenger` (fuera de las fuentes medidas).
+# Con `--medir` en 3.13: apagado, la bateria da la MISMA huella que antes
+# (`HUELLAS_DE_MAIN` sin tocar, 4228 llamadas); solo cambia el texto.
+FUENTES_DE_MAIN = "557293b30a942e3fde4110e45721d0a3f37c56caac4fcbd27ff34642d617a108"
 
 
 def medir() -> None:

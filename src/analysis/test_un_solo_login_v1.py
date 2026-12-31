@@ -37,8 +37,16 @@ LO QUE SE FIJA
     4. Un 403 frena (al login, a una lectura, a una escritura): la misma
        excepcion de siempre a quien llamo, una sola linea «Biwenger frena:
        HTTP 403 ...» sin credenciales, y nada mas sale a la red.
-    5. Un 429 frena en el acto (sin los cuatro reintentos), como
-       `LimiteDePeticiones`, y queda anotado como una limitada.
+    5. Un 429 NO frena a la primera (V8.1, revision final del 31/12): una
+       espera corta (`Retry-After` con tope de 5 s; sin el, 1 s) y la
+       misma peticion otra vez; si vuelve el 429, frena como
+       `LimiteDePeticiones`, y los dos quedan anotados como limitadas. La
+       orden que sustituye una puja no se queda sin ella por un 429
+       pasajero, no cancela la vieja con el freno puesto y, si la vieja ya
+       no esta, lo dice en la hecha (`sin_puja`). Con la orden a managers
+       (B) encendida, el 429 en la oferta y el 403 en la retirada pasan por
+       `ejecutar` y el libro como deben. Y el panel
+       (`build_dashboard_state`) termina con el freno puesto.
     6. Un 401 entra otra vez una sola vez; la lectura se repite, la
        escritura no.
     7. El ensayo sigue sin escribir y el modo seguro sigue frenando.
@@ -48,7 +56,8 @@ LO QUE SE FIJA
        del 429, 0, como siempre.
 
 Sin red y sin credenciales de verdad: `requests.Session.request` es de
-mentira mientras dura cada vuelta, y las esperas del 429 no esperan.
+mentira mientras dura cada vuelta, y las esperas del 429 no esperan. El
+libro de las ofertas a managers y el panel, en carpetas temporales.
 """
 
 from __future__ import annotations
@@ -152,7 +161,9 @@ class _Biwenger:
     """Contesta por ruta (`METODO /ruta`). `guion`: {ruta: [respuestas]};
     se van gastando y la ultima se repite. Lo que no esta en el guion, lo
     de `POR_DEFECTO`; lo que no esta en ninguno, 404. Apunta cada peticion
-    con las cabeceras que se mandarian (las de la sesion y las suyas)."""
+    con las cabeceras que se mandarian (las de la sesion y las suyas). Una
+    respuesta es `(codigo, razon, cuerpo)` o, con cabeceras de respuesta
+    (`Retry-After`), `(codigo, razon, cuerpo, cabeceras)`."""
 
     def __init__(self, guion=None):
         self.guion = {k: list(v) for k, v in (guion or {}).items()}
@@ -176,8 +187,10 @@ class _Biwenger:
             mandadas = {**dict(sesion.headers), **dict(kw.get("headers") or {})}
             biwenger.llamadas.append([clave, {k: mandadas.get(k) for k in CABECERAS},
                                       kw.get("json"), kw.get("params")])
-            codigo, razon, cuerpo = biwenger._toca(clave)
+            codigo, razon, cuerpo, *cabeceras = biwenger._toca(clave)
             r = requests.models.Response()
+            if cabeceras:
+                r.headers.update(cabeceras[0])
             r.status_code = codigo
             r.reason = razon
             r._content = _json(cuerpo)
@@ -623,10 +636,16 @@ def test_con_el_panel_si_cae_la_vuelta_la_caida_se_apunta():
 
 
 # ------------------------------------------------------------------
-# 5. UN 429 FRENA EN EL ACTO
+# 5. UN 429 NO FRENA A LA PRIMERA (V8.1): UNA ESPERA Y OTRA VEZ
 # ------------------------------------------------------------------
 
-def test_un_429_frena_sin_reintentos():
+LA_LINEA_DEL_429 = ("Biwenger frena: HTTP 429 «Too many requests» en GET /market. Pepe no "
+                    "le vuelve a llamar en lo que queda de este proceso.")
+
+
+def test_un_429_espera_una_vez_y_al_segundo_frena():
+    """Un 429 que no cede: una espera de 1 s, la misma lectura otra vez y,
+    con el segundo 429, el freno (sin los cuatro reintentos de la base)."""
     with _Entorno(**{ENV: None}):
         apagado = la_vuelta(ESCENARIOS["mercado_429_siempre"])
     with _Entorno(**{ENV: "1"}):
@@ -635,39 +654,414 @@ def test_un_429_frena_sin_reintentos():
     assert apagado["esperas"][:4] == [1.0, 2.0, 4.0, 8.0], apagado["esperas"]
     b = hecho["_biwenger"]
     assert [ll[0] for ll in b.llamadas] == [
-        "POST /auth/login", "GET /account", "GET /market"], b.llamadas
-    assert hecho["esperas"] == [], hecho["esperas"]
+        "POST /auth/login", "GET /account", "GET /market", "GET /market"], b.llamadas
+    assert hecho["esperas"] == [1.0], hecho["esperas"]
     assert [p[1] for p in hecho["pasos"]] == ["ok"] + ["BiwengerFrenaPorElLimite"] * 4, \
         hecho["pasos"]
     assert issubclass(M.BiwengerFrenaPorElLimite, P.LimiteDePeticiones)
     assert issubclass(M.BiwengerFrenaPorElLimite, M.BiwengerFrena)
-    assert ("Biwenger frena: HTTP 429 «Too many requests» en GET /market. Pepe no le "
-            "vuelve a llamar en lo que queda de este proceso.") in hecho["salida"].splitlines()
+    assert LA_LINEA_DEL_429 in hecho["salida"].splitlines(), hecho["salida"]
     assert sum(1 for x in hecho["salida"].splitlines() if x.startswith("Biwenger frena")) == 1
-    # El 429 queda en el recuento de la vuelta como una limitada, sin espera
-    # («Limitadas por Biwenger: 1» y el `rate_limited` del registro).
-    # Apagado, las cuatro esperas de los reintentos en cada una de las dos
-    # lecturas del mercado (la del final no se anota): 8, y 30 s.
+    # Los dos 429 en el recuento de la vuelta («Limitadas por Biwenger: 2»
+    # y el `rate_limited` del registro), con el segundo de espera; la
+    # lectura repetida tambien cuenta. Apagado, las cuatro esperas de los
+    # reintentos en cada una de las dos lecturas del mercado: 8, y 30 s.
     assert (hecho["_resumen"]["rate_limited"], hecho["_resumen"]["waited_seconds"]) == (
-        1, 0.0), hecho["_resumen"]
+        2, 1.0), hecho["_resumen"]
+    assert hecho["contadas"] == len(b.llamadas) == 4, (hecho["contadas"], b.llamadas)
     assert (apagado["_resumen"]["rate_limited"], apagado["_resumen"]["waited_seconds"]) == (
         8, 30.0), apagado["_resumen"]
 
 
-def test_un_429_al_login_frena_y_no_es_una_caida():
-    """Al login: un solo intento, `LimiteDePeticiones` (V10 se retira con 0)
-    y no se dice «no deja entrar» (un 429 no es una vuelta caida)."""
+def test_un_429_pasajero_no_frena():
+    """Un 429 que cede a la espera: la lectura se repite, entra y la vuelta
+    sigue entera, sin freno ni linea. Con `Retry-After`, se espera lo que
+    pide, como mucho 5 s."""
+    with _Entorno(**{ENV: "1"}):
+        hecho = la_vuelta(ESCENARIOS["mercado_429_una_vez"])
+        b = hecho["_biwenger"]
+        assert [ll[0] for ll in b.llamadas] == [
+            "POST /auth/login", "GET /account", "GET /market", "GET /market",
+            "POST /offers/", "DELETE /offers/222", "GET /market"], b.llamadas
+        assert [p[1] for p in hecho["pasos"]] == ["ok"] * 7, hecho["pasos"]
+        assert hecho["esperas"] == [1.0], hecho["esperas"]
+        assert M.el_freno() is None
+        assert "Biwenger frena" not in hecho["salida"]
+        assert (hecho["_resumen"]["rate_limited"], hecho["_resumen"]["waited_seconds"]) == (
+            1, 1.0), hecho["_resumen"]
+        assert hecho["contadas"] == len(b.llamadas)
+        for pide, espera in (("3", 3.0), ("30", 5.0), ("0.5", 0.5)):
+            con_cabecera = (429, "Too Many Requests", DEMASIADAS[2], {"Retry-After": pide})
+            hecho = la_vuelta({"GET /market": [con_cabecera, POR_DEFECTO["GET /market"]]})
+            assert hecho["esperas"] == [espera], (pide, hecho["esperas"])
+            assert [p[1] for p in hecho["pasos"]] == ["ok"] * 7, (pide, hecho["pasos"])
+        # Y una escritura (un 429 dice que no se hizo): se repite una vez.
+        hecho = la_vuelta({"POST /offers/": [DEMASIADAS, POR_DEFECTO["POST /offers/"]]})
+        assert hecho["_biwenger"].cuantas("POST /offers/") == 2
+        assert hecho["_hechos"]["puja"]["success"] is True, hecho["_hechos"]["puja"]
+
+
+def test_la_espera_del_429():
+    def con(cabecera):
+        r = requests.models.Response()
+        r.status_code = 429
+        if cabecera is not None:
+            r.headers["Retry-After"] = cabecera
+        return r
+
+    for cabecera, espera in ((None, 1.0), ("1", 1.0), ("2.5", 2.5), ("5", 5.0), ("6", 5.0),
+                             ("3600", 5.0), ("0", 1.0), ("-3", 1.0), ("nan", 1.0),
+                             ("inf", 5.0), ("mañana", 1.0),
+                             ("Wed, 21 Oct 2026 07:28:00 GMT", 1.0)):
+        assert M.la_espera_del_429(con(cabecera)) == espera, (cabecera, espera)
+    for raro in (None, object(), 3, "x"):
+        assert M.la_espera_del_429(raro) == 1.0
+    assert (M.TOPE_DE_LA_ESPERA, M.ESPERA_SIN_CABECERA) == (5.0, P.ESPERA_BASE) == (5.0, 1.0)
+
+
+def test_un_429_al_login_espera_y_no_es_una_caida():
+    """Al login: un 429 que no cede son dos intentos y una espera,
+    `LimiteDePeticiones` (V10 se retira con 0) y no se dice «no deja
+    entrar» (un 429 no es una vuelta caida). Si cede, se entra."""
     with _Entorno(**{ENV: "1"}):
         hecho = la_vuelta(ESCENARIOS["login_429_siempre"])
-        assert [ll[0] for ll in hecho["_biwenger"].llamadas] == ["POST /auth/login"]
-        assert hecho["esperas"] == []
-        assert hecho["_resumen"]["rate_limited"] == 1, hecho["_resumen"]
+        assert [ll[0] for ll in hecho["_biwenger"].llamadas] == [
+            "POST /auth/login", "POST /auth/login"]
+        assert hecho["esperas"] == [1.0]
+        assert hecho["_resumen"]["rate_limited"] == 2, hecho["_resumen"]
         assert hecho["pasos"][0][1] == "BiwengerFrenaPorElLimite", hecho["pasos"]
         assert "no deja entrar" not in hecho["salida"]
+        assert M.logins() == 2
         assert C._es_el_limite(M.BiwengerFrenaPorElLimite("x"))
-        # Y si cede al reintento, encendido no se reintenta: frena igual.
+        # Y si cede al reintento, se entra y la vuelta sigue.
         hecho = la_vuelta(ESCENARIOS["login_429_una_vez"])
-        assert [ll[0] for ll in hecho["_biwenger"].llamadas] == ["POST /auth/login"]
+        assert [ll[0] for ll in hecho["_biwenger"].llamadas][:3] == [
+            "POST /auth/login", "POST /auth/login", "GET /account"], hecho["_biwenger"].llamadas
+        assert [p[1] for p in hecho["pasos"]] == ["ok"] * 7, hecho["pasos"]
+        assert M.logins() == 2 and M.el_freno() is None
+
+
+# ------------------------------------------------------------------
+# 5 bis. LA ORDEN QUE SUSTITUYE UNA PUJA (V8.1)
+# ------------------------------------------------------------------
+
+RECHAZO = (409, "Conflict", {"status": 409, "message": "Ya hay una oferta por este jugador"})
+
+LA_QUE_SUSTITUYE = {"accion": "PUJAR", "player_id": 111, "nombre": "Jugador 111",
+                    "importe": 1_000_000, "sustituye": {"offer_id": 222, "amount": 900_000}}
+OTRA_PUJA = {"accion": "PUJAR", "player_id": 333, "nombre": "Jugador 333",
+             "importe": 500_000, "sustituye": None}
+
+
+def la_orden_con(guion, acciones=(LA_QUE_SUSTITUYE,)) -> dict:
+    """`la_orden_del_gestor.ejecutar` con el escritor de verdad
+    (`BiwengerWriteClient`) contra el Biwenger de mentira."""
+    from src.actions import la_orden_del_gestor as orden
+
+    biwenger = _Biwenger(guion)
+    viejo_contador = P.CONTADOR
+    salida = io.StringIO()
+    try:
+        P.CONTADOR = P.Contador()
+        M.reiniciar()
+        C.reset_cliente_del_ciclo()
+        with biwenger.puesto(), contextlib.redirect_stdout(salida):
+            escritor = W.BiwengerWriteClient()
+            antes = len(biwenger.llamadas)
+            hechas = orden.ejecutar([dict(a) for a in acciones], escritor)
+    finally:
+        P.CONTADOR = viejo_contador
+        C.reset_cliente_del_ciclo()
+    return {"hechas": hechas, "_biwenger": biwenger, "esperas": biwenger.esperas,
+            "escrituras": [ll[0] for ll in biwenger.llamadas[antes:]],
+            "salida": salida.getvalue(), "freno": M.el_freno()}
+
+
+def test_la_orden_que_sustituye_no_pierde_la_puja_por_un_429_pasajero():
+    """El guion del revisor: POST (rechazo: ya hay una nuestra), DELETE de
+    la vieja (bien), POST (429 pasajero), POST (bien). Apagado, la base
+    espera 1 s y la puja entra. Encendido, igual (antes: freno y el jugador
+    sin puja)."""
+    guion = {"POST /offers/": [RECHAZO, DEMASIADAS, POR_DEFECTO["POST /offers/"]]}
+    with _Entorno(**{ENV: None}):
+        apagado = la_orden_con(guion)
+    with _Entorno(**{ENV: "1"}):
+        hecho = la_orden_con(guion)
+    for h in (apagado, hecho):
+        (hecha,) = h["hechas"]
+        assert h["escrituras"] == ["POST /offers/", "DELETE /offers/222", "POST /offers/",
+                                   "POST /offers/"], h["escrituras"]
+        assert (hecha["enviada"], hecha["exito"], hecha["http_status"]) == (True, True, 200), hecha
+        assert "la_vieja_sigue" not in hecha and "sin_puja" not in hecha, hecha
+        assert h["esperas"] == [1.0], h["esperas"]
+    assert apagado["hechas"] == hecho["hechas"]
+    assert hecho["freno"] is None and "Biwenger frena" not in hecho["salida"]
+
+
+def test_la_orden_con_el_429_que_no_cede_lo_dice():
+    """Con dos 429 seguidos en la reposicion, el freno: la vieja ya se
+    cancelo y la nueva no sale. La hecha lo dice (`sin_puja`), ademas del
+    error, y la puja de despues ya no sale a la red. Apagado (la base, con
+    sus cuatro reintentos), el mismo resultado sin la nota."""
+    guion = {"POST /offers/": [RECHAZO, DEMASIADAS]}
+    acciones = (LA_QUE_SUSTITUYE, OTRA_PUJA)
+    with _Entorno(**{ENV: None}):
+        apagado = la_orden_con(guion, acciones)
+    with _Entorno(**{ENV: "1"}):
+        hecho = la_orden_con(guion, acciones)
+    (h1, h2) = hecho["hechas"]
+    assert hecho["escrituras"] == ["POST /offers/", "DELETE /offers/222", "POST /offers/",
+                                   "POST /offers/"], hecho["escrituras"]
+    assert hecho["esperas"] == [1.0], hecho["esperas"]
+    assert h1["enviada"] is False and h1["error"].startswith("BiwengerFrenaPorElLimite: "), h1
+    assert h1["sin_puja"] == (
+        "Biwenger frena (HTTP 429 en POST /offers/): la puja vieja (offer_id 222) ya se habia "
+        "cancelado y la nueva no salio. El jugador queda sin puja hasta la vuelta siguiente, "
+        "que la pone de nuevo."), h1
+    assert "la_vieja_sigue" not in h1
+    assert h2["enviada"] is False and h2["error"].startswith("BiwengerFrenaPorElLimite: "), h2
+    assert "sin_puja" not in h2 and hecho["freno"]["codigo"] == 429
+    # Apagado: la base, igual sin puja y sin la nota.
+    (a1, a2) = apagado["hechas"]
+    assert a1["enviada"] is False and a1["error"].startswith("LimiteDePeticiones: "), a1
+    assert "sin_puja" not in a1 and "sin_puja" not in a2, apagado["hechas"]
+    assert apagado["esperas"][:4] == [1.0, 2.0, 4.0, 8.0], apagado["esperas"]
+
+
+def test_la_orden_con_el_freno_puesto_no_cancela_la_vieja():
+    """Si el primer POST ya pone el freno (un 403), no se cancela la vieja:
+    sigue viva y la hecha dice por que. Apagado, la base la cancela y
+    vuelve a pujar (y el jugador se queda sin puja)."""
+    guion = {"POST /offers/": [NO_DEJA]}
+    with _Entorno(**{ENV: None}):
+        apagado = la_orden_con(guion)
+    with _Entorno(**{ENV: "1"}):
+        hecho = la_orden_con(guion)
+    (hecha,) = hecho["hechas"]
+    assert hecho["escrituras"] == ["POST /offers/"], hecho["escrituras"]
+    assert hecho["_biwenger"].cuantas("DELETE /offers/222") == 0
+    assert (hecha["enviada"], hecha["exito"], hecha["http_status"]) == (True, False, 403), hecha
+    assert hecha["la_vieja_sigue"] == (
+        "Biwenger frena (HTTP 403 en POST /offers/): no se cancela la puja vieja (offer_id "
+        "222); sigue viva y la vuelta siguiente lo intenta otra vez."), hecha
+    assert apagado["escrituras"] == ["POST /offers/", "DELETE /offers/222", "POST /offers/"]
+    assert "la_vieja_sigue" not in apagado["hechas"][0]
+    # Con el freno de otra prueba olvidado en el proceso, apagado no mira.
+    with _Entorno(**{ENV: None}):
+        M._LA_VUELTA["freno"] = {"codigo": 403, "donde": "x", "mensaje": "y"}
+        try:
+            from src.actions.la_orden_del_gestor import _el_freno_de_biwenger
+
+            assert _el_freno_de_biwenger() is None
+        finally:
+            M.reiniciar()
+
+
+# ------------------------------------------------------------------
+# 5 ter. A Y B JUNTOS: EL FRENO EN LAS OFERTAS A MANAGERS (V8.1)
+# ------------------------------------------------------------------
+
+def _con_la_orden_a_managers(guion, orden, foto, *, libro=None):
+    """`la_orden_del_gestor.correr` de punta a punta (decidir, `ejecutar` y
+    el libro de las ofertas en una carpeta temporal, con `_corre` de la
+    prueba de B) con los dos interruptores, el escritor de verdad y el
+    Biwenger de mentira."""
+    import src.analysis.test_la_orden_oferta_a_managers_v1 as TB
+
+    biwenger = _Biwenger(guion)
+    viejo_contador = P.CONTADOR
+    try:
+        P.CONTADOR = P.Contador()
+        M.reiniciar()
+        C.reset_cliente_del_ciclo()
+        with _Entorno(**{ENV: "1"}), biwenger.puesto(), \
+                contextlib.redirect_stdout(io.StringIO()):
+            escritor = W.BiwengerWriteClient()
+            escritor.log = []          # `_corre` junta el `log` de sus escritores
+            antes = len(biwenger.llamadas)
+            salida = TB._corre(orden, foto, escritor=escritor, libro=libro,
+                               **{ENV: "1", TB.ENV: "1"})
+    finally:
+        P.CONTADOR = viejo_contador
+        C.reset_cliente_del_ciclo()
+    salida["_escrituras"] = [ll[0] for ll in biwenger.llamadas[antes:]]
+    salida["_esperas"] = biwenger.esperas
+    salida["_freno"] = M.el_freno()
+    return salida
+
+
+def test_con_la_orden_a_managers_el_429_en_la_oferta():
+    """La puja al Computer entra; la oferta al manager recibe 429 dos veces:
+    freno, el error queda en la hecha y el libro no apunta la oferta. Con
+    un 429 pasajero, la oferta entra y el libro la apunta."""
+    import src.analysis.test_la_orden_oferta_a_managers_v1 as TB
+
+    orden = TB._orden(TB._linea(50_001, 2_500_000, vendedor=None), TB._linea())
+    foto = TB._foto(ventas=[TB._venta(TB.SUAZO, 4_730_000, TB.MANZAGOOL),
+                            TB._venta(50_001, 2_000_000)])
+    bien = POR_DEFECTO["POST /offers/"]
+    s = _con_la_orden_a_managers({"POST /offers/": [bien, DEMASIADAS]}, orden, foto)
+    assert [(a["accion"], a["player_id"], a.get("vendedor")) for a in s["acciones"]] == [
+        ("PUJAR", 50_001, None), ("PUJAR", TB.SUAZO, TB.MANZAGOOL)], s["acciones"]
+    assert s["_escrituras"] == ["POST /offers/"] * 3, s["_escrituras"]
+    al_computer, al_manager = s["hechas"]
+    assert (al_computer["enviada"], al_computer["exito"]) == (True, True), al_computer
+    assert al_manager["enviada"] is False, al_manager
+    assert al_manager["error"].startswith("BiwengerFrenaPorElLimite: "), al_manager
+    assert "sin_puja" not in al_manager and "la_vieja_sigue" not in al_manager
+    assert s["_freno"]["codigo"] == 429 and s["_esperas"] == [1.0]
+    assert (s["_libro"] or {}).get("puestas", []) == [], s["_libro"]
+    # Un 429 pasajero: la oferta entra y el libro la apunta.
+    s = _con_la_orden_a_managers({"POST /offers/": [bien, DEMASIADAS, bien]}, orden, foto)
+    assert s["_escrituras"] == ["POST /offers/"] * 3, s["_escrituras"]
+    assert [h["exito"] for h in s["hechas"]] == [True, True], s["hechas"]
+    assert s["_freno"] is None and s["_esperas"] == [1.0]
+    assert TB._claves(s["_libro"]["puestas"]) == [(TB.SUAZO, TB.MANZAGOOL, 4_909_900)], \
+        s["_libro"]
+
+
+def test_con_la_orden_a_managers_el_403_en_la_retirada():
+    """La oferta viva al manager se retira (paso su `hasta`) y Biwenger
+    contesta 403 al DELETE: la hecha queda enviada y sin exito, el libro
+    conserva la oferta puesta (para retirarla en otra vuelta) y el freno
+    queda puesto."""
+    import src.analysis.test_la_orden_oferta_a_managers_v1 as TB
+
+    viva = TB._oferta_nuestra(TB.SUAZO, 4_909_900, TB.MANZAGOOL)
+    libro = {"puestas": [TB._puesta()], "rechazadas": []}
+    orden = TB._orden(TB._linea(hasta="2027-01-04T09:00:00+00:00"))
+    s = _con_la_orden_a_managers({f"DELETE /offers/{TB.OFERTA}": [NO_DEJA]}, orden,
+                                 TB._foto(ofertas=[viva]), libro=libro)
+    (a,) = s["acciones"]
+    assert a["accion"] == "CANCELAR_PUJA" and a["guardia"] == TB.M.PASO_EL_HASTA, a
+    assert s["_escrituras"] == [f"DELETE /offers/{TB.OFERTA}"], s["_escrituras"]
+    (hecha,) = s["hechas"]
+    assert (hecha["enviada"], hecha["exito"], hecha["http_status"]) == (True, False, 403), hecha
+    assert s["_freno"]["codigo"] == 403, s["_freno"]
+    leido = s["_libro"] if s["_libro"] is not None else libro
+    assert TB._claves(leido["puestas"]) == [(TB.SUAZO, TB.MANZAGOOL, 4_909_900)], leido
+
+
+# ------------------------------------------------------------------
+# 5 quater. EL PANEL NO SE CAE CON EL FRENO (V8.1)
+# ------------------------------------------------------------------
+
+def test_el_tablon_del_panel_con_y_sin_freno():
+    """`_el_tablon_de_la_vuelta`: con el freno (`BiwengerFrena` o
+    `BiwengerFrenaPorElLimite`) el tablon vacio, con la misma forma, y la
+    nota en el log; cualquier otro error (el `LimiteDePeticiones` de la
+    base, una caida de red) sube como siempre. La nota del panel solo sale
+    con el interruptor y el freno puesto."""
+    import src.telemetry.dashboard_state as D
+
+    viejo = D.collect_board_history
+
+    def lanza(error):
+        def tablon(*a, **k):
+            raise error
+        return tablon
+
+    try:
+        with _Entorno(**{ENV: "1"}):
+            M._LA_VUELTA["freno"] = {"codigo": 429, "donde": "GET /league/{id}/board",
+                                     "mensaje": "Too many requests"}
+            for error in (M.BiwengerFrenaPorElLimite("x"), M.BiwengerFrena("y")):
+                D.collect_board_history = lanza(error)
+                with contextlib.redirect_stdout(io.StringIO()) as salida:
+                    tablon = D._el_tablon_de_la_vuelta()
+                assert tablon["events"] == [] and tablon["users"] == [], tablon
+                assert tablon["current_user_id"] is None and tablon["own_finances"] == {}
+                assert ("Biwenger frena: HTTP 429 «Too many requests» en GET /league/{id}/board. "
+                        "Pepe no le vuelve a llamar en lo que queda de este proceso. El panel "
+                        "sigue con el tablon vacio en esta vuelta.") in salida.getvalue()
+            assert D._la_nota_del_freno().startswith("Biwenger frena: HTTP 429 ")
+            for error in (P.LimiteDePeticiones("la base"), requests.exceptions.ConnectionError("red")):
+                D.collect_board_history = lanza(error)
+                try:
+                    D._el_tablon_de_la_vuelta()
+                    raise AssertionError("tenia que subir")
+                except type(error):
+                    pass
+            D.collect_board_history = lambda: {"events": [1], "current_user_id": YO}
+            assert D._el_tablon_de_la_vuelta() == {"events": [1], "current_user_id": YO}
+        with _Entorno(**{ENV: None}):
+            # Apagado, con un freno olvidado en el proceso: ni nota.
+            assert D._la_nota_del_freno() is None
+            D.collect_board_history = lanza(P.LimiteDePeticiones("la base"))
+            try:
+                D._el_tablon_de_la_vuelta()
+                raise AssertionError("tenia que subir")
+            except P.LimiteDePeticiones:
+                pass
+    finally:
+        D.collect_board_history = viejo
+        M.reiniciar()
+
+
+def test_el_panel_termina_con_el_freno_puesto():
+    """`build_dashboard_state()` de punta a punta con el freno puesto (un
+    429 que no cedio): termina, con el tablon vacio y la nota en
+    `meta.biwenger_frena`, sin salir a Biwenger. Sobre una copia de `data/`
+    (como `test_el_ciclo_publica_v1`) con una foto y un calendario de
+    mentira, sin red (todo lo que intente salir recibe ConnectionError) y
+    sin esperar. Los libros de `data/` del arbol no se tocan."""
+    import src.telemetry.dashboard_state as D
+    from datetime import datetime, timedelta, timezone
+
+    from src.analysis import matchday_calendar_engine as CAL
+    from src.analysis.test_el_ciclo_publica_v1 import (
+        _como_estaban, _lo_que_cambio, _sobre_una_copia,
+    )
+
+    salidas = []
+
+    def sin_red(sesion, method, url, **kw):
+        salidas.append(str(url))
+        raise requests.exceptions.ConnectionError("sin red en la prueba")
+
+    ahora = datetime.now(timezone.utc)
+    partidos = [{"matchday": j, "kickoff": (ahora + timedelta(days=d, hours=k)).isoformat(),
+                 "home": f"Local {k}", "away": f"Visitante {k}"}
+                for j, d in ((19, 2), (20, 9)) for k in range(10)]
+    calendario = {"season": "2026/27", "source": "PRUEBA", "source_errors": [],
+                  "fetched_at": ahora.isoformat(), "matches": partidos,
+                  "matchdays": CAL.build_matchdays(partidos)}
+    foto = {"timestamp": ahora.replace(tzinfo=None).isoformat(timespec="seconds"),
+            "market": {"status": {"balance": 1_000_000, "maximumBid": 2_000_000},
+                       "sales": [], "offers": []},
+            "my_team": [], "catalog": {"data": {"players": {}}},
+            "league": {"id": LIGA, "user": {"id": YO}}}
+    libros = _como_estaban()
+    viejo_request, viejo_sleep = requests.Session.request, P.time.sleep
+    try:
+        with _Entorno(**{ENV: "1"}), _sobre_una_copia() as carpeta, \
+                contextlib.redirect_stdout(io.StringIO()) as log:
+            (carpeta / "data" / "calendar").mkdir(parents=True, exist_ok=True)
+            (carpeta / "data" / "calendar" / "laliga_calendar.json").write_text(
+                json.dumps(calendario, default=str), encoding="utf-8")
+            (carpeta / "data" / "snapshot_20261231_100700.json").write_text(
+                json.dumps(foto), encoding="utf-8")
+            M.reiniciar()
+            C.reset_cliente_del_ciclo()
+            M._LA_VUELTA["freno"] = {"codigo": 429, "donde": "GET /league/{id}/board",
+                                     "mensaje": "Too many requests"}
+            requests.Session.request = sin_red
+            P.time.sleep = lambda segundos: None
+            estado = D.build_dashboard_state()
+    finally:
+        requests.Session.request, P.time.sleep = viejo_request, viejo_sleep
+        C.reset_cliente_del_ciclo()
+        M.reiniciar()
+    assert not _lo_que_cambio(libros), _lo_que_cambio(libros)
+    assert isinstance(estado, dict) and len(estado) >= 30, len(estado)
+    for bloque in ("meta", "summary", "lineup", "rival_intelligence", "consistency"):
+        assert bloque in estado, bloque
+    assert estado["meta"]["biwenger_frena"] == (
+        "Biwenger frena: HTTP 429 «Too many requests» en GET /league/{id}/board. Pepe no le "
+        "vuelve a llamar en lo que queda de este proceso."), estado["meta"]
+    assert estado["meta"]["current_user_id"] is None
+    assert "El panel sigue con el tablon vacio en esta vuelta." in log.getvalue()
+    assert not [u for u in salidas if "biwenger" in u], salidas
 
 
 def test_v10_se_retira_con_el_freno_del_429():
@@ -962,8 +1356,17 @@ TESTS = [
     test_un_403_en_una_escritura_frena,
     test_la_linea_del_freno_no_lleva_credenciales,
     test_con_el_panel_si_cae_la_vuelta_la_caida_se_apunta,
-    test_un_429_frena_sin_reintentos,
-    test_un_429_al_login_frena_y_no_es_una_caida,
+    test_un_429_espera_una_vez_y_al_segundo_frena,
+    test_un_429_pasajero_no_frena,
+    test_la_espera_del_429,
+    test_un_429_al_login_espera_y_no_es_una_caida,
+    test_la_orden_que_sustituye_no_pierde_la_puja_por_un_429_pasajero,
+    test_la_orden_con_el_429_que_no_cede_lo_dice,
+    test_la_orden_con_el_freno_puesto_no_cancela_la_vieja,
+    test_con_la_orden_a_managers_el_429_en_la_oferta,
+    test_con_la_orden_a_managers_el_403_en_la_retirada,
+    test_el_tablon_del_panel_con_y_sin_freno,
+    test_el_panel_termina_con_el_freno_puesto,
     test_v10_se_retira_con_el_freno_del_429,
     test_v10_cae_en_rojo_con_el_freno_del_403,
     test_v10_con_el_403_de_verdad,

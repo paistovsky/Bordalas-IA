@@ -114,6 +114,23 @@ DE DONDE SALE CADA COSA (todo de disco; ninguna peticion a Biwenger)
     la alarma (11 h en vez de 18) y fechaba la racha leida un dia tarde,
     asi que el cobro del dia que tocaba no avisaba. Ya no se leen.
 
+    LO QUE NO VE CON UN_SOLO_LOGIN (revision final del 31/12/2026, V8.1).
+    Con `BORDALAS_UN_SOLO_LOGIN` encendido, un 403 despues de un login bueno
+    frena la vuelta: V10 sale con 1 sin escribir
+    data/trading/v10_full_autonomous_status.json y el panel de cada vuelta
+    no se monta. Un 403 tras entrar no se ve como entrada: la alarma no ve
+    ese login ni un cobro de la racha que la vuelta hiciera antes del 403
+    (solo lo vera el tablon de una vuelta buena posterior). En el panel
+    caido puede adelantar el dia «para no perder la racha» o decir «El
+    cobro de la racha de hoy no se ha hecho» cuando si se cobro; el texto
+    «sin una vuelta completa» si es correcto. Solo informa: no escribe ni
+    cobra nada. No se arregla aqui a proposito: lo unico que se guarda de
+    una vuelta en rojo es lo que commitea «Guardar los libros» (la cache
+    del estado, con data/trading, solo se guarda si el job acaba en verde,
+    y data/telemetry no esta en ella), asi que hacerlo seria un libro nuevo
+    en git escrito desde el login de cada proceso, y aun asi no veria el
+    cobro. Esta en docs/LOS-ESCRITORES.md y en la frase del tablon.
+
     Lo que no se puede leer (un fichero que falta, roto o con otra forma)
     va a `sin_mirar` con su motivo y las demas fuentes siguen. Lo que lleva
     una hora posterior a la de referencia (mas de `MINUTOS_POR_DELANTE`) no
