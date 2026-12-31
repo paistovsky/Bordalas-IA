@@ -4165,7 +4165,10 @@ def _noticias_de_la_prensa() -> list:
 #     el paso en verde. Un 429 dos veces sale 0 (arriba).
 #
 #     CON EL PANEL EN ROJO. El paso «Build Sala de Operaciones telemetry»
-#     queda en rojo y GitHub se salta TODOS los de despues: la mejora del
+#     queda en rojo y GitHub se salta los de despues que no llevan
+#     `if: always()` («Guardar los libros», que si sube los libros de la
+#     vuelta a git, «Prune persisted state» y «Upload diagnostic log» si
+#     corren): la mejora del
 #     once, el cierre, el parte y la rotacion (que volverian a entrar en
 #     Biwenger justo despues de un «no», la leccion del 30/12), y tambien
 #     «El informe de la manana» y «Update Cloudflare dashboard» (solo

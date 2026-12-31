@@ -81,7 +81,10 @@ def main() -> None:
     # en `build_dashboard_state`, SIN escribir el status. Con el del saldo,
     # el status ya esta escrito, con la nota en `meta.biwenger_frena`, y el
     # paso sale con 1: «Build Sala de Operaciones telemetry» queda en rojo
-    # y GitHub se salta TODOS los pasos de despues: la mejora, el cierre,
+    # y GitHub se salta los pasos de despues que no llevan `if: always()`
+    # («Guardar los libros», que si sube los libros de la vuelta a git,
+    # «Prune persisted state» y «Upload diagnostic log» si corren): la
+    # mejora, el cierre,
     # el parte y la rotacion (que volverian a entrar en Biwenger justo
     # despues de un «no»), y tambien «El informe de la manana» y «Update
     # Cloudflare dashboard» (solo tiene `continue-on-error`, no `if:

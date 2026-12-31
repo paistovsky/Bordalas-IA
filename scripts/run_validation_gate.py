@@ -961,7 +961,9 @@ TESTS = [
     # panel aparta solo el freno del 429 (el del 403 lo tumba) y, con el,
     # no escribe libros con datos rotos; la orden dice `sin_puja` y
     # `la_vieja_sigue` en la reposicion. V8.3: cualquier 403 para el panel
-    # (si un `try` lo aguanto, sale 1 despues de escribir el status), la
+    # (solo el del saldo fresco, GET /market, deja escribir el status y sale
+    # 1; uno al entrar, en el tablon, los managers, los perfiles o las
+    # finanzas lo tumba sin status), la
     # inteligencia montada con el freno va marcada en el status, y en la
     # reposicion un DELETE con 404 es que la vieja ya no estaba.
     "src.analysis.test_un_solo_login_v1",

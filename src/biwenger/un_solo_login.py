@@ -210,11 +210,15 @@ AL ENCENDERLO
     de 1 s, con el, hasta 5 s, frena aqui; la base aguanta cuatro
     reintentos y 15 s). Cualquier 403 para el panel: al entrar (login,
     GET /account), en el tablon o en lo que va con el (GET /league,
-    perfiles GET /user/{id}, finanzas), el panel se cae ahi SIN escribir
-    el status; solo el 403 del saldo fresco (GET /market) deja escribir el
+    perfiles GET /user/{id}, tambien el propio, finanzas), el panel se cae
+    ahi SIN escribir el status; solo un 403 dentro de la lectura del saldo
+    fresco (GET /market, o el login de nuevo tras un 401 ahi) deja escribir el
     status con la nota (`meta.biwenger_frena`), y luego sale con 1 (sin
     esto, ese paso quedaba en verde). Un 429 dos veces sale 0. Con el
-    panel en rojo GitHub se salta TODOS los pasos de despues: la mejora,
+    panel en rojo GitHub se salta los pasos de despues que no llevan
+    `if: always()` («Guardar los libros», que si sube a git los libros de
+    la vuelta, «Prune persisted state» y «Upload diagnostic log» si
+    corren): la mejora,
     el cierre, el parte, la rotacion, el informe de la manana y la subida
     del panel a Cloudflare (el dueño ve la ultima vuelta buena, sin
     aviso); «El panel si cae la vuelta» no corre (va antes del panel), la
