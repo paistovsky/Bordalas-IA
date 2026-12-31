@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-31T09:15+01:00",
+   "tipo": "hecho",
+   "titulo": "Javi vendido",
+   "texto": "Jue 31/12 09:13: Javi vendido al Computer por 1.382.800. La J18 queda: Quagliata dentro, Hinojo y Javi fuera. Caja ~2,16 M para el sáb 14:00 (colchón de 1 M cubierto)."
+  },
+  {
    "fecha": "2026-12-31T08:24+01:00",
    "tipo": "mercado",
    "titulo": "Quagliata fichado; Hinojo vendido",
@@ -233,12 +239,6 @@
    "tipo": "lab",
    "titulo": "Rivales, 24/12",
    "texto": "Luismi vende para salir del rojo: Camello (DEL, 113 pts) por 8.546.200 (lo había fichado el 21/12 por 8,32 M), Gerenabarrena (lesionado) por 2.482.000 y Jesús Vázquez (lesionado) por 338.700; ficha a Roony por 290.001. Sigue en -7,7 M: tiene que vender unos 7,7 M antes del sáb 02/01 14:00. Pollo, quieto (caja 6,0 M). Patrimonio: Pollo 162,7 M, Luismi 129,3 M, Pepe 79,8 M. Sin encuestas ni cambios de reglas."
-  },
-  {
-   "fecha": "2026-12-24T18:38+01:00",
-   "tipo": "once",
-   "titulo": "Parte del 24/12",
-   "texto": "J18 (sáb 02/01 14:00): Yamal sigue en duda (70 %), pero FF (12:49) ya lo ve trabajando con balón en Dubái pensando en el derbi; Abde, sancionado. Fofana (95 %) se revisa la rodilla en Dubái, sin lesión nueva. Nada que hacer hoy."
   }
  ]
 }
