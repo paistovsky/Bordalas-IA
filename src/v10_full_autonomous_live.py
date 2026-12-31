@@ -2258,4 +2258,16 @@ if __name__ == "__main__":
     except Exception:                               # noqa: BLE001
         pass
 
-    raise SystemExit(main())
+    # UN SOLO LOGIN (31/12/2026, V8): con su interruptor, al acabar la
+    # vuelta (tambien si cae), una linea: «Logins en esta vuelta: N».
+    # Apagado no dice nada. Nunca lanza: la salida de la vuelta es la de
+    # `main()`. Ver `src/biwenger/un_solo_login.py`.
+    try:
+        raise SystemExit(main())
+    finally:
+        try:
+            from src.biwenger import un_solo_login as _un_solo_login
+
+            _un_solo_login.decir_los_logins()
+        except Exception:                           # noqa: BLE001
+            pass

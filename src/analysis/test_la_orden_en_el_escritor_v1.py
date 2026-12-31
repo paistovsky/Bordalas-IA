@@ -898,7 +898,14 @@ def _huella_de(fuentes: dict) -> str:
 # orden. Con `--medir` en 3.11 y en 3.13: apagado, la bateria da la MISMA
 # huella que antes (`HUELLAS_DE_MAIN` sin tocar) en las dos; solo cambia el
 # texto (el mismo en las dos).
-FUENTES_DE_MAIN = "5686034e440550a4f4fcd19dc393f24a3840d251f08282f093e3f4aa7f1d1127"
+#
+# Remedida el 31/12/2026 (V8, UN SOLO LOGIN): el escritor gana
+# `_un_solo_login_activo` (de modulo), y `__init__` y `get_headers_preview`
+# preguntan por el interruptor y, puesto, van a `_con_el_cliente_de_la_vuelta`
+# y `_la_vista_previa_con_el_nombre`. Con `--medir` en 3.13 (aqui no hay
+# `requests` para 3.11): apagado, la bateria da la MISMA huella que antes
+# (`HUELLAS_DE_MAIN` sin tocar, 4228 llamadas); solo cambia el texto.
+FUENTES_DE_MAIN = "c8b7bcf526b973999801b6846a25eeae9c629df7dcf56399e11af98b96945278"
 
 
 def medir() -> None:

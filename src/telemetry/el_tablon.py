@@ -714,6 +714,19 @@ QUE_HACE = {
         "que entra de verdad (sesión, cuenta y liga). No intenta entrar en "
         "Biwenger de otra forma: solo hace que se vea. "
         "No puja, no vende y no toca el once.",
+    "BORDALAS_UN_SOLO_LOGIN":
+        "Pepe entra en Biwenger una sola vez en la vuelta (el panel, que va aparte, "
+        "entra otra): cada escritor (pujar, "
+        "vender, el once, la racha...) usa la sesión que ya abrieron los "
+        "colectores en vez de abrir la suya con su propio inicio de sesión (el "
+        "30/12 Biwenger le cerró la puerta 21 horas con un 403). Si Biwenger "
+        "contesta 403 o 429 a cualquier cosa, Pepe deja de llamarle en lo que "
+        "queda de vuelta, sin reintentos, y lo dice en una línea («Biwenger frena: "
+        "HTTP 403 ...»), sin credenciales; con un 429 la vuelta se retira como siempre "
+        "que Biwenger pide parar. Si la sesión caduca a mitad de vuelta (401), "
+        "entra otra vez una sola vez y repite la lectura, nunca una escritura. Al "
+        "final dice «Logins en esta vuelta: N». No cambia qué se compra, qué se "
+        "vende ni el once, ni el ensayo ni el modo seguro.",
 }
 
 

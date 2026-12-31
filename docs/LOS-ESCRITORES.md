@@ -114,6 +114,25 @@ La medida: `python scripts/conservar_se_respeta.py` (fecha a fecha, con la
 orden vigente cada día; también las ventas de los conservados de entonces y
 los conservados en venta ahora).
 
+## Un solo login (V8, 31/12/2026; nace apagado)
+
+`BORDALAS_UN_SOLO_LOGIN` (`src/biwenger/un_solo_login.py`) no cambia qué
+escribe nadie: cambia cómo entra el cliente de escritura. No está en el YAML.
+El 30/12 Biwenger cerró la puerta a Pepe 21 horas (403 «Not allowed» al
+login).
+
+| Qué | Apagado (hoy) | Con el interruptor puesto |
+|---|---|---|
+| `BiwengerWriteClient()` (todos los escritores de este mapa que corren en un mismo proceso) | Cada uno crea su `BiwengerClient`: un login y dos GET /account. En los registros del 26 al 29/12, el proceso de V10 entró 23, 27, 25 y 26 veces en 23, 23, 21 y 23 vueltas (la de la ronda de la mañana, 3 logins y 5 GET /account). | Usa `cliente_del_ciclo()`, el de los colectores: un login por proceso. La versión (X-Version) sale de la cuenta que ya leyó `select_league`. Los pasos sueltos que corren en su propio proceso (el panel, la mejora, el cierre, el parte, la rotación) siguen entrando una vez cada uno, si entran. |
+| Biwenger contesta 403 o 429 | El 403 sube y el siguiente escritor vuelve a entrar; el 429 se reintenta cuatro veces (15 s) en cada petición. | Freno: una línea «Biwenger frena: HTTP …» (sin credenciales) y nada más sale a Biwenger en ese proceso; cada escritura de después falla en el acto (`BiwengerFrena`). Con un 429 la vuelta se retira con 0, como cuando el 429 no cede. |
+| Un 401 a mitad de vuelta | Sube como error. | Un login más (uno por proceso); la lectura se repite una vez, la escritura no. |
+| Ensayo y modo seguro | Deciden en cada escritura. | Igual: no dependen del login. |
+| Vista previa de las cabeceras de cada escritura | Sin User-Agent. | Con el User-Agent que se manda («Pepe/1.0»). |
+
+Al final de la vuelta de V10 dice «Logins en esta vuelta: N». La prueba es
+`test_un_solo_login_v1` (apagado, la huella de su batería es la de la base
+de la V8).
+
 ## El mapa: escritores en producción
 
 La producción es `.github/workflows/bordalas-live.yml`: una vuelta cada

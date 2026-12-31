@@ -1,0 +1,824 @@
+"""
+UN SOLO LOGIN (31/12/2026, V8). Guardias de `BORDALAS_UN_SOLO_LOGIN`
+(src/biwenger/un_solo_login.py, que nace APAGADO).
+
+POR QUE
+
+    El 30/12 Biwenger cerro la puerta a Pepe 21 horas (403 «Not allowed»
+    al login). Cada `BiwengerWriteClient()` creaba su propio cliente y
+    hacia su login y dos GET /account, mientras los colectores ya
+    compartian `cliente_del_ciclo()`. Menos logins al dia, menos riesgo de
+    que nos cierren la puerta. Y si Biwenger dice basta (403 o 429), que
+    Pepe deje de llamarle en lo que queda de vuelta.
+
+LO QUE SE CUENTA (antes y despues)
+
+    Una vuelta de mentira como las de produccion, contra un Biwenger de
+    mentira: un colector (`cliente_del_ciclo` y GET /market), dos
+    escritores (una puja y una cancelacion) y otra lectura. Apagado: 3
+    logins y 5 GET /account (el colector, 1 y 1; cada escritor, 1 login y 2
+    GET /account), como en los registros de produccion (la vuelta de la
+    ronda de la mañana del 29/12: 3 logins y 5 GET /account). Encendido: 1
+    login y 1 GET /account. De 12 peticiones a 6.
+
+LO QUE SE FIJA
+
+    1. Un lector (el modulo, al llamarse), su frase en el tablon, la verja
+       y fuera del YAML.
+    2. APAGADO ES LA BASE: la huella de la bateria (16 escenarios con 403,
+       429 y 401 en el login, la cuenta, las lecturas y las escrituras) es
+       la medida con este mismo codigo de prueba sobre la base de la V8
+       (3fc9ab97, `git archive`): mismas peticiones, cabeceras, cuerpos,
+       resultados, excepciones, esperas y salida. Y la sesion apagada no
+       lleva ninguna capa nueva, y la vista previa es la de siempre.
+    3. Encendido: 1 login para los escritores y los colectores, el mismo
+       cliente, la version de la cuenta en X-Version, la liga ya elegida.
+    4. Un 403 frena (al login, a una lectura, a una escritura): la misma
+       excepcion de siempre a quien llamo, una sola linea «Biwenger frena:
+       HTTP 403 ...» sin credenciales, y nada mas sale a la red.
+    5. Un 429 frena en el acto (sin los cuatro reintentos), como
+       `LimiteDePeticiones`.
+    6. Un 401 entra otra vez una sola vez; la lectura se repite, la
+       escritura no.
+    7. El ensayo sigue sin escribir y el modo seguro sigue frenando.
+    8. «Logins en esta vuelta: N» al final de la vuelta de V10.
+
+Sin red y sin credenciales de verdad: `requests.Session.request` es de
+mentira mientras dura cada vuelta, y las esperas del 429 no esperan.
+"""
+
+from __future__ import annotations
+
+import ast
+import contextlib
+import hashlib
+import inspect
+import io
+import json
+import os
+import sys
+import tempfile
+from pathlib import Path
+
+RAIZ = Path(__file__).parents[2]
+
+if str(RAIZ) not in sys.path:
+    sys.path.insert(0, str(RAIZ))
+
+import requests                                          # noqa: E402
+
+import src.biwenger.client as C                           # noqa: E402
+import src.biwenger.peticiones as P                       # noqa: E402
+import src.biwenger.write_client as W                     # noqa: E402
+
+try:
+    import src.biwenger.un_solo_login as M                # noqa: E402
+except ImportError:          # la base de la V8, para medir su huella
+    M = None
+
+
+ENV = "BORDALAS_UN_SOLO_LOGIN"
+ESTE = "src.analysis.test_un_solo_login_v1"
+
+USUARIO = "nadie@ejemplo.invalid"
+CLAVE = "clave de  mentira"
+LIGA = 2165477
+YO = 14175949
+VERSION = 731
+
+LIMPIO = {"BIWENGER_USERNAME": USUARIO, "BIWENGER_PASSWORD": CLAVE,
+          "BIWENGER_LEAGUE_ID": str(LIGA)}
+
+
+class _Entorno:
+    """EL ENTORNO NO DECIDE ESTA GUARDIA: dentro, ningun otro `BORDALAS_*`
+    ni `GITHUB_RUN_ID` (la verja corre con los de produccion), las
+    credenciales de mentira y lo que se pida. Al salir, todo como estaba."""
+
+    def __init__(self, **valores):
+        self.valores = {**LIMPIO, **valores}
+
+    def __enter__(self):
+        fuera = [k for k in os.environ
+                 if k.startswith("BORDALAS_") or k == "GITHUB_RUN_ID"]
+        self.antes = {k: os.environ.get(k) for k in set(fuera) | set(self.valores)}
+        for k in fuera:
+            os.environ.pop(k, None)
+        for k, v in self.valores.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
+        return self
+
+    def __exit__(self, *_):
+        for k in set(self.valores) | set(self.antes):
+            os.environ.pop(k, None)
+        for k, v in self.antes.items():
+            if v is not None:
+                os.environ[k] = v
+
+
+# ------------------------------------------------------------------
+# EL BIWENGER DE MENTIRA
+# ------------------------------------------------------------------
+
+def _json(datos) -> bytes:
+    return json.dumps(datos).encode("utf-8")
+
+
+NO_DEJA = (403, "Forbidden", {"status": 403, "message": "Not allowed"})
+DEMASIADAS = (429, "Too Many Requests", {"status": 429, "message": "Too many requests"})
+CADUCADO = (401, "Unauthorized", {"status": 401, "message": "Unauthorized"})
+
+POR_DEFECTO = {
+    "POST /auth/login": (200, "OK", {"token": "token-de-mentira"}),
+    "GET /account": (200, "OK", {"status": 200, "data": {
+        "version": VERSION,
+        "leagues": [{"id": LIGA, "name": "El Chiringuito", "user": {"id": YO}}]}}),
+    "GET /market": (200, "OK", {"status": 200, "data": {"sales": [], "offers": []}}),
+    "POST /offers/": (200, "OK", {"status": 200, "data": {"id": 1}}),
+    "DELETE /offers/222": (200, "OK", {"status": 200, "data": None}),
+}
+
+CABECERAS = ("User-Agent", "Authorization", "X-Version", "X-League", "X-User")
+
+
+class _Biwenger:
+    """Contesta por ruta (`METODO /ruta`). `guion`: {ruta: [respuestas]};
+    se van gastando y la ultima se repite. Lo que no esta en el guion, lo
+    de `POR_DEFECTO`; lo que no esta en ninguno, 404. Apunta cada peticion
+    con las cabeceras que se mandarian (las de la sesion y las suyas)."""
+
+    def __init__(self, guion=None):
+        self.guion = {k: list(v) for k, v in (guion or {}).items()}
+        self.llamadas = []
+        self.esperas = []
+
+    def _toca(self, clave):
+        cola = self.guion.get(clave)
+        if cola:
+            return cola.pop(0) if len(cola) > 1 else cola[0]
+        return POR_DEFECTO.get(clave, (404, "Not Found", {}))
+
+    @contextlib.contextmanager
+    def puesto(self):
+        biwenger = self
+        viejo, viejo_sleep = requests.Session.request, P.time.sleep
+
+        def falso(sesion, method, url, **kw):
+            ruta = str(url).split("?", 1)[0].split("/api/v2", 1)[-1]
+            clave = f"{str(method).upper()} {ruta}"
+            mandadas = {**dict(sesion.headers), **dict(kw.get("headers") or {})}
+            biwenger.llamadas.append([clave, {k: mandadas.get(k) for k in CABECERAS},
+                                      kw.get("json"), kw.get("params")])
+            codigo, razon, cuerpo = biwenger._toca(clave)
+            r = requests.models.Response()
+            r.status_code = codigo
+            r.reason = razon
+            r._content = _json(cuerpo)
+            r.url = url
+            r.encoding = "utf-8"
+            return r
+
+        try:
+            requests.Session.request = falso
+            P.time.sleep = lambda s: biwenger.esperas.append(s)
+            yield self
+        finally:
+            requests.Session.request, P.time.sleep = viejo, viejo_sleep
+
+    def cuantas(self, clave) -> int:
+        return sum(1 for ll in self.llamadas if ll[0] == clave)
+
+
+def _limpio(valor):
+    """Para la huella: nada con direcciones de memoria."""
+    if isinstance(valor, C.BiwengerClient):
+        return {"cliente": [valor.token, valor.league_id, valor.user_id]}
+    if isinstance(valor, W.BiwengerWriteClient):
+        return {"escritor": [valor.version, valor.league_id, valor.user_id,
+                             valor.client.token]}
+    return json.loads(json.dumps(valor, default=str))
+
+
+def la_vuelta(guion=None) -> dict:
+    """Una vuelta de mentira como las de produccion: el colector
+    (`cliente_del_ciclo` y el mercado), dos escritores (una puja y una
+    cancelacion) y otra lectura. Devuelve las peticiones, lo que hizo cada
+    paso (o que excepcion lanzo), las esperas del 429 y lo que se dijo."""
+
+    biwenger = _Biwenger(guion)
+    pasos = []
+    salida = io.StringIO()
+    viejo_contador = P.CONTADOR
+    hechos = {}
+
+    def paso(nombre, hacer):
+        try:
+            hecho = hacer()
+            pasos.append([nombre, "ok", _limpio(hecho)])
+            hechos[nombre] = hecho
+        except BaseException as error:              # noqa: BLE001
+            pasos.append([nombre, type(error).__name__, str(error)])
+
+    try:
+        P.CONTADOR = P.Contador()
+        if M is not None:
+            M.reiniciar()
+        C.reset_cliente_del_ciclo()
+        with biwenger.puesto(), contextlib.redirect_stdout(salida):
+            paso("colector", C.cliente_del_ciclo)
+            paso("mercado", lambda: C.cliente_del_ciclo().get_market())
+            paso("escritor_1", W.BiwengerWriteClient)
+            if "escritor_1" in hechos:
+                paso("puja", lambda: hechos["escritor_1"].place_bid(
+                    player_id=111, amount=1_000_000, seller_user_id=None, execute=True))
+            paso("escritor_2", W.BiwengerWriteClient)
+            if "escritor_2" in hechos:
+                paso("cancela", lambda: hechos["escritor_2"].cancel_bid(
+                    offer_id=222, execute=True))
+            paso("mercado_otra_vez", lambda: C.cliente_del_ciclo().get_market())
+        contadas = P.CONTADOR.total()
+    finally:
+        P.CONTADOR = viejo_contador
+        C.reset_cliente_del_ciclo()
+
+    return {"llamadas": biwenger.llamadas, "pasos": pasos,
+            "esperas": biwenger.esperas, "salida": salida.getvalue(),
+            "contadas": contadas, "_biwenger": biwenger, "_hechos": hechos}
+
+
+ESCENARIOS = {
+    "todo_bien": {},
+    "login_403": {"POST /auth/login": [NO_DEJA]},
+    "login_429_siempre": {"POST /auth/login": [DEMASIADAS]},
+    "login_429_una_vez": {"POST /auth/login": [DEMASIADAS, POR_DEFECTO["POST /auth/login"]]},
+    "login_401": {"POST /auth/login": [CADUCADO]},
+    "segundo_login_403": {"POST /auth/login": [POR_DEFECTO["POST /auth/login"], NO_DEJA]},
+    "cuenta_403": {"GET /account": [NO_DEJA]},
+    "cuenta_sin_version": {"GET /account": [(200, "OK", {"status": 200, "data": {
+        "leagues": [{"id": LIGA, "name": "El Chiringuito", "user": {"id": YO}}]}})]},
+    "mercado_401_una_vez": {"GET /market": [CADUCADO, POR_DEFECTO["GET /market"]]},
+    "mercado_401_siempre": {"GET /market": [CADUCADO]},
+    "mercado_403": {"GET /market": [NO_DEJA]},
+    "mercado_429_siempre": {"GET /market": [DEMASIADAS]},
+    "mercado_429_una_vez": {"GET /market": [DEMASIADAS, POR_DEFECTO["GET /market"]]},
+    "puja_401": {"POST /offers/": [CADUCADO, POR_DEFECTO["POST /offers/"]]},
+    "puja_403": {"POST /offers/": [NO_DEJA]},
+    "mensaje_con_la_clave": {"POST /auth/login": [(403, "Forbidden", {
+        "status": 403, "message": f"No: {USUARIO} con «{CLAVE}» no entra"})]},
+}
+
+
+def la_huella(valor=None) -> str:
+    """sha256 de toda la bateria con el interruptor a `valor`."""
+    h = hashlib.sha256()
+    with _Entorno(**{ENV: valor}):
+        for nombre in sorted(ESCENARIOS):
+            hecho = la_vuelta(ESCENARIOS[nombre])
+            fila = {k: v for k, v in hecho.items() if not k.startswith("_")}
+            h.update(nombre.encode("utf-8"))
+            h.update(json.dumps(fila, sort_keys=True, default=str).encode("utf-8"))
+    return h.hexdigest()[:16]
+
+
+# La huella de la base de la V8 (3fc9ab97), medida el 31/12/2026 con esta
+# misma bateria sobre `git archive 3fc9ab97` (requests 2.34.2, Python 3.13):
+#
+#     python -c "from src.analysis.test_un_solo_login_v1 import la_huella; print(la_huella())"
+#
+# Si cambia la bateria, se vuelve a medir sobre la base, no sobre este arbol.
+HUELLA_DE_LA_BASE = "852e9942541dcf6b"
+
+
+# ------------------------------------------------------------------
+# 1. UN LECTOR, SU FRASE, LA VERJA Y NO EL YAML
+# ------------------------------------------------------------------
+
+def test_un_lector_su_frase_y_la_verja():
+    assert M.ENV == ENV
+    with _Entorno(**{ENV: None}):
+        assert M.activo() is False
+    for v in ("", "0", "no", "false", "off", "2", "apagado"):
+        with _Entorno(**{ENV: v}):
+            assert M.activo() is False and M.lo_usa_el_escritor() is False, v
+    for v in ("1", "true", "si", "sí", "yes", "on", " TRUE ", "Si", "ON"):
+        with _Entorno(**{ENV: v}):
+            assert M.activo() is True and M.lo_usa_el_escritor() is True, v
+    from src.telemetry.el_tablon import QUE_HACE
+    frase = QUE_HACE.get(ENV) or ""
+    assert len(frase) > 40, frase
+    assert "403" in frase and "429" in frase and "401" in frase, frase
+    assert "Logins en esta vuelta" in frase and "Biwenger frena" in frase, frase
+    assert "ensayo" in frase and "modo seguro" in frase, frase
+    # Un solo lector, el modulo, y al llamarse (apagarlo en una prueba sirve).
+    from scripts.los_interruptores import es_guardia, ficheros, lectores, literales
+    ruta = RAIZ / "src" / "biwenger" / "un_solo_login.py"
+    assert ENV in literales(ruta), "no entra en el inventario"
+    leen = sorted(
+        (f.relative_to(RAIZ).as_posix(), lectores(f)[ENV]) for f in ficheros()
+        if not es_guardia(f) and ENV in f.read_text(encoding="utf-8", errors="ignore")
+        and ENV in lectores(f))
+    assert leen == [("src/biwenger/un_solo_login.py", "AL_LLAMARSE")], leen
+    for otro in ("client.py", "write_client.py"):
+        assert ENV not in lectores(RAIZ / "src" / "biwenger" / otro), otro
+    assert ENV not in lectores(RAIZ / "src" / "v10_full_autonomous_live.py")
+    verja = (RAIZ / "scripts" / "run_validation_gate.py").read_text(encoding="utf-8")
+    assert f'"{ESTE}"' in verja
+    # El patron de la casa, letra a letra.
+    fuente = inspect.getsource(M.activo)
+    assert 'str(os.environ.get(ENV, "")).strip().lower() in {' in fuente, fuente
+    assert '"1", "true", "yes", "si", "sí", "on"}' in fuente, fuente
+    nota = inspect.getsource(M)
+    assert "AL ENCENDERLO" in nota and "test_encendido_va_en_el_yaml" in nota
+    assert "--paso-0" in nota
+    # Y el mapa de los escritores lo cuenta.
+    mapa = (RAIZ / "docs" / "LOS-ESCRITORES.md").read_text(encoding="utf-8")
+    assert ENV.replace("BORDALAS_", "") in mapa
+
+
+def test_nace_apagado_no_va_en_el_yaml():
+    """NACE APAGADO: ni la linea del env ni un comentario lo nombran. Al
+    encenderlo, esta prueba se da la vuelta (ver «AL ENCENDERLO» del
+    modulo)."""
+    yaml = (RAIZ / ".github" / "workflows" / "bordalas-live.yml").read_text(encoding="utf-8")
+    assert ENV not in yaml
+    assert "UN_SOLO_LOGIN" not in yaml
+
+
+# ------------------------------------------------------------------
+# 2. APAGADO ES LA BASE
+# ------------------------------------------------------------------
+
+def test_apagado_es_la_base():
+    # Sin el y con "0": la huella de toda la bateria es la de la base.
+    for v in (None, "0"):
+        assert la_huella(v) == HUELLA_DE_LA_BASE, (v, la_huella(v))
+
+
+def test_apagado_los_logins_de_siempre():
+    """ANTES: cada escritor entra por su cuenta (1 login y 2 GET /account).
+    Y la sesion no lleva ninguna capa nueva."""
+    with _Entorno(**{ENV: None}):
+        hecho = la_vuelta()
+        b = hecho["_biwenger"]
+        assert b.cuantas("POST /auth/login") == 3, b.llamadas
+        assert b.cuantas("GET /account") == 5, b.llamadas
+        assert [p[1] for p in hecho["pasos"]] == ["ok"] * 7, hecho["pasos"]
+        assert "Logins en esta vuelta" not in hecho["salida"]
+        assert "Biwenger frena" not in hecho["salida"]
+        e1, e2 = hecho["_hechos"]["escritor_1"], hecho["_hechos"]["escritor_2"]
+        assert e1.client is not e2.client
+        c = C.BiwengerClient()
+        for metodo in ("get", "post", "put", "delete"):
+            assert getattr(c.session, metodo).__qualname__ == "_con_reintento.<locals>.llamada"
+        assert not getattr(c.session, "_bordalas_un_solo_login", False)
+        # La vista previa, la de siempre (sin el User-Agent).
+        assert list(e1.get_headers_preview()) == [
+            "Content-Type", "Accept", "X-Lang", "X-Version", "X-League", "X-User",
+            "Authorization"]
+        salida = io.StringIO()
+        with contextlib.redirect_stdout(salida):
+            M.decir_los_logins()
+        assert salida.getvalue() == ""
+
+
+# ------------------------------------------------------------------
+# 3. ENCENDIDO: UN LOGIN PARA TODOS
+# ------------------------------------------------------------------
+
+def test_encendido_un_login_para_escritores_y_colectores():
+    """DESPUES: 1 login y 1 GET /account para el colector, dos escritores y
+    dos lecturas; el mismo cliente, la version de la cuenta en X-Version y
+    la liga ya elegida."""
+    with _Entorno(**{ENV: "1"}):
+        hecho = la_vuelta()
+        b = hecho["_biwenger"]
+        assert b.cuantas("POST /auth/login") == 1, b.llamadas
+        assert b.cuantas("GET /account") == 1, b.llamadas
+        assert [ll[0] for ll in b.llamadas] == [
+            "POST /auth/login", "GET /account", "GET /market", "POST /offers/",
+            "DELETE /offers/222", "GET /market"], b.llamadas
+        assert [p[1] for p in hecho["pasos"]] == ["ok"] * 7, hecho["pasos"]
+        assert M.logins() == 1
+        e1, e2 = hecho["_hechos"]["escritor_1"], hecho["_hechos"]["escritor_2"]
+        assert e1.client is e2.client is hecho["_hechos"]["colector"]
+        assert (e1.version, e1.league_id, e1.user_id) == (VERSION, LIGA, YO)
+        assert e1.league["name"] == "El Chiringuito"
+        # La puja y la lectura de despues llevan la version y el nombre.
+        puja = b.llamadas[3]
+        assert puja[1] == {"User-Agent": C.NOMBRE_DE_PEPE,
+                           "Authorization": "Bearer token-de-mentira",
+                           "X-Version": str(VERSION), "X-League": str(LIGA),
+                           "X-User": str(YO)}, puja
+        assert puja[2] == {"to": None, "type": "purchase", "amount": 1_000_000,
+                           "requestedPlayers": [111]}, puja
+        resultado = hecho["_hechos"]["puja"]
+        assert resultado["sent"] is True and resultado["success"] is True, resultado
+        # Las mismas peticiones contadas que salieron: ni una de mas.
+        assert hecho["contadas"] == len(b.llamadas), (hecho["contadas"], b.llamadas)
+        salida = io.StringIO()
+        with contextlib.redirect_stdout(salida):
+            M.decir_los_logins()
+        assert salida.getvalue() == "Logins en esta vuelta: 1\n", salida.getvalue()
+
+
+def test_encendido_la_vista_previa_dice_el_nombre():
+    with _Entorno(**{ENV: "1"}):
+        hecho = la_vuelta()
+        e1 = hecho["_hechos"]["escritor_1"]
+        vista = e1.get_headers_preview()
+        assert list(vista) == ["Content-Type", "Accept", "X-Lang", "User-Agent",
+                               "X-Version", "X-League", "X-User", "Authorization"], vista
+        assert vista["User-Agent"] == C.NOMBRE_DE_PEPE == "Pepe/1.0"
+        assert vista["Authorization"] == "*** OCULTO ***"
+        assert hecho["_hechos"]["puja"]["headers"]["User-Agent"] == C.NOMBRE_DE_PEPE
+        # Un escritor sin cliente (los de las pruebas): el nombre de Pepe.
+        suelto = object.__new__(W.BiwengerWriteClient)
+        suelto.version, suelto.league_id, suelto.user_id = 1, 2, 3
+        assert suelto.get_headers_preview()["User-Agent"] == C.NOMBRE_DE_PEPE
+
+
+def test_encendido_reset_no_suelta_el_freno_ni_la_cuenta():
+    with _Entorno(**{ENV: "1"}):
+        hecho = la_vuelta()            # 1 login; `la_vuelta` resetea al salir
+        assert M.logins() == 1
+        b = _Biwenger()
+        with b.puesto(), contextlib.redirect_stdout(io.StringIO()):
+            C.cliente_del_ciclo()      # cliente nuevo: otro login
+            assert M.logins() == 2 and b.cuantas("POST /auth/login") == 1
+        C.reset_cliente_del_ciclo()
+        # Con el freno puesto, reset no lo quita.
+        hecho = la_vuelta(ESCENARIOS["login_403"])
+        assert M.el_freno()["codigo"] == 403
+        C.reset_cliente_del_ciclo()
+        b = _Biwenger()
+        with b.puesto(), contextlib.redirect_stdout(io.StringIO()):
+            try:
+                C.cliente_del_ciclo()
+                raise AssertionError("tenia que frenar")
+            except M.BiwengerFrena:
+                pass
+        assert b.llamadas == [], b.llamadas
+        assert hecho["pasos"][0][1] == "HTTPError"
+    M.reiniciar()
+
+
+# ------------------------------------------------------------------
+# 4. UN 403 FRENA
+# ------------------------------------------------------------------
+
+LA_LINEA_DEL_LOGIN = ("Biwenger frena: HTTP 403 «Not allowed» en POST /auth/login. "
+                      "Pepe no le vuelve a llamar en lo que queda de vuelta.")
+
+
+def test_un_403_al_login_frena():
+    with _Entorno(**{ENV: None}):
+        apagado = la_vuelta(ESCENARIOS["login_403"])
+    with _Entorno(**{ENV: "1"}):
+        hecho = la_vuelta(ESCENARIOS["login_403"])
+    # Apagado se intenta entrar cinco veces (cada paso, la suya).
+    assert apagado["_biwenger"].cuantas("POST /auth/login") == 5
+    b = hecho["_biwenger"]
+    assert [ll[0] for ll in b.llamadas] == ["POST /auth/login"], b.llamadas
+    # A quien llamo, la misma excepcion que sin esto.
+    assert hecho["pasos"][0] == apagado["pasos"][0], (hecho["pasos"][0], apagado["pasos"][0])
+    assert hecho["pasos"][0][1] == "HTTPError"
+    # Lo demas, el freno, sin salir a la red.
+    assert [p[1] for p in hecho["pasos"][1:]] == ["BiwengerFrena"] * 4, hecho["pasos"]
+    assert "HTTP 403 en POST /auth/login" in hecho["pasos"][1][2]
+    lineas = hecho["salida"].splitlines()
+    assert lineas.count(LA_LINEA_DEL_LOGIN) == 1, lineas
+    assert sum(1 for x in lineas if x.startswith("Biwenger frena")) == 1, lineas
+    # La de «no deja entrar» de siempre, una vez (solo hubo un login).
+    assert lineas.count("Biwenger no deja entrar: HTTP 403 «Not allowed»") == 1, lineas
+    assert hecho["contadas"] == 1
+    assert M.logins() == 1
+
+
+def test_un_403_en_una_lectura_frena():
+    with _Entorno(**{ENV: "1"}):
+        hecho = la_vuelta(ESCENARIOS["mercado_403"])
+    b = hecho["_biwenger"]
+    assert [ll[0] for ll in b.llamadas] == [
+        "POST /auth/login", "GET /account", "GET /market"], b.llamadas
+    assert [p[1] for p in hecho["pasos"]] == [
+        "ok", "HTTPError", "BiwengerFrena", "BiwengerFrena", "BiwengerFrena"], hecho["pasos"]
+    assert ("Biwenger frena: HTTP 403 «Not allowed» en GET /market. Pepe no le vuelve "
+            "a llamar en lo que queda de vuelta.") in hecho["salida"].splitlines()
+
+
+def test_un_403_en_una_escritura_frena():
+    """La puja devuelve su resultado de siempre (no hecha, HTTP 403); la
+    cancelacion y la lectura de despues ya no salen."""
+    with _Entorno(**{ENV: "1"}):
+        hecho = la_vuelta(ESCENARIOS["puja_403"])
+    b = hecho["_biwenger"]
+    assert [ll[0] for ll in b.llamadas] == [
+        "POST /auth/login", "GET /account", "GET /market", "POST /offers/"], b.llamadas
+    puja = hecho["_hechos"]["puja"]
+    assert puja["sent"] is True and puja["success"] is False, puja
+    assert puja["http_status"] == 403, puja
+    assert [p[0] for p in hecho["pasos"] if p[1] == "BiwengerFrena"] == [
+        "escritor_2", "mercado_otra_vez"], hecho["pasos"]
+
+
+def test_la_linea_del_freno_no_lleva_credenciales():
+    with _Entorno(**{ENV: "1"}):
+        hecho = la_vuelta(ESCENARIOS["mensaje_con_la_clave"])
+    salida = hecho["salida"]
+    assert "Biwenger frena: HTTP 403 «No: *** con «***» no entra»" in salida, salida
+    for secreto in (USUARIO, CLAVE, "token-de-mentira", "ejemplo.invalid"):
+        assert secreto not in salida, (secreto, salida)
+        for paso in hecho["pasos"]:
+            assert secreto not in str(paso[2]), (secreto, paso)
+
+
+def test_con_el_panel_si_cae_la_vuelta_la_caida_se_apunta():
+    """Con el panel de la V7 encendido y en la vuelta de verdad: el 403 del
+    login se apunta igual (paso, codigo y mensaje), pero con un solo intento
+    en la vuelta (apagado, cinco: cada paso vuelve a entrar). Un 429 no es
+    una vuelta caida: no se apunta."""
+    from src.telemetry import el_panel_si_cae_la_vuelta as V7
+
+    def libro(valor, escenario):
+        with tempfile.TemporaryDirectory() as carpeta:
+            ruta = Path(carpeta) / "la_vuelta_caida.json"
+            viejo_libro, viejo_es = V7.LA_VUELTA_CAIDA, V7.ES_LA_VUELTA
+            try:
+                V7.LA_VUELTA_CAIDA, V7.ES_LA_VUELTA = ruta, True
+                with _Entorno(**{ENV: valor, V7.ENV: "1",
+                                 "GITHUB_RUN_ID": "52600000001",
+                                 "GITHUB_RUN_ATTEMPT": "1"}):
+                    la_vuelta(ESCENARIOS[escenario])
+            finally:
+                V7.LA_VUELTA_CAIDA, V7.ES_LA_VUELTA = viejo_libro, viejo_es
+            return json.loads(ruta.read_text(encoding="utf-8")) if ruta.exists() else None
+
+    apagado, encendido = libro(None, "login_403"), libro("1", "login_403")
+    for fila in (apagado, encendido):
+        assert (fila["estado"], fila["paso"], fila["codigo"], fila["mensaje"]) == (
+            "caida", "login", 403, "Not allowed"), fila
+    assert apagado["intentos_en_la_vuelta"] == 5, apagado
+    assert encendido["intentos_en_la_vuelta"] == 1, encendido
+    assert libro("1", "login_429_siempre") is None
+
+
+# ------------------------------------------------------------------
+# 5. UN 429 FRENA EN EL ACTO
+# ------------------------------------------------------------------
+
+def test_un_429_frena_sin_reintentos():
+    with _Entorno(**{ENV: None}):
+        apagado = la_vuelta(ESCENARIOS["mercado_429_siempre"])
+    with _Entorno(**{ENV: "1"}):
+        hecho = la_vuelta(ESCENARIOS["mercado_429_siempre"])
+    # Apagado: cuatro reintentos con espera creciente, en cada lectura.
+    assert apagado["esperas"][:4] == [1.0, 2.0, 4.0, 8.0], apagado["esperas"]
+    b = hecho["_biwenger"]
+    assert [ll[0] for ll in b.llamadas] == [
+        "POST /auth/login", "GET /account", "GET /market"], b.llamadas
+    assert hecho["esperas"] == [], hecho["esperas"]
+    assert [p[1] for p in hecho["pasos"]] == ["ok"] + ["BiwengerFrenaPorElLimite"] * 4, \
+        hecho["pasos"]
+    assert issubclass(M.BiwengerFrenaPorElLimite, P.LimiteDePeticiones)
+    assert issubclass(M.BiwengerFrenaPorElLimite, M.BiwengerFrena)
+    assert ("Biwenger frena: HTTP 429 «Too many requests» en GET /market. Pepe no le "
+            "vuelve a llamar en lo que queda de vuelta.") in hecho["salida"].splitlines()
+    assert sum(1 for x in hecho["salida"].splitlines() if x.startswith("Biwenger frena")) == 1
+
+
+def test_un_429_al_login_frena_y_no_es_una_caida():
+    """Al login: un solo intento, `LimiteDePeticiones` (V10 se retira con 0)
+    y no se dice «no deja entrar» (un 429 no es una vuelta caida)."""
+    with _Entorno(**{ENV: "1"}):
+        hecho = la_vuelta(ESCENARIOS["login_429_siempre"])
+        assert [ll[0] for ll in hecho["_biwenger"].llamadas] == ["POST /auth/login"]
+        assert hecho["esperas"] == []
+        assert hecho["pasos"][0][1] == "BiwengerFrenaPorElLimite", hecho["pasos"]
+        assert "no deja entrar" not in hecho["salida"]
+        assert C._es_el_limite(M.BiwengerFrenaPorElLimite("x"))
+        # Y si cede al reintento, encendido no se reintenta: frena igual.
+        hecho = la_vuelta(ESCENARIOS["login_429_una_vez"])
+        assert [ll[0] for ll in hecho["_biwenger"].llamadas] == ["POST /auth/login"]
+
+
+def test_v10_se_retira_con_el_freno_del_429():
+    """El `main` de V10 trata el freno del 429 como el 429 que no cede:
+    sale 0 y publica el recuento."""
+    import src.v10_full_autonomous_live as V
+
+    viejo_ciclo, viejo_publicar = V.run_full_autonomous_cycle, V._publicar_peticiones
+    publicadas = []
+
+    def ciclo():
+        raise M.BiwengerFrenaPorElLimite("Biwenger ha frenado a Pepe (HTTP 429)")
+
+    try:
+        V.run_full_autonomous_cycle = ciclo
+        V._publicar_peticiones = lambda: publicadas.append(1)
+        with contextlib.redirect_stdout(io.StringIO()) as salida:
+            assert V.main() == 0
+        assert publicadas == [1]
+        assert "LIMITE DE PETICIONES DE BIWENGER" in salida.getvalue()
+    finally:
+        V.run_full_autonomous_cycle, V._publicar_peticiones = viejo_ciclo, viejo_publicar
+
+
+# ------------------------------------------------------------------
+# 6. UN 401, UN LOGIN MAS
+# ------------------------------------------------------------------
+
+def test_un_401_en_una_lectura_entra_otra_vez():
+    with _Entorno(**{ENV: "1"}):
+        hecho = la_vuelta(ESCENARIOS["mercado_401_una_vez"])
+        b = hecho["_biwenger"]
+        assert [ll[0] for ll in b.llamadas] == [
+            "POST /auth/login", "GET /account", "GET /market", "POST /auth/login",
+            "GET /market", "POST /offers/", "DELETE /offers/222", "GET /market"], b.llamadas
+        assert [p[1] for p in hecho["pasos"]] == ["ok"] * 7, hecho["pasos"]
+        assert M.logins() == 2
+        assert ("Biwenger pide entrar otra vez (HTTP 401 en GET /market): un login mas "
+                "en esta vuelta; la lectura se repite una vez.") in hecho["salida"].splitlines()
+        assert hecho["contadas"] == len(b.llamadas)
+
+
+def test_un_401_solo_entra_otra_vez_una_vez():
+    with _Entorno(**{ENV: "1"}):
+        hecho = la_vuelta(ESCENARIOS["mercado_401_siempre"])
+        b = hecho["_biwenger"]
+        assert b.cuantas("POST /auth/login") == 2, b.llamadas
+        # Primera lectura: 401, login, 401 (se repite una vez). La ultima:
+        # 401 y ya no se entra otra vez.
+        assert [ll[0] for ll in b.llamadas][:5] == [
+            "POST /auth/login", "GET /account", "GET /market", "POST /auth/login",
+            "GET /market"], b.llamadas
+        assert [ll[0] for ll in b.llamadas][-1] == "GET /market"
+        assert hecho["pasos"][1][1] == "HTTPError" and hecho["pasos"][-1][1] == "HTTPError"
+        assert M.el_freno() is None
+
+
+def test_un_401_en_una_escritura_no_la_repite():
+    with _Entorno(**{ENV: "1"}):
+        hecho = la_vuelta(ESCENARIOS["puja_401"])
+        b = hecho["_biwenger"]
+        assert [ll[0] for ll in b.llamadas] == [
+            "POST /auth/login", "GET /account", "GET /market", "POST /offers/",
+            "POST /auth/login", "DELETE /offers/222", "GET /market"], b.llamadas
+        puja = hecho["_hechos"]["puja"]
+        assert puja["http_status"] == 401 and puja["success"] is False, puja
+        assert "la escritura no se repite." in hecho["salida"]
+
+
+def test_un_401_al_login_no_entra_otra_vez():
+    with _Entorno(**{ENV: "1"}):
+        hecho = la_vuelta(ESCENARIOS["login_401"])
+        b = hecho["_biwenger"]
+        # Cada paso lo intenta (un 401 al login no frena), y ninguno entra
+        # «otra vez»: es el login.
+        assert b.cuantas("POST /auth/login") == 5 and len(b.llamadas) == 5, b.llamadas
+        assert "pide entrar otra vez" not in hecho["salida"]
+
+
+# ------------------------------------------------------------------
+# 7. EL ENSAYO Y EL MODO SEGURO NO CAMBIAN
+# ------------------------------------------------------------------
+
+def test_el_ensayo_sigue_sin_escribir():
+    with tempfile.TemporaryDirectory() as carpeta:
+        log = Path(carpeta) / "ensayo" / "escrituras_no_enviadas.jsonl"
+        viejo = W.ESCRITURAS_DEL_ENSAYO
+        try:
+            W.ESCRITURAS_DEL_ENSAYO = str(log)
+            with _Entorno(**{ENV: "1", W.ENSAYO_ENV: "1"}):
+                hecho = la_vuelta()
+        finally:
+            W.ESCRITURAS_DEL_ENSAYO = viejo
+        b = hecho["_biwenger"]
+        assert [ll[0] for ll in b.llamadas] == [
+            "POST /auth/login", "GET /account", "GET /market", "GET /market"], b.llamadas
+        assert hecho["_hechos"]["puja"]["sent"] is False
+        assert hecho["_hechos"]["cancela"]["sent"] is False
+        apuntadas = [json.loads(x)["operation"] for x in log.read_text().splitlines()]
+        assert apuntadas == ["BID", "CANCEL_BID"], apuntadas
+
+
+def test_el_modo_seguro_sigue_frenando():
+    with _Entorno(**{ENV: "1", W.MODO_SEGURO_ENV: "1"}):
+        hecho = la_vuelta()
+    b = hecho["_biwenger"]
+    assert b.cuantas("POST /offers/") == 0 and b.cuantas("DELETE /offers/222") == 1, b.llamadas
+    assert hecho["_hechos"]["puja"]["blocked"] == W.MOTIVO_MODO_SEGURO
+
+
+# ------------------------------------------------------------------
+# 8. LA CUENTA AL FINAL DE LA VUELTA DE V10, Y NUNCA FALLA
+# ------------------------------------------------------------------
+
+def test_v10_dice_los_logins_al_final():
+    """En el bloque `__main__` de V10, en un `finally` alrededor de
+    `SystemExit(main())` (tambien si la vuelta cae), despues de marcar la
+    vuelta."""
+    v10 = RAIZ / "src" / "v10_full_autonomous_live.py"
+    arbol = ast.parse(v10.read_text(encoding="utf-8"))
+    bloques = [n for n in arbol.body if isinstance(n, ast.If)
+               and "__main__" in ast.unparse(n.test)]
+    assert len(bloques) == 1, len(bloques)
+    dentro = ast.unparse(bloques[0])
+    assert dentro.index("esta_es_la_vuelta()") < dentro.index("SystemExit(main())"), dentro
+    intentos = [n for n in ast.walk(bloques[0]) if isinstance(n, ast.Try)
+                and "SystemExit(main())" in ast.unparse(n.body[0]) and n.finalbody]
+    assert len(intentos) == 1, dentro
+    assert "decir_los_logins()" in ast.unparse(intentos[0].finalbody), dentro
+
+
+def test_nunca_falla():
+    with _Entorno(**{ENV: "1"}):
+        for raro in (None, object(), 3, "x"):
+            M.por_debajo(raro)
+            M.por_encima(raro)
+        with contextlib.redirect_stdout(io.StringIO()):
+            M.decir_los_logins()
+        M.si_frena_que_pare()
+        assert M._es_el_login(None, None) is False
+        assert M._codigo(object()) is None
+    with _Entorno(**{ENV: None}):
+        # Apagado, con el freno puesto (de otra prueba), nada frena.
+        M._LA_VUELTA["freno"] = {"codigo": 403, "donde": "x", "mensaje": "y"}
+        try:
+            M.si_frena_que_pare()
+            hecho = la_vuelta()
+            assert [p[1] for p in hecho["pasos"]] == ["ok"] * 7, hecho["pasos"]
+        finally:
+            M.reiniciar()
+
+
+# ------------------------------------------------------------------
+# ANTES Y DESPUES
+# ------------------------------------------------------------------
+
+def los_logins_de_una_vuelta() -> dict:
+    """{apagado|encendido: (logins, GET /account, peticiones)} de la vuelta
+    de mentira (un colector, dos escritores y dos lecturas)."""
+    salida = {}
+    for nombre, valor in (("apagado", None), ("encendido", "1")):
+        with _Entorno(**{ENV: valor}):
+            b = la_vuelta()["_biwenger"]
+        salida[nombre] = (b.cuantas("POST /auth/login"), b.cuantas("GET /account"),
+                          len(b.llamadas))
+    if M is not None:
+        M.reiniciar()
+    return salida
+
+
+TESTS = [
+    test_un_lector_su_frase_y_la_verja,
+    test_nace_apagado_no_va_en_el_yaml,
+    test_apagado_es_la_base,
+    test_apagado_los_logins_de_siempre,
+    test_encendido_un_login_para_escritores_y_colectores,
+    test_encendido_la_vista_previa_dice_el_nombre,
+    test_encendido_reset_no_suelta_el_freno_ni_la_cuenta,
+    test_un_403_al_login_frena,
+    test_un_403_en_una_lectura_frena,
+    test_un_403_en_una_escritura_frena,
+    test_la_linea_del_freno_no_lleva_credenciales,
+    test_con_el_panel_si_cae_la_vuelta_la_caida_se_apunta,
+    test_un_429_frena_sin_reintentos,
+    test_un_429_al_login_frena_y_no_es_una_caida,
+    test_v10_se_retira_con_el_freno_del_429,
+    test_un_401_en_una_lectura_entra_otra_vez,
+    test_un_401_solo_entra_otra_vez_una_vez,
+    test_un_401_en_una_escritura_no_la_repite,
+    test_un_401_al_login_no_entra_otra_vez,
+    test_el_ensayo_sigue_sin_escribir,
+    test_el_modo_seguro_sigue_frenando,
+    test_v10_dice_los_logins_al_final,
+    test_nunca_falla,
+]
+
+
+def main() -> None:
+    fallos = 0
+    for test in TESTS:
+        try:
+            if M is not None:
+                M.reiniciar()
+            test()
+            print(f"OK   {test.__name__}")
+        except AssertionError as error:
+            fallos += 1
+            print(f"FALLA {test.__name__}: {error}")
+        except Exception as error:                  # noqa: BLE001
+            fallos += 1
+            print(f"FALLA {test.__name__}: {type(error).__name__}: {error}")
+    print("=" * 60)
+    print(f"Una vuelta de mentira (logins, GET /account, peticiones): "
+          f"{los_logins_de_una_vuelta()}")
+    print(f"{len(TESTS) - fallos}/{len(TESTS)} en verde")
+    sys.exit(1 if fallos else 0)
+
+
+if __name__ == "__main__":
+    main()
