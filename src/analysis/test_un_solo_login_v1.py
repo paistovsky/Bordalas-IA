@@ -1234,6 +1234,17 @@ def _el_panel_con(*, guion=None, freno=None, foto_league=None, antes=None, mirar
                 json.dumps(calendario, default=str), encoding="utf-8")
             (carpeta / "data" / "snapshot_20261231_100700.json").write_text(
                 json.dumps(foto), encoding="utf-8")
+            # SIN LAS CACHES DE LA CARPETA DE ESTADO (V8.2.1, 31/12). En
+            # Actions, `data/` trae lo que dejo la ultima vuelta: con la lista
+            # de managers fresca en la cache no se pide GET /league ni los
+            # perfiles, y la prueba del 403 no se encontraba el freno (el
+            # ensayo del 31/12 cayo asi). Ninguno de estos esta en git: se
+            # quitan de la copia para que la prueba sea la misma aqui y alli.
+            # Quien los quiera, que los ponga en `antes`.
+            for suelto in (("autopilot", "cache_biwenger.json"),
+                           ("rival_intelligence", "profiles_cache.json"),
+                           ("rival_intelligence", "rival_intelligence.json")):
+                (carpeta / "data").joinpath(*suelto).unlink(missing_ok=True)
             if antes is not None:
                 antes(carpeta)
             M.reiniciar()
