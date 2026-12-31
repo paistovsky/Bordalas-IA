@@ -295858,6 +295858,15 @@
     ]
   },
   {
+    "event_id": "17f69305c599bdcb9e2ede38",
+    "date": 1798550220,
+    "type": "adminText",
+    "fixed": false,
+    "title": "¡¡Biwenger es el Fantasy Oficial del fútbol sala!!",
+    "author": null,
+    "content": "<p><a href=\"https://biwenger.as.com/add/create?competition=42&amp;utm_source=tablon&amp;utm_medium=app&amp;utm_campaign=crear-futsal-26\"><img src=\"https://cdn.biwenger.com/cdn-cgi/image/f=avif/campaigns/2026/football/futsal-26-27/tablon.jpg\" alt=\"\"></a></p>\r\n<p style=\"text-align: center;\">[button url=\"https://biwenger.as.com/add/create?competition=42&amp;utm_source=tablon&amp;utm_medium=app&amp;utm_campaign=crear-futsal-26\"]Liga Prime Futsal [/button]</p>"
+  },
+  {
     "event_id": "ed4e4dda24b123df62577492",
     "date": 1798550220,
     "type": "adminText",
@@ -296029,5 +296038,14 @@
         "amount": 1382800
       }
     ]
+  },
+  {
+    "event_id": "4804bf37cd847d5b3648f329",
+    "date": 1798722960,
+    "type": "adminText",
+    "fixed": true,
+    "title": "¡Tenemos Liga Oficial de Futsal!",
+    "author": null,
+    "content": "<p><a href=\"https://biwenger.as.com/join/prime-futsal?utm_source=tablon&amp;utm_medium=app&amp;utm_campaign=prime-futsal-oficial-27\"><img src=\"https://cdn.biwenger.com/cdn-cgi/image/f=avif/campaigns/2026/futsal/prime-futsal-oficial-27/tablon.jpg\" alt=\"\"></a></p>\r\n<p style=\"text-align: center;\">[button url=\"https://biwenger.as.com/join/prime-futsal?utm_source=tablon&amp;utm_medium=app&amp;utm_campaign=prime-futsal-oficial-27\"]&iexcl;AP&Uacute;NTATE! [/button]</p>"
   }
 ]
