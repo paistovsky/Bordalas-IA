@@ -7365,6 +7365,69 @@ def build_dashboard_state() -> dict:
     # `pronostico_de_ff`. No lo lee ningun motor.
     dashboard = _publicar_el_pronostico_de_ff(dashboard)
 
+    # EL MARCADOR DE LA REMONTADA (31/12/2026, V8, solo informa): a cuanto
+    # estamos de Pollo, P(1.º), P(top 2) y el modo de los hitos. Apagado
+    # (su interruptor, en el modulo) no lee nada ni añade nada.
+    dashboard = _publicar_el_marcador_de_la_remontada(
+        dashboard, snapshot, board.get("events"),
+    )
+
+    return dashboard
+
+
+def _publicar_el_marcador_de_la_remontada(
+    dashboard: dict,
+    snapshot,
+    eventos=None,
+    *,
+    ahora=None,
+    rutas: dict | None = None,
+) -> dict:
+    """
+    EL MARCADOR DE LA REMONTADA (31/12/2026, V8, nace apagado).
+
+    Con el interruptor de `src/analysis/el_marcador_de_la_remontada.py`
+    puesto, `dashboard["marcador_de_la_remontada"]` lleva donde estamos en
+    la remontada de LA-ESTRATEGIA: puntos y distancia al 1.º y al 2.º, la
+    media de las ultimas 8 jornadas de cada uno, las jornadas que quedan,
+    la ventaja estimada de la parte 2 de la J23, P(1.º) y P(top 2) de un
+    Monte Carlo sembrado y el modo que toca segun los hitos (J22, J28,
+    J33), con la frase de la tarjeta («A 95 de Pollo · P(1.º) ... · Modo:
+    ...»). Lee el marcador, el calendario y los puntos por jornada del
+    disco, el tablon que la vuelta ya trae (`eventos`) y el club de cada
+    jugador de la foto ya cargada. No sale a la red ni escribe nada. No lo
+    lee ningun motor.
+
+    Apagado no lee nada mas que el interruptor: el status.json es
+    identico. `ahora` y `rutas` son para las pruebas (por defecto, el reloj
+    y los ficheros de produccion). Nunca lanza.
+    """
+
+    try:
+        from src.analysis import el_marcador_de_la_remontada as _remontada
+
+        if not _remontada.activo():
+            return dashboard
+    except Exception:                               # noqa: BLE001
+        return dashboard
+
+    try:
+        dashboard["marcador_de_la_remontada"] = _remontada.calcular(
+            snapshot=snapshot,
+            eventos=eventos,
+            ahora=ahora,
+            **(rutas or {}),
+        )
+    except Exception as error:                      # noqa: BLE001
+        dashboard["marcador_de_la_remontada"] = {
+            "version": 1,
+            "ok": False,
+            "texto": "No se pudo calcular el marcador de la remontada.",
+            "detalle": None,
+            "estimaciones": [],
+            "falta": [f"{type(error).__name__}: {error}"],
+        }
+
     return dashboard
 
 

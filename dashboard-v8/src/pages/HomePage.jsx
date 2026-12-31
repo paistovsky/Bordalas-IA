@@ -2,6 +2,7 @@ import PitchXI from "../components/PitchXI";
 import AlarmasPanel from "../components/AlarmasPanel";
 import ElGestorPanel from "../components/ElGestorPanel";
 import PujasVivasPanel from "../components/PujasVivasPanel";
+import RemontadaPanel from "../components/RemontadaPanel";
 import TablonPanel from "../components/TablonPanel";
 import StandingsIntelPanel from "../components/StandingsIntelPanel";
 import TimelinePanel from "../components/TimelinePanel";
@@ -101,6 +102,11 @@ export default function HomePage({ data }) {
         </section>
 
         <div className="stack">
+          {/* 2a. LA REMONTADA (31/12/2026, V8): a cuánto estamos de
+              Pollo, P(1.º), P(top 2) y el modo de los hitos. Sin su
+              interruptor no pinta nada. */}
+          <RemontadaPanel data={data} />
+
           {/* 2. ¿VAMOS GANANDO? */}
           <StandingsIntelPanel data={data} />
 
