@@ -293,6 +293,11 @@ export function normalizeStatus(raw = {}) {
     // el pronostico de FF en la ultima vuelta y lo que dice el fichero del
     // tablero. Lo pinta Diagnostico solo si `nivel` es AVISO.
     pronosticoDeFf: raw.pronostico_de_ff ?? null,
+    // EL MARCADOR DE LA REMONTADA (31/12/2026, V8): a cuánto estamos de
+    // Pollo, P(1.º), P(top 2) y el modo de los hitos de LA-ESTRATEGIA.
+    // Solo viaja con su interruptor puesto; sin la clave se queda en
+    // `null` y RemontadaPanel no pinta nada.
+    remontada: raw.marcador_de_la_remontada ?? null,
 
     // LA ORDEN DEL GESTOR (30/09/2026). A por quién va Pepe, a
     // quién vende para pagarlo y a quién no toca. La leen la

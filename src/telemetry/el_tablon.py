@@ -714,6 +714,17 @@ QUE_HACE = {
         "que entra de verdad (sesión, cuenta y liga). No intenta entrar en "
         "Biwenger de otra forma: solo hace que se vea. "
         "No puja, no vende y no toca el once.",
+    "BORDALAS_EL_MARCADOR_DE_LA_REMONTADA":
+        "En el panel, una tarjeta con dónde estamos en la remontada de la "
+        "estrategia: «A X de Pollo · P(1.º) Y % · P(top 2) Z % · Modo: ...». "
+        "Saca los puntos y la distancia al 1.º y al 2.º del marcador, la media "
+        "de las últimas 8 jornadas enteras de cada uno, las jornadas que "
+        "quedan (del calendario), la ventaja estimada de la parte 2 de la J23 "
+        "(el 07/02 puntúa el once del 02/12, los vendidos también; la de los "
+        "rivales es una estimación), P(1.º) y P(top 2) de un Monte Carlo con "
+        "semilla fija (siempre lo mismo con los mismos datos) y el modo que "
+        "toca según los hitos (J22, J28 y J33). Solo lee ficheros del disco: "
+        "no llama a Biwenger, no puja, no vende y no toca el once.",
 }
 
 

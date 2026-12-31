@@ -944,6 +944,12 @@ TESTS = [
     # NOMBRE_DE_PEPE, que dice lo que es (nunca un navegador ni la app).
     # Sin interruptor: solo cambia como se presenta Pepe.
     "src.analysis.test_pepe_con_nombre_propio_v1",
+    # El marcador de la remontada (31/12/2026, V8, nace apagado; su
+    # interruptor se lee solo en el modulo): a cuanto estamos de Pollo,
+    # P(1.º) y P(top 2) con un Monte Carlo sembrado de las ultimas 8, las
+    # jornadas que quedan, la J23-2 estimada y el modo de los hitos de
+    # LA-ESTRATEGIA. Solo lee ficheros locales; apagado, status.json igual.
+    "src.analysis.test_el_marcador_de_la_remontada_v1",
 ]
 
 
