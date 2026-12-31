@@ -4150,18 +4150,34 @@ def _noticias_de_la_prensa() -> list:
 #     no la pinta.
 #
 #     CUALQUIER 403 PARA EL PANEL (V8.3, decision del gestor). El freno
-#     del 403 (`BiwengerFrena` a secas) NO se aparta, y GitHub se salta los
-#     pasos de despues (la mejora del once, el cierre, el parte, la
-#     rotacion), que volverian a entrar en Biwenger justo despues de un
-#     «no» (la leccion del 30/12). Si el 403 cae en el tablon (sin `try`),
-#     el panel se cae ahi mismo, como en la V8, sin escribir el status. Si
-#     cae en una lectura que el panel ya aguantaba con un `try` (el saldo
-#     fresco, GET /market de `_saldo_fresco`), el panel termina, pero
+#     del 403 (`BiwengerFrena` a secas) NO se aparta. Lo exacto (lo
+#     comprobo la revision de la V8.3 con `build_dashboard.main` entero):
+#     un 403 al entrar (POST /auth/login, GET /account), en el tablon o en
+#     lo que va con el dentro de `collect_board_history` (GET /league de
+#     los managers, los perfiles GET /user/{id}, las finanzas) tumba el
+#     panel ahi mismo, SIN escribir el status (el del perfil tambien: su
+#     `try` lo aguanta, pero la lectura siguiente, las finanzas, se
+#     encuentra el freno). Solo el 403 del saldo fresco (GET /market de
+#     `_saldo_fresco`, dentro de un `try`) deja que el panel termine:
 #     `build_dashboard.main` mira el freno DESPUES de escribir el status
-#     (`el_403_que_para_el_panel`): con un 403 puesto, venga de donde
-#     venga, sale con 1 y el paso «Build Sala de Operaciones telemetry»
-#     queda en rojo, con la nota en el status. Antes de la V8.3 ese 403
-#     dejaba el paso en verde.
+#     (`el_403_que_para_el_panel`) y, con la nota en
+#     `meta.biwenger_frena`, sale con 1. Antes de la V8.3 ese 403 dejaba
+#     el paso en verde. Un 429 dos veces sale 0 (arriba).
+#
+#     CON EL PANEL EN ROJO. El paso «Build Sala de Operaciones telemetry»
+#     queda en rojo y GitHub se salta TODOS los de despues: la mejora del
+#     once, el cierre, el parte y la rotacion (que volverian a entrar en
+#     Biwenger justo despues de un «no», la leccion del 30/12), y tambien
+#     «El informe de la manana» y «Update Cloudflare dashboard» (solo
+#     tiene `continue-on-error`, no `if: always()`): el panel no se sube a
+#     Cloudflare y el dueño ve la ultima vuelta buena SIN aviso. «El panel
+#     si cae la vuelta» no corre (va antes del panel). Con el job en rojo
+#     `actions/cache` no guarda la cache del estado de esa vuelta (y en
+#     ella V10 pudo haber pujado o vendido). La nota solo queda en el log
+#     de Actions y, si el status se llego a escribir (el 403 del saldo),
+#     en el artefacto de diagnostico. Si el panel debe subirse a
+#     Cloudflare con la nota aunque el paso caiga es una decision aparte,
+#     antes de encender el interruptor (cambio en el YAML).
 #
 #     SIN LIBROS ROTOS (V8.2). En la V8.1 el respaldo era un tablon vacio
 #     (sin id propio ni eventos) y con el se escribian libros: el marcador

@@ -74,15 +74,27 @@ def main() -> None:
         print(linea_del_once())
 
     # CUALQUIER 403 PARA EL PANEL (V8.3, decision del gestor). Solo con
-    # `BORDALAS_UN_SOLO_LOGIN`: si en este proceso Biwenger freno con un 403
-    # (tambien uno que aguanto un `try`, como el GET /market del saldo
-    # fresco), el status ya esta escrito, con la nota en
-    # `meta.biwenger_frena`, y el paso sale con 1: «Build Sala de
-    # Operaciones telemetry» queda en rojo y GitHub se salta los pasos de
-    # despues (la mejora, el cierre, el parte, la rotacion), que volverian
-    # a entrar en Biwenger justo despues de un «no». El freno del 429 no
-    # para (sale 0, como siempre). Apagado no hay freno y no se imprime
-    # nada nuevo. Ver `el_403_que_para_el_panel` en dashboard_state.
+    # `BORDALAS_UN_SOLO_LOGIN`. Aqui solo se llega con el 403 del saldo
+    # fresco (GET /market de `_saldo_fresco`, dentro de un `try`): un 403
+    # al entrar (login, GET /account), en el tablon o en lo que va con el
+    # (GET /league, perfiles GET /user/{id}, finanzas) tumba el panel antes,
+    # en `build_dashboard_state`, SIN escribir el status. Con el del saldo,
+    # el status ya esta escrito, con la nota en `meta.biwenger_frena`, y el
+    # paso sale con 1: «Build Sala de Operaciones telemetry» queda en rojo
+    # y GitHub se salta TODOS los pasos de despues: la mejora, el cierre,
+    # el parte y la rotacion (que volverian a entrar en Biwenger justo
+    # despues de un «no»), y tambien «El informe de la manana» y «Update
+    # Cloudflare dashboard» (solo tiene `continue-on-error`, no `if:
+    # always()`): el panel no se sube a Cloudflare y el dueño ve la ultima
+    # vuelta buena SIN aviso. «El panel si cae la vuelta» no corre (va
+    # antes del panel), con el job en rojo la cache del estado de esa
+    # vuelta no se guarda (y V10 pudo haber pujado o vendido en ella) y la
+    # nota solo queda en el artefacto de diagnostico (este status) y en el
+    # log de Actions. Antes de encender el interruptor hay que decidir si
+    # el panel se sube a Cloudflare aunque el paso caiga (cambio en el
+    # YAML, aparte). El freno del 429 no para (un 429 dos veces sale 0,
+    # como siempre). Apagado no hay freno y no se imprime nada nuevo. Ver
+    # `el_403_que_para_el_panel` en dashboard_state.
     from src.telemetry.dashboard_state import el_403_que_para_el_panel
 
     parado = el_403_que_para_el_panel()

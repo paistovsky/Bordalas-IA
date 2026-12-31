@@ -104,15 +104,28 @@ QUE HACE (con `BORDALAS_UN_SOLO_LOGIN`, que nace APAGADO)
            frena: ...» va en el status (`meta.biwenger_frena`) y en el log
            de Actions; el panel web no la pinta. El freno del 403
            (`BiwengerFrena` a secas) NO se aparta, y CUALQUIER 403 PARA EL
-           PANEL (V8.3, decision del gestor): si cae en el tablon (sin
-           `try`), el panel se cae ahi mismo, como en la V8, sin escribir
-           el status; si cae en una lectura que el panel ya aguantaba con
-           un `try` (el saldo fresco, GET /market), el panel termina, y
-           `build_dashboard.main`, DESPUES de escribir el status con la
-           nota, sale con 1. En los dos casos el paso queda en rojo y
-           GitHub se salta los de despues (la mejora, el cierre, el parte,
-           la rotacion), que volverian a entrar en Biwenger justo despues
-           de un «no». Apagado no hay freno y nada cambia.
+           PANEL (V8.3, decision del gestor). Lo exacto (comprobado con
+           `build_dashboard.main` entero en la revision de la V8.3): un 403
+           al entrar (POST /auth/login, GET /account), en el tablon o en lo
+           que va con el (GET /league de los managers, los perfiles GET
+           /user/{id}, las finanzas) tumba el panel ahi mismo, SIN escribir
+           el status (el del perfil tambien: su `try` lo aguanta, pero la
+           lectura siguiente, las finanzas, se encuentra el freno). Solo el
+           403 del saldo fresco (GET /market de `_saldo_fresco`) deja que
+           el panel termine: `build_dashboard.main` escribe el status con
+           la nota (`meta.biwenger_frena`) y DESPUES sale con 1. Un 429 dos
+           veces sale 0 (arriba). Con el paso en rojo GitHub se salta TODOS
+           los de despues: la mejora, el cierre, el parte y la rotacion
+           (que volverian a entrar en Biwenger justo despues de un «no»), y
+           tambien «El informe de la manana» y «Update Cloudflare
+           dashboard» (este solo tiene `continue-on-error`, no `if:
+           always()`), asi que el panel no se sube a Cloudflare y el dueño
+           ve la ultima vuelta buena SIN aviso. «El panel si cae la
+           vuelta» no corre (va ANTES del panel). Con el job en rojo
+           `actions/cache` no guarda la cache del estado de esa vuelta (y
+           en ella V10 pudo haber pujado o vendido). La nota solo queda en
+           el log de Actions y, si el status se llego a escribir, en el
+           artefacto de diagnostico. Apagado no hay freno y nada cambia.
          · En la orden (`la_orden_del_gestor.ejecutar`, camino
            'sustituye'), si el freno ya esta puesto cuando tocaria cancelar
            la puja vieja, no se cancela: la vieja sigue viva y la hecha
@@ -195,19 +208,31 @@ AL ENCENDERLO
     frena a la primera; un 429, al segundo seguido (una espera y un
     reintento de la misma peticion: sin `Retry-After`, un 429 que dura mas
     de 1 s, con el, hasta 5 s, frena aqui; la base aguanta cuatro
-    reintentos y 15 s). Cualquier 403 para el panel y GitHub se salta los
-    pasos de despues: si cae en el tablon, el panel se cae ahi, como sin
-    esto; si un `try` lo aguanto (el saldo fresco), el panel sale con 1
-    despues de escribir el status con la nota (sin esto, ese paso quedaba
-    en verde). El freno del 429 repetido no para el panel: sigue con el
-    tablon ya guardado y la foto, sin escribir libros rotos (la
-    inteligencia de rivales montada con el freno va marcada en el status),
-    y la nota va en el status (`meta.biwenger_frena`) y en el log de
-    Actions, no en el panel web. La orden no cancela una puja vieja con el
-    freno puesto, y si no pudo cancelarla lo dice (`la_vieja_sigue`); si la
-    vieja ya no esta (cancelada, o el DELETE dio 404) y la nueva no entra
-    con el freno puesto, lo dice (`sin_puja`). Con LA_ALARMA_DE_LA_RACHA,
-    un 403 tras entrar no se ve como entrada (ver su modulo).
+    reintentos y 15 s). Cualquier 403 para el panel: al entrar (login,
+    GET /account), en el tablon o en lo que va con el (GET /league,
+    perfiles GET /user/{id}, finanzas), el panel se cae ahi SIN escribir
+    el status; solo el 403 del saldo fresco (GET /market) deja escribir el
+    status con la nota (`meta.biwenger_frena`), y luego sale con 1 (sin
+    esto, ese paso quedaba en verde). Un 429 dos veces sale 0. Con el
+    panel en rojo GitHub se salta TODOS los pasos de despues: la mejora,
+    el cierre, el parte, la rotacion, el informe de la manana y la subida
+    del panel a Cloudflare (el dueño ve la ultima vuelta buena, sin
+    aviso); «El panel si cae la vuelta» no corre (va antes del panel), la
+    cache del estado de esa vuelta no se guarda (y V10 pudo haber pujado
+    o vendido en ella) y la nota solo queda en el log de Actions y, si el
+    status se llego a escribir, en el artefacto de diagnostico. El freno
+    del 429 repetido no para el panel: sigue con el tablon ya guardado y
+    la foto, sin escribir libros rotos (la inteligencia de rivales montada
+    con el freno va marcada en el status), y la nota va en el status
+    (`meta.biwenger_frena`) y en el log de Actions, no en el panel web. La
+    orden no cancela una puja vieja con el freno puesto, y si no pudo
+    cancelarla lo dice (`la_vieja_sigue`); si la vieja ya no esta
+    (cancelada, o el DELETE dio 404) y la nueva no entra con el freno
+    puesto, lo dice (`sin_puja`). Con LA_ALARMA_DE_LA_RACHA, un 403 tras
+    entrar no se ve como entrada (ver su modulo).
+
+    Antes de encenderlo: decidir si el panel debe subirse a Cloudflare con
+    la nota aunque el paso caiga (cambio en el YAML, aparte).
 """
 
 from __future__ import annotations
