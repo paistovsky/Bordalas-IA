@@ -48,6 +48,23 @@ QUE HACE (con `BORDALAS_LA_ALARMA_DE_LA_RACHA`, que nace APAGADO)
              racha del dd/mm no se ha hecho». Dice que se puede canjear a
              mano en la app.
 
+       REVISION (31/12/2026, V8): los dos textos ya no se contradicen ni
+       se quedan para siempre.
+         - Si la ultima vuelta que entro es de hace mas de un dia entero
+           de Madrid (la racha se habra perdido), la del cobro no ofrece
+           el canje a mano: dice que la racha se habra reiniciado. Pasa a
+           AVISO: ya no hay nada que hacer.
+         - Si el cobro que no consta es de hace `DIAS_SIN_SABER` dias o
+           mas (sin una racha leida nueva, porque con ella el dia del
+           cobro se mueve), no afirma que se pueda canjear: dice que puede
+           que la racha se haya reiniciado y que se mire en la app. AVISO.
+         - En el panel caido, si la vuelta no se cayo en el login (la
+           verja, un secreto, un fallo del codigo despues de entrar), no
+           se sabe si Pepe entra: la primera dice «Pepe lleva N h sin una
+           vuelta completa» en vez de «sin entrar» (`sin_entrar_seguro`).
+           Asi lo dice tambien el aviso de la V7: «se cayó antes de montar
+           el panel».
+
     3. DOS SITIOS DONDE SALEN:
          - el panel de cada vuelta (`dashboard_state`,
            `_publicar_la_alarma_de_la_racha`, que llama a
@@ -61,26 +78,41 @@ QUE HACE (con `BORDALAS_LA_ALARMA_DE_LA_RACHA`, que nace APAGADO)
            porque cuando no se entra es cuando mas falta hace. Ese paso solo
            corre con `BORDALAS_EL_PANEL_SI_CAE_LA_VUELTA` tambien puesto.
 
+       OJO: cuando Biwenger no deja entrar (un 403), la vuelta sale roja y
+       el panel de cada vuelta no se monta. Entonces «Pepe lleva N h sin
+       entrar» solo puede salir en el panel caido, con su interruptor
+       encendido. Sin el, solo sale en las vueltas de un 429 (el job sale
+       verde y el panel se monta con la foto vieja).
+
 DE DONDE SALE CADA COSA (todo de disco; ninguna peticion a Biwenger)
 
     Entradas (la vuelta que SI entro):
         - la foto de la vuelta (`timestamp` del snapshot, hora local del
           proceso): solo en el panel de cada vuelta, donde es la verdad;
-        - la bitacora del saldo (data/solvency/bitacora_del_saldo.jsonl, una
-          fila por panel montado, libro en git): solo en el panel caido. En
-          el de cada vuelta no, porque el mismo montaje acaba de apuntar su
-          fila (con la hora de ahora, aunque la foto sea vieja);
         - la ultima vuelta de V10 (data/trading/v10_full_autonomous_status.json,
-          su `timestamp`; la cache de la vuelta la restaura);
+          su `timestamp`; la cache de la vuelta la restaura). Solo se
+          escribe despues de una vuelta que entro;
         - el libro de la vuelta caida de la V7 (data/telemetry/la_vuelta_caida.json)
           en `ok`: la primera vuelta que volvio a entrar;
-        - en el panel caido, la hora del panel de la ultima vuelta buena
-          (`meta.generated_at`, en Madrid sin zona).
+        - en el panel caido, la hora de LA FOTO con la que se monto el
+          panel de partida: `meta.snapshot` es
+          `data/snapshot_YYYYmmdd_HHMMSS.json`, en hora local del job
+          (Madrid). Si no se lee, el panel de partida no cuenta (ni para
+          entrada ni para racha leida).
     Cobros: los `bonus` con `reason` «dailyStreak» de Pepe en el tablon
         (data/rival_intelligence/board_events.json, libro en git) y la
         ultima vuelta de V10 si dice `racha.cobrada`.
-    Racha leida: `daily_streak` de la foto (o del panel de la ultima vuelta
-        buena) y `racha.racha` de la ultima vuelta de V10.
+    Racha leida: `daily_streak` de la foto (o del panel de partida, con la
+        hora de su foto) y `racha.racha` de la ultima vuelta de V10.
+
+    LO QUE NO ES UNA ENTRADA (revision del 31/12/2026, V8). La bitacora
+    del saldo y `meta.generated_at` llevan la hora en que SE MONTO el
+    panel, no la de la foto. Si Biwenger contesta 429 en el login, `main`
+    de V10 sale con 0 y el paso «Build Sala» monta igual el panel con la
+    foto vieja: una fila nueva en la bitacora y un `generated_at` de
+    ahora con el `daily_streak` de antes. Contarlos como entrada retrasaba
+    la alarma (11 h en vez de 18) y fechaba la racha leida un dia tarde,
+    asi que el cobro del dia que tocaba no avisaba. Ya no se leen.
 
     Lo que no se puede leer (un fichero que falta, roto o con otra forma)
     va a `sin_mirar` con su motivo y las demas fuentes siguen. Lo que lleva
@@ -112,13 +144,16 @@ AL ENCENDERLO
     `test_encendido_va_en_el_yaml`, assert ENV in yaml), como se hizo con
     NO_PISA. Para que salga en el panel de cada vuelta con el resto de las
     alarmas, `BORDALAS_LAS_ALARMAS`; sola, sale sola. Para el panel caido,
-    `BORDALAS_EL_PANEL_SI_CAE_LA_VUELTA`.
+    `BORDALAS_EL_PANEL_SI_CAE_LA_VUELTA`, y sin el, «Pepe lleva N h sin
+    entrar» casi nunca sale (solo en vueltas de 429): con un 403 no hay
+    panel de cada vuelta. La frase del tablon lo dice.
 """
 
 from __future__ import annotations
 
 import json
 import os
+import re
 
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
@@ -146,8 +181,9 @@ def activa() -> bool:
 
 
 # Los libros, en rutas relativas como todos (el job corre en la raiz del
-# repo). Son las de sus dueños: la prueba lo comprueba.
-BITACORA = Path("data") / "solvency" / "bitacora_del_saldo.jsonl"
+# repo). Son las de sus dueños: la prueba lo comprueba. (La bitacora del
+# saldo ya no: lleva la hora en que se monto el panel, no la de la foto;
+# ver «LO QUE NO ES UNA ENTRADA» arriba.)
 TABLON = Path("data") / "rival_intelligence" / "board_events.json"
 LA_VUELTA_CAIDA = Path("data") / "telemetry" / "la_vuelta_caida.json"
 LA_ULTIMA_V10 = Path("data") / "trading" / "v10_full_autonomous_status.json"
@@ -173,6 +209,15 @@ HORAS_DE_MARGEN_DEL_COBRO = 1
 # ahora (relojes de procesos distintos); mas alla, no es de esta vuelta.
 MINUTOS_POR_DELANTE = 5
 
+# REVISION (31/12/2026, V8). Un cobro que no consta desde hace estos dias o
+# mas ya no se da por canjeable: sin una racha leida nueva (con ella, el dia
+# del cobro se mueve) no se sabe si la racha sigue o se reinicio.
+DIAS_SIN_SABER = 2
+
+# El nombre del fichero de una foto (`league_collector`):
+# data/snapshot_YYYYmmdd_HHMMSS.json, en hora local del job (Madrid).
+_LA_FOTO = re.compile(r"snapshot_(\d{8})_(\d{6})\.json$")
+
 # Los tipos, de `las_alarmas` (su `ORDEN` los pone delante de todo).
 try:
     from src.telemetry.las_alarmas import RACHA_SIN_COBRAR, RACHA_SIN_ENTRAR
@@ -182,6 +227,7 @@ except Exception:                                   # noqa: BLE001
 
 TIPOS = (RACHA_SIN_ENTRAR, RACHA_SIN_COBRAR)
 URGENTE = "urgente"
+AVISO = "aviso"
 
 
 # ============================================================
@@ -306,7 +352,8 @@ def _validas(filas, ahora) -> list:
 # 1. EL ESTADO Y LAS ALARMAS (puro)
 # ============================================================
 
-def el_parte(*, ahora, entradas=(), cobros=(), lecturas=(), sin_mirar=()) -> dict:
+def el_parte(*, ahora, entradas=(), cobros=(), lecturas=(), sin_mirar=(),
+             sin_entrar_seguro=True) -> dict:
     """
     `{"estado": {...}, "alarmas": [...]}` con lo que entra por la puerta:
 
@@ -316,12 +363,21 @@ def el_parte(*, ahora, entradas=(), cobros=(), lecturas=(), sin_mirar=()) -> dic
         cobros     [(hora, fuente)]: cobros de la racha que constan.
         lecturas   [(racha, hora, fuente)]: la racha leida en Biwenger.
         sin_mirar  motivos de lo que no se pudo leer (pasan al estado).
+        sin_entrar_seguro
+                   si se sabe que desde la ultima entrada no se ha entrado
+                   (REVISION 31/12/2026, V8). En el panel caido, falso si la
+                   vuelta no se cayo en el login: puede que entre y se caiga
+                   despues, y entonces no se dice «sin entrar» sino «sin una
+                   vuelta completa», ni se da la racha por perdida.
 
     Pura y nunca lanza.
     """
+    seguro = sin_entrar_seguro is not False
     estado = {"version": VERSION, "at": None, "ultima_entrada": None,
               "fuente_de_la_entrada": None, "horas_sin_entrar": None,
-              "se_pierde_si_no_entra_antes_de": None, "ultimo_cobro": None,
+              "sin_entrar_seguro": seguro,
+              "se_pierde_si_no_entra_antes_de": None, "racha_perdida": False,
+              "ultimo_cobro": None,
               "fuente_del_cobro": None, "cobros_que_constan": 0, "racha_leida": None,
               "racha_leida_a": None, "fuente_de_la_racha": None, "siguiente_cobro": None,
               "como_se_sabe": None, "toca_hoy": False, "cobro_pendiente": False,
@@ -337,6 +393,8 @@ def el_parte(*, ahora, entradas=(), cobros=(), lecturas=(), sin_mirar=()) -> dic
 
         # LA ULTIMA VUELTA QUE ENTRO.
         entradas = _validas(entradas, ahora)
+        ultima = ultimo_dia = None
+        perdida = False
         if entradas:
             ultima, fuente = max(entradas, key=lambda f: f[0])[:2]
             horas = max(0.0, (ahora - ultima).total_seconds() / 3600)
@@ -344,25 +402,36 @@ def el_parte(*, ahora, entradas=(), cobros=(), lecturas=(), sin_mirar=()) -> dic
             # ultima vuelta que entro: hasta las 00:00 del de despues.
             ultimo_dia = _dia(ultima) + timedelta(days=1)
             se_pierde = _medianoche(ultimo_dia + timedelta(days=1))
+            perdida = ahora >= se_pierde
             estado.update({"ultima_entrada": _iso(ultima), "fuente_de_la_entrada": fuente,
                            "horas_sin_entrar": round(horas, 1),
-                           "se_pierde_si_no_entra_antes_de": _iso(se_pierde)})
+                           "se_pierde_si_no_entra_antes_de": _iso(se_pierde),
+                           "racha_perdida": bool(perdida and seguro)})
             if horas >= HORAS_SIN_ENTRAR:
-                texto = (f"Pepe lleva {int(horas)} h sin entrar en Biwenger: la última "
-                         f"vuelta que entró fue {_cuando(ultima, ahora)}.")
-                if ahora < se_pierde:
+                if seguro:
+                    texto = (f"Pepe lleva {int(horas)} h sin entrar en Biwenger: la última "
+                             f"vuelta que entró fue {_cuando(ultima, ahora)}.")
+                else:
+                    texto = (f"Pepe lleva {int(horas)} h sin una vuelta completa: la última "
+                             f"que consta que entró en Biwenger fue {_cuando(ultima, ahora)}. "
+                             f"Esta vuelta se cayó fuera del login, así que no se sabe si "
+                             f"llega a entrar.")
+                if not perdida:
                     texto += (f" Si no entra antes de que acabe el {_ddmm(ultimo_dia)}, se "
                               f"pierde la racha diaria ({_euros(PREMIO)} € cada {PASOS} "
                               f"días).")
-                else:
+                elif seguro:
                     texto += (f" Ya ha pasado el {_ddmm(ultimo_dia)} entero sin entrar: la "
                               f"racha diaria se habrá perdido.")
+                else:
+                    texto += (f" Si no ha entrado desde entonces, la racha diaria se habrá "
+                              f"perdido (ya ha pasado el {_ddmm(ultimo_dia)} entero).")
                 alarmas.append({
                     "tipo": RACHA_SIN_ENTRAR, "gravedad": URGENTE, "jugador_id": None,
                     "nombre": None, "texto": texto, "desde": _iso(ultima),
                     "clave": f"{RACHA_SIN_ENTRAR}:",
                     "datos": {"horas": round(horas, 1), "ultima_entrada": _iso(ultima),
-                              "fuente": fuente,
+                              "fuente": fuente, "sin_entrar_seguro": seguro,
                               "se_pierde_si_no_entra_antes_de": _iso(se_pierde)},
                 })
         else:
@@ -417,14 +486,38 @@ def el_parte(*, ahora, entradas=(), cobros=(), lecturas=(), sin_mirar=()) -> dic
                     texto += f" Último cobro: {_cuando(ultimo, ahora)}."
                 if leida is not None:
                     texto += f" Racha leída: {leida[0]} de {PASOS} ({_cuando(leida[1], ahora)})."
-                texto += " Se puede canjear a mano en la app de Biwenger («Canjear»)."
+                # REVISION (31/12/2026, V8): el canje a mano solo se ofrece
+                # si puede seguir ahi. Con la racha perdida (un dia entero
+                # sin entrar) no queda nada que canjear; y un cobro de hace
+                # DIAS_SIN_SABER dias, sin una racha leida nueva, no se sabe.
+                # En esos casos, AVISO: no hay nada seguro que hacer ya.
+                dias = (hoy - toca).days
+                gravedad = AVISO
+                if perdida and seguro:
+                    cierre = "racha_perdida"
+                    texto += (f" Ya ha pasado el {_ddmm(ultimo_dia)} entero sin entrar: la "
+                              f"racha se habrá reiniciado y no queda nada que canjear.")
+                elif perdida:
+                    cierre = "quiza_perdida"
+                    texto += (f" No consta que Pepe haya entrado desde {_cuando(ultima, ahora)}:"
+                              f" si no ha entrado, la racha se habrá reiniciado (ya ha pasado "
+                              f"el {_ddmm(ultimo_dia)} entero). Míralo en la app de Biwenger.")
+                elif dias >= DIAS_SIN_SABER:
+                    cierre = "sin_saber"
+                    texto += (f" Van {dias} días sin que conste y sin una racha leída nueva: "
+                              f"puede que la racha se haya reiniciado. Mira en la app de "
+                              f"Biwenger si todavía se puede canjear («Canjear»).")
+                else:
+                    cierre, gravedad = "a_mano", URGENTE
+                    texto += " Se puede canjear a mano en la app de Biwenger («Canjear»)."
                 alarmas.append({
-                    "tipo": RACHA_SIN_COBRAR, "gravedad": URGENTE, "jugador_id": None,
+                    "tipo": RACHA_SIN_COBRAR, "gravedad": gravedad, "jugador_id": None,
                     "nombre": None, "texto": texto, "desde": _iso(_medianoche(toca)),
                     "clave": f"{RACHA_SIN_COBRAR}:{toca.isoformat()}",
                     "datos": {"tocaba": toca.isoformat(), "como_se_sabe": como,
                               "ultimo_cobro": _iso(ultimo) if ultimo is not None else None,
-                              "racha_leida": leida[0] if leida is not None else None},
+                              "racha_leida": leida[0] if leida is not None else None,
+                              "dias": dias, "que_hacer": cierre},
                 })
     except Exception as error:                      # noqa: BLE001
         estado["sin_mirar"].append(f"{type(error).__name__}: {error}"[:300])
@@ -446,24 +539,26 @@ def _leer_json(ruta):
         return None, f"{Path(str(ruta)).name}: {type(error).__name__}"[:200]
 
 
-def las_entradas_de_la_bitacora(ruta=None) -> tuple:
-    """`([(hora, "bitacora")], motivo)`: una por fila de la bitacora del
-    saldo con `at` que se lee. Las lineas rotas se saltan. Nunca lanza."""
+def la_hora_de_la_foto_del_panel(meta) -> datetime | None:
+    """
+    LA HORA DE LA FOTO DEL PANEL (31/12/2026, V8, revision). La hora de la
+    foto con la que se monto un panel, en UTC, sacada de `meta.snapshot`
+    (`data/snapshot_YYYYmmdd_HHMMSS.json`, hora local del job: Madrid).
+    No `meta.generated_at`: ese es la hora del montaje, y tras un 429 el
+    panel se monta igual con la foto vieja. None si no se lee (y entonces
+    el panel no cuenta ni como entrada ni como racha leida). Nunca lanza.
+    """
     try:
-        ruta = Path(ruta or BITACORA)
-        if not ruta.exists():
-            return [], f"no existe {ruta.as_posix()}"
-        filas = []
-        for linea in ruta.read_text(encoding="utf-8", errors="replace").splitlines():
-            try:
-                fila = json.loads(linea)
-            except Exception:                       # noqa: BLE001
-                continue
-            if isinstance(fila, dict) and _hora(fila.get("at")) is not None:
-                filas.append((_hora(fila.get("at")), "bitacora"))
-        return filas, (None if filas else f"{ruta.name}: ninguna fila con hora")
-    except Exception as error:                      # noqa: BLE001
-        return [], f"bitacora: {type(error).__name__}"[:200]
+        nombre = _dict(meta).get("snapshot")
+        if not isinstance(nombre, str):
+            return None
+        casa = _LA_FOTO.search(nombre.strip().replace("\\", "/"))
+        if casa is None:
+            return None
+        t = datetime.strptime(casa.group(1) + casa.group(2), "%Y%m%d%H%M%S")
+        return t.replace(tzinfo=MADRID).astimezone(timezone.utc)
+    except Exception:                               # noqa: BLE001
+        return None
 
 
 def los_cobros_del_tablon(ruta=None, nosotros=None) -> tuple:
@@ -660,6 +755,13 @@ def en_el_panel_caido(status, *, base=None, ahora=None, caida=None, caida_ruta=N
     panel de partida (el de la ultima vuelta buena), `caida` el libro de la
     vuelta caida ya leido, y los demas libros se leen bajo `la_raiz_de(
     caida_ruta)`. Apagado, el mismo `status` sin leer nada. Nunca lanza.
+
+    REVISION (31/12/2026, V8): del panel de partida cuenta la hora de SU
+    FOTO (`la_hora_de_la_foto_del_panel`), no `generated_at`, y la
+    bitacora del saldo ya no se lee: las dos dicen «se monto un panel», y
+    tras un 429 se monta con la foto vieja. Y si la vuelta no se cayo en
+    el login (`la_vuelta_caida.en_el_login`, que pone la V7), no se sabe
+    si Pepe entra: la alarma dice «sin una vuelta completa».
     """
     if not activa():
         return status
@@ -669,10 +771,6 @@ def en_el_panel_caido(status, *, base=None, ahora=None, caida=None, caida_ruta=N
         raiz = la_raiz_de(caida_ruta)
         sin_mirar = []
         entradas, cobros, lecturas = [], [], []
-        e, motivo = las_entradas_de_la_bitacora(raiz / BITACORA)
-        entradas += e
-        if motivo:
-            sin_mirar.append(motivo)
         e, c, lec, motivo = la_ultima_vuelta(Path(ultima_v10) if ultima_v10 else
                                              raiz / LA_ULTIMA_V10)
         entradas += e
@@ -681,20 +779,23 @@ def en_el_panel_caido(status, *, base=None, ahora=None, caida=None, caida_ruta=N
         if motivo:
             sin_mirar.append(motivo)
         entradas += la_entrada_de_la_vuelta_caida(caida)
-        # El panel de la ultima vuelta buena: su hora (Madrid sin zona) y,
-        # si no es el minimo, su racha.
+        # El panel de partida: la hora de su foto y, si no es el minimo, su
+        # racha leida a esa hora. Sin hora de foto que se lea, nada.
         meta = _dict(_dict(base).get("meta"))
-        t_panel = _hora(meta.get("generated_at"), sin_zona=MADRID)
-        if t_panel is not None:
-            entradas.append((t_panel, "panel"))
-            if not meta.get("minimo") and _racha(meta.get("daily_streak")) is not None:
-                lecturas.append((meta.get("daily_streak"), t_panel, "panel"))
+        t_foto = None if meta.get("minimo") else la_hora_de_la_foto_del_panel(meta)
+        if t_foto is not None:
+            entradas.append((t_foto, "panel"))
+            if _racha(meta.get("daily_streak")) is not None:
+                lecturas.append((meta.get("daily_streak"), t_foto, "panel"))
+        elif base is not None:
+            sin_mirar.append("el panel de partida no dice de que foto es (meta.snapshot)")
         c, motivo = los_cobros_del_tablon(raiz / TABLON, _nosotros(base))
         cobros += c
         if motivo:
             sin_mirar.append(motivo)
+        en_el_login = _dict(status.get("la_vuelta_caida")).get("en_el_login") is True
         parte = el_parte(ahora=ahora, entradas=entradas, cobros=cobros, lecturas=lecturas,
-                         sin_mirar=sin_mirar)
+                         sin_mirar=sin_mirar, sin_entrar_seguro=en_el_login)
         nuevo = dict(status["alarmas"])
         lista = _sin_las_de_la_racha(nuevo.get("alarmas"))
         # Detras del aviso de la vuelta caida (el primero), delante del resto.

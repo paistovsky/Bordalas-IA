@@ -33,12 +33,22 @@ QUE SE COMPRUEBA
        ellas, un parte con solo estas. En el panel caido: justo detras del
        aviso de la vuelta caida, sin apilar las de otra vuelta, y el estado
        en `alarmas.racha`. Ni en un sitio ni en otro escribe nada en disco.
-    7. El caso del 30/12: con la bitacora y el tablon de entonces (de
+    7. El caso del 30/12: con la ultima vuelta y el tablon de entonces (de
        mentira, con las mismas horas), a las 19:07 de Madrid salta «Pepe
        lleva 18 h sin entrar en Biwenger ... antes de que acabe el 31/12»;
        a las 22:20, despues de la vuelta de las 22:14, nada. Y el cobro
        siguiente, el 04/01.
     8. Nunca lanza: con lo que reviente dentro, el panel sale como entro.
+    9. REVISION (31/12/2026, V8):
+       - el panel caido tras una vuelta de 429 (panel montado con la foto
+         vieja: `generated_at` y una fila de la bitacora de ahora): cuenta
+         la hora de la foto (`meta.snapshot`), no la del montaje ni la
+         bitacora. El cobro del dia que toca y las 18 h sin entrar salen el
+         dia que tocan (los dos casos del revisor);
+       - si la vuelta no se cayo en el login, «sin una vuelta completa» y
+         no «sin entrar»;
+       - con la racha perdida, el cobro no ofrece el canje a mano; un cobro
+         de hace `DIAS_SIN_SABER` dias, tampoco.
 
     Sin red, sin credenciales y sin tocar los libros de verdad: todo en
     carpetas temporales.
@@ -170,9 +180,24 @@ def _escribir(ruta, texto):
     ruta.write_text(texto, encoding="utf-8")
 
 
+# La bitacora del saldo: el modulo ya no la lee (lleva la hora del montaje
+# del panel, no la de la foto), pero las pruebas la ponen como trampa: una
+# fila de ahora no puede callar la alarma. Su ruta, la de su dueño (y sin
+# nombrar aqui el directorio del estado: test_verja_determinista_v1).
+from src.intelligence.bitacora_del_saldo import BITACORA   # noqa: E402
+
+
+def _la_foto(nombre) -> str:
+    """`meta.snapshot` como lo pone el panel (`data/` y el nombre de la
+    foto). No se lee: es solo el nombre que lleva el panel. Se arma con la
+    raiz de los libros para no nombrar el directorio del estado en un
+    literal (test_verja_determinista_v1)."""
+    return (Path(R.TABLON.parts[0]) / nombre).as_posix()
+
+
 def la_bitacora(raiz, horas):
     """Una fila por vuelta, como `bitacora_del_saldo.apuntar_lectura`."""
-    _escribir(Path(raiz) / R.BITACORA, "".join(
+    _escribir(Path(raiz) / BITACORA, "".join(
         json.dumps({"at": h.astimezone(timezone.utc).isoformat(), "balance": 1_922_449,
                     "maximum_bid": 22_012_449, "roster_value": 80_360_000,
                     "hours_to_reset": 7.7, "committed": 0, "source": "TABLON"}) + "\n"
@@ -207,13 +232,13 @@ def _de(parte, tipo):
     return [a for a in parte["alarmas"] if a["tipo"] == tipo]
 
 
-def _de_los_libros(raiz, ahora):
-    """Lo que el panel caido leeria en `raiz` (bitacora, V10 y tablon), en
-    el parte puro."""
-    entradas, motivo = R.las_entradas_de_la_bitacora(Path(raiz) / R.BITACORA)
+def _de_los_libros(raiz, ahora, entradas=()):
+    """Lo que el panel caido leeria en `raiz` (la ultima vuelta de V10 y el
+    tablon), mas `entradas`, en el parte puro."""
     e, c, lec, _ = R.la_ultima_vuelta(Path(raiz) / R.LA_ULTIMA_V10)
     cobros, _ = R.los_cobros_del_tablon(Path(raiz) / R.TABLON, NOSOTROS)
-    return R.el_parte(ahora=ahora, entradas=entradas + e, cobros=cobros + c, lecturas=lec)
+    return R.el_parte(ahora=ahora, entradas=list(entradas) + e, cobros=cobros + c,
+                      lecturas=lec)
 
 
 # El ultimo cobro de Pepe en el tablon de verdad: mie 30/12 a las 00:17:22
@@ -282,12 +307,12 @@ def test_las_rutas_son_las_de_sus_libros_y_los_tipos_los_de_las_alarmas():
     from src.intelligence import bitacora_del_saldo as B
     from src.telemetry import dashboard_state as D
     from src.telemetry import las_alarmas as A
-    assert R.BITACORA == B.BITACORA
+    assert BITACORA == B.BITACORA and not hasattr(R, "BITACORA")
     assert R.TABLON == T.BOARD_FILE
     assert R.LA_VUELTA_CAIDA == V7.LA_VUELTA_CAIDA
     assert R.LA_ULTIMA_V10 == V7.LA_ULTIMA_V10 == Path(D.FULL_AUTONOMOUS_STATUS)
     from src.estado.los_libros import rutas
-    for libro in (R.BITACORA, R.TABLON, R.LA_VUELTA_CAIDA):
+    for libro in (R.TABLON, R.LA_VUELTA_CAIDA):
         assert libro.as_posix() in rutas(), libro
     from src.actions import la_racha
     assert R.PASOS == la_racha.PASOS
@@ -327,14 +352,14 @@ def test_no_mira_el_reloj_no_escribe_ni_pide_nada_a_biwenger():
 def test_sin_entrar_17_h_nada_19_h_alarma():
     ultima = _utc(2026, 12, 29, 23, 17, 35)            # 30/12 00:17 de Madrid
     with tempfile.TemporaryDirectory() as d:
-        la_bitacora(d, [ultima - timedelta(hours=h) for h in range(30, -1, -1)])
+        la_v10(d, ultima)
         el_tablon(d, COBROS)
         # 17 h: nada (y el estado lo cuenta).
         p = _de_los_libros(d, ultima + timedelta(hours=17))
         assert not _de(p, R.RACHA_SIN_ENTRAR), p["alarmas"]
         assert p["estado"]["horas_sin_entrar"] == 17.0
         assert p["estado"]["ultima_entrada"] == "2026-12-30T00:17:35+01:00"
-        assert p["estado"]["fuente_de_la_entrada"] == "bitacora"
+        assert p["estado"]["fuente_de_la_entrada"] == "vuelta"
         assert p["estado"]["se_pierde_si_no_entra_antes_de"] == "2027-01-01T00:00:00+01:00"
         # 17 h 59 min: nada todavia.
         assert not _de(_de_los_libros(d, ultima + timedelta(hours=17, minutes=59)),
@@ -363,19 +388,20 @@ def test_sin_entrar_17_h_nada_19_h_alarma():
 
 
 def test_la_entrada_mas_nueva_de_cualquier_fuente_manda():
-    """La bitacora vieja no gana a una vuelta de V10, a la foto ni a la
-    vuelta caida en `ok`; y lo que viene del futuro no cuenta."""
+    """Una vuelta de V10 vieja no gana a la foto, a la vuelta caida en `ok`
+    ni a la foto del panel de partida; y lo que viene del futuro no
+    cuenta."""
     ahora = _madrid(2026, 12, 30, 21, 0)
-    vieja = [(_madrid(2026, 12, 30, 0, 17), "bitacora")]
+    vieja = [(_madrid(2026, 12, 30, 0, 17), "vuelta")]
     p = R.el_parte(ahora=ahora, entradas=vieja)
     assert _de(p, R.RACHA_SIN_ENTRAR)
-    for fuente in ("vuelta", "foto", "vuelta_caida", "panel"):
+    for fuente in ("foto", "vuelta_caida", "panel"):
         p = R.el_parte(ahora=ahora, entradas=vieja + [(_madrid(2026, 12, 30, 20, 14), fuente)])
         assert not _de(p, R.RACHA_SIN_ENTRAR), fuente
         assert p["estado"]["fuente_de_la_entrada"] == fuente
     # Una fila de dentro de una hora no es de esta vuelta; una de dentro de
     # 3 minutos, si (relojes de dos procesos).
-    p = R.el_parte(ahora=ahora, entradas=vieja + [(ahora + timedelta(hours=1), "bitacora")])
+    p = R.el_parte(ahora=ahora, entradas=vieja + [(ahora + timedelta(hours=1), "vuelta")])
     assert _de(p, R.RACHA_SIN_ENTRAR)
     p = R.el_parte(ahora=ahora, entradas=vieja + [(ahora + timedelta(minutes=3), "foto")])
     assert not _de(p, R.RACHA_SIN_ENTRAR) and p["estado"]["horas_sin_entrar"] == 0.0
@@ -481,25 +507,23 @@ def test_libros_vacios_o_rotos_no_lanza():
         assert p["alarmas"] == [] and p["estado"]["siguiente_cobro"] is None
         assert any("ninguna vuelta" in m for m in p["estado"]["sin_mirar"])
         # Rotos, vacios o con otra forma.
-        for bitacora, tablon, v10 in (
-                ("", "", ""),
-                ("no es json\n{\n[1,2]\n", "{", "[]"),
-                ('{"at": "ayer"}\n{"at": null}\n', '{"events": "no"}', '{"timestamp": "x"}'),
-                ('"texto"\n', "[1, null, {\"type\": \"bonus\", \"content\": 7}]",
+        for tablon, v10 in (
+                ("", ""),
+                ("{", "[]"),
+                ('{"events": "no"}', '{"timestamp": "x"}'),
+                ("[1, null, {\"type\": \"bonus\", \"content\": 7}]",
                  '{"timestamp": "2027-01-04T00:00:00Z", "racha": "no"}'),
-                ('{"at": 1e400}\n', '[{"type": "bonus", "date": "hoy", "content": '
+                ('[{"type": "bonus", "date": "hoy", "content": '
                  '[{"user": {"id": "x"}, "reason": "dailyStreak"}]}]', "null"),
         ):
-            _escribir(Path(d) / R.BITACORA, bitacora)
             _escribir(Path(d) / R.TABLON, tablon)
             _escribir(Path(d) / R.LA_ULTIMA_V10, v10)
             p = _de_los_libros(d, ahora)
             assert isinstance(p["estado"], dict) and isinstance(p["alarmas"], list)
-            assert not _de(p, R.RACHA_SIN_COBRAR), (bitacora, tablon, v10)
+            assert not _de(p, R.RACHA_SIN_COBRAR), (tablon, v10)
         # Un directorio donde va un fichero.
         (Path(d) / "otra").mkdir()
-        for lector in (R.las_entradas_de_la_bitacora, R.los_cobros_del_tablon,
-                       R.la_ultima_vuelta):
+        for lector in (R.los_cobros_del_tablon, R.la_ultima_vuelta):
             salida = lector(Path(d) / "otra")
             assert salida[-1], lector
     # El parte con lo que sea.
@@ -750,6 +774,7 @@ def test_encendido_el_panel_caido():
             "ultima_v10": d / V7.LA_ULTIMA_V10,
             "gestor_ruta": d / "docs" / "EL-PANEL-DEL-GESTOR.json"}
         base = {"meta": {"generated_at": "2027-01-03T00:17:35", "mode": "LIVE",
+                         "snapshot": _la_foto("snapshot_20270103_001735.json"),
                          "current_user_id": NOSOTROS, "daily_streak": 4},
                 "alarmas": {"ok": True, "n": 2, "alarmas": [
                     {"tipo": "racha_sin_entrar", "gravedad": "urgente", "texto": "vieja",
@@ -789,7 +814,8 @@ def test_encendido_el_panel_caido():
             "las 00:17. Si no entra antes de que acabe el 04/01, se pierde la racha diaria"), (
             sin_entrar["texto"])
         assert (s["alarmas"]["n"], s["alarmas"]["urgentes"], s["alarmas"]["avisos"]) == (4, 3, 1)
-        assert s["alarmas"]["racha"]["fuente_de_la_entrada"] in ("bitacora", "panel")
+        assert s["alarmas"]["racha"]["fuente_de_la_entrada"] == "panel"
+        assert s["alarmas"]["racha"]["sin_entrar_seguro"] is True
         assert "racha" not in apagada["alarmas"]
         assert "LA ALARMA DE LA RACHA: Pepe lleva 25 h" in log and "LA ALARMA" not in log_apagado
         # Fuera del panel, la carpeta es la misma: no escribe nada mas.
@@ -814,14 +840,15 @@ def test_la_raiz_de_los_libros():
 # ------------------------------------------------------------------
 
 def test_el_caso_del_30_12():
-    """La bitacora del saldo del 29-30/12 (horas de verdad, filas de
-    mentira): la ultima vuelta que entro antes de la caida fue a las
-    00:17:35 de Madrid y la siguiente a las 22:14:39. El ultimo cobro, a las
-    00:17:22."""
-    filas = [_utc(2026, 12, 29, 23, 17, 35) - timedelta(hours=h) for h in range(24, -1, -1)]
-    filas.append(_utc(2026, 12, 30, 21, 14, 39))
+    """Las horas de verdad del 30/12 (la bitacora del saldo de entonces;
+    aqui en la ultima vuelta de V10, que es lo que se lee): la ultima vuelta
+    que entro antes de la caida fue a las 00:17:35 de Madrid y la siguiente
+    a las 22:14:39. El ultimo cobro, a las 00:17:22."""
     with tempfile.TemporaryDirectory() as d:
-        la_bitacora(d, filas)
+        la_v10(d, _utc(2026, 12, 29, 23, 17, 35))
+        # La bitacora de entonces, con una fila por hora de la caida (la de un
+        # panel montado sin entrar): no calla nada.
+        la_bitacora(d, [_utc(2026, 12, 30, 0, 14) + timedelta(hours=h) for h in range(21)])
         el_tablon(d, COBROS)
         # 18:17 de Madrid: 18 h, salta.
         (a,) = _de(_de_los_libros(d, _madrid(2026, 12, 30, 18, 17, 40)), R.RACHA_SIN_ENTRAR)
@@ -836,8 +863,234 @@ def test_el_caso_del_30_12():
         assert not _de(p, R.RACHA_SIN_COBRAR)
         assert p["estado"]["siguiente_cobro"] == "2027-01-04"
         # 22:20, despues de la vuelta de las 22:14: nada.
+        la_v10(d, _utc(2026, 12, 30, 21, 14, 39))
         p = _de_los_libros(d, _madrid(2026, 12, 30, 22, 20))
         assert p["alarmas"] == [] and p["estado"]["horas_sin_entrar"] == 0.1
+
+
+# ------------------------------------------------------------------
+# 9. REVISION (31/12/2026, V8)
+# ------------------------------------------------------------------
+
+def test_la_hora_de_la_foto_del_panel():
+    """`meta.snapshot` en hora de Madrid (la del job), con su horario de
+    invierno o de verano; lo que no casa, None."""
+    f = R.la_hora_de_la_foto_del_panel
+    assert f({"snapshot": _la_foto("snapshot_20270103_230712.json")}) == _utc(
+        2027, 1, 3, 22, 7, 12)
+    assert f({"snapshot": _la_foto("snapshot_20260915_101500.json")}) == _utc(2026, 9, 15, 8, 15)
+    assert f({"snapshot": "snapshot_20270103_230712.json"}) == _utc(2027, 1, 3, 22, 7, 12)
+    assert f({"snapshot": "C:\\x\\" + _la_foto("snapshot_20270103_230712.json").replace(
+        "/", "\\")}) == _utc(2027, 1, 3, 22, 7, 12)
+    assert f({"snapshot": "/home/runner/work/" + _la_foto("snapshot_20270103_230712.json")}) == (
+        _utc(2027, 1, 3, 22, 7, 12))
+    for raro in (None, "x", 7, [], {}, {"snapshot": None}, {"snapshot": 20270103},
+                 {"snapshot": ""}, {"snapshot": _la_foto("snapshot_20270103.json")},
+                 {"snapshot": _la_foto("snapshot_20271399_999999.json")},
+                 {"snapshot": _la_foto("snapshot_20270103_230712.json.bak")},
+                 {"generated_at": "2027-01-04T00:07:50"}):
+        assert f(raro) is None, raro
+
+
+def _el_panel_caido(d, *, base, ahora, caida=None, v10=None, bitacora=()):
+    """Una vuelta caida de mentira en la carpeta `d` (vaciada antes), con la
+    V7 y esta encendidas. Devuelve el panel que se subiria."""
+    for hijo in list(Path(d).iterdir()):
+        shutil.rmtree(hijo) if hijo.is_dir() else hijo.unlink()
+    rutas = {
+        "arbol": d / V7.EL_PANEL, "de_kv": d / V7.LA_DE_KV, "pide": d / V7.PIDE,
+        "sube": d / V7.SUBE, "caida_ruta": d / V7.LA_VUELTA_CAIDA,
+        "ultima_v10": d / V7.LA_ULTIMA_V10,
+        "gestor_ruta": d / "docs" / "EL-PANEL-DEL-GESTOR.json"}
+    _escribir(rutas["de_kv"], json.dumps(base))
+    if caida is None:
+        # La caida de esta vuelta: 403 en el login.
+        caida = {"version": 1, "estado": "caida", "paso": "login", "codigo": 403,
+                 "mensaje": "Not allowed", "hora_utc": V7._iso_utc(ahora),
+                 "desde_utc": V7._iso_utc(ahora - timedelta(hours=1)), "seguidas": 2,
+                 "vuelta": None}
+    _escribir(rutas["caida_ruta"], json.dumps(caida))
+    if v10 is not None:
+        la_v10(d, *v10[:1], **v10[1])
+    la_bitacora(d, bitacora)
+    el_tablon(d, COBROS)
+    with _Entorno(**{**LIMPIO, V7.ENV: "1", ENV: "1"}):
+        with contextlib.redirect_stdout(io.StringIO()):
+            assert V7.correr(antes=False, ahora=ahora, **rutas) == 0
+    return json.loads(rutas["arbol"].read_text(encoding="utf-8"))
+
+
+# La ultima vuelta que entro: dom 03/01 a las 23:07 de Madrid, con racha 4
+# (el cobro, el lun 04/01). Luego Biwenger contesta 429 en el login: V10
+# sale con 0, el job sale verde y «Build Sala» monta el panel con la foto
+# vieja (`generated_at` y una fila de la bitacora de ahora). Despues, 403.
+LA_FOTO_BUENA = _la_foto("snapshot_20270103_230712.json")
+LA_V10_BUENA = (_madrid(2027, 1, 3, 23, 7, 40), {"racha": 4})
+
+
+def _el_panel_de_un_429(montado):
+    return {"meta": {"generated_at": montado.replace(tzinfo=None).isoformat(timespec="seconds"),
+                     "snapshot": LA_FOTO_BUENA, "mode": "LIVE", "current_user_id": NOSOTROS,
+                     "daily_streak": 4},
+            "summary": {"balance": 1},
+            "alarmas": {"ok": True, "n": 0, "alarmas": []}}
+
+
+def test_el_panel_caido_tras_un_429_cuenta_la_foto_no_el_montaje():
+    """(a) del revisor: UNA vuelta de 429 a las 00:07 del dia del cobro y
+    luego 403. La racha 4 se leyo el 03/01: el cobro toca el 04/01 y a la
+    01:07 ya avisa. Antes, la lectura quedaba fechada a las 00:07 del 04/01
+    (`generated_at`), el cobro pasaba al 05/01 y en todo el 04/01 no salia."""
+    with tempfile.TemporaryDirectory() as carpeta:
+        d = Path(carpeta)
+        base = _el_panel_de_un_429(_madrid(2027, 1, 4, 0, 7, 50))
+        for v10 in (LA_V10_BUENA, None):            # con y sin la cache de V10
+            s = _el_panel_caido(d, base=base, ahora=_madrid(2027, 1, 4, 1, 7, 30), v10=v10,
+                                bitacora=[_madrid(2027, 1, 3, 23, 8), _madrid(2027, 1, 4, 0, 8)])
+            r = s["alarmas"]["racha"]
+            assert r["siguiente_cobro"] == "2027-01-04" and r["cobro_pendiente"] is True, r
+            assert r["racha_leida_a"].startswith("2027-01-03T23:07"), r
+            assert r["ultima_entrada"].startswith("2027-01-03T23:07"), r
+            assert r["horas_sin_entrar"] == 2.0, r
+            (a,) = [a for a in s["alarmas"]["alarmas"] if a["tipo"] == R.RACHA_SIN_COBRAR]
+            assert a["texto"].startswith("El cobro de la racha de hoy no se ha hecho"), a["texto"]
+            assert a["texto"].endswith("Se puede canjear a mano en la app de Biwenger "
+                                       "(«Canjear»)."), a["texto"]
+            assert a["gravedad"] == "urgente"
+            assert not [a for a in s["alarmas"]["alarmas"] if a["tipo"] == R.RACHA_SIN_ENTRAR]
+        # Un panel de partida que no dice de que foto es no cuenta: ni como
+        # entrada ni como racha leida (con la cache de V10, manda ella).
+        sin_foto = copy.deepcopy(base)
+        del sin_foto["meta"]["snapshot"]
+        s = _el_panel_caido(d, base=sin_foto, ahora=_madrid(2027, 1, 4, 1, 7, 30))
+        r = s["alarmas"]["racha"]
+        assert r["ultima_entrada"] is None and r["racha_leida"] is None, r
+        assert any("meta.snapshot" in m for m in r["sin_mirar"]), r["sin_mirar"]
+        s = _el_panel_caido(d, base=sin_foto, ahora=_madrid(2027, 1, 4, 1, 7, 30),
+                            v10=LA_V10_BUENA)
+        r = s["alarmas"]["racha"]
+        assert r["fuente_de_la_racha"] == "vuelta" and r["siguiente_cobro"] == "2027-01-04", r
+
+
+def test_el_panel_caido_con_una_caida_mezclada():
+    """(b) del revisor: ultima entrada de verdad el 03/01 a las 23:07, 429
+    de las 00:07 a las 06:07 del 04/01 (panel y bitacora de las 06:07) y
+    despues 403. A las 17:10 del 04/01 ya van 18 h y avisa a tiempo; el
+    05/01 a las 00:10 dice que la racha se habra perdido, y el cobro ya no
+    ofrece el canje a mano."""
+    with tempfile.TemporaryDirectory() as carpeta:
+        d = Path(carpeta)
+        base = _el_panel_de_un_429(_madrid(2027, 1, 4, 6, 7, 50))
+        bitacora = [_madrid(2027, 1, 4, h, 8) for h in range(7)]
+        s = _el_panel_caido(d, base=base, ahora=_madrid(2027, 1, 4, 17, 10), v10=LA_V10_BUENA,
+                            bitacora=bitacora)
+        (a,) = [a for a in s["alarmas"]["alarmas"] if a["tipo"] == R.RACHA_SIN_ENTRAR]
+        assert a["texto"] == (
+            "Pepe lleva 18 h sin entrar en Biwenger: la última vuelta que entró fue el 03/01 a "
+            "las 23:07. Si no entra antes de que acabe el 04/01, se pierde la racha diaria "
+            "(250.000 € cada 5 días)."), a["texto"]
+        claves = [a["clave"] for a in s["alarmas"]["alarmas"]]
+        assert claves == ["la_vuelta_caida:", "racha_sin_entrar:", "racha_sin_cobrar:2027-01-04"], (
+            claves)
+        # Sin la cache de V10, la foto del panel de partida dice lo mismo.
+        s = _el_panel_caido(d, base=base, ahora=_madrid(2027, 1, 4, 17, 10), bitacora=bitacora)
+        assert [a["clave"] for a in s["alarmas"]["alarmas"]] == claves
+        assert s["alarmas"]["racha"]["fuente_de_la_entrada"] == "panel"
+        # El 05/01 a las 00:10: perdida, y el cobro del 04/01 no se ofrece.
+        s = _el_panel_caido(d, base=base, ahora=_madrid(2027, 1, 5, 0, 10), v10=LA_V10_BUENA,
+                            bitacora=bitacora)
+        (a,) = [a for a in s["alarmas"]["alarmas"] if a["tipo"] == R.RACHA_SIN_ENTRAR]
+        assert a["texto"].endswith("Ya ha pasado el 04/01 entero sin entrar: la racha diaria se "
+                                   "habrá perdido."), a["texto"]
+        (c,) = [a for a in s["alarmas"]["alarmas"] if a["tipo"] == R.RACHA_SIN_COBRAR]
+        assert c["texto"].startswith("El cobro de la racha del 04/01 no se ha hecho"), c["texto"]
+        assert c["texto"].endswith("Ya ha pasado el 04/01 entero sin entrar: la racha se habrá "
+                                   "reiniciado y no queda nada que canjear."), c["texto"]
+        assert "canjear a mano" not in c["texto"] and c["gravedad"] == "aviso"
+        assert s["alarmas"]["racha"]["racha_perdida"] is True
+
+
+def test_la_vuelta_caida_fuera_del_login_no_dice_sin_entrar():
+    """Si esta vuelta no se cayo en el login (la V7 lo dice: «se cayó antes
+    de montar el panel»), puede que Pepe entre y se caiga despues: no se
+    afirma «sin entrar» ni que la racha se haya perdido."""
+    with tempfile.TemporaryDirectory() as carpeta:
+        d = Path(carpeta)
+        base = _el_panel_de_un_429(_madrid(2027, 1, 3, 23, 7, 50))
+        # El libro, en `ok` desde hace dias: los logins buenos no lo tocan.
+        ok = {"version": 1, "estado": "ok", "hora_utc": "2027-01-01T10:07:05+00:00"}
+        s = _el_panel_caido(d, base=base, ahora=_madrid(2027, 1, 4, 18, 7), caida=ok,
+                            v10=LA_V10_BUENA)
+        assert s["la_vuelta_caida"]["en_el_login"] is False
+        (a,) = [a for a in s["alarmas"]["alarmas"] if a["tipo"] == R.RACHA_SIN_ENTRAR]
+        assert a["texto"].startswith(
+            "Pepe lleva 18 h sin una vuelta completa: la última que consta que entró en "
+            "Biwenger fue el 03/01 a las 23:07. Esta vuelta se cayó fuera del login, así que "
+            "no se sabe si llega a entrar. Si no entra antes de que acabe el 04/01"), a["texto"]
+        assert "sin entrar en Biwenger" not in a["texto"]
+        assert a["datos"]["sin_entrar_seguro"] is False
+        assert s["alarmas"]["racha"]["sin_entrar_seguro"] is False
+        # Pasado el 04/01: «si no ha entrado», sin darla por perdida.
+        s = _el_panel_caido(d, base=base, ahora=_madrid(2027, 1, 5, 9, 7), caida=ok,
+                            v10=LA_V10_BUENA)
+        (a,) = [a for a in s["alarmas"]["alarmas"] if a["tipo"] == R.RACHA_SIN_ENTRAR]
+        assert a["texto"].endswith("Si no ha entrado desde entonces, la racha diaria se habrá "
+                                   "perdido (ya ha pasado el 04/01 entero)."), a["texto"]
+        (c,) = [a for a in s["alarmas"]["alarmas"] if a["tipo"] == R.RACHA_SIN_COBRAR]
+        assert "si no ha entrado, la racha se habrá reiniciado" in c["texto"], c["texto"]
+        assert "canjear a mano" not in c["texto"] and c["datos"]["que_hacer"] == "quiza_perdida"
+        assert s["alarmas"]["racha"]["racha_perdida"] is False
+    # En el parte puro, por defecto se sabe (el panel de cada vuelta).
+    p = R.el_parte(ahora=_madrid(2027, 1, 4, 18, 7), entradas=[(_madrid(2027, 1, 3, 23, 7), "foto")])
+    assert p["estado"]["sin_entrar_seguro"] is True
+    assert _de(p, R.RACHA_SIN_ENTRAR)[0]["texto"].startswith("Pepe lleva 19 h sin entrar en Biwenger")
+
+
+def test_el_cobro_no_ofrece_lo_que_ya_no_hay():
+    """Los dos textos no se contradicen: con la racha perdida, el cobro no
+    ofrece el canje a mano. Y un cobro de hace `DIAS_SIN_SABER` dias (sin
+    una racha leida nueva) no se queda diciendo que se puede canjear."""
+    cobros = [(t, "tablon") for t in COBROS]               # toca el 04/01
+    # Pepe entra (una vuelta de hace una hora) pero sin racha leida.
+    for dia, que, gravedad in ((4, "a_mano", "urgente"), (5, "a_mano", "urgente"),
+                               (6, "sin_saber", "aviso"), (9, "sin_saber", "aviso")):
+        ahora = _madrid(2027, 1, dia, 12, 0)
+        p = R.el_parte(ahora=ahora, cobros=cobros, entradas=[(ahora - timedelta(hours=1), "vuelta")])
+        (a,) = _de(p, R.RACHA_SIN_COBRAR)
+        assert a["datos"]["que_hacer"] == que and a["gravedad"] == gravedad, (dia, a)
+        assert a["datos"]["dias"] == dia - 4
+        if que == "a_mano":
+            assert a["texto"].endswith("Se puede canjear a mano en la app de Biwenger "
+                                       "(«Canjear»)."), a["texto"]
+        else:
+            assert "canjear a mano" not in a["texto"], a["texto"]
+            assert (f"Van {dia - 4} días sin que conste y sin una racha leída nueva: puede que "
+                    f"la racha se haya reiniciado.") in a["texto"], a["texto"]
+    # Sin entrar desde el 03/01: el 05/01 la racha se habra perdido y el
+    # cobro lo dice, sin ofrecer el canje.
+    p = R.el_parte(ahora=_madrid(2027, 1, 5, 0, 10), cobros=cobros,
+                   entradas=[(_madrid(2027, 1, 3, 23, 7), "vuelta")])
+    (e,) = _de(p, R.RACHA_SIN_ENTRAR)
+    (c,) = _de(p, R.RACHA_SIN_COBRAR)
+    assert "se habrá perdido" in e["texto"]
+    assert "reiniciado y no queda nada que canjear" in c["texto"] and "a mano" not in c["texto"]
+    assert c["gravedad"] == "aviso" and p["estado"]["racha_perdida"] is True
+    # Perdida antes del dia del cobro (sin entrar desde el 01/01): tampoco.
+    p = R.el_parte(ahora=_madrid(2027, 1, 4, 9, 0), cobros=cobros,
+                   entradas=[(_madrid(2027, 1, 1, 22, 7), "vuelta")])
+    (c,) = _de(p, R.RACHA_SIN_COBRAR)
+    assert c["texto"].startswith("El cobro de la racha de hoy no se ha hecho")
+    assert "Ya ha pasado el 02/01 entero sin entrar" in c["texto"] and "a mano" not in c["texto"]
+    # Con una racha leida nueva el dia se mueve: no hay cobro viejo.
+    p = R.el_parte(ahora=_madrid(2027, 1, 7, 12, 0), cobros=cobros,
+                   entradas=[(_madrid(2027, 1, 7, 11, 7), "foto")],
+                   lecturas=[(5, _madrid(2027, 1, 7, 11, 7), "foto")])
+    (c,) = _de(p, R.RACHA_SIN_COBRAR)
+    assert c["texto"].startswith("El cobro de la racha de hoy") and c["gravedad"] == "urgente"
+    p = R.el_parte(ahora=_madrid(2027, 1, 7, 12, 0), cobros=cobros,
+                   entradas=[(_madrid(2027, 1, 7, 11, 7), "foto")],
+                   lecturas=[(1, _madrid(2027, 1, 7, 11, 7), "foto")])
+    assert not _de(p, R.RACHA_SIN_COBRAR) and p["estado"]["siguiente_cobro"] == "2027-01-11"
 
 
 # ------------------------------------------------------------------
@@ -869,7 +1122,11 @@ def test_nunca_lanza():
                         R.en_el_panel_de_la_vuelta(dash, foto, generado, raiz=Path(d) / "no")
         for status in (None, "x", {}, {"alarmas": None}, {"alarmas": {"alarmas": "x"}},
                        {"alarmas": {"alarmas": [None, {"tipo": "la_vuelta_caida"}]}}):
-            for base in (None, "x", {"meta": "x"}, {"meta": {"generated_at": "ayer"}}):
+            for base in (None, "x", {"meta": "x"}, {"meta": {"generated_at": "ayer"}},
+                         {"meta": {"snapshot": 7, "daily_streak": 5}},
+                         {"meta": {"snapshot": _la_foto("snapshot_20271399_999999.json")}},
+                         {"meta": {"snapshot": _la_foto("snapshot_20270104_010000.json"),
+                                   "daily_streak": "x", "minimo": True}}):
                 R.en_el_panel_caido(status, base=base, ahora=None, caida="x", caida_ruta=7)
                 R.en_el_panel_caido(status, base=base, ahora=_utc(2027, 1, 4), caida=None,
                                     caida_ruta="/no/existe/la_vuelta_caida.json",

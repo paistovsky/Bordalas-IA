@@ -720,10 +720,14 @@ QUE_HACE = {
         "entrar). Con esto, el panel avisa arriba del todo, en rojo, «Pepe lleva N h "
         "sin entrar en Biwenger» desde las 18 h, con el día en que tiene que entrar "
         "para no perderla, y «El cobro de la racha de hoy no se ha hecho» si tocaba "
-        "y no consta, para canjearla a mano. Sale también en el panel que se sube "
-        "cuando la vuelta se cae. Solo lee lo que ya está apuntado (la bitácora del "
-        "saldo, el tablón, la última vuelta): no pide nada a Biwenger, no cobra, "
-        "no puja, no vende y no toca el once.",
+        "y no consta, para canjearla a mano. Ojo: cuando Biwenger no deja entrar "
+        "(un 403) la vuelta se cae y el panel de siempre no se monta, así que el "
+        "aviso de las horas sin entrar solo sale si también está encendido el panel "
+        "que se sube cuando la vuelta se cae (EL_PANEL_SI_CAE_LA_VUELTA). Con solo "
+        "este, sale únicamente en las vueltas en que Biwenger contesta «demasiadas "
+        "peticiones» (un 429) y el panel se monta con la foto vieja. Solo lee lo que "
+        "ya está apuntado (la foto del panel, el tablón, la última vuelta): no pide "
+        "nada a Biwenger, no cobra, no puja, no vende y no toca el once.",
 }
 
 

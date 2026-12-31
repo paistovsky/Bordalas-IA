@@ -948,10 +948,11 @@ TESTS = [
     # cada 5 dias y se pierde si pasa un dia entero sin entrar. Con su
     # interruptor, el panel de cada vuelta y el de la vuelta caida avisan
     # «Pepe lleva N h sin entrar en Biwenger» (desde 18 h) y «El cobro de la
-    # racha de hoy no se ha hecho», de los libros que ya hay (bitacora,
-    # tablon, ultima vuelta), sin pedir nada a Biwenger. Apagado no lee ni
-    # escribe nada nuevo (huella de 300 estados del panel caido igual a la
-    # base).
+    # racha de hoy no se ha hecho», de lo que ya hay (la foto, el tablon,
+    # la ultima vuelta), sin pedir nada a Biwenger. Revision: en el panel
+    # caido cuenta la hora de la foto del panel, no la del montaje (tras un
+    # 429). Apagado no lee ni escribe nada nuevo (huella de 300 estados del
+    # panel caido igual a la base).
     "src.analysis.test_la_alarma_de_la_racha_v1",
 ]
 
