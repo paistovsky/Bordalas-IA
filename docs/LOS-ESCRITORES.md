@@ -53,12 +53,19 @@ Cómo se prueban:
 python scripts/run_validation_gate.py --con BORDALAS_SIN_CARRIL BORDALAS_SIN_COMPRA_V10
 ```
 
+Desde la V8.2 (31/12), repetir `--con` suma: `--con A --con B` enciende
+los dos, como `--con A B` (antes solo valía el último y la verja decía «Se
+puede subir» igual). La verja dice al empezar y al dar el veredicto qué
+interruptores añadidos ha encendido («Interruptores anadidos encendidos
+(N): …»). Sin `--con`, la salida es la de siempre.
+
 En el ensayo, el input `interruptores` del workflow
 `bordalas-ensayo.yml` lleva los mismos nombres. `ESCAPARATE_APAGADO` no
 empieza por `BORDALAS_`, así que tiene tres huecos:
 
 - el inventario de interruptores no lo ve;
-- `--con` no lo puede poner;
+- `--con` no lo puede poner (la verja lo dice: «No se encienden (no empiezan
+  por BORDALAS_)»);
 - el paso 0 no lo apunta.
 
 Si se enciende, se prueba a mano.
@@ -124,8 +131,8 @@ login).
 | Qué | Apagado (hoy) | Con el interruptor puesto |
 |---|---|---|
 | `BiwengerWriteClient()` (todos los escritores de este mapa que corren en un mismo proceso) | Cada uno crea su `BiwengerClient`: un login y dos GET /account. En los registros del 26 al 29/12, el proceso de V10 entró 23, 27, 25 y 26 veces en 23, 23, 21 y 23 vueltas (la de la ronda de la mañana, 3 logins y 5 GET /account). | Usa `cliente_del_ciclo()`, el de los colectores: un login por proceso. La versión (X-Version) sale de la cuenta que ya leyó `select_league`. Los pasos sueltos que corren en su propio proceso (el panel, la mejora, el cierre, el parte, la rotación) siguen entrando una vez cada uno, si entran. |
-| Biwenger contesta 403 o 429 | El 403 sube y el siguiente escritor vuelve a entrar; el 429 se reintenta cuatro veces (15 s) en cada petición. | Un 403 frena a la primera. Un 429 no (V8.1): una espera corta (la de `Retry-After`, como mucho 5 s; sin ella, 1 s) y la misma petición una vez más, también un POST; solo si vuelve el 429, frena. La espera y los 429 se apuntan en el recuento de peticiones (`rate_limited`, `waited_seconds`). Un 429 que dura más de 5 s frena aquí; sin el interruptor, los cuatro reintentos lo habrían aguantado. Freno: una línea «Biwenger frena: HTTP …» (sin credenciales) y nada más sale a Biwenger en ese proceso; cada escritura de después falla en el acto (`BiwengerFrena`). El freno es del proceso: los pasos sueltos de después empiezan sin él. Con el freno de un 429 la vuelta de V10 se retira con 0, como cuando el 429 no cede: el job sigue en verde y los pasos de después entran cada uno. Si el freno le cae al panel (`build_dashboard_state`), no se cae: sigue con el tablón vacío y la nota «Biwenger frena: …» en `meta.biwenger_frena` y en el log (con un 403 que aguantó un `try` y luego se encontró el freno, tampoco: el paso queda en verde y los de después entran). Si les cae a la mejora, el cierre, el parte o la rotación, fallan con su `\|\| true`, como ya pasaba con un 429 que no cedía. Con un 403 que llega a `main()` (porque un `try` aguantó el 403 y la siguiente llamada se encontró el freno), la vuelta de V10 sale 1 a propósito, sin traceback y con el recuento publicado, como un 403 al login con o sin el interruptor: corre «El panel si cae la vuelta» y GitHub se salta los pasos de después. |
-| La orden del gestor sustituye una puja viva (`ejecutar`, camino 'sustituye': puja nueva, Biwenger la rechaza, se cancela la vieja y se vuelve a pujar) | Un 429 pasajero en la reposición se aguanta (la base espera y reintenta) y la puja entra. | Igual con un 429 pasajero (la espera y el reintento). Si el freno ya está puesto cuando tocaría cancelar la vieja, no se cancela: sigue viva y la hecha lleva `la_vieja_sigue` con el motivo. Si la vieja ya se canceló y la nueva cae en el freno (429 dos veces), la hecha lleva `sin_puja` además del error: el jugador queda sin puja hasta la vuelta siguiente. |
+| Biwenger contesta 403 o 429 | El 403 sube y el siguiente escritor vuelve a entrar; el 429 se reintenta cuatro veces (15 s) en cada petición. | Un 403 frena a la primera. Un 429 no (V8.1): una espera corta (la de `Retry-After`, como mucho 5 s; sin ella, 1 s) y la misma petición una vez más, también un POST; solo si vuelve el 429, frena. La espera y los 429 se apuntan en el recuento de peticiones (`rate_limited`, `waited_seconds`). Sin `Retry-After`, un 429 que dura más de 1 s (con él, hasta 5 s) frena aquí; la base aguanta 15 s (cuatro reintentos). Freno: una línea «Biwenger frena: HTTP …» (sin credenciales) y nada más sale a Biwenger en ese proceso; cada escritura de después falla en el acto (`BiwengerFrena`). El freno es del proceso: los pasos sueltos de después empiezan sin él. Con el freno de un 429 la vuelta de V10 se retira con 0, como cuando el 429 no cede: el job sigue en verde y los pasos de después entran cada uno. En el panel (`build_dashboard_state`) solo se aparta el freno del 429 (V8.2): si `BiwengerFrenaPorElLimite` le cae al tablón, el panel sigue con el tablón ya guardado (`board_events.json`) y la liga y el id propio de la foto, sin red y sin escribir libros con datos rotos (si ni la foto trae el id propio, la jornada no se anota en esa vuelta; `rival_intelligence.json` no se reescribe: se usa el de la última vuelta buena), y la nota «Biwenger frena: …» va en el status (`meta.biwenger_frena`) y en el log de Actions; el panel web no la pinta. El freno del 403 no se aparta: tumba el panel como en la V8, el paso queda en rojo y GitHub se salta la mejora, el cierre, el parte y la rotación, para que nadie vuelva a entrar tras un «no». Si les cae a la mejora, el cierre, el parte o la rotación, fallan con su `\|\| true`, como ya pasaba con un 429 que no cedía. Con un 403 que llega a `main()` (porque un `try` aguantó el 403 y la siguiente llamada se encontró el freno), la vuelta de V10 sale 1 a propósito, sin traceback y con el recuento publicado, como un 403 al login con o sin el interruptor: corre «El panel si cae la vuelta» y GitHub se salta los pasos de después. |
+| La orden del gestor sustituye una puja viva (`ejecutar`, camino 'sustituye': puja nueva, Biwenger la rechaza, se cancela la vieja y se vuelve a pujar) | Un 429 pasajero en la reposición se aguanta (la base espera y reintenta) y la puja entra. | Igual con un 429 pasajero (la espera y el reintento). Si el freno ya está puesto cuando tocaría cancelar la vieja, no se cancela: sigue viva y la hecha lleva `la_vieja_sigue` con el motivo. En la reposición, si la nueva no entra (V8.2): con la vieja ya cancelada y el freno puesto (un 403, que no lanza, o un 429 dos veces), la hecha lleva `sin_puja`: el jugador queda sin puja hasta la vuelta siguiente; si cancelar la vieja no tuvo éxito (un 403, un 409, un 429 que no cede), lleva `la_vieja_sigue` con el motivo y nunca `sin_puja`. |
 | Un 401 a mitad de vuelta | Sube como error. | Un login más (uno por proceso); la lectura se repite una vez, la escritura no. |
 | Ensayo y modo seguro | Deciden en cada escritura. | Igual: no dependen del login. |
 | Vista previa de las cabeceras de cada escritura | Sin User-Agent. | Con el User-Agent que se manda («Pepe/1.0»). |
@@ -133,10 +140,13 @@ login).
 Al final de la vuelta de V10 dice «Logins en esta vuelta: N». La prueba es
 `test_un_solo_login_v1` (apagado, la huella de su batería es la de la base
 de la V8). También fija, con el escritor de verdad y el Biwenger de mentira,
-la orden que sustituye una puja (429 pasajero, 429 que no cede y freno ya
-puesto), la orden a managers con su interruptor (429 en la oferta: el libro
-no la apunta; 403 al retirarla: el libro la conserva) y el panel entero con
-el freno puesto.
+la orden que sustituye una puja (429 pasajero, 429 que no cede, freno ya
+puesto, 403 en la reposición y cancelación que falla), la orden a managers
+con su interruptor (429 en la oferta: el libro no la apunta; 403 al
+retirarla: el libro la conserva), el freno puesto durante la espera del 429
+(no se repite la petición) y el panel entero: con el freno puesto a mano,
+con el 429 dos veces en el tablón (termina; el marcador sigue con nuestro id
+y la inteligencia de rivales con sus managers) y con un 403 (se cae).
 
 Con `LA_ALARMA_DE_LA_RACHA` también encendida (V8.1): con `UN_SOLO_LOGIN`,
 un 403 tras entrar no se ve como entrada. Biwenger corta la vuelta después de un login bueno,

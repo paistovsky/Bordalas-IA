@@ -2216,7 +2216,8 @@ def main() -> int:
     (`_lo_que_la_cesta_dejo`). Apagado, como siempre: nada.
 
     UN SOLO LOGIN (31/12/2026, V8): con `BORDALAS_UN_SOLO_LOGIN`,
-    Biwenger «frena» a Pepe con un 403 o un 429 y el resto del
+    Biwenger «frena» a Pepe con un 403, o con un 429 que vuelve tras
+    su espera y su reintento (V8.1), y el resto del
     proceso falla en el acto (`src/biwenger/un_solo_login.py`). Los
     dos frenos se apartan aqui, sin traceback, con el recuento
     publicado y lo que la cesta dejo:

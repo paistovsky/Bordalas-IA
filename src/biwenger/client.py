@@ -120,9 +120,11 @@ def reset_cliente_del_ciclo() -> None:
 #
 #     Con `BORDALAS_UN_SOLO_LOGIN` (nace APAGADO), el escritor usa el
 #     cliente de la vuelta (un solo login por proceso) y, si Biwenger
-#     contesta 403 o 429, Pepe deja de llamarle en lo que queda de este
-#     proceso («Biwenger frena: HTTP ...», una linea; los pasos sueltos del
-#     workflow son otros procesos y entran cada uno). Todo vive en
+#     contesta 403 (a la primera) o 429 (al segundo seguido: el primero se
+#     espera, como mucho 5 s, y se repite una vez; V8.1), Pepe deja de
+#     llamarle en lo que queda de este proceso («Biwenger frena: HTTP ...»,
+#     una linea; los pasos sueltos del workflow son otros procesos y entran
+#     cada uno). Todo vive en
 #     `src/biwenger/un_solo_login.py`, que es el unico que lee el
 #     interruptor; aqui solo se le llama. Apagado, cada llamada vuelve sin
 #     hacer nada: ni una capa en la sesion, ni una linea, ni una peticion.
@@ -327,7 +329,8 @@ class BiwengerClient:
         self.session = requests.Session()
 
         # UN SOLO LOGIN (31/12/2026, V8): con su interruptor, la capa que ve
-        # cada respuesta de verdad (cuenta los logins, frena con 403/429 y
+        # cada respuesta de verdad (cuenta los logins, frena con un 403, con
+        # un 429 espera y repite una vez y frena al segundo seguido, V8.1, y
         # entra otra vez con un 401) va DEBAJO del contador y del reintento
         # del 429; la que corta las llamadas frenadas, ENCIMA (despues de
         # `envolver`). Apagado, las dos no hacen nada y nunca lanzan.

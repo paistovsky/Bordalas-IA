@@ -1127,6 +1127,68 @@ def _el_freno_de_biwenger() -> str | None:
         return None
 
 
+def _lo_que_le_queda(vieja, cancelada, quitada, r=None, error=None) -> dict:
+    """
+    UN SOLO LOGIN (V8.2, revision de la V8.1). Tras la reposicion del camino
+    'sustituye' de `ejecutar` (la nueva rechazada, se intenta cancelar la
+    vieja y se vuelve a pujar), si la nueva NO entro (`r` sin exito, o
+    `error` si algo lanzo), lo que le queda al jugador:
+
+        · `sin_puja`: la vieja se cancelo con exito (`cancelada`) y el
+          freno de Biwenger esta puesto (por un 403 o por un 429 que no
+          cedio): el jugador queda sin puja hasta la vuelta siguiente.
+        · `la_vieja_sigue`: se intento cancelar la vieja y no hubo exito
+          (`quitada` es lo que devolvio `cancel_bid`, o la excepcion que
+          lanzo): sigue viva, con el motivo.
+
+    Solo con `src/biwenger/un_solo_login.py` encendido. Apagado, sin
+    reposicion (`quitada` None) o si la nueva entro, {}. Nunca lanza.
+    """
+
+    try:
+        from src.biwenger import un_solo_login as _uno
+
+        if not _uno.activo() or quitada is None:
+            return {}
+
+        if error is None and isinstance(r, dict) and r.get("success"):
+            return {}
+
+        frena = _el_freno_de_biwenger()
+
+        if cancelada is not None:
+            if frena is None:
+                return {}
+
+            nueva = ("no salio" if error is not None else
+                     f"no entro (HTTP {(r or {}).get('http_status')})")
+
+            return {"sin_puja": (
+                f"{frena}: la puja vieja (offer_id {cancelada}) ya se "
+                f"habia cancelado y la nueva {nueva}. El jugador queda "
+                f"sin puja hasta la vuelta siguiente, que la pone de "
+                f"nuevo."
+            )}
+
+        if isinstance(quitada, BaseException):
+            por = f"{type(quitada).__name__}: {quitada}"
+        elif isinstance(quitada, dict):
+            por = f"HTTP {quitada.get('http_status')}"
+        else:
+            por = "sin respuesta"
+
+        texto = (
+            f"la puja vieja (offer_id {vieja}) no se pudo cancelar ({por}); "
+            f"sigue viva y la vuelta siguiente lo intenta otra vez."
+        )
+
+        return {"la_vieja_sigue": (f"{frena}: {texto}" if frena is not None
+                                   else texto[:1].upper() + texto[1:])}
+
+    except Exception:                               # noqa: BLE001
+        return {}
+
+
 def ejecutar(acciones: list, escritor, *, de_la_orden: bool = False) -> list:
     """Manda las escrituras. Una por accion. Nunca lanza.
 
@@ -1135,20 +1197,21 @@ def ejecutar(acciones: list, escritor, *, de_la_orden: bool = False) -> list:
     vender a un conservado (`_el_permiso_de_conservar`); apagado, no
     cambia nada.
 
-    CON UN SOLO LOGIN (V8.1, revision final del 31/12; apagado, nada de
-    esto). En el camino 'sustituye' (una puja nueva por un jugador con una
-    nuestra viva): si el freno de Biwenger ya esta puesto cuando tocaria
-    cancelar la vieja, no se cancela; la vieja sigue viva y la hecha lleva
-    `la_vieja_sigue` con el motivo. Si la vieja ya se cancelo y la nueva
-    cae en el freno (un 429 que no cede a su espera), la hecha lleva
-    `sin_puja`: el jugador queda sin puja hasta la vuelta siguiente."""
+    CON UN SOLO LOGIN (V8.1 y V8.2; apagado, nada de esto). En el camino
+    'sustituye' (una puja nueva por un jugador con una nuestra viva): si el
+    freno de Biwenger ya esta puesto cuando tocaria cancelar la vieja, no
+    se cancela; la vieja sigue viva y la hecha lleva `la_vieja_sigue` con
+    el motivo. En la reposicion, si la nueva no entra
+    (`_lo_que_le_queda`): con la vieja ya cancelada y el freno puesto (un
+    403, o un 429 que no cede a su espera), `sin_puja`; si cancelar la
+    vieja no tuvo exito, `la_vieja_sigue` con el motivo."""
 
     hechas = []
 
     for a in acciones:
         r = None
         nota = {}
-        cancelada = None
+        vieja = cancelada = quitada = None
         try:
             if a["accion"] == "PUJAR":
                 # La puja a un jugador de otro manager va a su nombre
@@ -1181,13 +1244,18 @@ def ejecutar(acciones: list, escritor, *, de_la_orden: bool = False) -> list:
                         # Biwenger no admite dos pujas por el mismo: se
                         # retira la vieja y se vuelve a pujar. Si esto
                         # falla, la vuelta siguiente la pone de nuevo.
-                        quitada = escritor.cancel_bid(offer_id=vieja, execute=True)
+                        try:
+                            quitada = escritor.cancel_bid(offer_id=vieja, execute=True)
+                        except Exception as error:      # noqa: BLE001
+                            quitada = error
+                            raise
                         if isinstance(quitada, dict) and quitada.get("success"):
                             cancelada = vieja
                         r = escritor.place_bid(
                             player_id=a["player_id"], amount=a["importe"],
                             execute=True, **a_quien,
                         )
+                        nota.update(_lo_que_le_queda(vieja, cancelada, quitada, r=r))
             elif a["accion"] == "CANCELAR_PUJA":
                 r = escritor.cancel_bid(offer_id=a["offer_id"], execute=True)
             elif a["accion"] == "ACEPTAR_OFERTA_DEL_COMPUTER":
@@ -1216,22 +1284,14 @@ def ejecutar(acciones: list, escritor, *, de_la_orden: bool = False) -> list:
             })
 
         except Exception as error:                  # noqa: BLE001
-            hecha = {
+            # UN SOLO LOGIN (V8.1 y V8.2): que se vea si el jugador se ha
+            # quedado sin puja o si la vieja sigue viva, no solo el error.
+            # Apagado, `_lo_que_le_queda` es {}.
+            hechas.append({
                 **a, "enviada": False,
                 "error": f"{type(error).__name__}: {error}",
-            }
-            frena = _el_freno_de_biwenger() if cancelada is not None else None
-            if frena is not None:
-                # UN SOLO LOGIN (V8.1): que se vea que el jugador se ha
-                # quedado sin puja (la vieja ya no esta y la nueva no
-                # salio), no solo el error.
-                hecha["sin_puja"] = (
-                    f"{frena}: la puja vieja (offer_id {cancelada}) ya se "
-                    f"habia cancelado y la nueva no salio. El jugador queda "
-                    f"sin puja hasta la vuelta siguiente, que la pone de "
-                    f"nuevo."
-                )
-            hechas.append(hecha)
+                **_lo_que_le_queda(vieja, cancelada, quitada, error=error),
+            })
 
     return hechas
 

@@ -912,7 +912,16 @@ def _huella_de(fuentes: dict) -> str:
 # (`sin_puja`), con `_el_freno_de_biwenger` (fuera de las fuentes medidas).
 # Con `--medir` en 3.13: apagado, la bateria da la MISMA huella que antes
 # (`HUELLAS_DE_MAIN` sin tocar, 4228 llamadas); solo cambia el texto.
-FUENTES_DE_MAIN = "557293b30a942e3fde4110e45721d0a3f37c56caac4fcbd27ff34642d617a108"
+#
+# Remedida el 31/12/2026 (V8.2, revision de la V8.1): en la reposicion del
+# camino 'sustituye', `ejecutar` guarda lo que devolvio (o lanzo)
+# `cancel_bid` y, con UN SOLO LOGIN puesto, pone `sin_puja` (la vieja
+# cancelada, la nueva sin exito y el freno puesto, tambien si el 403 no
+# lanza) o `la_vieja_sigue` (cancelar la vieja no tuvo exito), con
+# `_lo_que_le_queda` (fuera de las fuentes medidas). Con `--medir` en 3.13:
+# apagado, la bateria da la MISMA huella que antes (`HUELLAS_DE_MAIN` sin
+# tocar, 4228 llamadas); solo cambia el texto.
+FUENTES_DE_MAIN = "19be494af243e20624c66b5e637c9f492c3d2483505890606530cf4415e9f08f"
 
 
 def medir() -> None:

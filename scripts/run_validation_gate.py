@@ -947,14 +947,18 @@ TESTS = [
     # Un solo login (31/12/2026, V8): el 30/12 Biwenger cerro la puerta 21 h
     # (403) y cada escritor entraba por su cuenta (un login y dos GET
     # /account). Con su interruptor, los escritores usan el cliente de la
-    # vuelta (un login por proceso), un 403 o un 429 frenan el resto del
-    # proceso con una linea «Biwenger frena: HTTP ...» (sin credenciales), un
-    # 401 entra otra vez una sola vez y la vuelta dice «Logins en esta vuelta:
-    # N». BORDALAS_UN_SOLO_LOGIN, apagado: la huella de su bateria es la de la
-    # base de la V8. Arreglos de la revision (31/12): el freno del 403 que
-    # llega a `main()` de V10 sale 1 a proposito (sin traceback y con el
-    # recuento), el del 429 se anota como limitada, y una sesion de mentira
-    # apagada no se envuelve.
+    # vuelta (un login por proceso), un 403 frena el resto del proceso a la
+    # primera y un 429 al segundo seguido (V8.1: el primero se espera y se
+    # repite una vez), con una linea «Biwenger frena: HTTP ...» (sin
+    # credenciales), un 401 entra otra vez una sola vez y la vuelta dice
+    # «Logins en esta vuelta: N». BORDALAS_UN_SOLO_LOGIN, apagado: la huella
+    # de su bateria es la de la base de la V8. Arreglos de la revision
+    # (31/12): el freno del 403 que llega a `main()` de V10 sale 1 a
+    # proposito (sin traceback y con el recuento), el del 429 se anota como
+    # limitada, y una sesion de mentira apagada no se envuelve. V8.2: el
+    # panel aparta solo el freno del 429 (el del 403 lo tumba) y, con el,
+    # no escribe libros con datos rotos; la orden dice `sin_puja` y
+    # `la_vieja_sigue` en la reposicion.
     "src.analysis.test_un_solo_login_v1",
     # La orden oferta a managers (31/12/2026, V8): con su interruptor
     # (apagado, fuera del YAML), la
@@ -1443,6 +1447,18 @@ def _apuntar_el_paso_0(segundos: float) -> list:
         return []
 
 
+def _los_anadidos(anadidos: list) -> str:
+    """La linea con los interruptores que `--con` ha encendido de mas en
+    esta corrida (V8.2)."""
+
+    if not anadidos:
+        return ("Interruptores anadidos encendidos: ninguno (los de --con ya "
+                "estaban en produccion).")
+
+    return (f"Interruptores anadidos encendidos ({len(anadidos)}): "
+            f"{', '.join(anadidos)}.")
+
+
 def main() -> int:
 
     parser = argparse.ArgumentParser()
@@ -1503,14 +1519,22 @@ def main() -> int:
     #     hizo con un envoltorio fuera del repo. Ahora es una opcion:
     #     suma a la lista de produccion SOLO para esta corrida, y la
     #     cabecera lo dice. El fichero de CI no se toca.
+    #
+    #     REPETIRLO SUMA (V8.2, 31/12/2026). Con `nargs="*"` a secas,
+    #     `--con A --con B` se quedaba solo con B y la verja decia «Se
+    #     puede subir» habiendo encendido uno solo (la revision de la V8.1
+    #     lo cazo). Con `action="extend"`, `--con A B` y `--con A --con B`
+    #     encienden los dos, y la verja dice cuales ha encendido.
     parser.add_argument(
         "--con",
         nargs="*",
+        action="extend",
         default=[],
         help=(
             "interruptores BORDALAS_* que se suman a los de "
             "produccion en esta corrida, para probarlos antes "
-            "de encenderlos"
+            "de encenderlos. Se puede repetir: --con A B y "
+            "--con A --con B encienden los dos"
         ),
     )
 
@@ -1562,23 +1586,43 @@ def main() -> int:
         )
         return 2
 
-    con_uno_mas = [
+    con_uno_mas = list(dict.fromkeys(
         str(nombre).strip()
         for nombre in (args.con or [])
         if str(nombre).strip().startswith("BORDALAS_")
-    ]
+    ))
+
+    # Los que de verdad se encienden de mas (los que no estaban ya en
+    # produccion), para decirlos al empezar y al dar el veredicto (V8.2).
+    anadidos = []
 
     if con_uno_mas:
+        ya_en_produccion = set(de_produccion.get("interruptores") or [])
+        anadidos = [n for n in con_uno_mas if n not in ya_en_produccion]
         de_produccion = {
             **de_produccion,
-            "interruptores": sorted(
-                set(de_produccion.get("interruptores") or [])
-                | set(con_uno_mas)
-            ),
+            "interruptores": sorted(ya_en_produccion | set(con_uno_mas)),
         }
         print(
             f"  CON {', '.join(con_uno_mas)} ADEMAS DE LOS DE "
             f"PRODUCCION: esta corrida no es la de CI."
+        )
+        print(f"  {_los_anadidos(anadidos)}")
+        repetidos = [n for n in con_uno_mas if n in ya_en_produccion]
+        if repetidos:
+            print(f"  Ya estaban en produccion: {', '.join(repetidos)}.")
+
+    no_valen = [
+        str(nombre).strip()
+        for nombre in (args.con or [])
+        if str(nombre).strip()
+        and not str(nombre).strip().startswith("BORDALAS_")
+    ]
+
+    if no_valen:
+        print(
+            f"  No se encienden (no empiezan por BORDALAS_): "
+            f"{', '.join(no_valen)}."
         )
 
     if args.paso_0:
@@ -2065,6 +2109,9 @@ def main() -> int:
         print()
         print("NO subas hasta arreglarlos: CI parara el ciclo.")
         return 1
+
+    if con_uno_mas:
+        print(_los_anadidos(anadidos))
 
     print(f"Los {len(modulos)} en verde. Se puede subir.")
     return 0

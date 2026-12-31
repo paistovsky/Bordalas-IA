@@ -4133,7 +4133,7 @@ def _noticias_de_la_prensa() -> list:
 
 
 # ============================================================
-# EL FRENO DE BIWENGER NO TUMBA EL PANEL (V8.1, revision final del 31/12)
+# EL FRENO DEL 429 NO TUMBA EL PANEL (V8.1; V8.2, revision de la V8.1)
 # ============================================================
 #
 #     Con `BORDALAS_UN_SOLO_LOGIN` (src/biwenger/un_solo_login.py, nace
@@ -4141,28 +4141,51 @@ def _noticias_de_la_prensa() -> list:
 #     misma peticion, Pepe no le vuelve a llamar en lo que queda del
 #     proceso: cada llamada lanza `BiwengerFrena` (el del 429,
 #     `BiwengerFrenaPorElLimite`). El panel es su propio proceso y solo
-#     el tablon (`collect_board_history`) iba sin `try`: un freno ahi
-#     tumbaba «Build Sala de Operaciones telemetry» y GitHub se saltaba
-#     la mejora del once, el cierre, el parte y la rotacion de esa vuelta.
-#     Ahora el panel sigue con el tablon vacio (la misma forma) y la nota
-#     «Biwenger frena: ...» en `meta.biwenger_frena` y en el log. Las
-#     demas lecturas de Biwenger del panel (`_saldo_fresco`) ya atrapaban.
-#     Apagado no hay freno: las clases no se lanzan nunca y la nota no se
-#     pone. Cualquier otro error del tablon sube como siempre.
+#     el tablon (`collect_board_history`) iba sin `try`.
+#
+#     SOLO SE APARTA EL FRENO DEL 429 (V8.2, decision del gestor). Con el
+#     del 429 repetido (`BiwengerFrenaPorElLimite`) el panel sigue, con el
+#     tablon guardado (abajo), y la nota «Biwenger frena: ...» va en el
+#     status (`meta.biwenger_frena`) y en el log de Actions; el panel web
+#     no la pinta. El freno del 403 (`BiwengerFrena` a secas) NO se aparta:
+#     tumba el panel como en la V8, el paso «Build Sala de Operaciones
+#     telemetry» queda en rojo y GitHub se salta los de despues (la mejora
+#     del once, el cierre, el parte, la rotacion), que volverian a entrar
+#     en Biwenger justo despues de un «no» (la leccion del 30/12).
+#
+#     SIN LIBROS ROTOS (V8.2). En la V8.1 el respaldo era un tablon vacio
+#     (sin id propio ni eventos) y con el se escribian libros: el marcador
+#     anotaba la ronda en curso con `mi_user_id` 0 y la inteligencia de
+#     rivales (y con ella el status) se quedaba con 0 managers. Ahora el
+#     respaldo (`_el_tablon_guardado`) no sale a la red: la liga y el id
+#     propio, de la foto ya cargada (`snapshot["league"]`); los eventos,
+#     del tablon ya guardado (`data/rival_intelligence/board_events.json`,
+#     como `_el_tablon_del_dia`); la lista de managers, de su cache si esta
+#     fresca, y los perfiles, de la suya. Lleva `del_freno: True`. Con el:
+#     si aun asi falta el id propio, la jornada no se anota en esa vuelta
+#     (`_sin_id_por_el_freno`), y la inteligencia de rivales no se
+#     reescribe: se conserva la de la ultima vuelta buena
+#     (`_la_inteligencia_de_antes`) y, si no la hay, se monta solo para el
+#     panel, sin guardarla.
+#
+#     Apagado no hay freno: la clase no se lanza nunca, el tablon es el de
+#     siempre, la nota no se pone y nada de esto se mira. Cualquier otro
+#     error del tablon sube como siempre.
 
 class _ElFrenoQueNoHay(Exception):
     """Si el freno no se pudiera importar: una clase que nadie lanza."""
 
 
 def _la_clase_del_freno():
-    """`BiwengerFrena` (de la que tambien es `BiwengerFrenaPorElLimite`) o,
-    si el modulo no se pudiera importar, una clase que nadie lanza. Nunca
-    lanza."""
+    """`BiwengerFrenaPorElLimite` (el freno del 429 repetido) o, si el
+    modulo no se pudiera importar, una clase que nadie lanza. El freno del
+    403 (`BiwengerFrena` a secas) no se aparta: tumba el panel (V8.2).
+    Nunca lanza."""
 
     try:
-        from src.biwenger.un_solo_login import BiwengerFrena
+        from src.biwenger.un_solo_login import BiwengerFrenaPorElLimite
 
-        return BiwengerFrena
+        return BiwengerFrenaPorElLimite
 
     except Exception:                               # noqa: BLE001
         return _ElFrenoQueNoHay
@@ -4192,9 +4215,88 @@ def _la_nota_del_freno(error=None) -> str | None:
     return None
 
 
-def _el_tablon_de_la_vuelta() -> dict:
-    """`collect_board_history()`; si le cae el freno de Biwenger, el tablon
-    vacio con la misma forma (ver arriba). Cualquier otro error sube."""
+def _el_tablon_guardado(snapshot=None) -> dict:
+    """El tablon de respaldo cuando el freno del 429 cae en el tablon
+    (V8.2), con la misma forma que `collect_board_history` y
+    `del_freno: True`. Sin red: la liga y el id propio, de la foto ya
+    cargada (`snapshot["league"]`, si estan); los eventos, del tablon ya
+    guardado (`data/rival_intelligence/board_events.json`, si existe); la
+    lista de managers, de su cache solo si esta fresca; los perfiles, de
+    su cache. Sin finanzas propias (no se piden). Lo que no se pueda leer
+    queda vacio. Nunca lanza."""
+
+    tablon = {
+        "collected_at": None,
+        "league_id": None,
+        "current_user_id": None,
+        "api_events": 0,
+        "current_era_events": 0,
+        "persisted_events": 0,
+        "new_events": 0,
+        "reset": None,
+        "users": [],
+        "profiles": [],
+        "own_finances": {},
+        "events": [],
+        "del_freno": True,
+    }
+
+    try:
+        liga = (snapshot or {}).get("league") or {}
+
+        if isinstance(liga, dict):
+            usuario = liga.get("user")
+            tablon["league_id"] = safe_int(liga.get("id")) or None
+            tablon["current_user_id"] = safe_int(
+                usuario.get("id") if isinstance(usuario, dict) else usuario
+            ) or None
+
+    except Exception:                               # noqa: BLE001
+        pass
+
+    try:
+        ruta = Path("data") / "rival_intelligence" / "board_events.json"
+        eventos = json.loads(ruta.read_text(encoding="utf-8"))
+
+        if isinstance(eventos, list):
+            tablon["events"] = eventos
+            tablon["persisted_events"] = len(eventos)
+
+    except Exception:                               # noqa: BLE001
+        pass
+
+    try:
+        from src.biwenger import cache_del_reset as _cache
+
+        guardada = _cache.leer("managers")
+
+        if guardada.get("fresco") and isinstance(guardada.get("valor"), list):
+            tablon["users"] = guardada["valor"]
+
+    except Exception:                               # noqa: BLE001
+        pass
+
+    try:
+        from src.collectors.board_history_collector import load_cached_profiles
+
+        perfiles = (load_cached_profiles() or {}).get("profiles") or {}
+
+        if isinstance(perfiles, dict):
+            tablon["profiles"] = [
+                perfil for perfil in perfiles.values()
+                if isinstance(perfil, dict)
+            ]
+
+    except Exception:                               # noqa: BLE001
+        pass
+
+    return tablon
+
+
+def _el_tablon_de_la_vuelta(snapshot=None) -> dict:
+    """`collect_board_history()`; si le cae el freno del 429, el tablon
+    guardado (`_el_tablon_guardado`, ver arriba). El freno del 403 y
+    cualquier otro error suben."""
 
     freno = _la_clase_del_freno()
 
@@ -4203,25 +4305,53 @@ def _el_tablon_de_la_vuelta() -> dict:
 
     except freno as error:
         try:
-            print(f"{_la_nota_del_freno(error)} El panel sigue con el tablon "
-                  f"vacio en esta vuelta.")
+            print(f"{_la_nota_del_freno(error)} El panel sigue sin el tablon de "
+                  f"Biwenger en esta vuelta: usa el ya guardado y la foto, sin "
+                  f"red.")
         except Exception:                           # noqa: BLE001
             pass
 
-        return {
-            "collected_at": None,
-            "league_id": None,
-            "current_user_id": None,
-            "api_events": 0,
-            "current_era_events": 0,
-            "persisted_events": 0,
-            "new_events": 0,
-            "reset": None,
-            "users": [],
-            "profiles": [],
-            "own_finances": {},
-            "events": [],
-        }
+        return _el_tablon_guardado(snapshot)
+
+
+def _sin_id_por_el_freno(board) -> bool:
+    """Si la jornada NO se anota en esta vuelta (V8.2): el tablon viene del
+    freno y ni la foto trae el id propio. Sin el freno, False siempre.
+    Nunca lanza."""
+
+    try:
+        return bool(board.get("del_freno")) and not board.get("current_user_id")
+
+    except Exception:                               # noqa: BLE001
+        return False
+
+
+def _la_inteligencia_de_antes(board) -> dict | None:
+    """Con el tablon del freno (V8.2): la inteligencia de rivales de la
+    ultima vuelta buena (`data/rival_intelligence/rival_intelligence.json`,
+    que no se reescribe) si se lee y tiene managers. Si no, o sin el freno
+    (sin leer nada), None. Nunca lanza."""
+
+    try:
+        if not (isinstance(board, dict) and board.get("del_freno")):
+            return None
+
+        ruta = Path("data") / "rival_intelligence" / "rival_intelligence.json"
+        antes = json.loads(ruta.read_text(encoding="utf-8"))
+
+        if isinstance(antes, dict) and antes.get("managers"):
+            print(
+                f"Inteligencia de rivales: con el freno de Biwenger se "
+                f"conserva la de la ultima vuelta buena "
+                f"({len(antes['managers'])} managers, "
+                f"{antes.get('generated_at') or 'sin hora'}); no se reescribe."
+            )
+            return antes
+
+    except Exception:                               # noqa: BLE001
+        pass
+
+    return None
 
 
 def build_dashboard_state() -> dict:
@@ -4276,9 +4406,9 @@ def build_dashboard_state() -> dict:
         {},
     )
 
-    # EL FRENO DE BIWENGER NO TUMBA EL PANEL (V8.1): con el freno, el
-    # tablon vacio. Ver `_el_tablon_de_la_vuelta`.
-    board = _el_tablon_de_la_vuelta()
+    # EL FRENO DEL 429 NO TUMBA EL PANEL (V8.1; V8.2): con el freno del 429,
+    # el tablon guardado y la foto, sin red. Ver `_el_tablon_de_la_vuelta`.
+    board = _el_tablon_de_la_vuelta(snapshot)
 
     # El marcador. `/rounds/league` solo devuelve la jornada en
     # curso: cuando cierra y salta a la siguiente, sus puntos
@@ -4298,11 +4428,18 @@ def build_dashboard_state() -> dict:
     _jornada_anotada = {}
 
     try:
-        _jornada_anotada = anotar_jornada(
-            snapshot,
-            current_user_id=board.get("current_user_id"),
-            eventos=board.get("events"),
-        ) or {}
+        # SIN LIBROS ROTOS (V8.2): con el tablon del freno y sin el id
+        # propio ni en la foto, esta vuelta no anota (anotaria
+        # `mi_user_id` 0). Sin el freno, siempre se anota, como antes.
+        if _sin_id_por_el_freno(board):
+            print("Marcador: con el freno de Biwenger y sin el id propio en "
+                  "la foto, la jornada no se anota en esta vuelta.")
+        else:
+            _jornada_anotada = anotar_jornada(
+                snapshot,
+                current_user_id=board.get("current_user_id"),
+                eventos=board.get("events"),
+            ) or {}
     except Exception as error:                      # noqa: BLE001
         print(f"Marcador: no se pudo anotar la jornada ({error}).")
 
@@ -4400,26 +4537,34 @@ def build_dashboard_state() -> dict:
         or {}
     )
 
-    rival_intelligence = build_rival_intelligence(
-        events=board.get("events", []),
-        users=board.get("users", []),
-        profiles=board.get("profiles", []),
-        catalog=snapshot.get("catalog", {}),
-        current_user_id=board.get("current_user_id"),
-        own_finances=board.get("own_finances", {}),
-        # EL SALDO, FRESCO Y NO DE LA FOTO.
-        #
-        #     El cuadre de la caja compara contra este numero.
-        #     Con el de la foto dio un rojo falso de 140.977 EUR
-        #     el 12/09: la reconstruccion estaba bien y lo viejo
-        #     era el saldo. Se pide a la API, y si no se puede,
-        #     se manda `None` para que el cuadre diga "no se
-        #     sabe" en vez de comparar contra algo caduco.
-        own_balance=_saldo_fresco(market_status),
-        own_maximum_bid=market_status.get("maximumBid"),
-    )
+    # SIN LIBROS ROTOS (V8.2): con el tablon del freno, la de la ultima
+    # vuelta buena, sin reescribirla; si no la hay, se monta solo para el
+    # panel. Sin el freno, `_la_inteligencia_de_antes` es None sin leer
+    # nada y todo va como siempre.
+    rival_intelligence = _la_inteligencia_de_antes(board)
 
-    save_rival_intelligence(rival_intelligence)
+    if rival_intelligence is None:
+        rival_intelligence = build_rival_intelligence(
+            events=board.get("events", []),
+            users=board.get("users", []),
+            profiles=board.get("profiles", []),
+            catalog=snapshot.get("catalog", {}),
+            current_user_id=board.get("current_user_id"),
+            own_finances=board.get("own_finances", {}),
+            # EL SALDO, FRESCO Y NO DE LA FOTO.
+            #
+            #     El cuadre de la caja compara contra este numero.
+            #     Con el de la foto dio un rojo falso de 140.977 EUR
+            #     el 12/09: la reconstruccion estaba bien y lo viejo
+            #     era el saldo. Se pide a la API, y si no se puede,
+            #     se manda `None` para que el cuadre diga "no se
+            #     sabe" en vez de comparar contra algo caduco.
+            own_balance=_saldo_fresco(market_status),
+            own_maximum_bid=market_status.get("maximumBid"),
+        )
+
+        if not board.get("del_freno"):
+            save_rival_intelligence(rival_intelligence)
 
     # Conciliacion jugador a jugador: ¿sabemos explicar la
     # plantilla de cada rival? Sin esto, el panel podia decir que
@@ -7435,9 +7580,10 @@ def build_dashboard_state() -> dict:
         build_consistency_report,
     )
 
-    # EL FRENO DE BIWENGER NO TUMBA EL PANEL (V8.1): si en este proceso
-    # Biwenger freno (solo con `BORDALAS_UN_SOLO_LOGIN`), que se vea. Apagado
-    # no se pone nada.
+    # EL FRENO DE BIWENGER (V8.1; V8.2): si en este proceso Biwenger freno
+    # (solo con `BORDALAS_UN_SOLO_LOGIN`), la nota va en el status
+    # (`meta.biwenger_frena`) y en el log de Actions; el panel web no la
+    # pinta. Apagado no se pone nada.
     _nota_del_freno = _la_nota_del_freno()
 
     if _nota_del_freno is not None:
