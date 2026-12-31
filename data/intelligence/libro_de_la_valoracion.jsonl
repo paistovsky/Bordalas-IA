@@ -5735,3 +5735,5 @@
 {"dia":"2026-12-31","id":38216,"name":"Roony","value":0,"price":260000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":null,"seller":"MANAGER"}
 {"dia":"2026-12-31","id":39357,"name":"Maciá","value":0,"price":1050000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":null,"seller":"MANAGER"}
 {"dia":"2026-12-31","id":41940,"name":"Tsitaishvili","value":0,"price":1050000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":null,"seller":"MANAGER"}
+{"dia":"2026-12-31","id":29184,"name":"Barrios","value":2730645,"price":8260000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":"SPECULATION","seller":"MANAGER"}
+{"dia":"2026-12-31","id":34557,"name":"Julián Alvarez","value":2561490,"price":11120000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":"SPECULATION","seller":"MANAGER"}
