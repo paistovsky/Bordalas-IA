@@ -232,10 +232,19 @@ LINEA = "linea_sin_recambio"
 # V3: (b) y (c).
 ADELANTO = "jp_lo_da_tocado"
 NO_MIRADO = "no_se_pudo_mirar"
+# LA ALARMA DE LA RACHA (31/12/2026, V8): las dos de
+# src/telemetry/la_alarma_de_la_racha.py, que las monta ella (aqui solo
+# su nombre y su sitio). Sin su interruptor no sale ninguna, y el orden de
+# las demas es el de siempre.
+RACHA_SIN_ENTRAR = "racha_sin_entrar"
+RACHA_SIN_COBRAR = "racha_sin_cobrar"
 
 # El orden en que se enseñan, dentro de cada gravedad. Los dos de la V3
-# no cambian el orden relativo de los de la V2.
-ORDEN = (HUECO, CAJA, PUJA, ADELANTO, CANDIDATO, TOCADO, CORTA, LINEA, NO_MIRADO)
+# no cambian el orden relativo de los de la V2. Los de la racha (V8), los
+# primeros: sin entrar en Biwenger no se arregla nada de lo demas, y la
+# racha se pierde en un dia.
+ORDEN = (RACHA_SIN_ENTRAR, RACHA_SIN_COBRAR,
+         HUECO, CAJA, PUJA, ADELANTO, CANDIDATO, TOCADO, CORTA, LINEA, NO_MIRADO)
 
 GRAVEDADES = {URGENTE: 0, AVISO: 1, INFO: 2}
 

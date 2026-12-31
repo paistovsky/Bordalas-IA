@@ -3940,6 +3940,40 @@ def _publicar_las_alarmas(
     return dashboard
 
 
+def _publicar_la_alarma_de_la_racha(
+    dashboard: dict,
+    snapshot,
+    generado_en,
+    *,
+    raiz: Path | None = None,
+) -> dict:
+    """
+    LA ALARMA DE LA RACHA (31/12/2026, V8): la racha diaria paga 250.000 €
+    cada 5 dias y se pierde si pasa un dia entero sin entrar en Biwenger
+    (el 30/12 Pepe estuvo casi 22 h sin poder entrar).
+
+    Con `BORDALAS_LA_ALARMA_DE_LA_RACHA` puesto, `dashboard["alarmas"]`
+    lleva, delante de las demas, «Pepe lleva N h sin entrar en Biwenger»
+    (desde 18 h) y «El cobro de la racha de hoy no se ha hecho» (si toca y
+    no consta), y el estado de la racha en `dashboard["alarmas"]["racha"]`.
+    Con `BORDALAS_LAS_ALARMAS` se suman a su parte; sin el, el parte lleva
+    solo estas. Lo saca de la foto de esta vuelta, la ultima vuelta de
+    V10, el libro de la vuelta caida y el tablon (`raiz`: donde estan; las
+    pruebas pasan su carpeta), sin pedir nada a Biwenger ni escribir nada
+    (src/telemetry/la_alarma_de_la_racha.py).
+
+    Apagado devuelve el mismo `dashboard` sin leer nada: el status.json es
+    identico. Nunca lanza.
+    """
+
+    try:
+        from src.telemetry.la_alarma_de_la_racha import en_el_panel_de_la_vuelta
+
+        return en_el_panel_de_la_vuelta(dashboard, snapshot, generado_en, raiz=raiz)
+    except Exception:                               # noqa: BLE001
+        return dashboard
+
+
 def _las_reglas_encendidas() -> dict:
     try:
         from src.telemetry.el_tablon import las_reglas_encendidas
@@ -7321,6 +7355,11 @@ def build_dashboard_state() -> dict:
     # LAS ALARMAS (05/12/2026, V2): sobre el payload ya montado y
     # auditado. Con `BORDALAS_LAS_ALARMAS` apagado no añade nada.
     dashboard = _publicar_las_alarmas(dashboard, snapshot, generado_en)
+
+    # LA ALARMA DE LA RACHA (31/12/2026, V8): detras de las alarmas, para
+    # ponerse delante de ellas. Con `BORDALAS_LA_ALARMA_DE_LA_RACHA`
+    # apagado no lee nada ni añade nada.
+    dashboard = _publicar_la_alarma_de_la_racha(dashboard, snapshot, generado_en)
 
     # QUE SE VEA SI FF FALLA (30/12/2026, V7, solo informa): el bloque
     # `pronostico_de_ff`. No lo lee ningun motor.
