@@ -732,6 +732,38 @@ QUE_HACE = {
         "vuelta (401), entra otra vez una sola vez y repite la lectura, nunca una "
         "escritura. Al final dice «Logins en esta vuelta: N». No cambia qué se "
         "compra, qué se vende ni el once, ni el ensayo ni el modo seguro.",
+    "BORDALAS_LA_ORDEN_OFERTA_A_MANAGERS":
+        "La orden del gestor puede hacer ofertas a un manager, no solo pujar al "
+        "Computer: una línea de fichar con «vendedor» (el id del manager) y, si "
+        "se quiere, «hasta» (la fecha en que se retira). Si ese manager vende al "
+        "jugador en el mercado de la vuelta, Pepe le hace la oferta (una "
+        "escritura por jugador y vuelta; si ya hay una nuestra igual o mayor, "
+        "nada; para subirla, retira la vieja y pone la nueva en la vuelta "
+        "siguiente). Solo sale si la paga la caja propia: saldo menos todas las "
+        "pujas y ofertas vivas, menos lo que la orden puja al Computer en la "
+        "misma vuelta, menos un millón de colchón; lo que cobraría "
+        "vender_si_ficha no cuenta, porque un manager puede aceptar cualquier "
+        "día. Cada vuelta vuelve a mirar la caja de la oferta viva y la retira "
+        "si ya no la paga. La retira sola a 64 horas o menos del primer partido "
+        "de la próxima jornada (o sin calendario), al pasar el «hasta», si ese "
+        "manager deja de venderlo, si el jugador cae lesionado, en duda o "
+        "sancionado, si entra en no_pujar, si el gestor borra su línea, si la "
+        "orden caduca o no se puede leer, o si se apaga la orden. Apunta las "
+        "ofertas que pone en data/trading/las_ofertas_a_managers.json: si el "
+        "manager rechaza una, no se la vuelve a mandar cada hora (LA_RECHAZO); "
+        "para volver, hay que subir la puja. A los de «sin_rescate» (Pollo17 y "
+        "Luismi_Haz) no les oferta si su caja está en rojo o no se sabe "
+        "(SIN_RESCATE). Si una línea no se puede cumplir deja un NADA con el "
+        "motivo (NO_ESTA_EN_EL_MERCADO, LO_VENDE_OTRO_MANAGER, "
+        "LO_VENDE_UN_MANAGER...). La oferta viva ya cuenta como puja viva en la "
+        "caja, la solvencia, la ronda y el cierre, porque Biwenger la pone con "
+        "las nuestras. OJO: un «vendedor», «hasta» o «sin_rescate» mal escrito "
+        "invalida la orden entera, como un fichaje mal escrito, y mientras "
+        "proteger, conservar y no_pujar no valen. MARCHA ATRÁS: antes de quitar "
+        "este interruptor, borrar de la orden las líneas con vendedor (o poner "
+        "esos jugadores en no_pujar) y dejar pasar una vuelta, para que retire "
+        "sus ofertas; quitado, nadie las vigila. No elige a quién comprar ni "
+        "cuánto: lo escribe el gestor.",
 }
 
 
