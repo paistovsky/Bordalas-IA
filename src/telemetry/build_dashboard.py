@@ -73,6 +73,31 @@ def main() -> None:
     if linea_del_once():
         print(linea_del_once())
 
+    # CUALQUIER 403 PARA EL PANEL (V8.3, decision del gestor). Solo con
+    # `BORDALAS_UN_SOLO_LOGIN`: si en este proceso Biwenger freno con un 403
+    # (tambien uno que aguanto un `try`, como el GET /market del saldo
+    # fresco), el status ya esta escrito, con la nota en
+    # `meta.biwenger_frena`, y el paso sale con 1: «Build Sala de
+    # Operaciones telemetry» queda en rojo y GitHub se salta los pasos de
+    # despues (la mejora, el cierre, el parte, la rotacion), que volverian
+    # a entrar en Biwenger justo despues de un «no». El freno del 429 no
+    # para (sale 0, como siempre). Apagado no hay freno y no se imprime
+    # nada nuevo. Ver `el_403_que_para_el_panel` en dashboard_state.
+    from src.telemetry.dashboard_state import el_403_que_para_el_panel
+
+    parado = el_403_que_para_el_panel()
+
+    if parado is not None:
+        print(parado)
+        print(
+            "El status ya esta escrito, con la nota. El panel sale con 1 "
+            "para que GitHub se salte los pasos de despues."
+        )
+        print()
+        print("# DASHBOARD TELEMETRY V2.0: PARADO (Biwenger frena con 403)")
+        print("=" * 78)
+        raise SystemExit(1)
+
     print()
     print("# DASHBOARD TELEMETRY V2.0: OK")
     print("=" * 78)

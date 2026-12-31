@@ -921,7 +921,14 @@ def _huella_de(fuentes: dict) -> str:
 # `_lo_que_le_queda` (fuera de las fuentes medidas). Con `--medir` en 3.13:
 # apagado, la bateria da la MISMA huella que antes (`HUELLAS_DE_MAIN` sin
 # tocar, 4228 llamadas); solo cambia el texto.
-FUENTES_DE_MAIN = "19be494af243e20624c66b5e637c9f492c3d2483505890606530cf4415e9f08f"
+#
+# Remedida el 31/12/2026 (V8.3, revision de la V8.2): solo el docstring de
+# `ejecutar` (en la reposicion, un DELETE con 404 es que la vieja ya no
+# estaba: con el freno, `sin_puja`; lo decide `_lo_que_le_queda`, fuera de
+# las fuentes medidas). Con `--medir` en 3.13: apagado, la bateria da la
+# MISMA huella que antes (`HUELLAS_DE_MAIN` sin tocar, 39c43506..., 4228
+# llamadas); solo cambia el texto.
+FUENTES_DE_MAIN = "6b848a91039205a6db6f8f2d635d28f2a7723dd713d7fbfe4534bb439cc996b8"
 
 
 def medir() -> None:

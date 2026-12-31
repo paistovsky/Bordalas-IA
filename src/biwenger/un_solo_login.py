@@ -99,23 +99,29 @@ QUE HACE (con `BORDALAS_UN_SOLO_LOGIN`, que nace APAGADO)
            tablon ya guardado y la foto, sin red y sin escribir libros con
            datos rotos (el id propio sale de la foto; si ni ahi esta, la
            jornada no se anota esa vuelta; la inteligencia de rivales no se
-           reescribe), y la nota «Biwenger frena: ...» va en el status
-           (`meta.biwenger_frena`) y en el log de Actions; el panel web no
-           la pinta. El freno del 403 (`BiwengerFrena` a secas) NO se
-           aparta: tumba el panel como en la V8, el paso queda en rojo y
+           reescribe y, si no hay una buena guardada, la que lleva el
+           status va marcada `del_freno`, V8.3), y la nota «Biwenger
+           frena: ...» va en el status (`meta.biwenger_frena`) y en el log
+           de Actions; el panel web no la pinta. El freno del 403
+           (`BiwengerFrena` a secas) NO se aparta, y CUALQUIER 403 PARA EL
+           PANEL (V8.3, decision del gestor): si cae en el tablon (sin
+           `try`), el panel se cae ahi mismo, como en la V8, sin escribir
+           el status; si cae en una lectura que el panel ya aguantaba con
+           un `try` (el saldo fresco, GET /market), el panel termina, y
+           `build_dashboard.main`, DESPUES de escribir el status con la
+           nota, sale con 1. En los dos casos el paso queda en rojo y
            GitHub se salta los de despues (la mejora, el cierre, el parte,
            la rotacion), que volverian a entrar en Biwenger justo despues
-           de un «no». Las demas lecturas del panel ya iban dentro de un
-           `try`. Apagado no hay freno y nada cambia.
+           de un «no». Apagado no hay freno y nada cambia.
          · En la orden (`la_orden_del_gestor.ejecutar`, camino
            'sustituye'), si el freno ya esta puesto cuando tocaria cancelar
            la puja vieja, no se cancela: la vieja sigue viva y la hecha
            lleva `la_vieja_sigue` con el motivo. Tambien la lleva si se
            intento cancelar la vieja y no se pudo, y la nueva no entro
-           (V8.2). Si la vieja ya se cancelo y la nueva no entra con el
-           freno puesto (un 403, o un 429 dos veces), la hecha lleva
-           `sin_puja`: el jugador se queda sin puja hasta la vuelta
-           siguiente.
+           (V8.2). Si la vieja ya se cancelo (o el DELETE dio 404: ya no
+           estaba, V8.3) y la nueva no entra con el freno puesto (un 403,
+           o un 429 dos veces), la hecha lleva `sin_puja`: el jugador se
+           queda sin puja hasta la vuelta siguiente.
 
     3. UN 401, UN LOGIN MAS. Si una peticion que no es el login contesta
        401 (el token caducado a mitad de vuelta), se entra otra vez UNA
@@ -185,19 +191,23 @@ AL ENCENDERLO
     `test_encendido_va_en_el_yaml`, assert ENV in yaml). Los comentarios
     del YAML no lo nombran mientras este apagado.
 
-    Lo que cambia al encenderlo, en corto (V8.1 y V8.2): un 403 frena a
-    la primera; un 429, al segundo seguido (una espera y un reintento de
-    la misma peticion: sin `Retry-After`, un 429 que dura mas de 1 s, con
-    el, hasta 5 s, frena aqui; la base aguanta cuatro reintentos y 15 s).
-    El freno del 403 tumba el panel, como sin esto, y GitHub se salta los
-    pasos de despues; el del 429 repetido no: el panel sigue con el tablon
-    ya guardado y la foto, sin escribir libros rotos, y la nota va en el
-    status (`meta.biwenger_frena`) y en el log de Actions, no en el panel
-    web. La orden no cancela una puja vieja con el freno puesto, y si no
-    pudo cancelarla lo dice (`la_vieja_sigue`); si la vieja ya no esta y
-    la nueva no entra con el freno puesto, lo dice (`sin_puja`). Con
-    LA_ALARMA_DE_LA_RACHA, un 403 tras entrar no se ve como entrada (ver
-    su modulo).
+    Lo que cambia al encenderlo, en corto (V8.1, V8.2 y V8.3): un 403
+    frena a la primera; un 429, al segundo seguido (una espera y un
+    reintento de la misma peticion: sin `Retry-After`, un 429 que dura mas
+    de 1 s, con el, hasta 5 s, frena aqui; la base aguanta cuatro
+    reintentos y 15 s). Cualquier 403 para el panel y GitHub se salta los
+    pasos de despues: si cae en el tablon, el panel se cae ahi, como sin
+    esto; si un `try` lo aguanto (el saldo fresco), el panel sale con 1
+    despues de escribir el status con la nota (sin esto, ese paso quedaba
+    en verde). El freno del 429 repetido no para el panel: sigue con el
+    tablon ya guardado y la foto, sin escribir libros rotos (la
+    inteligencia de rivales montada con el freno va marcada en el status),
+    y la nota va en el status (`meta.biwenger_frena`) y en el log de
+    Actions, no en el panel web. La orden no cancela una puja vieja con el
+    freno puesto, y si no pudo cancelarla lo dice (`la_vieja_sigue`); si la
+    vieja ya no esta (cancelada, o el DELETE dio 404) y la nueva no entra
+    con el freno puesto, lo dice (`sin_puja`). Con LA_ALARMA_DE_LA_RACHA,
+    un 403 tras entrar no se ve como entrada (ver su modulo).
 """
 
 from __future__ import annotations

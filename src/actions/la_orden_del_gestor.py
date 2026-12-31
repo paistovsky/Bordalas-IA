@@ -1134,12 +1134,14 @@ def _lo_que_le_queda(vieja, cancelada, quitada, r=None, error=None) -> dict:
     vieja y se vuelve a pujar), si la nueva NO entro (`r` sin exito, o
     `error` si algo lanzo), lo que le queda al jugador:
 
-        · `sin_puja`: la vieja se cancelo con exito (`cancelada`) y el
-          freno de Biwenger esta puesto (por un 403 o por un 429 que no
-          cedio): el jugador queda sin puja hasta la vuelta siguiente.
+        · `sin_puja`: la vieja se cancelo con exito (`cancelada`), o el
+          DELETE contesto 404 (la vieja ya no estaba, V8.3), y el freno de
+          Biwenger esta puesto (por un 403 o por un 429 que no cedio): el
+          jugador queda sin puja hasta la vuelta siguiente. Sin el freno,
+          nada (como en la base).
         · `la_vieja_sigue`: se intento cancelar la vieja y no hubo exito
-          (`quitada` es lo que devolvio `cancel_bid`, o la excepcion que
-          lanzo): sigue viva, con el motivo.
+          por otra cosa (`quitada` es lo que devolvio `cancel_bid`, o la
+          excepcion que lanzo): sigue viva, con el motivo.
 
     Solo con `src/biwenger/un_solo_login.py` encendido. Apagado, sin
     reposicion (`quitada` None) o si la nueva entro, {}. Nunca lanza.
@@ -1156,18 +1158,25 @@ def _lo_que_le_queda(vieja, cancelada, quitada, r=None, error=None) -> dict:
 
         frena = _el_freno_de_biwenger()
 
-        if cancelada is not None:
+        # V8.3 (revision de la V8.2): un DELETE con 404 es que la vieja ya
+        # no existia (lo normal si ya no estaba), no que siga viva.
+        ya_no_estaba = (cancelada is None and isinstance(quitada, dict)
+                        and quitada.get("http_status") == 404)
+
+        if cancelada is not None or ya_no_estaba:
             if frena is None:
                 return {}
 
             nueva = ("no salio" if error is not None else
                      f"no entro (HTTP {(r or {}).get('http_status')})")
 
+            vieja_ya = ("ya se habia cancelado" if cancelada is not None
+                        else "ya no estaba (HTTP 404 al cancelarla)")
+
             return {"sin_puja": (
-                f"{frena}: la puja vieja (offer_id {cancelada}) ya se "
-                f"habia cancelado y la nueva {nueva}. El jugador queda "
-                f"sin puja hasta la vuelta siguiente, que la pone de "
-                f"nuevo."
+                f"{frena}: la puja vieja (offer_id {cancelada or vieja}) "
+                f"{vieja_ya} y la nueva {nueva}. El jugador queda sin puja "
+                f"hasta la vuelta siguiente, que la pone de nuevo."
             )}
 
         if isinstance(quitada, BaseException):
@@ -1202,9 +1211,10 @@ def ejecutar(acciones: list, escritor, *, de_la_orden: bool = False) -> list:
     freno de Biwenger ya esta puesto cuando tocaria cancelar la vieja, no
     se cancela; la vieja sigue viva y la hecha lleva `la_vieja_sigue` con
     el motivo. En la reposicion, si la nueva no entra
-    (`_lo_que_le_queda`): con la vieja ya cancelada y el freno puesto (un
-    403, o un 429 que no cede a su espera), `sin_puja`; si cancelar la
-    vieja no tuvo exito, `la_vieja_sigue` con el motivo."""
+    (`_lo_que_le_queda`): con la vieja ya cancelada (o ya no estaba: el
+    DELETE dio 404, V8.3) y el freno puesto (un 403, o un 429 que no cede
+    a su espera), `sin_puja`; si cancelar la vieja no tuvo exito por otra
+    cosa, `la_vieja_sigue` con el motivo."""
 
     hechas = []
 

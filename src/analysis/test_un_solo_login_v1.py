@@ -55,6 +55,15 @@ LO QUE SE FIJA
        tablon termina sin escribir libros con datos rotos (el marcador
        sigue con nuestro id y la inteligencia de rivales con sus managers;
        sin id en la foto, no se anota); con un 403, se cae.
+       V8.3 (revision de la V8.2): cualquier 403 para el panel: con un 403
+       en el saldo fresco (GET /market, dentro de un `try`), el paso entero
+       (`build_dashboard.main`) escribe el status con la nota y sale con 1;
+       con el 429 dos veces en el tablon y sin inteligencia buena guardada,
+       sale 0, no la guarda y su bloque del status va marcado
+       (`del_freno`). En la reposicion, un DELETE con 404 es que la vieja
+       ya no estaba (con el freno, `sin_puja`; sin el, nada), y sin freno un
+       rechazo tras cancelar no deja nota. En el tablon del freno, la cache
+       de managers caducada no se usa.
     6. Un 401 entra otra vez una sola vez; la lectura se repite, la
        escritura no.
     7. El ensayo sigue sin escribir y el modo seguro sigue frenando.
@@ -929,6 +938,22 @@ def test_la_orden_con_el_403_en_la_reposicion_dice_sin_puja():
         "siguiente, que la pone de nuevo."), hecha
     assert "sin_puja" not in apagado["hechas"][0], apagado["hechas"]
     assert {k: v for k, v in hecha.items() if k != "sin_puja"} == apagado["hechas"][0]
+    # V8.3 (revision de la V8.2): sin freno, la vieja cancelada y la nueva
+    # rechazada otra vez (POST 409, DELETE 200, POST 409) no deja nota, como
+    # en la base: `sin_puja` solo sale con el freno puesto.
+    guion = {"POST /offers/": [RECHAZO]}
+    with _Entorno(**{ENV: None}):
+        apagado = la_orden_con(guion)
+    with _Entorno(**{ENV: "1"}):
+        hecho = la_orden_con(guion)
+    for h in (apagado, hecho):
+        assert h["escrituras"] == ["POST /offers/", "DELETE /offers/222", "POST /offers/"], \
+            h["escrituras"]
+        (hecha,) = h["hechas"]
+        assert (hecha["enviada"], hecha["exito"], hecha["http_status"]) == (True, False, 409), \
+            hecha
+        assert "sin_puja" not in hecha and "la_vieja_sigue" not in hecha, hecha
+    assert hecho["freno"] is None and hecho["hechas"] == apagado["hechas"]
 
 
 def test_la_orden_si_no_cancela_la_vieja_lo_dice():
@@ -937,13 +962,20 @@ def test_la_orden_si_no_cancela_la_vieja_lo_dice():
     `sin_puja` (el jugador conserva la vieja). Con un 403 al DELETE (el
     freno: la nueva ya no sale a la red), con un 409 sin freno y con un 429
     que no cede al DELETE. Si la nueva entra pese a todo, ninguna nota.
-    Apagado, la base: sin notas."""
+    V8.3 (revision de la V8.2): un DELETE con 404 es que la vieja ya no
+    estaba, no que siga viva: con la nueva en 403 o en 429 dos veces (el
+    freno), `sin_puja`; con la nueva rechazada sin freno (409), ninguna
+    nota. Apagado, la base: sin notas."""
+    no_esta = (404, "Not Found", {"status": 404})
     casos = {
         "403": {"POST /offers/": [RECHAZO], "DELETE /offers/222": [NO_DEJA]},
         "409": {"POST /offers/": [RECHAZO], "DELETE /offers/222": [RECHAZO]},
         "429": {"POST /offers/": [RECHAZO], "DELETE /offers/222": [DEMASIADAS]},
         "entra": {"POST /offers/": [RECHAZO, POR_DEFECTO["POST /offers/"]],
-                  "DELETE /offers/222": [(404, "Not Found", {"status": 404})]},
+                  "DELETE /offers/222": [no_esta]},
+        "404_y_403": {"POST /offers/": [RECHAZO, NO_DEJA], "DELETE /offers/222": [no_esta]},
+        "404_y_429": {"POST /offers/": [RECHAZO, DEMASIADAS], "DELETE /offers/222": [no_esta]},
+        "404_y_409": {"POST /offers/": [RECHAZO], "DELETE /offers/222": [no_esta]},
     }
     hechos, apagados = {}, {}
     for nombre, guion in casos.items():
@@ -989,6 +1021,39 @@ def test_la_orden_si_no_cancela_la_vieja_lo_dice():
     (hecha,) = hechos["entra"]["hechas"]
     assert hecha["exito"] is True and "la_vieja_sigue" not in hecha and "sin_puja" not in hecha
     assert hecha == apagados["entra"]["hechas"][0]
+    # V8.3: DELETE 404 (la vieja ya no estaba) y la nueva en 403: el freno,
+    # y el jugador sin puja.
+    h = hechos["404_y_403"]
+    (hecha,) = h["hechas"]
+    assert h["escrituras"] == ["POST /offers/", "DELETE /offers/222", "POST /offers/"]
+    assert (hecha["enviada"], hecha["exito"], hecha["http_status"]) == (True, False, 403), hecha
+    assert hecha["sin_puja"] == (
+        "Biwenger frena (HTTP 403 en POST /offers/): la puja vieja (offer_id 222) ya no estaba "
+        "(HTTP 404 al cancelarla) y la nueva no entro (HTTP 403). El jugador queda sin puja "
+        "hasta la vuelta siguiente, que la pone de nuevo."), hecha
+    assert "la_vieja_sigue" not in hecha and h["freno"]["codigo"] == 403
+    assert {k: v for k, v in hecha.items() if k != "sin_puja"} == \
+        apagados["404_y_403"]["hechas"][0]
+    # DELETE 404 y la nueva con 429 dos veces: el freno del 429 lanza.
+    h = hechos["404_y_429"]
+    (hecha,) = h["hechas"]
+    assert h["escrituras"] == ["POST /offers/", "DELETE /offers/222", "POST /offers/",
+                               "POST /offers/"], h["escrituras"]
+    assert hecha["enviada"] is False and hecha["error"].startswith(
+        "BiwengerFrenaPorElLimite: "), hecha
+    assert hecha["sin_puja"] == (
+        "Biwenger frena (HTTP 429 en POST /offers/): la puja vieja (offer_id 222) ya no estaba "
+        "(HTTP 404 al cancelarla) y la nueva no salio. El jugador queda sin puja hasta la "
+        "vuelta siguiente, que la pone de nuevo."), hecha
+    assert "la_vieja_sigue" not in hecha
+    # DELETE 404 y la nueva rechazada sin freno (409): ninguna nota, como en
+    # la base (antes: «la_vieja_sigue ... sigue viva», que era falso).
+    h = hechos["404_y_409"]
+    (hecha,) = h["hechas"]
+    assert h["escrituras"] == ["POST /offers/", "DELETE /offers/222", "POST /offers/"]
+    assert (hecha["enviada"], hecha["exito"], hecha["http_status"]) == (True, False, 409), hecha
+    assert "la_vieja_sigue" not in hecha and "sin_puja" not in hecha and h["freno"] is None
+    assert hecha == apagados["404_y_409"]["hechas"][0]
 
 
 # ------------------------------------------------------------------
@@ -1147,6 +1212,18 @@ def test_el_tablon_del_panel_con_y_sin_freno():
             assert tablon["own_finances"] == {} and tablon["del_freno"] is True
             assert set(tablon) == set(D._el_tablon_guardado()), sorted(tablon)
             assert D._sin_id_por_el_freno(tablon) is False
+            # V8.3: con la cache de managers caducada (de antes del ultimo
+            # reset), la lista de managers no se usa: vacia.
+            from datetime import datetime, timezone
+
+            cache.escribir("managers", managers, ahora=datetime(2020, 1, 1, tzinfo=timezone.utc))
+            with contextlib.redirect_stdout(io.StringIO()):
+                caducado = D._el_tablon_de_la_vuelta(foto)
+            assert caducado["users"] == [], caducado["users"]
+            assert caducado["events"] == eventos and caducado["current_user_id"] == YO
+            # La marca del status solo con el tablon del freno (V8.3).
+            assert D._la_marca_del_freno({"managers": []}, caducado)["del_freno"] is True
+            assert D._la_marca_del_freno({"managers": [1]}, {"current_user_id": YO}) == {}
             assert D._la_nota_del_freno().startswith("Biwenger frena: HTTP 429 ")
             # El freno del 403 NO se aparta (V8.2), ni lo de la base ni la red.
             M._LA_VUELTA["freno"] = {"codigo": 403, "donde": "GET /user/{id}",
@@ -1181,7 +1258,8 @@ def test_el_tablon_del_panel_con_y_sin_freno():
 BIEN = (200, "OK", {"status": 200, "data": []})
 
 
-def _el_panel_con(*, guion=None, freno=None, foto_league=None, antes=None, mirar=None):
+def _el_panel_con(*, guion=None, freno=None, foto_league=None, antes=None, mirar=None,
+                  con_main=False):
     """`build_dashboard_state()` de punta a punta con el interruptor puesto,
     sobre una copia de `data/` (como `test_el_ciclo_publica_v1`), con una
     foto (una jornada en curso, la 4915, y `league` = `foto_league`) y un
@@ -1190,7 +1268,11 @@ def _el_panel_con(*, guion=None, freno=None, foto_league=None, antes=None, mirar
     lo pone a mano antes de empezar; `antes(carpeta)` prepara la copia y
     `mirar(carpeta)` lee lo que haga falta antes de borrarla. Devuelve
     {estado | error, log, biwenger, mirado, cambio}: `cambio` son los
-    ficheros de `data/` del arbol que cambiaron (ninguno)."""
+    ficheros de `data/` del arbol que cambiaron (ninguno). Con `con_main`
+    (V8.3), el paso entero, `build_dashboard.main()` (monta el estado y
+    escribe el status en la copia): en vez de `estado`, `sale` (el codigo
+    con el que sale: 0 si termina) y `status` (el status.json escrito, o
+    None)."""
     import src.telemetry.dashboard_state as D
     from datetime import datetime, timedelta, timezone
 
@@ -1252,7 +1334,19 @@ def _el_panel_con(*, guion=None, freno=None, foto_league=None, antes=None, mirar
             if freno is not None:
                 M._LA_VUELTA["freno"] = dict(freno)
             try:
-                salida["estado"] = D.build_dashboard_state()
+                if con_main:
+                    from src.telemetry import build_dashboard as B
+
+                    try:
+                        B.main()
+                        salida["sale"] = 0
+                    except SystemExit as fin:
+                        salida["sale"] = fin.code
+                    escrito = carpeta / "dashboard" / "data" / "status.json"
+                    salida["status"] = (json.loads(escrito.read_text(encoding="utf-8"))
+                                        if escrito.exists() else None)
+                else:
+                    salida["estado"] = D.build_dashboard_state()
             except Exception as error:              # noqa: BLE001
                 salida["error"] = error
             salida["freno"] = M.el_freno()
@@ -1343,6 +1437,8 @@ def test_el_panel_con_el_429_nacido_en_el_tablon():
     )["updated_at"], "la jornada se tenia que anotar con el id de la foto"
     assert len(json.loads(libros["rival"])["managers"]) == 3, libros["rival"][:200]
     assert len(estado["rival_intelligence"]["managers"]) == 3, estado["rival_intelligence"]
+    # La conservada es un dato (la de la vuelta buena): sin la marca (V8.3).
+    assert "del_freno" not in estado["rival_intelligence"], estado["rival_intelligence"]
     assert "se conserva la de la ultima vuelta buena (3 managers" in s["log"], s["log"]
     # La misma inteligencia, sin reescribir: la de antes, byte a byte.
     quedo = {}
@@ -1379,6 +1475,106 @@ def test_el_panel_con_el_403_se_cae():
         "POST /auth/login", "GET /account", tablon, "GET /league", "GET /user/1"], \
         s["biwenger"].llamadas
     assert not s["cambio"], s["cambio"]
+
+
+def _sin_caches_de_estado(carpeta) -> None:
+    """La copia sin la cache de managers ni la de perfiles: que las
+    peticiones del panel no dependan de lo que la cache de Actions haya
+    traido a `data/` (en CI, una lista de managers fresca se salta el GET
+    /league)."""
+    (carpeta / "data" / "autopilot" / "cache_biwenger.json").unlink(missing_ok=True)
+    (carpeta / "data" / "rival_intelligence" / "profiles_cache.json").unlink(missing_ok=True)
+
+
+def _sin_la_inteligencia_guardada(carpeta) -> None:
+    """La copia sin `rival_intelligence.json` (como tras un fallo de la
+    cache de Actions) y sin las caches de estado."""
+    (carpeta / "data" / "rival_intelligence" / "rival_intelligence.json").unlink(
+        missing_ok=True)
+    _sin_caches_de_estado(carpeta)
+
+
+def test_el_panel_con_el_429_y_sin_inteligencia_guardada():
+    """V8.3 (revision de la V8.2): el paso entero (`build_dashboard.main`)
+    con 429 dos veces en el tablon y SIN una inteligencia de rivales buena
+    guardada. Termina bien (sale 0: el freno del 429 no para el panel) y
+    escribe el status con la nota. La inteligencia se monta solo en memoria
+    y NO se guarda (`rival_intelligence.json` no se crea), y su bloque del
+    status lleva `del_freno` y `nota_del_freno`, para que nadie lea sus
+    managers (0 aqui) como un dato."""
+    tablon = f"GET /league/{LIGA}/board"
+    s = _el_panel_con(guion={tablon: [DEMASIADAS]}, con_main=True,
+                      antes=_sin_la_inteligencia_guardada, mirar=_los_libros_del_freno)
+    assert "error" not in s, s.get("error")
+    assert s["sale"] == 0, (s["sale"], s["log"][-600:])
+    assert not s["cambio"], s["cambio"]
+    assert [ll[0] for ll in s["biwenger"].llamadas] == [
+        "POST /auth/login", "GET /account", tablon, tablon], s["biwenger"].llamadas
+    assert s["mirado"]["rival"] is None, "la inteligencia del freno se ha guardado"
+    status = s["status"]
+    assert isinstance(status, dict), "el status no se ha escrito"
+    assert status["meta"]["biwenger_frena"] == LA_LINEA_DEL_TABLON, status["meta"]
+    bloque = status["rival_intelligence"]
+    assert bloque["del_freno"] is True and bloque["managers"] == [], bloque
+    assert bloque["nota_del_freno"] == (
+        f"{LA_LINEA_DEL_TABLON} Sin una inteligencia de rivales buena guardada, esta se ha "
+        f"montado solo en memoria con el tablon ya guardado, sin el de Biwenger, y no se "
+        f"guarda: sus 0 managers no son un dato."), bloque["nota_del_freno"]
+    assert "# DASHBOARD TELEMETRY V2.0: OK" in s["log"], s["log"][-600:]
+    assert "PARADO" not in s["log"], s["log"][-600:]
+
+
+LA_LINEA_DEL_SALDO = (
+    "Biwenger frena: HTTP 403 «Not allowed» en GET /market. Pepe no le vuelve a llamar en "
+    "lo que queda de este proceso.")
+
+
+def test_el_panel_con_el_403_en_el_saldo_fresco_sale_con_1():
+    """CUALQUIER 403 PARA EL PANEL (V8.3, decision del gestor). El guion del
+    revisor: el tablon, GET /league y las finanzas bien, y 403 en GET
+    /market, la lectura del saldo fresco (`_saldo_fresco`), que ya iba
+    dentro de un `try`. `build_dashboard_state` termina (antes el paso
+    quedaba en verde y la mejora, el cierre, el parte y la rotacion volvian
+    a entrar en Biwenger tras un «no»), pero `build_dashboard.main` escribe
+    el status, con la nota en `meta.biwenger_frena`, y DESPUES sale con 1:
+    el paso en rojo y GitHub se salta los de despues. El freno no deja
+    salir nada mas a Biwenger. Apagado (con un freno olvidado), con el del
+    429 o sin freno, `el_403_que_para_el_panel` no para nada."""
+    import src.telemetry.dashboard_state as D
+
+    tablon = f"GET /league/{LIGA}/board"
+    liga = (200, "OK", {"status": 200, "data": {"users": []}})
+    s = _el_panel_con(guion={tablon: [BIEN], "GET /league": [liga],
+                             f"GET /user/{YO}/finances": [BIEN], "GET /market": [NO_DEJA]},
+                      con_main=True, antes=_sin_caches_de_estado)
+    assert "error" not in s, s.get("error")
+    assert s["sale"] == 1, (s["sale"], s["log"][-600:])
+    assert s["freno"] == {"codigo": 403, "donde": "GET /market", "mensaje": "Not allowed"}
+    assert [ll[0] for ll in s["biwenger"].llamadas] == [
+        "POST /auth/login", "GET /account", tablon, "GET /league",
+        f"GET /user/{YO}/finances", "GET /market"], s["biwenger"].llamadas
+    assert not s["cambio"], s["cambio"]
+    status = s["status"]
+    assert isinstance(status, dict), "el status no se ha escrito antes de salir"
+    assert status["meta"]["biwenger_frena"] == LA_LINEA_DEL_SALDO, status["meta"]
+    log = s["log"]
+    assert "# DASHBOARD TELEMETRY V2.0: PARADO (Biwenger frena con 403)" in log, log[-600:]
+    assert "# DASHBOARD TELEMETRY V2.0: OK" not in log, log[-600:]
+    assert log.index("Archivo:") < log.index("PARADO"), "salio antes de escribir el status"
+    # La funcion que lo decide.
+    try:
+        with _Entorno(**{ENV: "1"}):
+            assert D.el_403_que_para_el_panel() is None
+            M._LA_VUELTA["freno"] = {"codigo": 429, "donde": "GET /market",
+                                     "mensaje": "Too many requests"}
+            assert D.el_403_que_para_el_panel() is None
+            M._LA_VUELTA["freno"] = {"codigo": 403, "donde": "GET /market",
+                                     "mensaje": "Not allowed"}
+            assert D.el_403_que_para_el_panel() == LA_LINEA_DEL_SALDO
+        with _Entorno(**{ENV: None}):
+            assert D.el_403_que_para_el_panel() is None
+    finally:
+        M.reiniciar()
 
 
 def test_v10_se_retira_con_el_freno_del_429():
@@ -1689,6 +1885,8 @@ TESTS = [
     test_el_panel_termina_con_el_freno_puesto,
     test_el_panel_con_el_429_nacido_en_el_tablon,
     test_el_panel_con_el_403_se_cae,
+    test_el_panel_con_el_429_y_sin_inteligencia_guardada,
+    test_el_panel_con_el_403_en_el_saldo_fresco_sale_con_1,
     test_v10_se_retira_con_el_freno_del_429,
     test_v10_cae_en_rojo_con_el_freno_del_403,
     test_v10_con_el_403_de_verdad,

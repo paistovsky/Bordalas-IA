@@ -4147,11 +4147,21 @@ def _noticias_de_la_prensa() -> list:
 #     del 429 repetido (`BiwengerFrenaPorElLimite`) el panel sigue, con el
 #     tablon guardado (abajo), y la nota «Biwenger frena: ...» va en el
 #     status (`meta.biwenger_frena`) y en el log de Actions; el panel web
-#     no la pinta. El freno del 403 (`BiwengerFrena` a secas) NO se aparta:
-#     tumba el panel como en la V8, el paso «Build Sala de Operaciones
-#     telemetry» queda en rojo y GitHub se salta los de despues (la mejora
-#     del once, el cierre, el parte, la rotacion), que volverian a entrar
-#     en Biwenger justo despues de un «no» (la leccion del 30/12).
+#     no la pinta.
+#
+#     CUALQUIER 403 PARA EL PANEL (V8.3, decision del gestor). El freno
+#     del 403 (`BiwengerFrena` a secas) NO se aparta, y GitHub se salta los
+#     pasos de despues (la mejora del once, el cierre, el parte, la
+#     rotacion), que volverian a entrar en Biwenger justo despues de un
+#     «no» (la leccion del 30/12). Si el 403 cae en el tablon (sin `try`),
+#     el panel se cae ahi mismo, como en la V8, sin escribir el status. Si
+#     cae en una lectura que el panel ya aguantaba con un `try` (el saldo
+#     fresco, GET /market de `_saldo_fresco`), el panel termina, pero
+#     `build_dashboard.main` mira el freno DESPUES de escribir el status
+#     (`el_403_que_para_el_panel`): con un 403 puesto, venga de donde
+#     venga, sale con 1 y el paso «Build Sala de Operaciones telemetry»
+#     queda en rojo, con la nota en el status. Antes de la V8.3 ese 403
+#     dejaba el paso en verde.
 #
 #     SIN LIBROS ROTOS (V8.2). En la V8.1 el respaldo era un tablon vacio
 #     (sin id propio ni eventos) y con el se escribian libros: el marcador
@@ -4166,7 +4176,13 @@ def _noticias_de_la_prensa() -> list:
 #     (`_sin_id_por_el_freno`), y la inteligencia de rivales no se
 #     reescribe: se conserva la de la ultima vuelta buena
 #     (`_la_inteligencia_de_antes`) y, si no la hay, se monta solo para el
-#     panel, sin guardarla.
+#     panel, sin guardarla. Sin una buena guardada, el status de esa
+#     vuelta lleva la montada en memoria (sin tablon de Biwenger), que
+#     puede tener 0 managers: su bloque `rival_intelligence` lleva
+#     `del_freno: True` y `nota_del_freno` (V8.3, `_la_marca_del_freno`),
+#     para que nadie lea esos managers como un dato. La conservada de la
+#     ultima vuelta buena no lleva la marca: son los managers de esa
+#     vuelta, un dato (que hubo freno ya lo dice `meta.biwenger_frena`).
 #
 #     Apagado no hay freno: la clase no se lanza nunca, el tablon es el de
 #     siempre, la nota no se pone y nada de esto se mira. Cualquier otro
@@ -4213,6 +4229,60 @@ def _la_nota_del_freno(error=None) -> str | None:
         return f"Biwenger frena: {error}"
 
     return None
+
+
+def el_403_que_para_el_panel() -> str | None:
+    """CUALQUIER 403 PARA EL PANEL (V8.3, decision del gestor; ver arriba).
+    Con `BORDALAS_UN_SOLO_LOGIN` y el freno de un 403 puesto en este proceso
+    (el que lanza `BiwengerFrena` a secas, no el del limite: venga de donde
+    venga, tambien si un `try` lo aguanto), la nota «Biwenger frena: HTTP
+    403 ...». Con el del 429, sin freno o apagado, None. Lo mira
+    `build_dashboard.main` despues de escribir el status: con la nota, sale
+    con 1. Nunca lanza."""
+
+    try:
+        from src.biwenger import un_solo_login as _uno
+
+        if not _uno.activo():
+            return None
+
+        freno = _uno.el_freno()
+
+        if not freno or freno.get("codigo") == 429:
+            return None
+
+        return _la_nota_del_freno()
+
+    except Exception:                               # noqa: BLE001
+        return None
+
+
+def _la_marca_del_freno(inteligencia, board) -> dict:
+    """SIN LIBROS ROTOS (V8.3, ver arriba). Con el tablon del freno, lo que
+    se añade al bloque `rival_intelligence` del status cuando la
+    inteligencia de rivales se ha montado solo en memoria (puede tener 0
+    managers: no es un dato): `del_freno: True` y `nota_del_freno`. Sin el
+    freno, {} (el status, el de siempre). Nunca lanza."""
+
+    try:
+        if not (isinstance(board, dict) and board.get("del_freno")):
+            return {}
+
+        managers = (inteligencia or {}).get("managers") or []
+
+        return {
+            "del_freno": True,
+            "nota_del_freno": (
+                f"{_la_nota_del_freno() or 'Biwenger frena.'} Sin una "
+                f"inteligencia de rivales buena guardada, esta se ha montado "
+                f"solo en memoria con el tablon ya guardado, sin el de "
+                f"Biwenger, y no se guarda: sus {len(managers)} managers no "
+                f"son un dato."
+            ),
+        }
+
+    except Exception:                               # noqa: BLE001
+        return {}
 
 
 def _el_tablon_guardado(snapshot=None) -> dict:
@@ -4543,6 +4613,11 @@ def build_dashboard_state() -> dict:
     # nada y todo va como siempre.
     rival_intelligence = _la_inteligencia_de_antes(board)
 
+    # V8.3: la montada solo en memoria con el freno lleva su marca en el
+    # bloque `rival_intelligence` del status (`_la_marca_del_freno`). Sin
+    # el freno, {}: el status de siempre.
+    _marca_del_freno = {}
+
     if rival_intelligence is None:
         rival_intelligence = build_rival_intelligence(
             events=board.get("events", []),
@@ -4565,6 +4640,8 @@ def build_dashboard_state() -> dict:
 
         if not board.get("del_freno"):
             save_rival_intelligence(rival_intelligence)
+
+        _marca_del_freno = _la_marca_del_freno(rival_intelligence, board)
 
     # Conciliacion jugador a jugador: ¿sabemos explicar la
     # plantilla de cada rival? Sin esto, el panel podia decir que
@@ -7381,6 +7458,10 @@ def build_dashboard_state() -> dict:
                 "maximum_bid_calibration"
             ),
             "managers": rivales_compactos,
+
+            # SIN LIBROS ROTOS (V8.3): montada en memoria con el freno,
+            # `del_freno` y `nota_del_freno`; sin el freno, nada.
+            **_marca_del_freno,
         },
         "league_center": league_center,
         "competition": competition,

@@ -362,6 +362,8 @@ TESTS = [
     # Que esta verja corra con los interruptores que enciende CI
     # y lo diga, y que sin poder leerlos no de verde. Es lo que
     # separo el verde del portatil del rojo de la corrida #1753.
+    # V8.3: y que repetir `--con` sume y la verja diga cuales ha
+    # encendido de mas, antes del veredicto verde o rojo.
     "src.analysis.test_la_verja_corre_como_ci_v1",
 
     # El que publica: que salga la cola de venta que ya esta
@@ -958,7 +960,10 @@ TESTS = [
     # limitada, y una sesion de mentira apagada no se envuelve. V8.2: el
     # panel aparta solo el freno del 429 (el del 403 lo tumba) y, con el,
     # no escribe libros con datos rotos; la orden dice `sin_puja` y
-    # `la_vieja_sigue` en la reposicion.
+    # `la_vieja_sigue` en la reposicion. V8.3: cualquier 403 para el panel
+    # (si un `try` lo aguanto, sale 1 despues de escribir el status), la
+    # inteligencia montada con el freno va marcada en el status, y en la
+    # reposicion un DELETE con 404 es que la vieja ya no estaba.
     "src.analysis.test_un_solo_login_v1",
     # La orden oferta a managers (31/12/2026, V8): con su interruptor
     # (apagado, fuera del YAML), la
@@ -2102,6 +2107,12 @@ def main() -> int:
         parcial=bool(args.solo or args.extra or args.humo),
     )
 
+    # Con `--con`, que interruptores se han encendido de mas, justo antes
+    # del veredicto, sea verde o rojo (V8.2; antes del rojo desde la V8.3).
+    # Sin `--con`, nada: la salida de siempre.
+    if con_uno_mas:
+        print(_los_anadidos(anadidos))
+
     if fallos:
         print(f"FALLAN {len(fallos)} de {len(modulos)}:")
         for modulo in fallos:
@@ -2109,9 +2120,6 @@ def main() -> int:
         print()
         print("NO subas hasta arreglarlos: CI parara el ciclo.")
         return 1
-
-    if con_uno_mas:
-        print(_los_anadidos(anadidos))
 
     print(f"Los {len(modulos)} en verde. Se puede subir.")
     return 0

@@ -32,20 +32,36 @@ EL EJEMPLO TIENE QUE MORDER (doctrina 24)
     sin ninguno devuelve cero -que es lo que distingue "no hay"
     de "no se miro", doctrina 103-.
 
+REPETIR `--con` SUMA, Y LA VERJA LO DICE (V8.3, 31/12/2026)
+
+    `--con A --con B` enciende los dos (V8.2, `action="extend"`), y la
+    verja dice cuales ha encendido de mas al empezar y justo antes del
+    veredicto, verde o rojo. Lo comprueba `main` de la verja con una
+    lista de produccion de mentira y sus guardias cambiadas por una de
+    mentira que no corre nada (`_la_verja_con`): lo que dice y el
+    entorno que le llega a cada guardia. Sin `--con`, ni una linea nueva.
+
 NO MIRA EL MUNDO
 
     No sale a la red, no abre `data/`, no mira el reloj y no lee
     `os.environ`: los entornos se le pasan a mano. El unico
     fichero que abre es el suyo de ejemplo, en un temporal, y el
-    del workflow, que es fuente del repositorio.
+    del workflow, que es fuente del repositorio. La verja entera
+    (`main`, en la prueba de `--con`) si parte de `os.environ` para
+    el entorno de cada guardia, pero ahi solo se miran los
+    `BORDALAS_*`, que pone ella (gana su lista y lo demas se quita).
 """
 
 from __future__ import annotations
 
+import contextlib
 import importlib.util
+import io
 import os
+import subprocess
 import sys
 import tempfile
+import types
 
 from pathlib import Path
 
@@ -359,6 +375,99 @@ def test_el_fichero_de_ci_de_verdad_se_lee() -> None:
     assert isinstance(leido["interruptores"], list)
 
 
+def _la_verja_con(argv: list, codigo: int) -> dict:
+    """`main` de la verja con `argv`, con `LOS_DOS_DEL_EJEMPLO` como los de
+    produccion y cada guardia cambiada por una de mentira que sale con
+    `codigo` sin correr nada. Sin apuntar el veredicto, sin red y sin tocar
+    disco. Devuelve {sale, dice, entornos}: el codigo de la verja, lo que
+    imprime y el entorno que le llego a cada guardia."""
+
+    import src.analysis.los_interruptores_de_produccion as modulo
+
+    puerta = _la_puerta()
+    entornos = []
+
+    def corre(orden, **kw):
+        entornos.append(dict(kw.get("env") or {}))
+        return subprocess.CompletedProcess(orden, codigo, stdout="OK de mentira\n",
+                                           stderr="")
+
+    puerta.subprocess = types.SimpleNamespace(run=corre)
+    puerta._apuntar_el_veredicto = lambda **_: None
+
+    original = modulo.los_de_produccion
+    argv_antes = list(sys.argv)
+    dice = io.StringIO()
+
+    try:
+        modulo.los_de_produccion = lambda ruta=None: {
+            "ok": True,
+            "interruptores": list(LOS_DOS_DEL_EJEMPLO),
+            "ruta": "de mentira, para esta guardia",
+            "reason": None,
+        }
+        sys.argv = ["run_validation_gate.py", *argv]
+
+        with contextlib.redirect_stdout(dice):
+            sale = puerta.main()
+
+    finally:
+        modulo.los_de_produccion = original
+        sys.argv = argv_antes
+
+    return {"sale": sale, "dice": dice.getvalue(), "entornos": entornos}
+
+
+def test_repetir_con_suma_y_lo_dice() -> None:
+    """
+    `--con A --solo x --con B` enciende A y B (repetir `--con` suma, V8.2)
+    y llegan puestos a la guardia, con los de produccion. La verja dice
+    «Interruptores anadidos encendidos (2): A, B.» al empezar y justo
+    antes del veredicto, verde y tambien rojo (V8.3). Sin `--con`, ni esa
+    linea ni ningun interruptor de mas.
+    """
+
+    con = ["BORDALAS_UN_SOLO_LOGIN", "BORDALAS_LA_ALARMA_DE_LA_RACHA"]
+    argv = ["--con", con[0], "--solo", "src.analysis.una_guardia_de_mentira", "--con", con[1]]
+    linea = ("Interruptores anadidos encendidos (2): BORDALAS_UN_SOLO_LOGIN, "
+             "BORDALAS_LA_ALARMA_DE_LA_RACHA.")
+
+    verde = _la_verja_con(argv, 0)
+
+    assert verde["sale"] == 0, verde["dice"]
+    assert len(verde["entornos"]) == 1, verde["entornos"]
+
+    for nombre in [*LOS_DOS_DEL_EJEMPLO, *con]:
+        assert verde["entornos"][0].get(nombre) == "1", (
+            f"{nombre} no llega puesto a la guardia: {sorted(verde['entornos'][0])}")
+
+    assert "4 interruptores de produccion" in verde["dice"], verde["dice"]
+    assert verde["dice"].count(linea) == 2, verde["dice"]
+
+    lineas = verde["dice"].splitlines()
+    assert lineas[lineas.index("Los 1 en verde. Se puede subir.") - 1] == linea, lineas[-6:]
+
+    # Con una guardia en rojo, la linea tambien va antes del veredicto.
+    rojo = _la_verja_con(argv, 1)
+
+    assert rojo["sale"] == 1, rojo["dice"]
+    assert rojo["dice"].count(linea) == 2, rojo["dice"]
+
+    lineas = rojo["dice"].splitlines()
+    assert lineas[lineas.index("FALLAN 1 de 1:") - 1] == linea, lineas[-8:]
+    assert "NO subas hasta arreglarlos: CI parara el ciclo." in lineas, lineas[-8:]
+
+    # Sin `--con`: ni la linea ni interruptores de mas.
+    normal = _la_verja_con(["--solo", "src.analysis.una_guardia_de_mentira"], 0)
+
+    assert normal["sale"] == 0, normal["dice"]
+    assert "Interruptores anadidos" not in normal["dice"], normal["dice"]
+    assert "2 interruptores de produccion" in normal["dice"], normal["dice"]
+
+    for nombre in con:
+        assert nombre not in normal["entornos"][0], nombre
+
+
 TESTS = [
     test_la_verja_corre_como_CI,
     test_un_ejemplo_sin_ninguno_no_prueba_nada,
@@ -366,6 +475,7 @@ TESTS = [
     test_gana_el_yaml_y_lo_avisa,
     test_sin_fichero_no_hay_verde,
     test_el_fichero_de_ci_de_verdad_se_lee,
+    test_repetir_con_suma_y_lo_dice,
 ]
 
 
