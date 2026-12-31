@@ -951,7 +951,10 @@ TESTS = [
     # proceso con una linea «Biwenger frena: HTTP ...» (sin credenciales), un
     # 401 entra otra vez una sola vez y la vuelta dice «Logins en esta vuelta:
     # N». BORDALAS_UN_SOLO_LOGIN, apagado: la huella de su bateria es la de la
-    # base de la V8.
+    # base de la V8. Arreglos de la revision (31/12): el freno del 403 que
+    # llega a `main()` de V10 sale 1 a proposito (sin traceback y con el
+    # recuento), el del 429 se anota como limitada, y una sesion de mentira
+    # apagada no se envuelve.
     "src.analysis.test_un_solo_login_v1",
 ]
 

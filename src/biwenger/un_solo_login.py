@@ -37,24 +37,44 @@ QUE HACE (con `BORDALAS_UN_SOLO_LOGIN`, que nace APAGADO)
        freno ni pone la cuenta a cero: los dos son del proceso.
 
     2. EL FRENO. Si Biwenger contesta 403 o 429, al login o a cualquier
-       otra peticion, Pepe deja de llamarle en lo que queda de proceso: una
-       sola linea en el log, «Biwenger frena: HTTP 403 «Not allowed» en
-       POST /auth/login. Pepe no le vuelve a llamar en lo que queda de
-       vuelta.» (el mensaje tachado como el de «Biwenger no deja entrar»:
-       sin email, contraseña ni token), y cada llamada de despues falla en
-       el acto con `BiwengerFrena`, sin salir a la red y sin reintentos.
-       `cliente_del_ciclo()` (y con el, cada escritor nuevo) tambien falla
-       en el acto: no se intenta entrar otra vez.
+       otra peticion, Pepe deja de llamarle en lo que queda de ESTE
+       PROCESO: una sola linea en el log, «Biwenger frena: HTTP 403 «Not
+       allowed» en POST /auth/login. Pepe no le vuelve a llamar en lo que
+       queda de este proceso.» (el mensaje tachado como el de «Biwenger no
+       deja entrar»: sin email, contraseña ni token), y cada llamada de
+       despues falla en el acto con `BiwengerFrena`, sin salir a la red y
+       sin reintentos. `cliente_del_ciclo()` (y con el, cada escritor
+       nuevo) tambien falla en el acto: no se intenta entrar otra vez.
+
+       EL FRENO ES DEL PROCESO, NO DE LA HORA (arreglo de la revision del
+       31/12). La vuelta de V10 es un proceso; el panel
+       (`build_dashboard`) y los pasos sueltos de despues (la mejora del
+       once, el cierre, el parte, la rotacion) son otros, cada uno empieza
+       sin freno y entra por su cuenta si le toca. Lo que decide si esos
+       pasos corren es la salida de V10:
 
          · Un 403 devuelve su respuesta a quien llamo, asi que el login (o
            la lectura) lanza la MISMA excepcion que sin esto, con su linea
            de «Biwenger no deja entrar» y, con su interruptor, la vuelta
-           caida apuntada (V7). Solo se añade el freno.
+           caida apuntada (V7). Solo se añade el freno. Si el 403 lo
+           aguanta un `try` (el perfil de un rival, una puja del bucle de
+           la subasta), la siguiente llamada sin `try` lanza
+           `BiwengerFrena` hasta `main()` de V10, que lo aparta (arreglo de
+           la revision del 31/12): bloque claro sin traceback, el recuento
+           publicado, lo que la cesta dejo, y SALE 1 a proposito, como
+           cuando Biwenger no deja entrar (que con o sin esto sale 1): el
+           paso queda en rojo, corre «El panel si cae la vuelta» y GitHub
+           se salta los pasos de despues, que volverian a entrar en
+           Biwenger justo despues de un «no».
          · Un 429 ya no se reintenta (sin esto: cuatro reintentos con 1 + 2
            + 4 + 8 s de espera): el freno lanza en el acto
            `BiwengerFrenaPorElLimite`, que tambien es `LimiteDePeticiones`,
-           asi que V10 se retira con 0 como siempre que el 429 no cede, y
-           la vuelta caida (V7) no lo apunta.
+           asi que V10 se retira con 0 como siempre que el 429 no cede (el
+           job sigue en verde y los pasos de despues entran cada uno), y la
+           vuelta caida (V7) no lo apunta. El 429 se anota en el contador
+           de peticiones (`anota_limite`, sin espera), asi que la vuelta
+           sigue diciendo «Limitadas por Biwenger: 1» y el registro de la
+           vuelta lleva su `rate_limited`.
 
     3. UN 401, UN LOGIN MAS. Si una peticion que no es el login contesta
        401 (el token caducado a mitad de vuelta), se entra otra vez UNA
@@ -86,7 +106,10 @@ COMO VA POR DENTRO
     sale ni se cuenta como peticion. `por_debajo` ve cada respuesta de
     verdad antes que el reintento del 429: cuenta los logins, frena con
     403/429 y entra otra vez con 401. El freno y la cuenta son del proceso
-    (un proceso es una vuelta: el workflow arranca uno por vuelta).
+    (la vuelta de V10 es uno; cada paso suelto del workflow, otro).
+    `por_encima` solo se pone si el interruptor esta puesto y la de abajo
+    dejo su marca en la propia sesion (no vale un atributo que conteste
+    cualquier objeto, como un `MagicMock` de las pruebas).
 
 APAGADO = LA BASE
 
@@ -106,7 +129,8 @@ NUNCA ROMPE LA VUELTA
 
     Instalar las capas, decir la cuenta y mirar el freno nunca lanzan. Lo
     unico que lanza es el freno, y es a proposito: es el «no le vuelvas a
-    llamar».
+    llamar». En V10 no sale como traceback: `main()` aparta los dos (el del
+    429 con 0, el del 403 con 1; ver «EL FRENO»).
 
 AL ENCENDERLO
 
@@ -167,7 +191,8 @@ def lo_usa_el_escritor() -> bool:
 
 class BiwengerFrena(RuntimeError):
     """Biwenger ha contestado 403 o 429 en este proceso: Pepe no le vuelve
-    a llamar hasta la siguiente vuelta."""
+    a llamar en lo que queda de este proceso. Si llega a `main()` de V10,
+    la vuelta sale 1 (ver «EL FRENO» arriba)."""
 
 
 class BiwengerFrenaPorElLimite(BiwengerFrena, LimiteDePeticiones):
@@ -232,7 +257,7 @@ def la_linea_del_freno(codigo, mensaje, donde) -> str:
     return (
         f"Biwenger frena: HTTP {codigo if codigo is not None else '?'} "
         f"«{mensaje}» en {donde}. Pepe no le vuelve a llamar en lo que queda "
-        f"de vuelta."
+        f"de este proceso."
     )
 
 
@@ -244,9 +269,9 @@ def _el_error() -> BiwengerFrena:
     freno = _LA_VUELTA.get("freno") or {}
     codigo = freno.get("codigo")
     texto = (
-        f"Biwenger ha frenado a Pepe en esta vuelta (HTTP {codigo} en "
-        f"{freno.get('donde') or '?'}): no se le vuelve a llamar hasta la "
-        f"siguiente vuelta."
+        f"Biwenger ha frenado a Pepe en este proceso (HTTP {codigo} en "
+        f"{freno.get('donde') or '?'}): no se le vuelve a llamar en lo que "
+        f"queda de proceso."
     )
     if codigo == 429:
         return BiwengerFrenaPorElLimite(texto)
@@ -294,6 +319,12 @@ def _lo_que_contesta(cliente, metodo, url, args, kwargs, real, respuesta,
     if codigo in FRENAN:
         _frenar(codigo, metodo, url, respuesta, cliente)
         if codigo == 429:
+            # El 429 no llega a `envolver` (se lanza aqui debajo): se anota
+            # aqui en el contador, una limitada sin espera, para que la
+            # vuelta siga diciendo «Limitadas por Biwenger: N» y el registro
+            # de la vuelta lleve su `rate_limited` (arreglo de la revision
+            # del 31/12).
+            _anota_el_limite()
             raise _el_error()
         return respuesta
 
@@ -302,6 +333,18 @@ def _lo_que_contesta(cliente, metodo, url, args, kwargs, real, respuesta,
         return _entrar_otra_vez(cliente, metodo, url, args, kwargs, real, respuesta)
 
     return respuesta
+
+
+def _anota_el_limite() -> None:
+    """Un 429 en el contador de peticiones del proceso, sin espera. Nunca
+    lanza."""
+
+    try:
+        from src.biwenger import peticiones
+
+        peticiones.CONTADOR.anota_limite(0)
+    except Exception:                               # noqa: BLE001
+        pass
 
 
 def _entrar_otra_vez(cliente, metodo, url, args, kwargs, real, respuesta):
@@ -396,11 +439,19 @@ def por_debajo(cliente) -> None:
 
 def por_encima(cliente) -> None:
     """Desde `BiwengerClient.__init__`, DESPUES de `peticiones.envolver`.
-    Solo si la de abajo esta puesta. Nunca lanza."""
+    Solo con el interruptor puesto y si la de abajo esta puesta EN ESTA
+    SESION: su marca tiene que estar en el `__dict__` de la sesion y ser
+    `True`. Con `getattr` a secas, una sesion que contesta a cualquier
+    atributo (un `MagicMock` de las pruebas) pasaba por puesta y, apagado,
+    se le envolvian get/post/put/delete (arreglo de la revision del 31/12).
+    Nunca lanza."""
 
     try:
+        if not activo():
+            return
+
         sesion = cliente.session
-        if not getattr(sesion, "_bordalas_un_solo_login", False):
+        if getattr(sesion, "__dict__", {}).get("_bordalas_un_solo_login") is not True:
             return
 
         for metodo in LOS_METODOS:

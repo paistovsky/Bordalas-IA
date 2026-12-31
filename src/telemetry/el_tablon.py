@@ -715,18 +715,23 @@ QUE_HACE = {
         "Biwenger de otra forma: solo hace que se vea. "
         "No puja, no vende y no toca el once.",
     "BORDALAS_UN_SOLO_LOGIN":
-        "Pepe entra en Biwenger una sola vez en la vuelta (el panel, que va aparte, "
-        "entra otra): cada escritor (pujar, "
-        "vender, el once, la racha...) usa la sesión que ya abrieron los "
-        "colectores en vez de abrir la suya con su propio inicio de sesión (el "
-        "30/12 Biwenger le cerró la puerta 21 horas con un 403). Si Biwenger "
-        "contesta 403 o 429 a cualquier cosa, Pepe deja de llamarle en lo que "
-        "queda de vuelta, sin reintentos, y lo dice en una línea («Biwenger frena: "
-        "HTTP 403 ...»), sin credenciales; con un 429 la vuelta se retira como siempre "
-        "que Biwenger pide parar. Si la sesión caduca a mitad de vuelta (401), "
-        "entra otra vez una sola vez y repite la lectura, nunca una escritura. Al "
-        "final dice «Logins en esta vuelta: N». No cambia qué se compra, qué se "
-        "vende ni el once, ni el ensayo ni el modo seguro.",
+        "En la parte principal de la vuelta (V10), Pepe entra en Biwenger una sola "
+        "vez: cada escritor (pujar, vender, el once, la racha...) usa la sesión que "
+        "ya abrieron los colectores en vez de abrir la suya con su propio inicio de "
+        "sesión (el 30/12 Biwenger le cerró la puerta 21 horas con un 403). Los "
+        "pasos que van aparte (el panel y, si escriben, la mejora del once, el "
+        "cierre, el parte y la rotación) siguen entrando una vez cada uno. Si "
+        "Biwenger contesta 403 o 429 a cualquier cosa, Pepe deja de llamarle en "
+        "lo que queda de ese paso, sin reintentos, y lo dice en una línea "
+        "(«Biwenger frena: HTTP 403 ...»), sin credenciales. Con un 429 la vuelta "
+        "se retira como siempre que Biwenger pide parar, en verde, y los pasos "
+        "de después vuelven a entrar cada uno. Con un 403 la vuelta acaba en "
+        "rojo, como cuando no deja entrar: corre el paso «El panel si cae la "
+        "vuelta» (avisa si su interruptor está puesto) y los pasos de después no "
+        "corren. Si la sesión caduca a mitad de "
+        "vuelta (401), entra otra vez una sola vez y repite la lectura, nunca una "
+        "escritura. Al final dice «Logins en esta vuelta: N». No cambia qué se "
+        "compra, qué se vende ni el once, ni el ensayo ni el modo seguro.",
 }
 
 

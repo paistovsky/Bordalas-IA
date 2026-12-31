@@ -9,7 +9,7 @@ POR QUE
     hacia su login y dos GET /account, mientras los colectores ya
     compartian `cliente_del_ciclo()`. Menos logins al dia, menos riesgo de
     que nos cierren la puerta. Y si Biwenger dice basta (403 o 429), que
-    Pepe deje de llamarle en lo que queda de vuelta.
+    Pepe deje de llamarle en lo que queda de este proceso.
 
 LO QUE SE CUENTA (antes y despues)
 
@@ -30,18 +30,22 @@ LO QUE SE FIJA
        la medida con este mismo codigo de prueba sobre la base de la V8
        (3fc9ab97, `git archive`): mismas peticiones, cabeceras, cuerpos,
        resultados, excepciones, esperas y salida. Y la sesion apagada no
-       lleva ninguna capa nueva, y la vista previa es la de siempre.
+       lleva ninguna capa nueva (tampoco una sesion de mentira que conteste
+       a cualquier atributo), y la vista previa es la de siempre.
     3. Encendido: 1 login para los escritores y los colectores, el mismo
        cliente, la version de la cuenta en X-Version, la liga ya elegida.
     4. Un 403 frena (al login, a una lectura, a una escritura): la misma
        excepcion de siempre a quien llamo, una sola linea «Biwenger frena:
        HTTP 403 ...» sin credenciales, y nada mas sale a la red.
     5. Un 429 frena en el acto (sin los cuatro reintentos), como
-       `LimiteDePeticiones`.
+       `LimiteDePeticiones`, y queda anotado como una limitada.
     6. Un 401 entra otra vez una sola vez; la lectura se repite, la
        escritura no.
     7. El ensayo sigue sin escribir y el modo seguro sigue frenando.
     8. «Logins en esta vuelta: N» al final de la vuelta de V10.
+    9. El freno del 403 que llega a `main()` de V10 sale 1 (a proposito),
+       sin traceback, con el recuento publicado y lo que la cesta dejo; el
+       del 429, 0, como siempre.
 
 Sin red y sin credenciales de verdad: `requests.Session.request` es de
 mentira mientras dura cada vuelta, y las esperas del 429 no esperan.
@@ -240,13 +244,17 @@ def la_vuelta(guion=None) -> dict:
                     offer_id=222, execute=True))
             paso("mercado_otra_vez", lambda: C.cliente_del_ciclo().get_market())
         contadas = P.CONTADOR.total()
+        # El resumen que publica la vuelta (`_publicar_peticiones`). Con
+        # «_» delante: no entra en la huella (que se midio sin el).
+        resumen = P.CONTADOR.resumen()
     finally:
         P.CONTADOR = viejo_contador
         C.reset_cliente_del_ciclo()
 
     return {"llamadas": biwenger.llamadas, "pasos": pasos,
             "esperas": biwenger.esperas, "salida": salida.getvalue(),
-            "contadas": contadas, "_biwenger": biwenger, "_hechos": hechos}
+            "contadas": contadas, "_biwenger": biwenger, "_hechos": hechos,
+            "_resumen": resumen}
 
 
 ESCENARIOS = {
@@ -384,6 +392,48 @@ def test_apagado_los_logins_de_siempre():
         assert salida.getvalue() == ""
 
 
+def test_apagado_una_sesion_de_mentira_no_se_toca():
+    """UNA SESION QUE CONTESTA A TODO (arreglo de la revision del 31/12).
+    Con `requests.Session` cambiado por un `MagicMock` (lo hacen los
+    arneses de prueba), cualquier atributo existe y es verdadero: la marca
+    de la capa de abajo tambien. Apagado, la capa de arriba no se pone
+    (get/post/put/delete siguen siendo los del mock, como en la base) ni
+    con un freno olvidado en el proceso. Encendido, las dos capas, con la
+    marca de verdad en la sesion."""
+    from unittest import mock
+
+    with _Entorno(**{ENV: None}), mock.patch.object(requests, "Session", mock.MagicMock):
+        M._LA_VUELTA["freno"] = {"codigo": 403, "donde": "x", "mensaje": "y"}
+        try:
+            c = C.BiwengerClient()
+            for metodo in ("get", "post", "put", "delete"):
+                assert isinstance(getattr(c.session, metodo), mock.MagicMock), metodo
+            assert "_bordalas_un_solo_login" not in vars(c.session)
+            # Lo de siempre: el mock contesta lo que se le pida.
+            c.session.get.return_value = "lo que diga el mock"
+            assert c.session.get("x") == "lo que diga el mock"
+            c.session.get.assert_called_with("x")
+        finally:
+            M.reiniciar()
+    with _Entorno(**{ENV: "1"}), mock.patch.object(requests, "Session", mock.MagicMock):
+        c = C.BiwengerClient()
+        assert vars(c.session).get("_bordalas_un_solo_login") is True
+        assert c.session.get.__qualname__ == "_si_frena_no_sale.<locals>.llamada"
+    # Una marca que no es `True` (lo que da un mock) no cuenta.
+    with _Entorno(**{ENV: "1"}):
+        class _Sesion:
+            _bordalas_un_solo_login = mock.MagicMock()
+
+            def get(self, *a, **k):
+                return "sin capa"
+
+        suelto = object.__new__(C.BiwengerClient)
+        suelto.session = _Sesion()
+        M.por_encima(suelto)
+        assert suelto.session.get("x") == "sin capa"
+        assert "get" not in vars(suelto.session)
+
+
 # ------------------------------------------------------------------
 # 3. ENCENDIDO: UN LOGIN PARA TODOS
 # ------------------------------------------------------------------
@@ -470,7 +520,7 @@ def test_encendido_reset_no_suelta_el_freno_ni_la_cuenta():
 # ------------------------------------------------------------------
 
 LA_LINEA_DEL_LOGIN = ("Biwenger frena: HTTP 403 «Not allowed» en POST /auth/login. "
-                      "Pepe no le vuelve a llamar en lo que queda de vuelta.")
+                      "Pepe no le vuelve a llamar en lo que queda de este proceso.")
 
 
 def test_un_403_al_login_frena():
@@ -506,7 +556,7 @@ def test_un_403_en_una_lectura_frena():
     assert [p[1] for p in hecho["pasos"]] == [
         "ok", "HTTPError", "BiwengerFrena", "BiwengerFrena", "BiwengerFrena"], hecho["pasos"]
     assert ("Biwenger frena: HTTP 403 «Not allowed» en GET /market. Pepe no le vuelve "
-            "a llamar en lo que queda de vuelta.") in hecho["salida"].splitlines()
+            "a llamar en lo que queda de este proceso.") in hecho["salida"].splitlines()
 
 
 def test_un_403_en_una_escritura_frena():
@@ -563,6 +613,13 @@ def test_con_el_panel_si_cae_la_vuelta_la_caida_se_apunta():
     assert apagado["intentos_en_la_vuelta"] == 5, apagado
     assert encendido["intentos_en_la_vuelta"] == 1, encendido
     assert libro("1", "login_429_siempre") is None
+    # Y con el 403 en la cuenta (login bueno): paso «cuenta», un intento.
+    apagado, encendido = libro(None, "cuenta_403"), libro("1", "cuenta_403")
+    for fila in (apagado, encendido):
+        assert (fila["estado"], fila["paso"], fila["codigo"], fila["mensaje"]) == (
+            "caida", "cuenta", 403, "Not allowed"), fila
+    assert apagado["intentos_en_la_vuelta"] == 5, apagado
+    assert encendido["intentos_en_la_vuelta"] == 1, encendido
 
 
 # ------------------------------------------------------------------
@@ -585,8 +642,16 @@ def test_un_429_frena_sin_reintentos():
     assert issubclass(M.BiwengerFrenaPorElLimite, P.LimiteDePeticiones)
     assert issubclass(M.BiwengerFrenaPorElLimite, M.BiwengerFrena)
     assert ("Biwenger frena: HTTP 429 «Too many requests» en GET /market. Pepe no le "
-            "vuelve a llamar en lo que queda de vuelta.") in hecho["salida"].splitlines()
+            "vuelve a llamar en lo que queda de este proceso.") in hecho["salida"].splitlines()
     assert sum(1 for x in hecho["salida"].splitlines() if x.startswith("Biwenger frena")) == 1
+    # El 429 queda en el recuento de la vuelta como una limitada, sin espera
+    # («Limitadas por Biwenger: 1» y el `rate_limited` del registro).
+    # Apagado, las cuatro esperas de los reintentos en cada una de las dos
+    # lecturas del mercado (la del final no se anota): 8, y 30 s.
+    assert (hecho["_resumen"]["rate_limited"], hecho["_resumen"]["waited_seconds"]) == (
+        1, 0.0), hecho["_resumen"]
+    assert (apagado["_resumen"]["rate_limited"], apagado["_resumen"]["waited_seconds"]) == (
+        8, 30.0), apagado["_resumen"]
 
 
 def test_un_429_al_login_frena_y_no_es_una_caida():
@@ -596,6 +661,7 @@ def test_un_429_al_login_frena_y_no_es_una_caida():
         hecho = la_vuelta(ESCENARIOS["login_429_siempre"])
         assert [ll[0] for ll in hecho["_biwenger"].llamadas] == ["POST /auth/login"]
         assert hecho["esperas"] == []
+        assert hecho["_resumen"]["rate_limited"] == 1, hecho["_resumen"]
         assert hecho["pasos"][0][1] == "BiwengerFrenaPorElLimite", hecho["pasos"]
         assert "no deja entrar" not in hecho["salida"]
         assert C._es_el_limite(M.BiwengerFrenaPorElLimite("x"))
@@ -624,6 +690,116 @@ def test_v10_se_retira_con_el_freno_del_429():
         assert "LIMITE DE PETICIONES DE BIWENGER" in salida.getvalue()
     finally:
         V.run_full_autonomous_cycle, V._publicar_peticiones = viejo_ciclo, viejo_publicar
+
+
+@contextlib.contextmanager
+def _main_de_v10(ciclo):
+    """`main()` de V10 con `ciclo` en vez de la vuelta, y espias en
+    `_publicar_peticiones` y `_lo_que_la_cesta_dejo`. Luego, como estaba."""
+    import src.v10_full_autonomous_live as V
+
+    viejos = (V.run_full_autonomous_cycle, V._publicar_peticiones, V._lo_que_la_cesta_dejo)
+    espias = {"publicadas": [], "cesta": []}
+
+    def cesta(error, de_antes=None, **k):
+        espias["cesta"].append((type(error).__name__, k.get("motivo", "LIMITE_DE_PETICIONES")))
+
+    try:
+        V.run_full_autonomous_cycle = ciclo
+        V._publicar_peticiones = lambda: espias["publicadas"].append(1)
+        V._lo_que_la_cesta_dejo = cesta
+        yield V, espias
+    finally:
+        V.run_full_autonomous_cycle, V._publicar_peticiones, V._lo_que_la_cesta_dejo = viejos
+
+
+def test_v10_cae_en_rojo_con_el_freno_del_403():
+    """EL FRENO DEL 403 NO TUMBA LA VUELTA A CIEGAS (arreglo de la revision
+    del 31/12). `BiwengerFrena` (un 403) llega a `main()` cuando un `try`
+    aguanto el 403 y la siguiente llamada sin `try` se encontro el freno.
+    Sale 1 a proposito (el paso en rojo, corre «El panel si cae la vuelta»
+    y GitHub se salta los pasos de despues, como con un 403 al login), sin
+    traceback, con el recuento publicado y lo que la cesta dejo con su
+    motivo. Cualquier otra excepcion sube como siempre."""
+
+    def ciclo():
+        raise M.BiwengerFrena("Biwenger ha frenado a Pepe en este proceso (HTTP 403 en "
+                              "GET /user/{id}): no se le vuelve a llamar en lo que queda "
+                              "de proceso.")
+
+    with _main_de_v10(ciclo) as (V, espias), \
+            contextlib.redirect_stdout(io.StringIO()) as salida:
+        assert V.main() == 1
+    assert espias["publicadas"] == [1], espias
+    assert espias["cesta"] == [("BiwengerFrena", "BIWENGER_FRENA")], espias
+    texto = salida.getvalue()
+    assert "BIWENGER HA FRENADO A PEPE" in texto and "HTTP 403" in texto, texto
+    assert "Traceback" not in texto
+    # El del 429 sigue siendo la retirada con 0 (y su motivo de siempre).
+    def ciclo_429():
+        raise M.BiwengerFrenaPorElLimite("Biwenger ha frenado a Pepe (HTTP 429)")
+
+    with _main_de_v10(ciclo_429) as (V, espias), contextlib.redirect_stdout(io.StringIO()):
+        assert V.main() == 0
+    assert espias["cesta"] == [("BiwengerFrenaPorElLimite", "LIMITE_DE_PETICIONES")], espias
+    # Otra cosa sube igual que siempre, sin publicar el recuento.
+    def ciclo_roto():
+        raise RuntimeError("otra cosa")
+
+    with _main_de_v10(ciclo_roto) as (V, espias), contextlib.redirect_stdout(io.StringIO()):
+        try:
+            V.main()
+            raise AssertionError("tenia que subir")
+        except RuntimeError as error:
+            assert str(error) == "otra cosa"
+    assert espias["publicadas"] == [] and espias["cesta"] == [], espias
+    # Si el freno no se pudiera importar, una clase que nadie lanza.
+    assert V._el_freno_de_biwenger() is M.BiwengerFrena
+    assert not issubclass(V._NadieLaLanza, (RuntimeError, P.LimiteDePeticiones))
+
+
+def test_v10_con_el_403_de_verdad():
+    """La sonda del revisor, con el Biwenger de mentira: el 403 de una
+    lectura que aguanta un `try` (el perfil de un rival) pone el freno; el
+    escritor del paso 5, sin `try`, se lo encuentra. Encendido: una linea
+    «Biwenger frena», nada mas sale a la red, `main()` sale 1 y publica el
+    recuento. Apagado, el 403 se aguanta y la vuelta sigue (sale 0)."""
+
+    def ciclo():
+        try:
+            C.cliente_del_ciclo().get_market()
+        except Exception:                           # noqa: BLE001
+            pass
+        W.BiwengerWriteClient()
+        return {}
+
+    for valor, sale in ((None, 0), ("1", 1)):
+        biwenger = _Biwenger(ESCENARIOS["mercado_403"])
+        viejo_contador = P.CONTADOR
+        try:
+            P.CONTADOR = P.Contador()
+            M.reiniciar()
+            C.reset_cliente_del_ciclo()
+            with _Entorno(**{ENV: valor}), biwenger.puesto(), \
+                    _main_de_v10(ciclo) as (V, espias), \
+                    contextlib.redirect_stdout(io.StringIO()) as salida:
+                assert V.main() == sale, (valor, salida.getvalue())
+        finally:
+            P.CONTADOR = viejo_contador
+            C.reset_cliente_del_ciclo()
+            M.reiniciar()
+        assert espias["publicadas"] == [1], (valor, espias)
+        lineas = salida.getvalue().splitlines()
+        frena = [x for x in lineas if x.startswith("Biwenger frena")]
+        if valor is None:
+            assert frena == [] and "BIWENGER HA FRENADO A PEPE" not in lineas, lineas
+            assert biwenger.cuantas("POST /auth/login") == 2, biwenger.llamadas
+        else:
+            assert frena == ["Biwenger frena: HTTP 403 «Not allowed» en GET /market. Pepe "
+                             "no le vuelve a llamar en lo que queda de este proceso."], lineas
+            assert "BIWENGER HA FRENADO A PEPE" in lineas, lineas
+            assert [ll[0] for ll in biwenger.llamadas] == [
+                "POST /auth/login", "GET /account", "GET /market"], biwenger.llamadas
 
 
 # ------------------------------------------------------------------
@@ -777,6 +953,7 @@ TESTS = [
     test_nace_apagado_no_va_en_el_yaml,
     test_apagado_es_la_base,
     test_apagado_los_logins_de_siempre,
+    test_apagado_una_sesion_de_mentira_no_se_toca,
     test_encendido_un_login_para_escritores_y_colectores,
     test_encendido_la_vista_previa_dice_el_nombre,
     test_encendido_reset_no_suelta_el_freno_ni_la_cuenta,
@@ -788,6 +965,8 @@ TESTS = [
     test_un_429_frena_sin_reintentos,
     test_un_429_al_login_frena_y_no_es_una_caida,
     test_v10_se_retira_con_el_freno_del_429,
+    test_v10_cae_en_rojo_con_el_freno_del_403,
+    test_v10_con_el_403_de_verdad,
     test_un_401_en_una_lectura_entra_otra_vez,
     test_un_401_solo_entra_otra_vez_una_vez,
     test_un_401_en_una_escritura_no_la_repite,
