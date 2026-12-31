@@ -1,6 +1,48 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-31T08:24+01:00",
+   "tipo": "mercado",
+   "titulo": "Quagliata fichado; Hinojo vendido",
+   "texto": "Jue 31/12 07:00: Quagliata (defensa del Deportivo) es nuestro por 2.349.900. Hinojo vendido por 1.206.900. Javi se cobra en la vuelta de las 09:07 (oferta de 1.382.800); con eso la caja queda en ~2,16 M para la J18 (sáb 14:00). Mejoras: no salió ninguna más (Antonio Blanco no mejora a Guido)."
+  },
+  {
+   "fecha": "2026-12-31T00:48+01:00",
+   "tipo": "lab",
+   "titulo": "La estrategia para ganar la liga",
+   "texto": "Objetivo realista: 2.º (hay que mejorar +4 por jornada). Máximo: 1.º (+7). El fallo está en la plantilla (medio y tercer defensa), no en el once. Una compra por jornada: Quagliata (J18, puja de 2.349.900 esta noche), un medio por Guido (J19), Suazo (J20). Versión de Pepe cada martes: V7 el 05/01, V8 el 12/01 (un solo login y ofertas a mánagers). Detalle en docs/LA-ESTRATEGIA.md."
+  },
+  {
+   "fecha": "2026-12-30T23:38+01:00",
+   "tipo": "once",
+   "titulo": "Yamal, al derbi; Roberto se queda",
+   "texto": "Yamal entra en la convocatoria para el Espanyol–Barça de la J18 (Bolavip y BeSoccer, 30/12 por la tarde; JP 19:00). Roberto ya es 100 % del Espanyol y se queda para el derbi (AS 19:00, Mundo Deportivo 19:37). Sin cambios de estado en Biwenger."
+  },
+  {
+   "fecha": "2026-12-30T22:16+01:00",
+   "tipo": "hecho",
+   "titulo": "Pepe vuelve a entrar en Biwenger",
+   "texto": "Desde la 01:07 Biwenger cerraba a los programas que llegan como Python. Ahora Pepe se presenta con su propio nombre («Pepe/1.0»), sin hacerse pasar por navegador. La vuelta de las 22:07 entró bien: saldo 1.922.449, once sin tocar, nada comprado ni vendido. Vuelven pujas, ventas y panel."
+  },
+  {
+   "fecha": "2026-12-30T20:48+01:00",
+   "tipo": "lab",
+   "titulo": "Rivales: sin datos hoy",
+   "texto": "Pepe no entra en Biwenger desde la 01:07 (403), así que no hay tablón: no se ven las compras y ventas de Luismi y Pollo ni encuestas nuevas. Lo último visto (29/12): Pollo 149,0 M, Luismi 133,0 M, Pepe 81,4 M. Se retoma cuando Pepe vuelva a entrar."
+  },
+  {
+   "fecha": "2026-12-30T18:39+01:00",
+   "tipo": "once",
+   "titulo": "Parte del 30/12",
+   "texto": "Sin cambios. Yamal DUDA camino de titular (FF 70 %, segundo día con el grupo, aún sin el alta); Abde sancionado; el resto bien. Nada que hacer hoy; si el sábado Yamal no tiene el alta, el once se cambia a mano antes de las 13:45."
+  },
+  {
+   "fecha": "2026-12-30T16:42+01:00",
+   "tipo": "lab",
+   "titulo": "V7 construida (apagada)",
+   "texto": "Tres piezas nuevas, las tres apagadas: (1) el motor viejo no vende en el parón por precio, solo si falta caja o a menos de 64 h de la jornada, y no cuenta a sancionados ni lesionados (con la caja en rojo, sí); (2) se ve en el panel si el pronóstico de FutbolFantasy falla; (3) si una vuelta cae (como el 403 de hoy), el panel lo dice en vez de quedarse congelado. Revisión de 3 y arreglos; verjas en verde, también con el reloj del martes. Ensayo: verja verde y login 403, como todas las vueltas de hoy. Se publica el mar 05/01 y se encienden de una en una."
+  },
+  {
    "fecha": "2026-12-30T08:24+01:00",
    "tipo": "urgente",
    "titulo": "Pepe no puede entrar en Biwenger",
@@ -197,48 +239,6 @@
    "tipo": "once",
    "titulo": "Parte del 24/12",
    "texto": "J18 (sáb 02/01 14:00): Yamal sigue en duda (70 %), pero FF (12:49) ya lo ve trabajando con balón en Dubái pensando en el derbi; Abde, sancionado. Fofana (95 %) se revisa la rodilla en Dubái, sin lesión nueva. Nada que hacer hoy."
-  },
-  {
-   "fecha": "2026-12-24T14:38+01:00",
-   "tipo": "once",
-   "titulo": "Fofana y Roberto, a vigilar",
-   "texto": "Fofana: FútbolFantasy (11:00) cuenta que se hace en Dubái pruebas de las molestias de rodilla que arrastra; revisión prevista, sin lesión nueva ni plazo de baja (Biwenger: ok). El Sevilla juega la J18 el dom 03/01 14:00 en Villarreal: se mira cada parte. Roberto: MARCA (11:06) dice que un club de la Premier va a hacer una oferta formal; sigue siendo rumor y el mercado abre el 02/01. Si se fuera, fichar delantero pasa a ser urgente."
-  },
-  {
-   "fecha": "2026-12-24T08:24+01:00",
-   "tipo": "mercado",
-   "titulo": "Mañana del 24/12",
-   "texto": "Mejoras: no salió ninguna (en el Computer no hay delantero de 5,5 por partido ni defensa o medio de 5; Joan García, 5,95 M, pasa del tope). La ronda puja por Robbie Ure (DEL Sevilla, 1.229.900, para revender; se resuelve mañana a las 07:00). Caja 3,20 M con 1,23 M en pujas: queda 1,97 M para la J18."
-  },
-  {
-   "fecha": "2026-12-23T20:49+01:00",
-   "tipo": "lab",
-   "titulo": "Rivales, 23/12",
-   "texto": "Pollo se llevó a Deossa (MED, 75 pts) por 3.470.000 (+12,7 %; Luismi pujó 3.206.000), además de Castrín y Kochorashvili: le quedan 6,0 M. Luismi lo perdió todo (pujó +4/+15 %) y solo vendió a Brahim (604.600): sigue en -18,8 M y tiene que vender unos 19 M antes del sáb 02/01 14:00 o su once de la J18 hace 0. Patrimonio: Pollo 161,5 M, Luismi 128,4 M, Pepe 79,2 M. Sin encuestas ni cambios de reglas; Biwenger pasó a defensa a Abde, Ángel Pérez y Dolan."
-  },
-  {
-   "fecha": "2026-12-23T18:39+01:00",
-   "tipo": "once",
-   "titulo": "Parte del 23/12",
-   "texto": "J18 (sáb 02/01 14:00): en riesgo solo Yamal (duda 70 %; FF sigue con «baja hasta finales de diciembre») y Abde (sancionado), que desde hoy es defensa en Biwenger. Con Abde defensa quedan 3 delanteros: si Yamal no llega, el once va con 2 y gana peso fichar un delantero en el parón. Nada que hacer hoy."
-  },
-  {
-   "fecha": "2026-12-23T15:58+01:00",
-   "tipo": "lab",
-   "titulo": "Versión 5 lista (sale el sáb 26/12)",
-   "texto": "Medido 16-23/12: en la J17 la única decisión que costó puntos fue Guido (1) por delante de Abde (8); de 6 pujas solo ganamos Guridi, sin rival: los rivales pujan +18/+65 % y la ronda +1 %. La V5 trae dos piezas apagadas: la puja según la segunda (estima la puja rival y deja de pujar donde vamos a perder; hacia atrás, mismas 11 ganadas y 7 perdidas que ya no bloquean 15,9 M) y conservar se respeta (nadie vende a los de conservar salvo la orden o el cierre para no quedar en negativo). Verjas y ensayos en verde; revisión: se puede publicar. El sáb se enciende la puja en sombra (solo apunta)."
-  },
-  {
-   "fecha": "2026-12-23T12:16+01:00",
-   "tipo": "hecho",
-   "titulo": "Caja de la vuelta y vuelta con turno, encendidas",
-   "texto": "Desde las 11:44, cada vuelta abre un libro de caja (saldo, pujas y plazos) y apunta cada escritura a Biwenger con el motor que la mandó. Solo apuntan: no cambian ni frenan nada. La vuelta de las 12:07 salió verde y sin escrituras."
-  },
-  {
-   "fecha": "2026-12-23T10:44+01:00",
-   "tipo": "mercado",
-   "titulo": "Reparto del 23/12",
-   "texto": "07:00: Pollo se llevó a Castrín (3.107.000) y a Kochorashvili (2.107.000); las dos pujas de la ronda se perdieron. Caja 3,20 M sin pujas vivas: la J18 está cubierta. Portero/medio: no salió ninguno (Joan García pasa del tope y tiene la fractura; Comesaña, sancionado). Orden: Ruibal sale de no_pujar (era hasta el final de la J17)."
   }
  ]
 }

@@ -45,6 +45,24 @@ Ventanas de la J12 (vie 06/11 21:00): la mejora y la orden con venta
 emparejada pujan hasta la vuelta del jue 05/11 04:50 (40 h). Despues, solo
 lo que pague la caja entera.
 
+## 30/12/2026, 18:37 de Madrid (parón; J18 sáb 02/01 14:00, Rayo-Atlético)
+
+Pepe sigue sin entrar en Biwenger (403 desde la 01:07): datos públicos de
+Biwenger (18:38) y FF (18:40). Saldo 1.672.449 sin pujas vivas (último dato
+de Pepe, 00:17). Estados de Biwenger sin cambios desde ayer.
+- POR: Soria TITULAR; Herrera suplente nuestro.
+- DEF: Kike, Iglesias (apercibido) y Javi TITULARES; Lago y Hinojo
+  suplentes nuestros (FF: Hinojo baja a 50 %; el Espanyol rechazó una oferta
+  del Olympiacos por él); **Abde SANCIONADO** (J18).
+- MED: Fofana, Olasagasti y Guido TITULARES; Iván TITULAR 70 (FF, sin
+  noticias); Guridi suplente.
+- DEL: Roberto TITULAR (quiere seguir pese a la oferta del Everton); Boyé
+  TITULAR; **Yamal DUDA, camino de TITULAR** (FF 70 %, segundo día con el
+  grupo, aún «grupo sin el alta»; Biwenger: apercibido).
+Nada que hacer en el once hoy. Si Yamal no tiene el alta el sáb antes de
+las 13:45: 4-4-2 con Lago o 3-5-2 con Guridi, a mano por el dueño mientras
+Pepe no entre.
+
 ## 29/12/2026, 18:37 de Madrid (parón; J18 sáb 02/01 14:00, Rayo-Atlético)
 
 Datos de Pepe (vuelta de las 18:07), Biwenger (18:37) y FF (18:37). Saldo
@@ -244,22 +262,3 @@ noche). Veredicto para la J17 (igual que ayer):
 El once guardado (3-5-2) sigue con Iván (50) por delante de Marc Santos (80).
 Sin corrección de jerarquía. Nada que hacer hoy; el guardián mira el once el
 vie 20:14 y el sáb 13:14.
-
-## 16/12/2026, 18:37 de Madrid (J17 sáb 19/12 14:00, Sevilla-Racing)
-
-Datos de Pepe (vuelta de las 18:07, tablero de FF de la J17 de las 18:14) y FF
-(18:38). Saldo 1.508.549 sin pujas vivas (Cabrera vendido el mié 07:15 por
-4.856.000). Veredicto para la J17:
-- POR: David Soria TITULAR 95; Herrera TITULAR 95 (suplente nuestro).
-- DEF: Kike 95 e Iglesias 95 (apercibido) TITULARES; Javi Rodríguez TITULAR
-  80 (vs Atlético); Marc Santos TITULAR 80.
-- MED: Fofana TITULAR 95; Olasagasti TITULAR 90; Ciss TITULAR 90; Guido
-  TITULAR 80; **Iván DUDA 50** (FF; el Racing recupera a Andrés Martín);
-  Ramón **DUDA 50** (Málaga: primer entreno de Paco López, sin Salinas,
-  Larrubia ni Recio).
-- DEL: Roberto TITULAR 90; Isi TITULAR 70; **Abde DUDA 60** (apercibido; pasa
-  a DEF el 23/12); Yamal LESIONADO (vuelve en 2027).
-El once guardado (3-5-2) lleva a Iván (50) por delante de Marc Santos (80):
-Pepe lo pone por su puntuación. Sin corrección de jerarquía (no hay pruebas
-de que haya perdido el puesto). Nada que hacer hoy; el guardián mira el
-once el vie 20:14 y el sáb 13:14.

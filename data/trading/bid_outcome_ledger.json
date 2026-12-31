@@ -2978,6 +2978,28 @@
    "margin": 0,
    "event_id": "45e573de8173d31baed30aaa",
    "recorded_by": "TABLON"
+  },
+  "40952:2026-12-31T00:16:28+00:00": {
+   "player_id": 40952,
+   "player_name": "Quagliata",
+   "amount": 2349900,
+   "our_value": null,
+   "win_probability": null,
+   "market_price": 2080000,
+   "recommended_bid": null,
+   "intent": null,
+   "target_source": "DESCONOCIDO",
+   "market_rate_percent_per_day": null,
+   "market_gate": null,
+   "trend_days": null,
+   "seller_user_id": null,
+   "placed_at": "2026-12-31T00:16:28+00:00",
+   "outcome": "WON",
+   "resolved_at": "2026-12-31T06:22:39.889601+00:00",
+   "winning_amount": 2349900,
+   "margin": 0,
+   "event_id": "15ea5a2d60e9c2bd23dadbba",
+   "recorded_by": "TABLON"
   }
  }
 }

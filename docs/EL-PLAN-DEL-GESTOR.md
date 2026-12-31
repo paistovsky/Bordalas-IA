@@ -188,6 +188,37 @@ Rehacer el núcleo POR ETAPAS, sin parar la vuelta horaria:
   a mano (el once del sábado). El panel web está congelado desde las 00:17
   (con la vuelta roja no se reconstruye ni se sube): lo arregla la pieza
   V7-CAIDA (apagada hasta el martes).
+  21:00: LA CAUSA Y EL ARREGLO. Desde otro servidor (no GitHub), la misma
+  petición de login vacía da 403 «Not allowed» con el nombre por defecto de
+  la librería (`python-requests/x.y`) y 401 («contraseña no válida», la
+  respuesta normal) con otro nombre; el catálogo público, 403 frente a 200.
+  No es GitHub ni la cuenta: Biwenger cierra a los programas que llegan como
+  Python. EL DUEÑO: «Pepe con nombre propio». Pepe se presenta como
+  «Pepe/1.0» (`NOMBRE_DE_PEPE` en src/biwenger/client.py; prueba
+  test_pepe_con_nombre_propio_v1 en la verja). No se hace pasar por navegador
+  ni por la app, y si Biwenger cerrara también este nombre NO se cambia por
+  uno de navegador: se avisa al dueño. Ensayo #52831930506 (rama de
+  desarrollo): entra, lee liga, saldo (1.922.449) y mercado, y no habría
+  escrito nada. Revisión: todas las llamadas a Biwenger salen de
+  `BiwengerClient.session` (las herramientas a mano src/inspect_*.py no, y
+  ahora reciben 403). Verja 273/273. Riesgo aceptado por el dueño: es
+  saltarse un cierre puesto a propósito; si Biwenger lo endurece, puede
+  tocar la cuenta. Pendiente para la V8: menos logins por día (reusar el
+  token).
+  22:07: PRIMERA VUELTA DE VERDAD con el nombre nuevo (#52840094004), verde:
+  entra, saldo 1.922.449, once sin tocar, sin escrituras, panel web subido.
+  La verja de CI (3.11 y 3.13) verde en 41e30413.
+  JUE 31/12 01:00: LA ESTRATEGIA PARA LO QUE QUEDA (docs/LA-ESTRATEGIA.md,
+  manda sobre esta pizarra en mercado, hitos y encendidos). Workflow
+  wf_6488f08b-ead: 5 medidas, 3 planes, juez y verificador; corregida con
+  los 12 puntos importantes del verificador. Objetivo realista 2.º (+4 por
+  jornada), máximo 1.º (+7). Una compra por jornada: Quagliata (J18),
+  un medio por Guido (J19), Suazo (J20, a mano o con la V8). Orden de la
+  J18 escrita a las 00:55: Quagliata 2.349.900, Hinojo (relevo Soria,
+  suelo 1.150.000), Javi (relevo Quagliata, suelo 1.280.000).
+  01:07: HECHO place_bid Quagliata 2.349.900 y accept_offer Hinojo
+  1.206.900. El motor viejo publicó a Javi (1.670.000) al verlo fuera de
+  proteger: a las 01:25 vuelve a proteger hasta el repaso de las 08:30.
 
 - Yamal se queda (regla del dueño). Venderlo no compra puntos esta semana y
   Pollo podría quedárselo.
@@ -715,6 +746,45 @@ arquitectura si ve una mejor.
   recomendado). Vuelta de las 10:07 (verde): HIT, el tablero no se reescribe
   (mismo updated_at; 0,7 s antes de «Perfiles», frente a 11 s al rehacerlo).
   Pendiente: los puntos (6) y (7) de la V7.
+- V7 CONSTRUIDA mié 30/12 (construcción, integración y revisión final de 3
+  en workflows; rama version-3012 = 1558cd45, subida como
+  origin/claude/ecstatic-turing-j6tgw6). Tres piezas, las tres APAGADAS y
+  fuera del YAML:
+  (a) BORDALAS_EL_MOTOR_VIEJO_MIRA_EL_PLAZO = puntos (1) y (2). La guarda
+  de posición del cobro no cuenta a los sancionados ni a los lesionados del
+  plazo, salvo con la caja en rojo (entonces cuenta a todos, como main:
+  arreglo de la revisión, porque con la J18 bloqueaba la oferta que tapa el
+  agujero). ACCEPT_RECOVERY_OFFER en el parón solo con falta de caja o a
+  64 h o menos de la jornada. Reproduce el 25/12: Marc Santos no se vende;
+  con falta de caja, sí. Sin fecha del primer partido y con caja de 1 M o
+  más no cobra por precio (a propósito). Falta: position_guardrail y las
+  pujas vivas por diferencia.
+  (b) BORDALAS_FF_SE_VE_SI_FALLA = (6) y (7). Sin interruptor ya informa:
+  starter_refresh en el log, en autopilot_log (recortado) y en status.json
+  (pronostico_de_ff, con aviso en el panel). Encendido: el aviso también en
+  el fichero del tablero, página sin filas = error, nunca REFRESHED con 0
+  jugadores, aviso a más de 24 h, estados 1/31/41/51 y TTL de 55 min salvo
+  2 h antes de la ronda.
+  (c) BORDALAS_EL_PANEL_SI_CAE_LA_VUELTA (nueva, por la caída del 30/12).
+  Paso nuevo del YAML «El panel si cae la vuelta» (if failure(),
+  continue-on-error, 4 min; apagado no hace nada). Encendido, si la vuelta
+  cae, sube a KV un status.json con el aviso a la vista (código y mensaje de
+  Biwenger, vueltas seguidas, última vuelta buena). Libro
+  data/telemetry/la_vuelta_caida.json. Sin interruptor: la línea «Biwenger
+  no deja entrar: HTTP <código> «mensaje»» en el log, con los secretos
+  tachados, también si falla GET /account.
+  Revisión final de 3 (apagado, caída, motor y FF encendidos): OK, OK y
+  ARREGLAR (1 media, la de la caja en rojo, arreglada); de 10 menores, 7
+  arreglados, 1 documentado y 2 fuera. Después la verja del gestor encontró una prueba nueva que
+  dependía del reloj (roja desde las 15:07 UTC del 30/12: habría parado
+  cada vuelta al publicar); arreglada en 1558cd45 y probada con el reloj
+  movido. Verjas en 1558cd45: normal 275/275, con RELOJ_FALSO del mar 05/01
+  275/275, --humo 22/22 (antes, en 74a98774: --con los 3 y --con los 102
+  275/275). Ensayo #52781784295 con los 3 encendidos: verja 275/275 en
+  GitHub y luego el login, 403, como las vueltas del día; la línea nueva
+  sale en el log: «Biwenger no deja entrar: HTTP 403 «Not allowed»».
+  Fuera, para la V8: (3), (4), (5), (8), (9) y un paso del YAML para las
+  caídas después de V10.
 - ARREGLO DEL TABLERO DE FF (dom 27/12, wf_2103715a-438: diagnóstico,
   arreglo y escéptico, PUBLICAR). FutbolFantasy cambió el HTML de sus
   páginas de equipo el 22/12 entre las 13:12 y las 19:14 UTC: ya no hay
@@ -816,6 +886,12 @@ Cola de encendidos (uno por ráfaga, en este orden; se tacha al hacerlo):
 4e. BORDALAS_CONSERVAR_SE_RESPETA: tras la V6 (cierre en dos pasadas) y
    ANTES de sacar a nadie de «proteger» (después de la J18). Antes:
    revisión de 2 y ensayo con la orden sin los de conservar en proteger.
+4g. V7 (publicarla apagada el mar 05/01; después, uno por ráfaga, cada uno
+   con revisión de 2 y ensayo): primero BORDALAS_EL_PANEL_SI_CAE_LA_VUELTA
+   (solo toca el panel; si el 403 sigue, es lo primero), luego
+   BORDALAS_FF_SE_VE_SI_FALLA, y BORDALAS_EL_MOTOR_VIEJO_MIRA_EL_PLAZO antes
+   de sacar a nadie de proteger (junto a 4e). Antes de publicar: una verja
+   con RELOJ_FALSO del día.
 4f. RESUELTO sáb 26/12: la liga tiene lineupMultiPos=false (evento
    leagueSettings del 11/08, sin cambios después): no se puede alinear a nadie
    en su posición alternativa. No hay pieza; Lago sigue siendo el recambio.
