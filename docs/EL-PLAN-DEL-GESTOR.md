@@ -220,6 +220,13 @@ Rehacer el núcleo POR ETAPAS, sin parar la vuelta horaria:
   01:07: HECHO place_bid Quagliata 2.349.900 y accept_offer Hinojo
   1.206.900. El motor viejo publicó a Javi (1.670.000) al verlo fuera de
   proteger: a las 01:25 vuelve a proteger hasta el repaso de las 08:30.
+  JUE 31/12 ~10:30: el dueño ve libres a Antonio Blanco y Dotor, mejores
+  que Guido. Escéptico: NO. Blanco (4,0 por jornada en las últimas 5) rinde
+  igual que Guridi, que ya es nuestro; comprarlo dejaba la caja del sábado
+  en 0,7-0,8 M, dependía de cobrar a Lago en Año Nuevo y gastaba la compra
+  de la J19. Dotor no juega desde la J13. El medio de la J19 tiene que
+  superar a Guridi (5,0 o más). El once guardado a las 07:22 ya es 3-4-3
+  sin Javi ni Lago.
 
 - Yamal se queda (regla del dueño). Venderlo no compra puntos esta semana y
   Pollo podría quedárselo.

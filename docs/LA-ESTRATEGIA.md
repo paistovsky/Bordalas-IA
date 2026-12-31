@@ -63,6 +63,9 @@ de las últimas 8 jornadas a la de toda la temporada.
 2. **Una compra por jornada, y cada compra saca a un titular:**
    - +1 pt por jornada o más sobre el peor titular de defensa o medio, en
      puntos reales de las últimas 5 y con FF ≥ 80;
+   - y también +1 sobre el mejor recambio que ya tenemos en ese puesto
+     (en el medio, Guridi: 4,0 por jornada). Si no, la mejora ya está en
+     casa. Así se descartó a Antonio Blanco el 31/12 (4,0, igual que Guridi);
    - mejor si es de un club que juega el 07/02;
    - no se fichan porteros ni delanteros.
 3. **El sustituido solo se vende con el relevo ya en casa:** su `si_esta`
@@ -106,6 +109,9 @@ de las últimas 8 jornadas a la de toda la temporada.
 - No se compra nada más antes del sáb a las 14:07.
 
 **J19 (del sáb 02/01 14:07 al jue 07/01 04:45): un medio, por Guido**
+
+- Tiene que superar a Guridi: 5,0 o más por jornada en las últimas 5 y
+  FF ≥ 80 (regla 2).
 
 - **Candidatos del Computer** (topes):
   - Unai López o Moriba, 3,79 M;
