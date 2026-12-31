@@ -52,6 +52,13 @@ def cliente_del_ciclo() -> "BiwengerClient":
     roto.
     """
 
+    # UN SOLO LOGIN (31/12/2026, V8): con su interruptor, si Biwenger ya ha
+    # frenado a Pepe en este proceso (403 o 429), falla en el acto con el
+    # error del freno: ni se intenta entrar otra vez ni se da el cliente
+    # (frenado) a quien lo pide. Apagado, nada. Ver
+    # `src/biwenger/un_solo_login.py`.
+    _un_solo_login("si_frena_que_pare")
+
     if "value" not in _CLIENTE_DEL_CICLO:
 
         nuevo = BiwengerClient()
@@ -98,9 +105,39 @@ def la_liga_que_juega(ruta=None, entorno=None) -> int:
 
 
 def reset_cliente_del_ciclo() -> None:
-    """Para las pruebas y para quien ejecute varios ciclos."""
+    """Para las pruebas y para quien ejecute varios ciclos.
+
+    UN SOLO LOGIN (31/12/2026, V8): con su interruptor, el escritor que ya
+    tenia el cliente de la vuelta se queda con el suyo, y el freno y la
+    cuenta de logins NO se tocan: son del proceso."""
 
     _CLIENTE_DEL_CICLO.clear()
+
+
+# ============================================================
+# UN SOLO LOGIN (31/12/2026, V8)
+# ============================================================
+#
+#     Con `BORDALAS_UN_SOLO_LOGIN` (nace APAGADO), el escritor usa el
+#     cliente de la vuelta (un solo login por proceso) y, si Biwenger
+#     contesta 403 o 429, Pepe deja de llamarle en lo que queda de este
+#     proceso («Biwenger frena: HTTP ...», una linea; los pasos sueltos del
+#     workflow son otros procesos y entran cada uno). Todo vive en
+#     `src/biwenger/un_solo_login.py`, que es el unico que lee el
+#     interruptor; aqui solo se le llama. Apagado, cada llamada vuelve sin
+#     hacer nada: ni una capa en la sesion, ni una linea, ni una peticion.
+
+def _un_solo_login(que: str, *argumentos) -> None:
+    """Llama a `un_solo_login.<que>(*argumentos)`. Si el modulo no se
+    pudiera importar, nada (lo de siempre). El freno SI sube: es su
+    trabajo."""
+
+    try:
+        from src.biwenger import un_solo_login as _modulo
+    except Exception:                               # noqa: BLE001
+        return
+
+    getattr(_modulo, que)(*argumentos)
 
 
 # ============================================================
@@ -289,6 +326,13 @@ class BiwengerClient:
 
         self.session = requests.Session()
 
+        # UN SOLO LOGIN (31/12/2026, V8): con su interruptor, la capa que ve
+        # cada respuesta de verdad (cuenta los logins, frena con 403/429 y
+        # entra otra vez con un 401) va DEBAJO del contador y del reintento
+        # del 429; la que corta las llamadas frenadas, ENCIMA (despues de
+        # `envolver`). Apagado, las dos no hacen nada y nunca lanzan.
+        _un_solo_login("por_debajo", self)
+
         # CONTAR Y AGUANTAR (27/09/2026)
         #
         #     Cada peticion queda anotada por endpoint, y un 429
@@ -304,6 +348,8 @@ class BiwengerClient:
         from src.biwenger.peticiones import envolver
 
         envolver(self.session)
+
+        _un_solo_login("por_encima", self)
 
         self.session.headers.update(
             {

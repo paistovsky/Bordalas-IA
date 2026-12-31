@@ -2118,7 +2118,8 @@ def run_full_autonomous_cycle() -> dict:
     return payload
 
 
-def _lo_que_la_cesta_dejo(limite, cesta_de_antes=None) -> None:
+def _lo_que_la_cesta_dejo(limite, cesta_de_antes=None,
+                          motivo="LIMITE_DE_PETICIONES") -> None:
     """
     UN SOLO COLCHON ENTRE PROCESOS, TAMBIEN CON UN 429 (02/11/2026)
 
@@ -2135,6 +2136,10 @@ def _lo_que_la_cesta_dejo(limite, cesta_de_antes=None) -> None:
     vuelta: `run_id`, hora, `retirada` y el bloque `subasta`. El
     resto de la vuelta no se sabe y no se inventa. Apagado no hay
     bloque y no se escribe nada, como siempre. Nunca lanza.
+
+    UN SOLO LOGIN (31/12/2026, V8): `motivo` es el de la `retirada`.
+    Por defecto el de siempre (el 429); con el freno de un 403
+    (`BORDALAS_UN_SOLO_LOGIN`), `main` pasa «BIWENGER_FRENA».
     """
 
     try:
@@ -2155,7 +2160,7 @@ def _lo_que_la_cesta_dejo(limite, cesta_de_antes=None) -> None:
             "run_id": os.environ.get("GITHUB_RUN_ID"),
             "full_autonomous_live": True,
             "retirada": {
-                "motivo": "LIMITE_DE_PETICIONES",
+                "motivo": motivo,
                 "detalle": str(limite),
             },
             **bloque,
@@ -2209,11 +2214,40 @@ def main() -> int:
     Y si la cesta ya habia pujado en esta llamada, con su colchon
     puesto, se deja su bloque en el estado de la vuelta
     (`_lo_que_la_cesta_dejo`). Apagado, como siempre: nada.
+
+    UN SOLO LOGIN (31/12/2026, V8): con `BORDALAS_UN_SOLO_LOGIN`,
+    Biwenger «frena» a Pepe con un 403 o un 429 y el resto del
+    proceso falla en el acto (`src/biwenger/un_solo_login.py`). Los
+    dos frenos se apartan aqui, sin traceback, con el recuento
+    publicado y lo que la cesta dejo:
+
+        · el del 429 (`BiwengerFrenaPorElLimite`) es
+          `LimiteDePeticiones`: la salida de arriba, con 0;
+        · el del 403 (`BiwengerFrena`) SALE 1, a proposito. Un 403 es
+          Biwenger diciendo «no» (el 30/12, 21 horas de «Not
+          allowed»), y un 403 al login sale 1 con o sin el
+          interruptor. El del freno llega aqui cuando el 403 lo aguanto
+          un `try` (el perfil de un rival, una puja del bucle) y la
+          siguiente llamada sin `try` se encuentra el freno; con 0, la
+          misma caida acabaria en verde o en rojo segun donde cayo el
+          403. Con 1: el paso queda en rojo, corre «El panel si cae la
+          vuelta» (que avisa en el panel si su interruptor, el de la V7,
+          esta puesto) y GitHub se salta los pasos de
+          despues (el panel normal, la mejora, el cierre, el parte, la
+          rotacion), que volverian a entrar en Biwenger cada uno justo
+          despues de un «no». «Guardar los libros» corre siempre.
+
+    Apagado no se lanza ningun freno: esta rama no se alcanza y la
+    salida es la de siempre.
     """
 
     # La cesta de ESTA llamada, no la de otra anterior en el mismo
     # proceso: solo se mira si `_ultima_subasta` cambia.
     cesta_de_antes = globals().get("_ultima_subasta")
+
+    # UN SOLO LOGIN (31/12/2026, V8): la clase del freno del 403. Si el
+    # modulo no se pudiera importar, una que nadie lanza (lo de siempre).
+    freno_de_biwenger = _el_freno_de_biwenger()
 
     try:
         run_full_autonomous_cycle()
@@ -2240,9 +2274,53 @@ def main() -> int:
         # workflow como el 27/09.
         return 0
 
+    except freno_de_biwenger as freno:
+
+        # UN SOLO LOGIN (31/12/2026, V8): el freno del 403. Ver el
+        # docstring: sale 1 a proposito.
+        print()
+        print("=" * 100)
+        print("BIWENGER HA FRENADO A PEPE")
+        print(f"{freno}")
+        print(
+            "La vuelta acaba aqui y sale en rojo a proposito, como "
+            "cuando Biwenger no deja entrar: corre «El panel si cae "
+            "la vuelta» y GitHub se salta los pasos de despues, que "
+            "volverian a entrar en Biwenger. Desde el freno no ha "
+            "salido nada mas a Biwenger."
+        )
+        print("=" * 100)
+
+        _lo_que_la_cesta_dejo(freno, cesta_de_antes, motivo="BIWENGER_FRENA")
+
+        _publicar_peticiones()
+
+        return 1
+
     _publicar_peticiones()
 
     return 0
+
+
+class _NadieLaLanza(Exception):
+    """UN SOLO LOGIN (31/12/2026, V8): lo que aparta `main` si no se
+    pudiera importar el freno. Nadie la lanza: la rama no se alcanza."""
+
+
+def _el_freno_de_biwenger():
+    """
+    UN SOLO LOGIN (31/12/2026, V8): `BiwengerFrena` de
+    `src/biwenger/un_solo_login.py`, con import defensivo (si no se
+    pudiera importar, `_NadieLaLanza`). Solo la clase: no lee el
+    interruptor ni el entorno. Nunca lanza.
+    """
+
+    try:
+        from src.biwenger.un_solo_login import BiwengerFrena
+
+        return BiwengerFrena
+    except Exception:                               # noqa: BLE001
+        return _NadieLaLanza
 
 
 if __name__ == "__main__":
@@ -2258,4 +2336,16 @@ if __name__ == "__main__":
     except Exception:                               # noqa: BLE001
         pass
 
-    raise SystemExit(main())
+    # UN SOLO LOGIN (31/12/2026, V8): con su interruptor, al acabar la
+    # vuelta (tambien si cae), una linea: «Logins en esta vuelta: N».
+    # Apagado no dice nada. Nunca lanza: la salida de la vuelta es la de
+    # `main()`. Ver `src/biwenger/un_solo_login.py`.
+    try:
+        raise SystemExit(main())
+    finally:
+        try:
+            from src.biwenger import un_solo_login as _un_solo_login
+
+            _un_solo_login.decir_los_logins()
+        except Exception:                           # noqa: BLE001
+            pass

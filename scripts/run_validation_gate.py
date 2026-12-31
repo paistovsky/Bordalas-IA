@@ -944,6 +944,18 @@ TESTS = [
     # NOMBRE_DE_PEPE, que dice lo que es (nunca un navegador ni la app).
     # Sin interruptor: solo cambia como se presenta Pepe.
     "src.analysis.test_pepe_con_nombre_propio_v1",
+    # Un solo login (31/12/2026, V8): el 30/12 Biwenger cerro la puerta 21 h
+    # (403) y cada escritor entraba por su cuenta (un login y dos GET
+    # /account). Con su interruptor, los escritores usan el cliente de la
+    # vuelta (un login por proceso), un 403 o un 429 frenan el resto del
+    # proceso con una linea «Biwenger frena: HTTP ...» (sin credenciales), un
+    # 401 entra otra vez una sola vez y la vuelta dice «Logins en esta vuelta:
+    # N». BORDALAS_UN_SOLO_LOGIN, apagado: la huella de su bateria es la de la
+    # base de la V8. Arreglos de la revision (31/12): el freno del 403 que
+    # llega a `main()` de V10 sale 1 a proposito (sin traceback y con el
+    # recuento), el del 429 se anota como limitada, y una sesion de mentira
+    # apagada no se envuelve.
+    "src.analysis.test_un_solo_login_v1",
 ]
 
 

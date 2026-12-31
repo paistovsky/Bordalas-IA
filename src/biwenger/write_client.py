@@ -18,6 +18,22 @@ except Exception:                                   # noqa: BLE001
 _UNSET = object()
 
 
+# UN SOLO LOGIN (31/12/2026, V8): con `BORDALAS_UN_SOLO_LOGIN` (nace
+# APAGADO), el escritor usa el cliente de la vuelta (`cliente_del_ciclo()`)
+# en vez de crear el suyo con su login, y la vista previa de las cabeceras
+# enseña el User-Agent. El interruptor lo lee solo
+# `src/biwenger/un_solo_login.py`; si no se pudiera importar, lo de siempre.
+def _un_solo_login_activo() -> bool:
+    """Si el escritor va con el cliente de la vuelta. Nunca lanza."""
+
+    try:
+        from src.biwenger.un_solo_login import lo_usa_el_escritor
+
+        return bool(lo_usa_el_escritor())
+    except Exception:                               # noqa: BLE001
+        return False
+
+
 # EL ENSAYO (27/09/2026)
 #
 #     Un Pepe entero que lee Biwenger de verdad y no escribe NADA.
@@ -225,6 +241,13 @@ class BiwengerWriteClient:
     }
 
     def __init__(self) -> None:
+        # UN SOLO LOGIN (31/12/2026, V8): con su interruptor, el escritor no
+        # crea su propio cliente (su login y sus dos GET /account): usa el
+        # de la vuelta, `cliente_del_ciclo()`. Apagado, lo de siempre.
+        if _un_solo_login_activo():
+            self._con_el_cliente_de_la_vuelta()
+            return
+
         self.client = BiwengerClient()
 
         self.client.login()
@@ -236,6 +259,57 @@ class BiwengerWriteClient:
         )
 
         league = self.client.select_league()
+
+        self.league = league
+        self.league_id = self.client.league_id
+        self.user_id = self.client.user_id
+
+        if self.version is not None:
+            self.client.session.headers.update(
+                {
+                    "X-Version": str(
+                        self.version
+                    ),
+                }
+            )
+
+    def _con_el_cliente_de_la_vuelta(self) -> None:
+        """
+        UN SOLO LOGIN (31/12/2026, V8). Lo mismo que el constructor de
+        siempre, con el cliente de la vuelta:
+
+            · el cliente: `cliente_del_ciclo()`, ya con token y liga (si
+              Biwenger ha frenado a Pepe en este proceso, lanza el error
+              del freno, sin salir a la red);
+            · la version: la de la cuenta que ya leyo `select_league`
+              (`cliente.account`), sin otro GET /account. Solo si ese
+              cliente no la tuviera (no pasa: `select_league` la guarda
+              siempre) se pide la cuenta una vez;
+            · la liga, el id de la liga y el del usuario: los del cliente
+              (`select_league` no se repite);
+            · la cabecera X-Version, en la sesion compartida, como la ponia
+              cada escritor en la suya.
+
+        Ver `src/biwenger/un_solo_login.py`.
+        """
+
+        from src.biwenger import client as _cliente
+
+        self.client = _cliente.cliente_del_ciclo()
+
+        account = getattr(self.client, "account", None)
+
+        if not isinstance(account, dict):
+            account = self.client.get_account()
+
+        self.version = account.get(
+            "version"
+        )
+
+        league = getattr(self.client, "league", None)
+
+        if not isinstance(league, dict):
+            league = self.client.select_league()
 
         self.league = league
         self.league_id = self.client.league_id
@@ -302,6 +376,13 @@ class BiwengerWriteClient:
         self,
     ) -> dict:
 
+        # UN SOLO LOGIN (31/12/2026, V8): con su interruptor, la vista
+        # previa enseña tambien el User-Agent que se manda («Pepe/1.0»).
+        # Va dentro de lo que devuelve cada escritura, asi que apagado es
+        # la de siempre, letra a letra.
+        if _un_solo_login_activo():
+            return self._la_vista_previa_con_el_nombre()
+
         return {
             "Content-Type":
                 "application/json",
@@ -311,6 +392,52 @@ class BiwengerWriteClient:
 
             "X-Lang":
                 "es",
+
+            "X-Version":
+                str(self.version),
+
+            "X-League":
+                str(self.league_id),
+
+            "X-User":
+                str(self.user_id),
+
+            "Authorization":
+                "*** OCULTO ***",
+        }
+
+    def _la_vista_previa_con_el_nombre(self) -> dict:
+        """
+        UN SOLO LOGIN (31/12/2026, V8): la vista previa de siempre con el
+        User-Agent, despues de X-Lang. El que lleva la sesion de verdad; si
+        no se puede leer, `NOMBRE_DE_PEPE`, que es el que pone el cliente
+        (nunca uno de navegador). Lo demas, igual que la de siempre.
+        """
+
+        from src.biwenger.client import NOMBRE_DE_PEPE
+
+        nombre = NOMBRE_DE_PEPE
+
+        try:
+            de_la_sesion = self.client.session.headers.get("User-Agent")
+
+            if isinstance(de_la_sesion, str) and de_la_sesion.strip():
+                nombre = de_la_sesion
+        except Exception:                           # noqa: BLE001
+            pass
+
+        return {
+            "Content-Type":
+                "application/json",
+
+            "Accept":
+                "application/json, text/plain, */*",
+
+            "X-Lang":
+                "es",
+
+            "User-Agent":
+                nombre,
 
             "X-Version":
                 str(self.version),

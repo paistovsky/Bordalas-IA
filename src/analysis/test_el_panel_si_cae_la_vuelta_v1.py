@@ -89,7 +89,25 @@ CLAVE = "clave-de-mentira-123"
 
 # Las que miran el login: fuera de Actions (sin vuelta de GitHub) y con
 # credenciales de mentira.
+#
+# UN SOLO LOGIN (31/12/2026, V8): y sin `BORDALAS_UN_SOLO_LOGIN`. Encendido,
+# un 403 frena el resto del PROCESO (es lo que tiene que hacer), y aqui cada
+# prueba hace su login de mentira en el mismo proceso: tras la primera con
+# 403, las demas fallarian en el acto con el freno en vez de mirar el login.
+# Lo que este fichero fija es el login de main; lo que hace el login con el
+# freno (la misma excepcion, la misma linea y la caida apuntada, en el
+# login y en la cuenta) lo fija `test_un_solo_login_v1`.
+#
+# No basta con soltar el freno entre escenario y escenario (lo propuso la
+# revision del 31/12; medido ese dia con `un_solo_login.reiniciar()` antes
+# de cada login): encendido, el login cambia A PROPOSITO en lo que estas
+# pruebas fijan letra a letra. Un 429 sale en el primer intento y no tras
+# los cuatro reintentos (otra excepcion, otras peticiones), y un 403 añade
+# la linea «Biwenger frena: ...» a la salida. La huella de los 1.500
+# estados, la linea del login, la caida que se apunta y entrar con la
+# cuenta fallaban por eso, no por el freno de una prueba anterior.
 LIMPIO = {ENV: None, "GITHUB_RUN_ID": None, "GITHUB_RUN_ATTEMPT": None,
+          "BORDALAS_UN_SOLO_LOGIN": None,
           "BIWENGER_USERNAME": USUARIO, "BIWENGER_PASSWORD": CLAVE}
 
 
