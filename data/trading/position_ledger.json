@@ -1,6 +1,6 @@
 {
   "version": "V10.5",
-  "updated_at": "2026-12-31T12:16:56.364576+00:00",
+  "updated_at": "2026-12-31T13:14:33.262156+00:00",
   "positions": [
     {
       "position_id": "BID-4138078754",
@@ -199,7 +199,7 @@
       "realized_roi_percent": null,
       "thesis_source": "CURRENT_RECONSTRUCTION",
       "created_at": "2026-08-16T18:44:52.454534+00:00",
-      "updated_at": "2026-12-31T12:16:56.069273+00:00",
+      "updated_at": "2026-12-31T13:14:33.000615+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -444,7 +444,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-08-17T19:57:28.828214+00:00",
-      "updated_at": "2026-12-31T12:16:56.069287+00:00",
+      "updated_at": "2026-12-31T13:14:33.000635+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -579,7 +579,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-08-18T11:40:21.466744+00:00",
-      "updated_at": "2026-12-31T12:16:56.069290+00:00",
+      "updated_at": "2026-12-31T13:14:33.000637+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -824,7 +824,7 @@
       "realized_roi_percent": null,
       "thesis_source": "LIVE_DECISION_EXACT",
       "created_at": "2026-08-18T12:01:03.975162+00:00",
-      "updated_at": "2026-12-31T12:16:56.069292+00:00",
+      "updated_at": "2026-12-31T13:14:33.000639+00:00",
       "events": [
         {
           "type": "BID_SENT",
@@ -1183,7 +1183,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-08-19T10:49:10.880549+00:00",
-      "updated_at": "2026-12-31T12:16:56.069295+00:00",
+      "updated_at": "2026-12-31T13:14:33.000641+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -1308,7 +1308,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-08-19T13:11:38.127443+00:00",
-      "updated_at": "2026-12-31T12:16:56.069297+00:00",
+      "updated_at": "2026-12-31T13:14:33.000642+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -1733,7 +1733,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-08-21T23:12:10.013730+00:00",
-      "updated_at": "2026-12-31T12:16:56.069299+00:00",
+      "updated_at": "2026-12-31T13:14:33.000644+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -2072,7 +2072,7 @@
       "realized_roi_percent": null,
       "thesis_source": "CURRENT_RECONSTRUCTION",
       "created_at": "2026-08-22T12:58:05.170012+00:00",
-      "updated_at": "2026-12-31T12:16:56.069301+00:00",
+      "updated_at": "2026-12-31T13:14:33.000645+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -2461,7 +2461,7 @@
       "realized_roi_percent": null,
       "thesis_source": "CURRENT_RECONSTRUCTION",
       "created_at": "2026-08-26T22:28:55.623930+00:00",
-      "updated_at": "2026-12-31T12:16:56.069303+00:00",
+      "updated_at": "2026-12-31T13:14:33.000647+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -2867,7 +2867,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-08-29T00:02:10.740691+00:00",
-      "updated_at": "2026-12-31T12:16:56.069306+00:00",
+      "updated_at": "2026-12-31T13:14:33.000649+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -3589,7 +3589,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-09-12T02:52:15.764569+00:00",
-      "updated_at": "2026-12-31T12:16:56.069309+00:00",
+      "updated_at": "2026-12-31T13:14:33.000651+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -3678,7 +3678,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-09-12T02:52:15.764612+00:00",
-      "updated_at": "2026-12-31T12:16:56.069311+00:00",
+      "updated_at": "2026-12-31T13:14:33.000653+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -3767,7 +3767,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-09-12T14:50:32.666545+00:00",
-      "updated_at": "2026-12-31T12:16:56.069313+00:00",
+      "updated_at": "2026-12-31T13:14:33.000654+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -3856,7 +3856,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-09-12T20:09:49.948144+00:00",
-      "updated_at": "2026-12-31T12:16:56.069315+00:00",
+      "updated_at": "2026-12-31T13:14:33.000656+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -4054,7 +4054,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-09-14T20:11:05.102108+00:00",
-      "updated_at": "2026-12-31T12:16:56.069317+00:00",
+      "updated_at": "2026-12-31T13:14:33.000657+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -4144,7 +4144,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-09-15T02:54:37.362776+00:00",
-      "updated_at": "2026-12-31T12:16:56.069319+00:00",
+      "updated_at": "2026-12-31T13:14:33.000659+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -4233,7 +4233,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-09-15T12:02:13.172318+00:00",
-      "updated_at": "2026-12-31T12:16:56.069321+00:00",
+      "updated_at": "2026-12-31T13:14:33.000660+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -4373,7 +4373,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-09-17T03:03:05.858859+00:00",
-      "updated_at": "2026-12-31T12:16:56.069323+00:00",
+      "updated_at": "2026-12-31T13:14:33.000661+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -4462,7 +4462,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-09-18T00:12:39.103782+00:00",
-      "updated_at": "2026-12-31T12:16:56.069325+00:00",
+      "updated_at": "2026-12-31T13:14:33.000663+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -4551,7 +4551,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-09-18T02:53:29.510843+00:00",
-      "updated_at": "2026-12-31T12:16:56.069327+00:00",
+      "updated_at": "2026-12-31T13:14:33.000664+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -4640,7 +4640,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-09-18T02:53:29.510907+00:00",
-      "updated_at": "2026-12-31T12:16:56.069329+00:00",
+      "updated_at": "2026-12-31T13:14:33.000665+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -4729,7 +4729,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-09-18T02:53:29.510947+00:00",
-      "updated_at": "2026-12-31T12:16:56.069331+00:00",
+      "updated_at": "2026-12-31T13:14:33.000666+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -4818,7 +4818,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-09-18T06:18:56.178648+00:00",
-      "updated_at": "2026-12-31T12:16:56.069333+00:00",
+      "updated_at": "2026-12-31T13:14:33.000668+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -4907,7 +4907,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-09-19T02:53:28.328041+00:00",
-      "updated_at": "2026-12-31T12:16:56.069335+00:00",
+      "updated_at": "2026-12-31T13:14:33.000669+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -5147,7 +5147,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-09-19T12:14:41.399274+00:00",
-      "updated_at": "2026-12-31T12:16:56.069336+00:00",
+      "updated_at": "2026-12-31T13:14:33.000670+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -5363,7 +5363,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-09-19T12:14:41.399314+00:00",
-      "updated_at": "2026-12-31T12:16:56.069338+00:00",
+      "updated_at": "2026-12-31T13:14:33.000671+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -5461,7 +5461,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-09-23T03:19:41.972654+00:00",
-      "updated_at": "2026-12-31T12:16:56.069340+00:00",
+      "updated_at": "2026-12-31T13:14:33.000673+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -5623,7 +5623,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-09-23T09:39:39.218808+00:00",
-      "updated_at": "2026-12-31T12:16:56.069342+00:00",
+      "updated_at": "2026-12-31T13:14:33.000674+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -5769,7 +5769,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-09-25T13:12:49.500390+00:00",
-      "updated_at": "2026-12-31T12:16:56.069344+00:00",
+      "updated_at": "2026-12-31T13:14:33.000676+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -5910,7 +5910,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-09-29T10:09:50.607785+00:00",
-      "updated_at": "2026-12-31T12:16:56.069352+00:00",
+      "updated_at": "2026-12-31T13:14:33.000683+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -6156,7 +6156,7 @@
       "management_v106": {
         "version": "V10.6",
         "mode": "SHADOW",
-        "last_evaluated_at": "2026-12-31T12:16:56.358448+00:00",
+        "last_evaluated_at": "2026-12-31T13:14:33.258093+00:00",
         "action": "HOLD",
         "priority": 20,
         "decision_basis": "HOLD_SPORTING_VALUE",
@@ -6168,13 +6168,13 @@
         "scores": {
           "hold": 48.5,
           "take_profit": 0.0,
-          "cut_loss": 15.0,
+          "cut_loss": 17.5,
           "rotate_capital": 0.0
         },
         "reasons": [
           "El coste deportivo de liberar la posición sigue siendo alto.",
           "Jugador en XI; protección deportiva 70.0/100.",
-          "Fase NORMAL | T-15 tras buffer 1662249 EUR."
+          "Fase PREPARATION | T-15 tras buffer 1662249 EUR."
         ]
       }
     },
@@ -6210,7 +6210,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-09-30T13:09:25.340152+00:00",
-      "updated_at": "2026-12-31T12:16:56.069354+00:00",
+      "updated_at": "2026-12-31T13:14:33.000684+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -6446,7 +6446,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-10-01T08:09:46.935683+00:00",
-      "updated_at": "2026-12-31T12:16:56.069356+00:00",
+      "updated_at": "2026-12-31T13:14:33.000686+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -6857,7 +6857,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-10-13T06:08:55.215310+00:00",
-      "updated_at": "2026-12-31T12:16:56.069359+00:00",
+      "updated_at": "2026-12-31T13:14:33.000688+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -7072,7 +7072,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-10-16T20:10:22.110075+00:00",
-      "updated_at": "2026-12-31T12:16:56.069361+00:00",
+      "updated_at": "2026-12-31T13:14:33.000689+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -7380,7 +7380,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-10-21T06:09:58.784912+00:00",
-      "updated_at": "2026-12-31T12:16:56.069363+00:00",
+      "updated_at": "2026-12-31T13:14:33.000690+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -7506,7 +7506,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-10-22T10:10:19.954246+00:00",
-      "updated_at": "2026-12-31T12:16:56.069367+00:00",
+      "updated_at": "2026-12-31T13:14:33.000693+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -7704,7 +7704,7 @@
       "management_v106": {
         "version": "V10.6",
         "mode": "SHADOW",
-        "last_evaluated_at": "2026-12-31T12:16:56.358459+00:00",
+        "last_evaluated_at": "2026-12-31T13:14:33.258104+00:00",
         "action": "HOLD",
         "priority": 20,
         "decision_basis": "HOLD_SPORTING_VALUE",
@@ -7716,13 +7716,13 @@
         "scores": {
           "hold": 48.5,
           "take_profit": 0.0,
-          "cut_loss": 52.0,
+          "cut_loss": 54.5,
           "rotate_capital": 0.0
         },
         "reasons": [
           "El coste deportivo de liberar la posición sigue siendo alto.",
           "Jugador en XI; protección deportiva 70.0/100.",
-          "Fase NORMAL | T-15 tras buffer 1662249 EUR."
+          "Fase PREPARATION | T-15 tras buffer 1662249 EUR."
         ]
       }
     },
@@ -7860,7 +7860,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-10-24T12:10:27.240680+00:00",
-      "updated_at": "2026-12-31T12:16:56.069371+00:00",
+      "updated_at": "2026-12-31T13:14:33.000696+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -8124,7 +8124,7 @@
       "management_v106": {
         "version": "V10.6",
         "mode": "SHADOW",
-        "last_evaluated_at": "2026-12-31T12:16:56.358465+00:00",
+        "last_evaluated_at": "2026-12-31T13:14:33.258108+00:00",
         "action": "HOLD",
         "priority": 20,
         "decision_basis": "HOLD_SPORTING_VALUE",
@@ -8135,14 +8135,14 @@
         "sporting_protection_score": 75.0,
         "scores": {
           "hold": 51.2,
-          "take_profit": 60.0,
+          "take_profit": 63.0,
           "cut_loss": 0.0,
           "rotate_capital": 0.0
         },
         "reasons": [
           "El coste deportivo de liberar la posición sigue siendo alto.",
           "Jugador en XI; protección deportiva 75.0/100.",
-          "Fase NORMAL | T-15 tras buffer 1662249 EUR."
+          "Fase PREPARATION | T-15 tras buffer 1662249 EUR."
         ]
       }
     },
@@ -8229,7 +8229,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-10-30T21:11:24.514197+00:00",
-      "updated_at": "2026-12-31T12:16:56.069374+00:00",
+      "updated_at": "2026-12-31T13:14:33.000698+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -8369,7 +8369,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-10-31T03:52:42.227884+00:00",
-      "updated_at": "2026-12-31T12:16:56.069376+00:00",
+      "updated_at": "2026-12-31T13:14:33.000699+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -8548,7 +8548,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-10-31T07:10:34.377162+00:00",
-      "updated_at": "2026-12-31T12:16:56.069380+00:00",
+      "updated_at": "2026-12-31T13:14:33.000702+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -8704,7 +8704,7 @@
       "management_v106": {
         "version": "V10.6",
         "mode": "SHADOW",
-        "last_evaluated_at": "2026-12-31T12:16:56.358469+00:00",
+        "last_evaluated_at": "2026-12-31T13:14:33.258112+00:00",
         "action": "HOLD",
         "priority": 20,
         "decision_basis": "HOLD_SPORTING_VALUE",
@@ -8715,14 +8715,14 @@
         "sporting_protection_score": 55.0,
         "scores": {
           "hold": 40.2,
-          "take_profit": 60.0,
+          "take_profit": 63.0,
           "cut_loss": 0.0,
           "rotate_capital": 0.0
         },
         "reasons": [
           "El coste deportivo de liberar la posición sigue siendo alto.",
           "Jugador en XI; protección deportiva 55.0/100.",
-          "Fase NORMAL | T-15 tras buffer 1662249 EUR."
+          "Fase PREPARATION | T-15 tras buffer 1662249 EUR."
         ]
       }
     },
@@ -8758,7 +8758,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-11-01T09:11:44.026347+00:00",
-      "updated_at": "2026-12-31T12:16:56.069383+00:00",
+      "updated_at": "2026-12-31T13:14:33.000704+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -8941,7 +8941,7 @@
       "management_v106": {
         "version": "V10.6",
         "mode": "SHADOW",
-        "last_evaluated_at": "2026-12-31T12:16:56.358473+00:00",
+        "last_evaluated_at": "2026-12-31T13:14:33.258115+00:00",
         "action": "HOLD",
         "priority": 20,
         "decision_basis": "HOLD_SPORTING_VALUE",
@@ -8953,13 +8953,13 @@
         "scores": {
           "hold": 40.2,
           "take_profit": 0.0,
-          "cut_loss": 52.0,
-          "rotate_capital": 4.5
+          "cut_loss": 54.5,
+          "rotate_capital": 6.5
         },
         "reasons": [
           "El coste deportivo de liberar la posición sigue siendo alto.",
           "Jugador en XI; protección deportiva 55.0/100.",
-          "Fase NORMAL | T-15 tras buffer 1662249 EUR."
+          "Fase PREPARATION | T-15 tras buffer 1662249 EUR."
         ]
       }
     },
@@ -9256,7 +9256,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-11-16T19:13:50.617498+00:00",
-      "updated_at": "2026-12-31T12:16:56.069386+00:00",
+      "updated_at": "2026-12-31T13:14:33.000706+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -9363,7 +9363,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-11-20T09:13:36.900945+00:00",
-      "updated_at": "2026-12-31T12:16:56.069388+00:00",
+      "updated_at": "2026-12-31T13:14:33.000707+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -9548,7 +9548,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-11-24T07:11:35.938602+00:00",
-      "updated_at": "2026-12-31T12:16:56.069390+00:00",
+      "updated_at": "2026-12-31T13:14:33.000709+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -9688,7 +9688,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-11-27T07:11:12.510467+00:00",
-      "updated_at": "2026-12-31T12:16:56.069392+00:00",
+      "updated_at": "2026-12-31T13:14:33.000710+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -9900,7 +9900,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-11-29T07:12:41.536703+00:00",
-      "updated_at": "2026-12-31T12:16:56.069394+00:00",
+      "updated_at": "2026-12-31T13:14:33.000711+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -10289,7 +10289,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-12-05T10:12:36.500586+00:00",
-      "updated_at": "2026-12-31T12:16:56.069398+00:00",
+      "updated_at": "2026-12-31T13:14:33.000714+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -10355,7 +10355,7 @@
       "management_v106": {
         "version": "V10.6",
         "mode": "SHADOW",
-        "last_evaluated_at": "2026-12-31T12:16:56.358478+00:00",
+        "last_evaluated_at": "2026-12-31T13:14:33.258118+00:00",
         "action": "HOLD",
         "priority": 20,
         "decision_basis": "NO_EXIT_EDGE",
@@ -10367,12 +10367,12 @@
         "scores": {
           "hold": 21.0,
           "take_profit": 0.0,
-          "cut_loss": 52.0,
-          "rotate_capital": 22.0
+          "cut_loss": 54.5,
+          "rotate_capital": 24.0
         },
         "reasons": [
           "No existe una ventaja suficiente para cerrar o rotar la posición.",
-          "Fase NORMAL | T-15 tras buffer 1662249 EUR."
+          "Fase PREPARATION | T-15 tras buffer 1662249 EUR."
         ]
       }
     },
@@ -10465,7 +10465,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-12-07T10:10:55.310744+00:00",
-      "updated_at": "2026-12-31T12:16:56.069401+00:00",
+      "updated_at": "2026-12-31T13:14:33.000716+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -10531,7 +10531,7 @@
       "management_v106": {
         "version": "V10.6",
         "mode": "SHADOW",
-        "last_evaluated_at": "2026-12-31T12:16:56.358481+00:00",
+        "last_evaluated_at": "2026-12-31T13:14:33.258121+00:00",
         "action": "HOLD",
         "priority": 20,
         "decision_basis": "HOLD_SPORTING_VALUE",
@@ -10542,14 +10542,14 @@
         "sporting_protection_score": 75.0,
         "scores": {
           "hold": 51.2,
-          "take_profit": 0.0,
+          "take_profit": 3.0,
           "cut_loss": 0.0,
           "rotate_capital": 0.0
         },
         "reasons": [
           "El coste deportivo de liberar la posición sigue siendo alto.",
           "Jugador en XI; protección deportiva 75.0/100.",
-          "Fase NORMAL | T-15 tras buffer 1662249 EUR."
+          "Fase PREPARATION | T-15 tras buffer 1662249 EUR."
         ]
       }
     },
@@ -10585,7 +10585,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-12-09T20:14:24.662230+00:00",
-      "updated_at": "2026-12-31T12:16:56.069405+00:00",
+      "updated_at": "2026-12-31T13:14:33.000719+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -10660,7 +10660,7 @@
       "management_v106": {
         "version": "V10.6",
         "mode": "SHADOW",
-        "last_evaluated_at": "2026-12-31T12:16:56.358484+00:00",
+        "last_evaluated_at": "2026-12-31T13:14:33.258123+00:00",
         "action": "HOLD",
         "priority": 20,
         "decision_basis": "HOLD_SPORTING_VALUE",
@@ -10671,14 +10671,14 @@
         "sporting_protection_score": 75.0,
         "scores": {
           "hold": 51.2,
-          "take_profit": 0.0,
+          "take_profit": 3.0,
           "cut_loss": 0.0,
           "rotate_capital": 0.0
         },
         "reasons": [
           "El coste deportivo de liberar la posición sigue siendo alto.",
           "Jugador en XI; protección deportiva 75.0/100.",
-          "Fase NORMAL | T-15 tras buffer 1662249 EUR."
+          "Fase PREPARATION | T-15 tras buffer 1662249 EUR."
         ]
       }
     },
@@ -10714,7 +10714,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-12-11T06:21:35.370148+00:00",
-      "updated_at": "2026-12-31T12:16:56.069408+00:00",
+      "updated_at": "2026-12-31T13:14:33.000721+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -10762,7 +10762,7 @@
       "management_v106": {
         "version": "V10.6",
         "mode": "SHADOW",
-        "last_evaluated_at": "2026-12-31T12:16:56.358488+00:00",
+        "last_evaluated_at": "2026-12-31T13:14:33.258125+00:00",
         "action": "HOLD",
         "priority": 20,
         "decision_basis": "NO_EXIT_EDGE",
@@ -10774,12 +10774,12 @@
         "scores": {
           "hold": 21.0,
           "take_profit": 0.0,
-          "cut_loss": 15.0,
-          "rotate_capital": 22.0
+          "cut_loss": 17.5,
+          "rotate_capital": 24.0
         },
         "reasons": [
           "No existe una ventaja suficiente para cerrar o rotar la posición.",
-          "Fase NORMAL | T-15 tras buffer 1662249 EUR."
+          "Fase PREPARATION | T-15 tras buffer 1662249 EUR."
         ]
       }
     },
@@ -10815,7 +10815,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-12-11T21:12:19.669074+00:00",
-      "updated_at": "2026-12-31T12:16:56.069412+00:00",
+      "updated_at": "2026-12-31T13:14:33.000724+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -10863,7 +10863,7 @@
       "management_v106": {
         "version": "V10.6",
         "mode": "SHADOW",
-        "last_evaluated_at": "2026-12-31T12:16:56.358491+00:00",
+        "last_evaluated_at": "2026-12-31T13:14:33.258128+00:00",
         "action": "HOLD",
         "priority": 20,
         "decision_basis": "HOLD_SPORTING_VALUE",
@@ -10875,13 +10875,13 @@
         "scores": {
           "hold": 40.2,
           "take_profit": 0.0,
-          "cut_loss": 15.0,
-          "rotate_capital": 4.5
+          "cut_loss": 17.5,
+          "rotate_capital": 6.5
         },
         "reasons": [
           "El coste deportivo de liberar la posición sigue siendo alto.",
           "Jugador en XI; protección deportiva 55.0/100.",
-          "Fase NORMAL | T-15 tras buffer 1662249 EUR."
+          "Fase PREPARATION | T-15 tras buffer 1662249 EUR."
         ]
       }
     },
@@ -10917,7 +10917,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-12-11T21:12:19.669118+00:00",
-      "updated_at": "2026-12-31T12:16:56.069414+00:00",
+      "updated_at": "2026-12-31T13:14:33.000726+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -11076,7 +11076,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-12-14T07:13:52.840302+00:00",
-      "updated_at": "2026-12-31T12:16:56.069416+00:00",
+      "updated_at": "2026-12-31T13:14:33.000727+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -11343,7 +11343,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-12-20T07:14:47.556244+00:00",
-      "updated_at": "2026-12-31T12:16:56.069419+00:00",
+      "updated_at": "2026-12-31T13:14:33.000730+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -11373,7 +11373,7 @@
       "management_v106": {
         "version": "V10.6",
         "mode": "SHADOW",
-        "last_evaluated_at": "2026-12-31T12:16:56.358495+00:00",
+        "last_evaluated_at": "2026-12-31T13:14:33.258131+00:00",
         "action": "HOLD",
         "priority": 20,
         "decision_basis": "NO_EXIT_EDGE",
@@ -11384,13 +11384,13 @@
         "sporting_protection_score": 20.0,
         "scores": {
           "hold": 21.0,
-          "take_profit": 45.0,
+          "take_profit": 48.0,
           "cut_loss": 0.0,
-          "rotate_capital": 0.0
+          "rotate_capital": 2.0
         },
         "reasons": [
           "No existe una ventaja suficiente para cerrar o rotar la posición.",
-          "Fase NORMAL | T-15 tras buffer 1662249 EUR."
+          "Fase PREPARATION | T-15 tras buffer 1662249 EUR."
         ]
       }
     },
@@ -11477,7 +11477,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-12-24T07:14:37.505493+00:00",
-      "updated_at": "2026-12-31T12:16:56.069422+00:00",
+      "updated_at": "2026-12-31T13:14:33.000731+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -11566,7 +11566,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-12-25T09:13:21.015095+00:00",
-      "updated_at": "2026-12-31T12:16:56.069425+00:00",
+      "updated_at": "2026-12-31T13:14:33.000734+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -11596,7 +11596,7 @@
       "management_v106": {
         "version": "V10.6",
         "mode": "SHADOW",
-        "last_evaluated_at": "2026-12-31T12:16:56.358498+00:00",
+        "last_evaluated_at": "2026-12-31T13:14:33.258133+00:00",
         "action": "HOLD",
         "priority": 20,
         "decision_basis": "NO_EXIT_EDGE",
@@ -11608,12 +11608,12 @@
         "scores": {
           "hold": 21.0,
           "take_profit": 0.0,
-          "cut_loss": 15.0,
-          "rotate_capital": 14.0
+          "cut_loss": 17.5,
+          "rotate_capital": 16.0
         },
         "reasons": [
           "No existe una ventaja suficiente para cerrar o rotar la posición.",
-          "Fase NORMAL | T-15 tras buffer 1662249 EUR."
+          "Fase PREPARATION | T-15 tras buffer 1662249 EUR."
         ]
       }
     },
@@ -11649,7 +11649,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-12-28T08:13:06.372670+00:00",
-      "updated_at": "2026-12-31T12:16:56.069427+00:00",
+      "updated_at": "2026-12-31T13:14:33.000735+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -11738,7 +11738,7 @@
       "realized_roi_percent": null,
       "thesis_source": "UNKNOWN_ACTIVE_BID",
       "created_at": "2026-12-31T01:13:43.239815+00:00",
-      "updated_at": "2026-12-31T12:16:56.069430+00:00",
+      "updated_at": "2026-12-31T13:14:33.000737+00:00",
       "events": [
         {
           "type": "BID_IMPORTED",
@@ -11768,7 +11768,7 @@
       "management_v106": {
         "version": "V10.6",
         "mode": "SHADOW",
-        "last_evaluated_at": "2026-12-31T12:16:56.358501+00:00",
+        "last_evaluated_at": "2026-12-31T13:14:33.258136+00:00",
         "action": "HOLD",
         "priority": 20,
         "decision_basis": "HOLD_SPORTING_VALUE",
@@ -11780,13 +11780,13 @@
         "scores": {
           "hold": 40.2,
           "take_profit": 0.0,
-          "cut_loss": 35.0,
+          "cut_loss": 37.5,
           "rotate_capital": 0.0
         },
         "reasons": [
           "El coste deportivo de liberar la posición sigue siendo alto.",
           "Jugador en XI; protección deportiva 55.0/100.",
-          "Fase NORMAL | T-15 tras buffer 1662249 EUR."
+          "Fase PREPARATION | T-15 tras buffer 1662249 EUR."
         ]
       }
     }
