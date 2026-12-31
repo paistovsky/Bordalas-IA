@@ -944,6 +944,15 @@ TESTS = [
     # NOMBRE_DE_PEPE, que dice lo que es (nunca un navegador ni la app).
     # Sin interruptor: solo cambia como se presenta Pepe.
     "src.analysis.test_pepe_con_nombre_propio_v1",
+    # La orden oferta a managers (31/12/2026, V8): con su interruptor
+    # (apagado, fuera del YAML), la
+    # linea de `fichar` con `vendedor` hace la oferta a ese manager
+    # (`seller_user_id`, por el embudo) solo si la paga la caja propia (saldo
+    # - pujas vivas - 1 M, sin credito de `vender_si_ficha`), la retira a
+    # 64 h o menos de la jornada, al pasar su `hasta`, si ya no se vende o si
+    # la orden caduca, y no oferta a uno de `sin_rescate` en rojo o sin caja
+    # conocida. Apagado, huella de 600 vueltas igual a la base de la V8.
+    "src.analysis.test_la_orden_oferta_a_managers_v1",
 ]
 
 

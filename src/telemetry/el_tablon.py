@@ -714,6 +714,25 @@ QUE_HACE = {
         "que entra de verdad (sesión, cuenta y liga). No intenta entrar en "
         "Biwenger de otra forma: solo hace que se vea. "
         "No puja, no vende y no toca el once.",
+    "BORDALAS_LA_ORDEN_OFERTA_A_MANAGERS":
+        "La orden del gestor puede hacer ofertas a un manager, no solo pujar al "
+        "Computer: una línea de fichar con «vendedor» (el id del manager) y, si "
+        "se quiere, «hasta» (la fecha en que se retira). Si ese manager vende al "
+        "jugador en el mercado de la vuelta, Pepe le hace la oferta (una por "
+        "jugador y vuelta; si ya hay una nuestra igual o mayor, nada). Solo sale "
+        "si la paga la caja propia: saldo menos todas las pujas y ofertas vivas "
+        "menos un millón de colchón; lo que cobraría vender_si_ficha no cuenta, "
+        "porque un manager puede aceptar cualquier día. La retira sola a 64 "
+        "horas o menos del primer partido de la próxima jornada (o sin "
+        "calendario), al pasar el «hasta», si ese manager deja de venderlo, si "
+        "el jugador cae lesionado, en duda o sancionado, si entra en no_pujar o "
+        "si la orden caduca. A los de «sin_rescate» (Pollo17 y Luismi_Haz) no "
+        "les oferta si su caja está en rojo o no se sabe (SIN_RESCATE). Si una "
+        "línea no se puede cumplir deja un NADA con el motivo "
+        "(NO_ESTA_EN_EL_MERCADO, LO_VENDE_OTRO_MANAGER, LO_VENDE_UN_MANAGER...). "
+        "La oferta viva ya cuenta como puja viva en la caja, la solvencia, la "
+        "ronda y el cierre, porque Biwenger la pone con las nuestras. No elige "
+        "a quién comprar ni cuánto: lo escribe el gestor.",
 }
 
 

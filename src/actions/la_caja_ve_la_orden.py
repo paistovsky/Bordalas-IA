@@ -343,6 +343,16 @@ def _ya_pudo(pid, desde, ahora, de_esta_vuelta):
         return "no se sabe si la orden ya pudo cobrarlo: no cuenta"
 
 
+def _sin_credito_de_manager(linea) -> bool:
+    """`la_orden_oferta_a_managers.no_tiene_credito`; False si falla."""
+    try:
+        from src.actions.la_orden_oferta_a_managers import no_tiene_credito
+
+        return no_tiene_credito(linea)
+    except Exception:                               # noqa: BLE001
+        return False
+
+
 def el_credito(orden, pujas, plantilla, ofertas, estados, ahora, horas, *,
                de_esta_vuelta=None) -> dict:
     """
@@ -390,6 +400,11 @@ def el_credito(orden, pujas, plantilla, ofertas, estados, ahora, horas, *,
             fid = _int(f.get("player_id"))
             escrita = _int(f.get("puja"), 0) or 0
             if fid is None or fid in plantilla or fid not in pujas or fid in vivos:
+                continue
+            # LA ORDEN OFERTA A MANAGERS (31/12/2026, V8): con su
+            # interruptor, la oferta a un manager no tiene credito de
+            # `vender_si_ficha`. Apagado, no cambia nada.
+            if _sin_credito_de_manager(f):
                 continue
             importe = _importe(pujas.get(fid))
             if 0 < importe <= escrita:

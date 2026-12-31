@@ -77,6 +77,19 @@ once; nace apagado)
     que salga el que vende la orden, la orden sigue valida (su `caduca`,
     por delante) y con su `vender_si_ficha` para X; si no, nadie vende por
     X (`la_mejora_del_once.la_orden_manda`, NO SE DESHACE).
+
+CON LA ORDEN OFERTA A MANAGERS (31/12/2026, V8; su interruptor nace
+apagado, `src/actions/la_orden_oferta_a_managers.py`)
+
+    Una linea de `fichar` con `vendedor` (y, si se quiere, `hasta`) le hace
+    la oferta a ese manager si vende al jugador en la foto, solo si la paga
+    la caja propia (saldo - pujas y ofertas vivas - 1 M, sin credito de
+    `vender_si_ficha`), y la retira sola a 64 h o menos de la jornada, al
+    pasar el `hasta`, si ya no se vende, si cae lesionado, en `no_pujar`, o
+    si la orden deja de valer. `sin_rescate`: no a un manager en rojo o con
+    la caja sin saber. Una linea que no se puede cumplir deja un NADA con
+    el motivo. Apagado, todo lo de arriba sigue igual (la linea con vendedor
+    no esta en el mercado del Computer: se salta en silencio).
 """
 
 from __future__ import annotations
@@ -215,7 +228,27 @@ def validar(orden: dict | None, ahora: datetime) -> str | None:
         if not _int(f.get("player_id")) or not _int(f.get("puja")):
             return "FICHAJE_MAL_ESCRITO"
 
+    # LA ORDEN OFERTA A MANAGERS (31/12/2026, V8): con su interruptor, los
+    # campos nuevos (`vendedor` y `hasta` en `fichar`, `sin_rescate`) tienen
+    # que estar bien escritos, como un fichaje. Apagado no se miran.
+    mal = _los_campos_de_los_managers(orden)
+    if mal:
+        return mal
+
     return None
+
+
+def _los_campos_de_los_managers(orden) -> str | None:
+    """El motivo de `la_orden_oferta_a_managers.validar` si esta encendida;
+    None apagada o si algo falla (el `validar` de siempre). Nunca lanza."""
+    try:
+        from src.actions import la_orden_oferta_a_managers as _a_managers
+
+        if not _a_managers.activo():
+            return None
+        return _a_managers.validar(orden)
+    except Exception:                               # noqa: BLE001
+        return None
 
 
 def decidir(
@@ -234,6 +267,7 @@ def decidir(
     estados: dict | None = None,
     en_curso: bool = False,
     hucha: dict | None = None,
+    a_managers: dict | None = None,
 ) -> list:
     """
     Las escrituras que tocan en esta vuelta. Pura: ni red ni disco.
@@ -269,6 +303,19 @@ def decidir(
                        los viajes, sin credito). Si no: NADA, guardia
                        LA_HUCHA. El saldo de la foto no se toca: lo usan
                        tambien el ultimo recurso y el rojo, que venden.
+
+    LA ORDEN OFERTA A MANAGERS (31/12/2026, V8,
+    `src/actions/la_orden_oferta_a_managers.py`):
+
+        a_managers     el de `la_orden_oferta_a_managers.lo_de_la_vuelta`
+                       (`correr` lo pasa solo con su interruptor). None: lo
+                       de siempre (la linea con `vendedor` no esta en el
+                       mercado del Computer y se salta en silencio). Con el:
+                       la linea con `vendedor` hace, sube o retira la oferta
+                       a ese manager (`la_linea`; la hucha, aqui, sin
+                       credito), y la del Computer que no esta en su mercado
+                       deja un NADA (LO_VENDE_UN_MANAGER o
+                       NO_ESTA_EN_EL_MERCADO).
     """
 
     acciones = []
@@ -282,6 +329,16 @@ def decidir(
         if not _la_hucha.esta_activa(hucha):
             hucha, _la_hucha = None, None
 
+    # LA ORDEN OFERTA A MANAGERS (31/12/2026, V8): solo con `a_managers`
+    # (su interruptor). Sin el, ni se importa.
+    _a_managers = None
+    if a_managers is not None:
+        from src.actions import la_orden_oferta_a_managers as _a_managers
+
+        de_no_pujar = {_int(n.get("player_id")) for n in orden.get("no_pujar") or []
+                       if isinstance(n, dict)}
+        con_oferta = set()          # una escritura por jugador y vuelta
+
     # 1. FICHAR
     for f in orden.get("fichar") or []:
         pid = _int(f.get("player_id"))
@@ -291,6 +348,48 @@ def decidir(
             continue
 
         ya = nuestras_pujas.get(pid)
+
+        # LA ORDEN OFERTA A MANAGERS (31/12/2026, V8): la linea con
+        # `vendedor` no es del Computer. La decide `la_linea` (la oferta, la
+        # subida, la retirada o el NADA con su motivo) y, si sale la oferta,
+        # pasa por la hucha como un fichaje pero sin credito de ventas.
+        # Apagado (`a_managers` None) sigue como siempre: no esta en el
+        # mercado del Computer y se salta en silencio.
+        if _a_managers is not None and _a_managers.es_de_manager(f):
+            if pid in con_oferta:
+                continue
+            for accion in _a_managers.la_linea(
+                f, a_managers=a_managers, mercado=mercado, saldo=saldo,
+                maximo_de_puja=maximo_de_puja, ahora=ahora,
+                horas_jornada=horas_jornada, estados=estados, acciones=acciones,
+                no_pujar=de_no_pujar,
+            ):
+                if accion["accion"] == "PUJAR" and hucha is not None:
+                    ya_importe = _int((accion.get("sustituye") or {}).get("amount"), 0) or 0
+                    if pid != _int(hucha.get("player_id")):
+                        pujado_aqui = sum(
+                            (_int(x.get("importe"), 0) or 0)
+                            - (_int((x.get("sustituye") or {}).get("amount"), 0) or 0)
+                            for x in acciones if x.get("accion") == "PUJAR")
+                        maximo_h = _int(hucha.get("maximo_para_gastar"))
+                        tope_h = (None if maximo_h is None
+                                  else maximo_h - pujado_aqui + ya_importe)
+                        if (tope_h is not None and accion["importe"] > tope_h) or not \
+                                _la_hucha.cabe(hucha, accion["importe"], sustituye=ya_importe,
+                                               credito=0, ya=gastado_de_la_hucha):
+                            nada = _la_hucha.la_nada(
+                                {"player_id": pid, "nombre": f.get("nombre"),
+                                 "importe": accion["importe"]}, hucha)
+                            nada["vendedor"] = accion.get("vendedor")
+                            acciones.append(nada)
+                            continue
+                    gastado_de_la_hucha += max(0, accion["importe"] - ya_importe)
+                if accion["accion"] == "CANCELAR_PUJA":
+                    retiradas.add(pid)
+                if accion["accion"] != "NADA":
+                    con_oferta.add(pid)
+                acciones.append(accion)
+            continue
 
         # EL PARTE DEL FICHAJE (13/10/2026): Ivan Romero juega la J8 el
         # 12/10 a las 21:00 y su puja se resuelve el 13/10 a las 07:00;
@@ -345,6 +444,13 @@ def decidir(
                 continue
 
         if pid not in mercado:
+            # LA ORDEN OFERTA A MANAGERS (31/12/2026, V8): con su
+            # interruptor, la linea del Computer que no esta en su mercado
+            # deja un NADA con el motivo (LO_VENDE_UN_MANAGER o
+            # NO_ESTA_EN_EL_MERCADO; punto (8) de la V7). Apagado, en
+            # silencio como siempre.
+            if _a_managers is not None:
+                acciones.append(_a_managers.fuera_del_mercado(f, pid, a_managers))
             continue
 
         if ya and _int(ya.get("amount"), 0) >= puja:
@@ -809,6 +915,12 @@ def el_credito_de_sus_ventas(orden, pujas, saldo, plantilla, ofertas_del_compute
             # los suelos calculados para ella: sin credito.
             if not fid or not importe or importe > (_int(f.get("puja"), 0) or 0):
                 continue
+            # LA ORDEN OFERTA A MANAGERS (31/12/2026, V8): con su
+            # interruptor, la oferta a un manager no tiene credito de
+            # `vender_si_ficha` (se puede aceptar cualquier dia, antes de
+            # que se cobre). Apagado, lo de siempre.
+            if _sin_credito_de_manager(f):
+                continue
             if _la_pagan_sus_ventas(orden, f, importe, saldo, pujas, plantilla,
                                     ofertas_del_computer, ahora=ahora,
                                     horas_jornada=horas_jornada):
@@ -817,6 +929,16 @@ def el_credito_de_sus_ventas(orden, pujas, saldo, plantilla, ofertas_del_compute
     except Exception:                               # noqa: BLE001
         return {}
     return salida
+
+
+def _sin_credito_de_manager(linea) -> bool:
+    """`la_orden_oferta_a_managers.no_tiene_credito`; False si falla."""
+    try:
+        from src.actions.la_orden_oferta_a_managers import no_tiene_credito
+
+        return no_tiene_credito(linea)
+    except Exception:                               # noqa: BLE001
+        return False
 
 
 def _no_se_cobra_en_jornada(pid, nombre) -> dict:
@@ -1132,6 +1254,11 @@ def correr(
 
         if invalida:
             salida["motivo"] = invalida
+            # LA ORDEN OFERTA A MANAGERS (31/12/2026, V8): con su
+            # interruptor, una orden que ya no vale (caducada, mal escrita)
+            # no deja viva una oferta a un manager que nadie vigila: se
+            # retiran las de sus lineas con vendedor. Apagado, nada.
+            _la_retirada_sin_orden(salida, orden, cycle, escritor_factory)
             return salida
 
         snapshot = (cycle or {}).get("snapshot") or {}
@@ -1144,7 +1271,17 @@ def correr(
         foto = leer_la_foto(snapshot, yo)
         # La orden solo ficha del Computer: lo de los managers es de la
         # puerta de la ronda (16/10/2026) y `decidir` no lo conoce.
-        foto.pop("de_managers", None)
+        # LA ORDEN OFERTA A MANAGERS (31/12/2026, V8): salvo con su
+        # interruptor, que se lo pasa aparte (`a_managers`) con nuestras
+        # ofertas a managers, la caja de los rivales y las pujas vivas.
+        de_managers = foto.pop("de_managers", None)
+        con_los_managers = {}
+        from src.actions import la_orden_oferta_a_managers as _a_managers
+
+        if _a_managers.activo():
+            con_los_managers["a_managers"] = _a_managers.lo_de_la_vuelta(
+                cycle, orden, de_managers)
+            salida["a_managers"] = _a_managers.el_resumen(con_los_managers["a_managers"])
         reloj = el_reloj(ahora, calendario)
         salida["reloj"] = reloj
         con_la_hucha = {}
@@ -1161,6 +1298,7 @@ def correr(
             en_curso=reloj["en_curso"],
             estados=leer_los_estados(snapshot),
             **con_la_hucha,
+            **con_los_managers,
         )
         salida["acciones"] = acciones
 
@@ -1183,6 +1321,35 @@ def correr(
         salida["motivo"] = f"ERROR: {type(error).__name__}: {error}"
 
     return salida
+
+
+def _la_retirada_sin_orden(salida, orden, cycle, escritor_factory) -> None:
+    """
+    LA ORDEN OFERTA A MANAGERS (31/12/2026, V8): con su interruptor y una
+    orden que no vale, retira (por el `ejecutar` de la orden) nuestras
+    ofertas vivas a un manager de sus lineas con vendedor
+    (`la_orden_oferta_a_managers.la_retirada_sin_orden`). Lo que hizo va a
+    `salida["acciones"]` y `salida["hechas"]`; el motivo sigue siendo el de
+    `validar`. Apagado, ni se lee la foto. Nunca lanza.
+    """
+    try:
+        from src.actions import la_orden_oferta_a_managers as _a_managers
+
+        if not _a_managers.activo():
+            return
+        acciones = _a_managers.la_retirada_sin_orden(orden, cycle, salida.get("motivo"))
+        if not acciones:
+            return
+        salida["acciones"] = acciones
+        if escritor_factory is None:
+            from src.biwenger.write_client import BiwengerWriteClient
+
+            escritor_factory = BiwengerWriteClient
+        # Solo retiradas (CANCELAR_PUJA): sin el permiso de vender a un
+        # conservado (`de_la_orden`), que es solo de `correr`.
+        salida["hechas"] = ejecutar(acciones, escritor_factory())
+    except Exception as error:                      # noqa: BLE001
+        salida["a_managers"] = {"activa": True, "error": f"{type(error).__name__}: {error}"}
 
 
 def vetados(ruta: Path | str | None = None, ahora: datetime | None = None) -> set:
