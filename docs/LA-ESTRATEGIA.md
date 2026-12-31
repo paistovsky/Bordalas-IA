@@ -89,17 +89,18 @@ de las últimas 8 jornadas a la de toda la temporada.
 
 **J18 (hasta el sáb 02/01 a las 13:59; orden escrita el 31/12 a las 00:55)**
 
-- **Hinojo** (defensa suplente, FF 50): se vende ya. Oferta viva de
-  1.206.900, suelo 1.150.000. No está en conservar.
+- **Hinojo** (defensa suplente, FF 50): VENDIDO a la 01:07 por 1.206.900.
 - **Quagliata** (defensa del Deportivo, 2,08 M y subiendo, 5,4 pts por
   jornada en las últimas 5, FF 90):
-  - puja de 2.349.900 en la vuelta de la 01:07;
+  - puja de 2.349.900 hecha en la vuelta de la 01:07;
   - se resuelve hoy jueves a las 07:00.
-- **Javi:** si llega Quagliata, se publica el jueves y se cobra el vie
-  01/01 a las 07:15 (suelo 1.280.000).
-  - Está en conservar: se avisa al dueño hoy.
-  - Sale de proteger antes de que estén encendidas las guardas del motor
-    viejo. Es una excepción y se vigila esa semana.
+- **Javi:** si llega Quagliata, se cobra el jueves por la mañana (suelo
+  1.280.000).
+  - Está en conservar: el dueño ya tiene el aviso del 23/12 y del 31/12.
+  - El motor viejo lo publicó a la 01:07 (1.670.000). Por eso vuelve a
+    proteger hasta las 08:30 del jueves, cuando se sepa si llega
+    Quagliata. Si llega, sale de proteger y la orden cobra la oferta del
+    jueves.
 - **Caja el sábado:** ~2,1 M si llega Quagliata y ~3,1 M si no.
 - Si perdemos a Quagliata, Javi sigue y el defensa pasa a la J20.
 - No se compra nada más antes del sáb a las 14:07.

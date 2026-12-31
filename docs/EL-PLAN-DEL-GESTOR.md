@@ -215,8 +215,10 @@ Rehacer el núcleo POR ETAPAS, sin parar la vuelta horaria:
   jornada), máximo 1.º (+7). Una compra por jornada: Quagliata (J18),
   un medio por Guido (J19), Suazo (J20, a mano o con la V8). Orden de la
   J18 escrita a las 00:55: Quagliata 2.349.900, Hinojo (relevo Soria,
-  suelo 1.150.000), Javi (relevo Quagliata, suelo 1.280.000; fuera de
-  proteger como excepción, aviso al dueño el 31/12).
+  suelo 1.150.000), Javi (relevo Quagliata, suelo 1.280.000).
+  01:07: HECHO place_bid Quagliata 2.349.900 y accept_offer Hinojo
+  1.206.900. El motor viejo publicó a Javi (1.670.000) al verlo fuera de
+  proteger: a las 01:25 vuelve a proteger hasta el repaso de las 08:30.
 
 - Yamal se queda (regla del dueño). Venderlo no compra puntos esta semana y
   Pollo podría quedárselo.
