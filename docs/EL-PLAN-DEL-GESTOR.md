@@ -213,7 +213,8 @@ Rehacer el núcleo POR ETAPAS, sin parar la vuelta horaria:
   wf_6488f08b-ead: 5 medidas, 3 planes, juez y verificador; corregida con
   los 12 puntos importantes del verificador. Objetivo realista 2.º (+4 por
   jornada), máximo 1.º (+7). Una compra por jornada: Quagliata (J18),
-  un medio por Guido (J19), Suazo (J20, a mano o con la V8). Orden de la
+  un medio por Guido (J19), otro por Iván (J20), Suazo (J21, con la V8:
+  el dueño prefiere no ofertar a mano, 31/12). Orden de la
   J18 escrita a las 00:55: Quagliata 2.349.900, Hinojo (relevo Soria,
   suelo 1.150.000), Javi (relevo Quagliata, suelo 1.280.000).
   01:07: HECHO place_bid Quagliata 2.349.900 y accept_offer Hinojo

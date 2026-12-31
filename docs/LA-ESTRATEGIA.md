@@ -43,8 +43,8 @@ de las últimas 8 jornadas a la de toda la temporada.
 |---|---|
 | Quagliata por Javi | +1,3 |
 | Un medio por Guido | +1,9 |
-| Suazo por Quagliata | +2,2 |
-| Un segundo medio por Iván | +1,2 |
+| Suazo por Quagliata (J21) | +2,2 |
+| Un segundo medio por Iván (J20) | +1,2 |
 
 **Hitos y modo de juego:**
 
@@ -94,7 +94,8 @@ de las últimas 8 jornadas a la de toda la temporada.
   jornada en las últimas 5, FF 90):
   - puja de 2.349.900 hecha en la vuelta de la 01:07;
   - se resuelve hoy jueves a las 07:00.
-- **Javi:** si llega Quagliata, se cobra el jueves por la mañana (suelo
+- **Quagliata: GANADO** el jue 31/12 a las 07:00 por 2.349.900.
+- **Javi:** se cobra el jueves por la mañana (oferta de 1.382.800, suelo
   1.280.000).
   - Está en conservar: el dueño ya tiene el aviso del 23/12 y del 31/12.
   - El motor viejo lo publicó a la 01:07 (1.670.000). Por eso vuelve a
@@ -102,7 +103,6 @@ de las últimas 8 jornadas a la de toda la temporada.
     Quagliata. Si llega, sale de proteger y la orden cobra la oferta del
     jueves.
 - **Caja el sábado:** ~2,1 M si llega Quagliata y ~3,1 M si no.
-- Si perdemos a Quagliata, Javi sigue y el defensa pasa a la J20.
 - No se compra nada más antes del sáb a las 14:07.
 
 **J19 (del sáb 02/01 14:07 al jue 07/01 04:45): un medio, por Guido**
@@ -124,25 +124,26 @@ de las últimas 8 jornadas a la de toda la temporada.
   - llega para Unai, Moriba o Canales. Para Sancet hace falta también lo
     de Lago.
 
-**J20 (del mar 12/01 al jue 14/01 04:45): Suazo**
+**J20 (del mar 12/01 al jue 14/01 04:45): segundo medio, por Iván**
 
-- Suazo (de Manzagool, 4,73 M, 7,6 pts por jornada en las últimas 5) es el
-  único defensa claro.
-- Nada encendido puede comprarle a un mánager.
-- Dos caminos:
-  - el dueño le hace una oferta a mano, si quiere (se le pedirá con precio
-    y hora);
-  - o la pieza de ofertas a mánagers de la V8, que se enciende el 19/01:
-    entonces llegaría en la J21.
+- Del Computer, de 3 a 5 M, con la regla 2. Si no sale ninguno, no se
+  ficha.
 - De la Fuente solo si sale en el Computer: gana en la temporada (5,35
   frente a 4,1), no en las últimas 5.
 
-**J21–J22:**
+**J21 (del mar 19/01 al ~vie 22/01): Suazo, con la V8**
 
-- Segundo medio, por Iván: del Computer o de un mánager, de 3 a 5 M.
+- Suazo (de Manzagool, 4,73 M, 7,6 pts por jornada en las últimas 5) es el
+  único defensa claro.
+- El dueño prefiere no hacer ofertas a mano (31/12): llega con la pieza de
+  ofertas a mánagers de la V8, que se enciende el mar 19/01.
+- Sale Quagliata o el peor defensa titular, con `si_esta` = Suazo.
+
+**J22 y después:**
+
 - Pape Gueye (9,98 M y subiendo +124 k por día) solo si su precio cabe en
-  la caja libre menos 1 M y ya existe la manera de comprar a mánagers. Hoy
-  no cabe.
+  la caja libre menos 1 M y la pieza de ofertas a mánagers ya está
+  encendida. Hoy no cabe.
 
 **Después:**
 
@@ -183,8 +184,7 @@ puntos reales):
 
 ## Cuándo cambiamos de plan
 
-- **Si perdemos a Quagliata:** Javi sigue, el medio va en la J19 y el
-  defensa en la J20.
+- **Si perdemos a Quagliata:** no pasó (ganado el 31/12 por 2.349.900).
 - **Si Yamal o Iglesias ven la quinta amarilla en la J18:** Guridi y Abde
   se quedan de recambio para la J19.
 - **Si Roberto se va al Everton:** se le pide permiso al dueño para
