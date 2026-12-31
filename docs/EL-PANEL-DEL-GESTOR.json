@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-31T18:38+01:00",
+   "tipo": "once",
+   "titulo": "Parte 31/12: todos listos para la J18",
+   "texto": "Once de la J18 sin cambios. Yamal sigue en duda pero camino de titular (FF 70 %, tercer día con el grupo; aún sin el alta). Abde sancionado, en el banquillo. Saldo 2,16 M y sin pujas vivas."
+  },
+  {
    "fecha": "2026-12-31T17:22+01:00",
    "tipo": "lab",
    "titulo": "V8.3 en la rama (apagada): V8 cerrada",
@@ -233,12 +239,6 @@
    "tipo": "mercado",
    "titulo": "Raphinha, sin puja",
    "texto": "Raphinha sale hoy en el Computer por 27,16 M, pero Biwenger solo nos deja pujar hasta 21,38 M y hasta mañana a las 07:00 no llegan ofertas por los nuestros. El dueño decide que Yamal no se vende para ir a por él."
-  },
-  {
-   "fecha": "2026-12-26T10:16+01:00",
-   "tipo": "hecho",
-   "titulo": "Versión 5 publicada",
-   "texto": "Desde las 09:58 la versión 5 está en el bot, con todo apagado: la puja que mira lo que pagaría el segundo y que nadie venda a los de «conservar». La primera vuelta (10:07) salió bien. A las 12:43 se enciende la puja en modo prueba: calcula, pero no puja."
   }
  ]
 }

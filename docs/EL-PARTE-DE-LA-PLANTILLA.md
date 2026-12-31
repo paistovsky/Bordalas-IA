@@ -45,6 +45,22 @@ Ventanas de la J12 (vie 06/11 21:00): la mejora y la orden con venta
 emparejada pujan hasta la vuelta del jue 05/11 04:50 (40 h). Despues, solo
 lo que pague la caja entera.
 
+## 31/12/2026, 18:37 de Madrid (parón; J18 sáb 02/01 14:00, Rayo-Atlético)
+
+Pepe entra bien (vuelta de las 18:07). Saldo 2.162.249 sin pujas vivas;
+Javi vendido hoy (1.382.800). Once de la J18 guardado a las 07:22 (3-4-3).
+- POR: Soria TITULAR (95); Herrera suplente nuestro.
+- DEF: Kike TITULAR (95); Iglesias TITULAR (95, apercibido); Quagliata
+  TITULAR (90, apercibido); Lago suplente (80); **Abde SANCIONADO** (J18).
+- MED: Fofana (95), Olasagasti (90) y Guido (90) TITULARES; Iván TITULAR
+  (70, sin noticias); Guridi suplente (80).
+- DEL: Roberto TITULAR (90; rechaza al Newcastle, rumor del Fenerbahçe);
+  Boyé TITULAR (80); **Yamal DUDA, camino de TITULAR** (FF 70 %, tercer día
+  con el grupo, 31/12 12:00 «Lamine sigue con el grupo», aún «grupo sin el
+  alta»; en el once probable de FF; Biwenger: apercibido).
+Nada que hacer en el once hoy. Si el sáb antes de las 13:45 Yamal sigue sin
+el alta y FF lo baja de 70: 3-5-2 con Guridi.
+
 ## 30/12/2026, 18:37 de Madrid (parón; J18 sáb 02/01 14:00, Rayo-Atlético)
 
 Pepe sigue sin entrar en Biwenger (403 desde la 01:07): datos públicos de
@@ -245,20 +261,3 @@ para la J17 (igual que ayer):
 El once guardado (3-5-2) sigue con Iván (50) por delante de Marc Santos (80).
 Sin corrección de jerarquía. El guardián mira el once hoy 20:14 y mañana
 13:14 (con el acta del Sevilla-Racing).
-
-## 17/12/2026, 18:37 de Madrid (J17 sáb 19/12 14:00, Sevilla-Racing)
-
-Datos de Pepe (vuelta de las 18:07, tablero de FF de la J17 de las 18:12) y FF
-(18:38). Saldo 1.508.549 sin pujas vivas (el cierre, EN_POSITIVO toda la
-noche). Veredicto para la J17 (igual que ayer):
-- POR: David Soria TITULAR 95; Herrera TITULAR 95 (suplente nuestro).
-- DEF: Kike 95 e Iglesias 95 (apercibido) TITULARES; Javi Rodríguez TITULAR
-  80 (vs Atlético); Marc Santos TITULAR 80.
-- MED: Fofana TITULAR 95; Olasagasti TITULAR 90; Ciss TITULAR 90; Guido
-  TITULAR 80; **Iván DUDA 50** (FF, sin noticia nueva del Racing); Ramón
-  **DUDA 50** (el Málaga recupera a Larrubia y Recio: más competencia).
-- DEL: Roberto TITULAR 90; Isi TITULAR 70; **Abde DUDA 60** (FF: «Rebbach le
-  complica el once a Quique»; Novoa, rotura de ligamento); Yamal LESIONADO.
-El once guardado (3-5-2) sigue con Iván (50) por delante de Marc Santos (80).
-Sin corrección de jerarquía. Nada que hacer hoy; el guardián mira el once el
-vie 20:14 y el sáb 13:14.
