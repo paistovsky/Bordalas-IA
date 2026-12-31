@@ -240,6 +240,16 @@ Rehacer el núcleo POR ETAPAS, sin parar la vuelta horaria:
   UN_SOLO_LOGIN encendido (429 pasajero en el camino 'sustituye', panel con el
   freno, prueba A+B, racha tras un 403): ronda V8.1 en marcha antes de
   encenderlo el 13/01. Publicación en main: mar 12/01.
+  JUE 31/12 ~13:35: V8.1 en la rama de desarrollo (cb8d7ea8, sobre ba765ba6).
+  Arregla los 4 menores: con UN_SOLO_LOGIN, un 429 espera (Retry-After hasta
+  5 s; sin él, 1 s) y repite una vez antes de frenar; el 403 frena en el acto;
+  en 'sustituye' no se cancela la puja vieja con el freno puesto (la_vieja_sigue
+  / sin_puja); el panel no se cae con el freno; prueba A+B; la racha tras un 403
+  queda documentada. Revisión adversaria PUBLICAR_APAGADO; mi verja 280/280
+  normal y 280/280 con los cuatro (46 interruptores); ensayo #52964093981
+  verde, sin escrituras. La revisión dejó 6 menores (marcador con el freno, que
+  un 403 siga tumbando el panel, textos, sin_puja con 403, dos pruebas, --con
+  repetido en la verja): ronda V8.2 en marcha, también antes del 13/01.
 
 - Yamal se queda (regla del dueño). Venderlo no compra puntos esta semana y
   Pollo podría quedárselo.

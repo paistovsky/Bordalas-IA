@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-31T13:32+01:00",
+   "tipo": "lab",
+   "titulo": "V8.1 en la rama (apagada)",
+   "texto": "Arreglos de la V8: un 429 espera y repite una vez antes de frenar, el 403 frena en el acto, no se cancela una puja vieja con el freno puesto y el panel no se cae. Verja 280/280 (normal y con los cuatro). Ensayo verde, sin escrituras. Ronda V8.2 con 6 menores en marcha. Publicación: mar 12/01."
+  },
+  {
    "fecha": "2026-12-31T11:54+01:00",
    "tipo": "lab",
    "titulo": "V8 construida (apagada)",
@@ -233,12 +239,6 @@
    "tipo": "lab",
    "titulo": "Rivales, 25/12",
    "texto": "Luismi vende a Gerard Martín (6.656.600) y sigue en -1,02 M: le falta muy poco para salir del rojo antes del sáb 02/01. Pollo, quieto (caja 6,29 M). Patrimonio: Pollo 164,3 M, Luismi 130,4 M, Pepe 80,6 M. Racha diaria de 250.000 cobrada hoy (Pepe, Pollo y Mex). Sin encuestas ni cambios de reglas. Novedad: Biwenger muestra posiciones dobles (Ciss también defensa); se comprueba el sábado si nuestra liga las permite."
-  },
-  {
-   "fecha": "2026-12-25T18:38+01:00",
-   "tipo": "once",
-   "titulo": "Parte del 25/12",
-   "texto": "J18 (sáb 02/01 14:00): Yamal sigue en duda (70 %; FF: trabaja en parte con el grupo, sin alta) y Abde, sancionado. Para recambio en defensa hay puja viva por Lago (se resuelve el sáb 07:00). El resto, bien."
   }
  ]
 }
