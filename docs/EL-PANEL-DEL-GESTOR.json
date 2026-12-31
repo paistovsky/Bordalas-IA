@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-31T11:54+01:00",
+   "tipo": "lab",
+   "titulo": "V8 construida (apagada)",
+   "texto": "Jue 31/12: la V8 está en la rama de desarrollo, con 4 piezas apagadas: un solo login por vuelta, ofertas a mánagers desde la orden (para Suazo en la J21), alarma de la racha y marcador de la remontada. 280 pruebas en verde y ensayo sin escrituras. Se publica el mar 12/01; antes se arreglan 4 detalles del login."
+  },
+  {
    "fecha": "2026-12-31T09:57+01:00",
    "tipo": "mercado",
    "titulo": "Antonio Blanco y Dotor: no",
@@ -233,12 +239,6 @@
    "tipo": "once",
    "titulo": "Parte del 25/12",
    "texto": "J18 (sáb 02/01 14:00): Yamal sigue en duda (70 %; FF: trabaja en parte con el grupo, sin alta) y Abde, sancionado. Para recambio en defensa hay puja viva por Lago (se resuelve el sáb 07:00). El resto, bien."
-  },
-  {
-   "fecha": "2026-12-25T08:31+01:00",
-   "tipo": "mercado",
-   "titulo": "Mañana del 25/12",
-   "texto": "Ganada la ronda por Robbie Ure (1.229.900; ya en venta a 1,22 M). Vendido Marc Santos al Computer (744.600). Con Abde sancionado, para la J18 quedan justo 3 defensas, sin recambio: se puja por Lago (Celta, 4,1 pts/partido) a 1.489.900; se resuelve el sáb 26/12 a las 07:00. Caja: 2.969.449; ganado, quedan 1,48 M (por encima de 1 M en la J18). Mejoras de titular: no salió ninguna."
   }
  ]
 }

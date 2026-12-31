@@ -227,6 +227,19 @@ Rehacer el núcleo POR ETAPAS, sin parar la vuelta horaria:
   de la J19. Dotor no juega desde la J13. El medio de la J19 tiene que
   superar a Guridi (5,0 o más). El once guardado a las 07:22 ya es 3-4-3
   sin Javi ni Lago.
+  JUE 31/12 ~11:50: V8 CONSTRUIDA, en la rama de desarrollo (ba765ba6, sobre
+  la V7 56b017b0 + main). Cuatro piezas apagadas y fuera del YAML:
+  BORDALAS_UN_SOLO_LOGIN (un login por vuelta; 403/429 frenan el resto del
+  proceso), BORDALAS_LA_ORDEN_OFERTA_A_MANAGERS (campo vendedor en fichar;
+  solo caja propia; retirada a <= 64 h o en la fecha «hasta»; sin rescates a
+  Pollo ni a Luismi), BORDALAS_LA_ALARMA_DE_LA_RACHA y
+  BORDALAS_EL_MARCADOR_DE_LA_REMONTADA. Cada pieza con revisión adversaria y
+  arreglos; integración con 8 verjas en verde (280, --con cada una, --con las
+  cuatro, --humo, --paso-0); revisión final PUBLICAR_APAGADO; mi verja 280/280;
+  ensayo #52950685675 verde, sin escrituras. Quedan 4 menores, todos solo con
+  UN_SOLO_LOGIN encendido (429 pasajero en el camino 'sustituye', panel con el
+  freno, prueba A+B, racha tras un 403): ronda V8.1 en marcha antes de
+  encenderlo el 13/01. Publicación en main: mar 12/01.
 
 - Yamal se queda (regla del dueño). Venderlo no compra puntos esta semana y
   Pollo podría quedárselo.
