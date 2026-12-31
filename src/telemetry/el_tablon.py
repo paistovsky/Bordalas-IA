@@ -714,6 +714,16 @@ QUE_HACE = {
         "que entra de verdad (sesión, cuenta y liga). No intenta entrar en "
         "Biwenger de otra forma: solo hace que se vea. "
         "No puja, no vende y no toca el once.",
+    "BORDALAS_LA_ALARMA_DE_LA_RACHA":
+        "La racha diaria paga 250.000 € cada 5 días y se pierde si pasa un día "
+        "entero sin entrar en Biwenger (el 30/12 Pepe estuvo casi 22 h sin poder "
+        "entrar). Con esto, el panel avisa arriba del todo, en rojo, «Pepe lleva N h "
+        "sin entrar en Biwenger» desde las 18 h, con el día en que tiene que entrar "
+        "para no perderla, y «El cobro de la racha de hoy no se ha hecho» si tocaba "
+        "y no consta, para canjearla a mano. Sale también en el panel que se sube "
+        "cuando la vuelta se cae. Solo lee lo que ya está apuntado (la bitácora del "
+        "saldo, el tablón, la última vuelta): no pide nada a Biwenger, no cobra, "
+        "no puja, no vende y no toca el once.",
 }
 
 

@@ -102,6 +102,12 @@ QUE HACE (con `BORDALAS_EL_PANEL_SI_CAE_LA_VUELTA`, que nace APAGADO)
        «No entra desde la última vuelta buena (este aviso cuenta desde las
        HH:MM: N vueltas seguidas)».
 
+       LA RACHA (31/12/2026, V8). Con `BORDALAS_LA_ALARMA_DE_LA_RACHA`
+       (apagado), detras de este aviso van «Pepe lleva N h sin entrar en
+       Biwenger» y «El cobro de la racha de hoy no se ha hecho»
+       (src/telemetry/la_alarma_de_la_racha.py, `_con_la_alarma_de_la_racha`).
+       Apagado, el panel es el de siempre, byte a byte.
+
 APAGADO = MAIN
 
     Apagado, `apuntar_la_caida` y `apuntar_que_entra` no leen ni escriben
@@ -792,6 +798,24 @@ def _el_gestor(ruta=None) -> dict:
                 "error": f"{type(error).__name__}: {error}"}
 
 
+def _con_la_alarma_de_la_racha(status, **libros) -> dict:
+    """
+    LA ALARMA DE LA RACHA (31/12/2026, V8): justo cuando no se entra en
+    Biwenger es cuando la racha diaria (250.000 € cada 5 dias) se puede
+    perder. Con su interruptor, el panel de la vuelta caida lleva detras de
+    este aviso «Pepe lleva N h sin entrar en Biwenger» (desde 18 h) y «El
+    cobro de la racha de hoy no se ha hecho», de los libros que ya hay
+    (src/telemetry/la_alarma_de_la_racha.py). Apagado, el mismo panel sin
+    leer nada. Nunca lanza.
+    """
+    try:
+        from src.telemetry.la_alarma_de_la_racha import en_el_panel_caido
+
+        return en_el_panel_caido(status, **libros)
+    except Exception:                               # noqa: BLE001
+        return status
+
+
 def correr(antes=False, *, arbol=None, de_kv=None, pide=None, sube=None, caida_ruta=None,
            ultima_v10=None, gestor_ruta=None, ahora=None, entorno=None) -> int:
     """
@@ -822,6 +846,8 @@ def correr(antes=False, *, arbol=None, de_kv=None, pide=None, sube=None, caida_r
         caida = _leer(caida_ruta or LA_VUELTA_CAIDA)
         nuevo = el_panel(base, caida=caida, ahora=ahora, gestor=_el_gestor(gestor_ruta),
                          origen=origen, ultima_buena=ultima, entorno=entorno)
+        nuevo = _con_la_alarma_de_la_racha(nuevo, base=base, ahora=ahora, caida=caida,
+                                           caida_ruta=caida_ruta, ultima_v10=ultima_v10)
         _escribir(arbol, nuevo)
         _escribir(sube or SUBE, "1\n")
         print(f"EL PANEL SI CAE LA VUELTA: {nuevo['la_vuelta_caida']['texto']}")

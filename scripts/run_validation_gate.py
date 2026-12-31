@@ -944,6 +944,15 @@ TESTS = [
     # NOMBRE_DE_PEPE, que dice lo que es (nunca un navegador ni la app).
     # Sin interruptor: solo cambia como se presenta Pepe.
     "src.analysis.test_pepe_con_nombre_propio_v1",
+    # La alarma de la racha (31/12/2026, V8): la racha diaria paga 250.000 €
+    # cada 5 dias y se pierde si pasa un dia entero sin entrar. Con su
+    # interruptor, el panel de cada vuelta y el de la vuelta caida avisan
+    # «Pepe lleva N h sin entrar en Biwenger» (desde 18 h) y «El cobro de la
+    # racha de hoy no se ha hecho», de los libros que ya hay (bitacora,
+    # tablon, ultima vuelta), sin pedir nada a Biwenger. Apagado no lee ni
+    # escribe nada nuevo (huella de 300 estados del panel caido igual a la
+    # base).
+    "src.analysis.test_la_alarma_de_la_racha_v1",
 ]
 
 

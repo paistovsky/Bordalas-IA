@@ -130,7 +130,7 @@ Los escritores van en el orden de la vuelta.
 | 2 | **Competitive V2** (ofertas de managers): autopilot.py:4231 | `counter_offer` (competitive_live_executor.py:703); `accept_offer` (:815) | Freno: `LA_ORDEN_EN_LOS_MANAGERS` (yml:581) | Sí |
 | 3 | **La cesta del reset**: `_pujar_en_el_reset` (v10:1621) | `place_bid` (v10:562) | `BORDALAS_SIN_SUBASTA` (yml:568) la **apaga** | **No** (apagada desde el 31/10) |
 | 4 | **La renovación de la ventana**: `_renovar_en_la_ventana` (v10:1642) | `list_player_for_sale` (renovar_executor.py:258) | `RENOVACION_EN_VIVO = True` (v10:927). Es una constante, **no hay interruptor de entorno**: se apaga con un commit. | Sí |
-| 5 | **La racha**: v10:1654 | `redeem_daily_streak` (la_racha.py:94) | `BORDALAS_COBRA_LA_RACHA` (yml:174) | Sí |
+| 5 | **La racha**: v10:1654 | `redeem_daily_streak` (la_racha.py:94) | `BORDALAS_COBRA_LA_RACHA` (yml:174). Nuevo el 31/12 (V8, apagado, fuera del YAML): `LA_ALARMA_DE_LA_RACHA` (no escribe en Biwenger: solo avisa en el panel si Pepe lleva 18 h sin entrar o si el cobro que tocaba no consta). | Sí |
 | 6 | **BUY V10**: `build_controlled_run` (v10:1698) | `place_bid` (live_bid_executor.py:359; la de :306 es la vista previa, `execute=False`) | `BORDALAS_SIN_COMPRA_V10` (nuevo) | Sí. Con el interruptor puesto: en sombra. |
 | 7 | **V10.7 CANCEL_COUNTER** (guardia): v10:1751 | `cancel_bid` (v10:1754) | Ninguno, **a propósito** | Sí, y sigue |
 | 8 | **V10.7 RAISE_COUNTER**: v10:1770 | `counter_offer` (v10:1776) | Ninguno | Sí, y sigue |
