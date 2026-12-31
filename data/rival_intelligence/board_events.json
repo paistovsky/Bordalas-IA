@@ -295965,5 +295965,50 @@
         "amount": 1206900
       }
     ]
+  },
+  {
+    "event_id": "15ea5a2d60e9c2bd23dadbba",
+    "date": 1798697009,
+    "type": "market",
+    "fixed": false,
+    "title": "",
+    "author": null,
+    "content": [
+      {
+        "player": 40952,
+        "to": {
+          "id": 14175949,
+          "name": "Pepe Bordalás",
+          "icon": "i/u/14175949.png"
+        },
+        "amount": 2349900,
+        "bids": [
+          {
+            "user": {
+              "id": 14156489,
+              "name": "Luismi_Haz",
+              "icon": "icons/11.png"
+            },
+            "amount": 2085000
+          },
+          {
+            "user": {
+              "id": 14176382,
+              "name": "Manzagool"
+            },
+            "amount": 2080000
+          }
+        ]
+      },
+      {
+        "player": 34557,
+        "to": {
+          "id": 14156489,
+          "name": "Luismi_Haz",
+          "icon": "icons/11.png"
+        },
+        "amount": 11071000
+      }
+    ]
   }
 ]
