@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-31T17:22+01:00",
+   "tipo": "lab",
+   "titulo": "V8.3 en la rama (apagada): V8 cerrada",
+   "texto": "Cualquier bloqueo de Biwenger para el panel; textos exactos; verja 280/280 y ensayo verde, sin escrituras. La V8 queda lista para publicar el martes 12/01. El aviso del bloqueo en el panel web va en la V9."
+  },
+  {
    "fecha": "2026-12-31T15:32+01:00",
    "tipo": "lab",
    "titulo": "V8.2 en la rama (apagada)",
@@ -233,12 +239,6 @@
    "tipo": "hecho",
    "titulo": "Versión 5 publicada",
    "texto": "Desde las 09:58 la versión 5 está en el bot, con todo apagado: la puja que mira lo que pagaría el segundo y que nadie venda a los de «conservar». La primera vuelta (10:07) salió bien. A las 12:43 se enciende la puja en modo prueba: calcula, pero no puja."
-  },
-  {
-   "fecha": "2026-12-26T08:23+01:00",
-   "tipo": "mercado",
-   "titulo": "Mañana del 26/12",
-   "texto": "Lago ganado (1.489.900): es el recambio de defensa para la J18, en proteger hasta el final de la jornada. Robbie Ure (ronda): el Computer ofrece 1.255.300 (+2,1 % sobre lo pagado). Caja: 1.479.549, sin pujas (por encima de 1 M en la J18). Mejoras de titular: no salió ninguna."
   }
  ]
 }

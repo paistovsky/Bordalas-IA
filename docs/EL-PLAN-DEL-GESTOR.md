@@ -263,6 +263,19 @@ Rehacer el núcleo POR ETAPAS, sin parar la vuelta horaria:
   que monta el panel sobre data/ tiene que probarse también con las cachés de
   Actions puestas; el ensayo manda sobre mi verja. Ronda V8.3 (5 menores) en
   marcha.
+  JUE 31/12 ~17:25: V8.3 + V8.3.1 en la rama de desarrollo (31c5e5b8, sobre
+  la V8.2.1). Con UN_SOLO_LOGIN, cualquier 403 para el paso del panel (el
+  del saldo fresco, tras escribir el status con la nota); un DELETE con 404
+  cuenta como «la vieja ya no estaba»; la inteligencia montada con el freno
+  va marcada en el status; la verja dice qué interruptores añadidos encendió
+  también en rojo. Textos exactos de lo que pasa con un 403 (dos pasadas de
+  revisión). Revisiones adversarias PUBLICAR_APAGADO; mi verja 280/280 normal
+  y con los cuatro; test_un_solo_login_v1 42/42 con la caché de managers
+  fresca; ensayo #52997284782 verde, 280/280 en Actions, sin escrituras.
+  Decidido: UN_SOLO_LOGIN se enciende tal cual el 13/01 (con un 403 el panel
+  de Cloudflare se queda en la última vuelta buena, como hoy con un 403 al
+  entrar); el aviso del freno en el panel web y la subida aunque caiga el
+  paso van en la V9. La V8 queda cerrada para publicar el mar 12/01.
 
 - Yamal se queda (regla del dueño). Venderlo no compra puntos esta semana y
   Pollo podría quedárselo.
