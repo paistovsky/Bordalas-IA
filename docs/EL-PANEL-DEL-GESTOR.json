@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2026-12-31T20:48+01:00",
+   "tipo": "lab",
+   "titulo": "Luismi ficha a Julián Álvarez",
+   "texto": "Luismi compró hoy a Julián Álvarez (11,07 M, +0,3 %) y por la tarde vendió a Pablo García (2,37 M) y a Roony (0,26 M). Pollo no se ha movido. Puntos: Pollo 1002, Luismi 928, Pepe 907. Valor de plantilla: Pollo 167 M, Luismi 148 M, Pepe 81 M. En el tablón no hay votaciones ni cambios de reglas."
+  },
+  {
    "fecha": "2026-12-31T18:38+01:00",
    "tipo": "once",
    "titulo": "Parte 31/12: todos listos para la J18",
@@ -233,12 +239,6 @@
    "tipo": "once",
    "titulo": "Yamal, camino de la J18",
    "texto": "Jornada Perfecta (10:00) ya lo pronostica titular para la J18 («todo indica que podría volver durante el parón»), y El Nacional (08:00) dice que el Barça lo recupera para el derbi. FF sigue con «baja hasta finales de diciembre». Biwenger: duda. Se decide el sáb 02/01 antes de las 13:45."
-  },
-  {
-   "fecha": "2026-12-26T10:23+01:00",
-   "tipo": "mercado",
-   "titulo": "Raphinha, sin puja",
-   "texto": "Raphinha sale hoy en el Computer por 27,16 M, pero Biwenger solo nos deja pujar hasta 21,38 M y hasta mañana a las 07:00 no llegan ofertas por los nuestros. El dueño decide que Yamal no se vende para ir a por él."
   }
  ]
 }
