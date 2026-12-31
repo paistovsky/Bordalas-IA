@@ -165,7 +165,7 @@ J18, no se construye): las piezas de la V8.
 |---|---|
 | V7, mar 05/01 | Motor viejo que mira el plazo, FF visible, panel si cae la vuelta y «Pepe/1.0» |
 | V8, mar 12/01 | Un solo login con freno ante 403/429; la orden oferta a mánagers (con plazo, retirada sola y nunca a un rival en rojo); alarma de la racha; marcador de la remontada |
-| V9, mar 19/01 | El escáner de mejoras (la sombra de la mejora ampliada, solo mira); la puja según el rival y el once con casa y fuera (en sombra) |
+| V9, mar 19/01 | El escáner de mejoras (la sombra de la mejora ampliada, solo mira); la puja según el rival y el once con casa y fuera (en sombra); el panel web pinta el freno de Biwenger y se sube a Cloudflare aunque caiga el paso del panel |
 | V10, mar 26/01 | La venta con prima (+3 % salvo plazo o lesión). Se construye el sáb 23/01 o el lun 25/01 |
 | V11, mar 02/02 | Los modos por hito: remontada, asalto y plata |
 | V12, mar 09/02 y cada martes | Revisión de la J23-2 con puntos reales y 2–4 piezas nuevas por versión |
@@ -178,7 +178,7 @@ puntos reales):
 | mar 05/01 | MOTOR_VIEJO_MIRA_EL_PLAZO, y la orden se renueva hasta el 16/03 |
 | mié 06/01 | CONSERVAR_SE_RESPETA |
 | mar 12/01 | FF_SE_VE_SI_FALLA |
-| mié 13/01 | UN_SOLO_LOGIN |
+| mié 13/01 | UN_SOLO_LOGIN (tal cual: con un 403 el paso del panel cae en rojo y el panel de Cloudflare se queda en la última vuelta buena, como hoy con un 403 al entrar; el aviso en el panel web llega con la V9) |
 | mar 19/01 | LA_ORDEN_OFERTA_A_MANAGERS |
 | mié 20/01 | El escáner en sombra |
 | mar 26/01 | LA_FASE_DE_LA_J23 (obligatorio antes del 31/01; respaldo el mié 27/01) |
