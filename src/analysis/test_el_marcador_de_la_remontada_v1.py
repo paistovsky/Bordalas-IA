@@ -24,6 +24,13 @@ QUE SE VIGILA
     7. Con datos rotos, nunca lanza.
     8. Apagado, el status.json es identico (ni una lectura mas) y
        encendido lleva el bloque, que el panel recoge.
+    9. LA REVISION (31/12/2026, V8): con la J23-2 se rehace la tabla (el
+       margen sobre el 3.º resta lo del 3.º); pasada la J22, el modo
+       lleva tambien la lectura con la J23-2; la fase y los aplazados
+       cuentan hasta que cierra su ronda aparte; la hora del marcador es
+       la de Madrid; si el lider no es Pollo se dice; las jornadas que no
+       trae el calendario cuentan enteras; las cifras del Monte Carlo
+       sembrado, fijadas; y en el panel solo toca el bloque su funcion.
 
 Sin red, sin Biwenger y sin `data/`: todo sale de ficheros temporales.
 """
@@ -185,6 +192,29 @@ def _la_temporada(con_ronda_en_juego=True, once=None):
     if con_ronda_en_juego:
         pasos.append((_ronda(18), {}))
     return _marcador(pasos, once=once), pasos
+
+
+def _con_entrada(marcador, rid, puntos, hora):
+    """El marcador con una entrada mas al final: la clasificacion de la
+    ultima mas `puntos`, escrita a `hora` (con la etiqueta de la casa)."""
+    m = copy.deepcopy(marcador)
+    ultima = list(m["jornadas"].values())[-1]
+    acumulado = {f["user_id"]: f["points"] + puntos.get(f["user_id"], 0)
+                 for f in ultima["clasificacion"]}
+    m["jornadas"][str(rid)] = {
+        "round_id": rid,
+        "datos_de": hora.isoformat(),
+        "clasificacion": [{"user_id": uid, "name": NOMBRES[uid], "points": acumulado[uid]}
+                          for uid in sorted(acumulado, key=lambda u: -acumulado[u])],
+        "mi_user_id": YO,
+    }
+    return m
+
+
+def _cierre(rid, nombre, part):
+    """Un `roundFinished` del tablon con el nombre de la ronda."""
+    return {"type": "roundFinished", "date": 1_800_000_000,
+            "content": {"round": {"id": rid, "name": nombre, "part": part}, "results": []}}
 
 
 # ------------------------------------------------------------------
@@ -353,6 +383,56 @@ def test_las_distancias_al_primero_y_al_segundo():
     assert texto.startswith("Primeros, 10 por delante de Pollo"), texto
 
 
+def test_si_el_lider_no_es_pollo_se_dice():
+    """Revision del 31/12: LA-ESTRATEGIA mide a Pollo porque hoy es el
+    lider. Se mide al lider; si no es Pollo, el detalle lo avisa."""
+    pasos = [(_ronda(n), {YO: 50, POLLO: 52, LUISMI: 55, OTRO: 30}) for n in range(1, 11)]
+    b = M.el_marcador_de_la_remontada(_marcador(pasos), simulaciones=200)
+    assert b["lider"]["user_id"] == LUISMI and b["distancia"] == 50 and b["a_pollo"] == 20
+    assert b["texto"].startswith("A 50 de Luismi · "), b["texto"]
+    assert "LA-ESTRATEGIA mide a Pollo" in b["detalle"] and "(Pollo, a 20)" in b["detalle"], b["detalle"]
+    # Con Pollo delante, nada que avisar.
+    marcador, _ = _la_temporada()
+    b = M.el_marcador_de_la_remontada(marcador, ahora=AHORA, simulaciones=200)
+    assert b["lider"]["user_id"] == POLLO and b["a_pollo"] == b["distancia"]
+    assert "LA-ESTRATEGIA mide a Pollo" not in (b["detalle"] or "")
+    assert "del líder" in M.REGLAS[22] and "de Pollo" not in M.REGLAS[22]
+
+
+def test_la_frase_con_la_j23_2_por_delante_o_empatados():
+    """Revision del 31/12: con la J23-2 por delante no sale «a -10»."""
+    base = {"lider": {"nombre": "Pollo", "user_id": POLLO}, "distancia": 5,
+            "probabilidades": {"primero": 0.5, "top2": 0.9}, "modo": {"texto": "seguimos"}}
+    _, detalle = M.la_frase({**base, "distancia_con_la_fase": -10.0})
+    assert "con la J23-2 (estimación): 10 por delante" in detalle and "a -" not in detalle, detalle
+    _, detalle = M.la_frase({**base, "distancia_con_la_fase": 0.3})
+    assert "con la J23-2 (estimación): empatados" in detalle, detalle
+    _, detalle = M.la_frase({**base, "distancia_con_la_fase": 64.96})
+    assert "con la J23-2 (estimación): a 65" in detalle, detalle
+    # Si con la J23-2 el que va delante es otro, se le nombra.
+    _, detalle = M.la_frase({**base, "distancia_con_la_fase": 12.0,
+                             "lider_con_la_fase": {"user_id": LUISMI, "nombre": "Luismi"}})
+    assert "con la J23-2 (estimación): a 12 de Luismi" in detalle, detalle
+    _, detalle = M.la_frase({**base, "distancia_con_la_fase": -3.0,
+                             "lider_con_la_fase": {"user_id": LUISMI, "nombre": "Luismi"}})
+    assert "con la J23-2 (estimación): 3 por delante de Luismi" in detalle, detalle
+    _, detalle = M.la_frase({**base, "distancia_con_la_fase": 0.0,
+                             "lider_con_la_fase": {"user_id": LUISMI, "nombre": "Luismi"}})
+    assert "con la J23-2 (estimación): empatados con Luismi" in detalle, detalle
+    _, detalle = M.la_frase({**base, "distancia_con_la_fase": 12.0,
+                             "lider_con_la_fase": {"user_id": POLLO, "nombre": "Pollo"}})
+    assert "con la J23-2 (estimación): a 12 ·" in detalle + " ·" and "de Pollo" not in detalle, detalle
+    # Las distancias de las vistas, con un decimal como mucho.
+    marcador, _ = _la_temporada(once=(M.RONDA_DEL_ONCE_DE_LA_FASE, ONCE))
+    b = M.el_marcador_de_la_remontada(marcador, partidos=M.los_partidos(_calendario()),
+                                      puntos_por_jugador={p: 4.37 for p in ONCE},
+                                      ahora=AHORA, simulaciones=200)
+    v = b["modo"]["vista_con_la_fase"]
+    assert v["distancia"] == round(v["distancia"], 1), v
+    assert v["sobre_el_tercero"] == round(v["sobre_el_tercero"], 1), v
+    assert b["distancia_con_la_fase"] == v["distancia"]
+
+
 def test_la_frase_de_la_tarjeta():
     marcador, _ = _la_temporada()
     bloque = M.el_marcador_de_la_remontada(marcador, ahora=AHORA, simulaciones=500)
@@ -391,9 +471,7 @@ def test_las_que_quedan_con_calendario():
     assert len(fase["partidos"]) == 8
     assert fase["clubes"] == _clubes_de_la_fase(), fase["clubes"]
     assert fase["fecha"].startswith("2027-02-07")
-    # Pasado el 07/02, ya no queda fase.
-    despues = datetime(2027, 2, 8, 9, 0, tzinfo=timezone.utc)
-    assert M.las_que_quedan(rondas, partidos, despues)["fase"] is None
+    assert fase["jugados"] == 0
     # Sin `ahora` mira la hora de la ultima entrada, no el reloj.
     sin_ahora = M.las_que_quedan(rondas, partidos)
     assert sin_ahora["de_donde"] == "CALENDARIO" and sin_ahora["fase"] is not None
@@ -404,7 +482,10 @@ def test_las_que_quedan_con_las_filas_de_cambios():
     filas = []
     for n in range(1, 39):
         for k in range(10):
-            hora = AHORA + timedelta(days=7 * (n - 17)) if n > 17 else AHORA - timedelta(days=30)
+            # Las jugadas, el dia de su jornada (antes de su entrada del
+            # marcador, como en `_calendario`).
+            hora = (AHORA + timedelta(days=7 * (n - 17)) if n > 17
+                    else AHORA - timedelta(days=7 * (18 - n)))
             filas.append({"type": "MATCH_ADDED", "matchday": n,
                           "home": CLUBES_DE_LALIGA[2 * k], "away": CLUBES_DE_LALIGA[2 * k + 1],
                           "new_kickoff": hora.isoformat()})
@@ -431,6 +512,111 @@ def test_las_que_quedan_sin_calendario():
     assert quedan["de_donde"] == "SIN_CALENDARIO"
     assert quedan["enteras"] == [n for n in range(18, 39) if n != 23]
     assert quedan["fase"]["jornada"] == 23 and quedan["fase"]["clubes"] is None
+
+
+def test_la_fase_y_las_partes_cuentan_hasta_que_cierra_su_ronda():
+    """Revision del 31/12: la J23-2 y la parte de un aplazado cuentan
+    mientras Biwenger no cierre su ronda aparte (sus puntos no estan en la
+    clasificacion hasta entonces), no hasta que empiezan sus partidos."""
+    utc = timezone.utc
+    marcador, _ = _la_temporada(once=(M.RONDA_DEL_ONCE_DE_LA_FASE, ONCE))
+    partidos = M.los_partidos(_calendario())
+    rondas = M.las_rondas(marcador, None, partidos)
+    # El 07/02 a las 18:00 (empezados) y el 08/02 (jugados), sin la ronda
+    # aparte cerrada: la fase sigue entera, con sus 8 partidos.
+    for ahora in (datetime(2027, 2, 7, 18, 0, tzinfo=utc), datetime(2027, 2, 8, 9, 0, tzinfo=utc)):
+        q = M.las_que_quedan(rondas, partidos, ahora)
+        assert q["fase"] is not None, ahora
+        assert len(q["fase"]["partidos"]) == 8 and q["fase"]["jugados"] == 8, q["fase"]
+        assert q["fase"]["clubes"] == _clubes_de_la_fase()
+    # Y las cifras no se mueven entre antes y durante los partidos.
+    antes = M.el_marcador_de_la_remontada(marcador, partidos=partidos, simulaciones=500,
+                                          ahora=datetime(2027, 2, 7, 15, 0, tzinfo=utc))
+    durante = M.el_marcador_de_la_remontada(marcador, partidos=partidos, simulaciones=500,
+                                            ahora=datetime(2027, 2, 7, 20, 0, tzinfo=utc))
+    assert antes["fase"]["jugados"] == 0 and durante["fase"]["jugados"] == 8
+    assert antes["probabilidades"] == durante["probabilidades"]
+    assert antes["distancia_con_la_fase"] == durante["distancia_con_la_fase"]
+    assert "8 de 8 partidos ya empezados" in M.en_texto(durante)
+    # Cerrada su ronda aparte («Jornada 23 (aplazada)», el 08/02): ya sumo.
+    cerrado = _con_entrada(marcador, 5203, {YO: 50, POLLO: 15, LUISMI: 10, OTRO: 40},
+                           datetime(2027, 2, 8, 10, 0, tzinfo=utc))
+    despues = datetime(2027, 2, 8, 12, 0, tzinfo=utc)
+    eventos = [_cierre(5203, "Jornada 23 (aplazada)", 2)]
+    assert M.las_que_quedan(M.las_rondas(cerrado, eventos, partidos), partidos, despues)["fase"] is None
+    # Sin tablon (la ronda sin numero), si suma despues del ultimo partido.
+    assert M.las_que_quedan(M.las_rondas(cerrado, None, partidos), partidos, despues)["fase"] is None
+    # Una ronda aparte sin numero cerrada ANTES de la fase no la cierra.
+    otra = _con_entrada(marcador, 5210, {YO: 5}, datetime(2027, 1, 21, 8, 0, tzinfo=utc))
+    assert M.las_que_quedan(M.las_rondas(otra, None, partidos), partidos, despues)["fase"] is not None
+    # La parte del aplazado de la J17 (20/01): el 21/01, jugado pero sin
+    # su ronda aparte cerrada, sigue contando.
+    q = M.las_que_quedan(rondas, partidos, datetime(2027, 1, 21, 9, 0, tzinfo=utc))
+    assert q["partes"] == {17: 0.1}, q["partes"]
+    # Con «Jornada 17 (aplazada)» cerrada el 21/01: ya sumo.
+    eventos17 = [_cierre(5210, "Jornada 17 (aplazada)", 2)]
+    q = M.las_que_quedan(M.las_rondas(otra, eventos17, partidos), partidos,
+                         datetime(2027, 1, 21, 9, 0, tzinfo=utc))
+    assert q["partes"] == {} and q["fase"] is not None, q
+    # Una ronda aparte de OTRA jornada no la cierra.
+    eventos9 = [_cierre(5210, "Jornada 9 (aplazada)", 2)]
+    q = M.las_que_quedan(M.las_rondas(otra, eventos9, partidos), partidos,
+                         datetime(2027, 1, 21, 9, 0, tzinfo=utc))
+    assert q["partes"] == {17: 0.1}, q["partes"]
+
+
+def test_las_jornadas_que_no_trae_el_calendario_cuentan_enteras():
+    """Revision del 31/12: si al calendario le faltan jornadas, cuentan
+    enteras y se dice; antes no contaban y el Monte Carlo salia cerrado."""
+    marcador, _ = _la_temporada(once=(M.RONDA_DEL_ONCE_DE_LA_FASE, ONCE))
+    corto = _calendario()
+    corto["matchdays"] = [j for j in corto["matchdays"] if j["matchday"] < 30]
+    partidos = M.los_partidos(corto)
+    q = M.las_que_quedan(M.las_rondas(marcador, None, partidos), partidos, AHORA)
+    assert q["de_donde"] == "CALENDARIO"
+    assert q["enteras"] == [n for n in range(18, 39) if n != 23], q["enteras"]
+    assert q["sin_calendario"] == list(range(30, 39))
+    assert q["fase"] is not None and len(q["fase"]["partidos"]) == 8
+    b = M.el_marcador_de_la_remontada(marcador, partidos=partidos, ahora=AHORA, simulaciones=200)
+    assert b["jornadas"]["quedan"] == 20
+    assert any("no trae las jornadas 30, 31" in x and "cuentan enteras" in x for x in b["falta"]), b["falta"]
+    # Sin la J23 en el calendario: la fase sigue (la regla de sin
+    # calendario, sin clubes) y tambien se dice.
+    sin_23 = _calendario()
+    sin_23["matchdays"] = [j for j in sin_23["matchdays"] if j["matchday"] != 23]
+    partidos = M.los_partidos(sin_23)
+    q = M.las_que_quedan(M.las_rondas(marcador, None, partidos), partidos, AHORA)
+    assert q["sin_calendario"] == [23] and q["fase"]["jornada"] == 23
+    assert q["fase"]["clubes"] is None and q["fase"]["partidos"] is None
+    assert len(q["enteras"]) == 20
+    # Con el calendario entero, nada que decir.
+    partidos = M.los_partidos(_calendario())
+    q = M.las_que_quedan(M.las_rondas(marcador, None, partidos), partidos, AHORA)
+    assert q["sin_calendario"] == []
+
+
+def test_la_hora_del_marcador_es_la_de_madrid():
+    """Revision del 31/12: `datos_de` es la hora de Madrid con la etiqueta
+    +00:00 y `visto` la de Madrid sin zona (`marcador._hora_del_sello`)."""
+    utc = timezone.utc
+    assert M._sello("2026-12-31T08:15:10+00:00") == datetime(2026, 12, 31, 7, 15, 10, tzinfo=utc)
+    assert M._sello("2026-12-31T08:15:31") == datetime(2026, 12, 31, 7, 15, 31, tzinfo=utc)
+    assert M._sello("2026-09-16T05:04:17+00:00") == datetime(2026, 9, 16, 3, 4, 17, tzinfo=utc)
+    assert M._sello("2026-12-31T08:15:10+02:00") == datetime(2026, 12, 31, 6, 15, 10, tzinfo=utc)
+    for basura in (None, True, "ayer", [], {}):
+        assert M._sello(basura) is None, basura
+    marcador, _ = _la_temporada()
+    b = M.el_marcador_de_la_remontada(marcador, simulaciones=100)
+    # La J18 se escribio a las «08:00+00:00»: las 07:00 UTC.
+    assert datetime.fromisoformat(b["datos_de"]) == datetime(2026, 12, 31, 7, 0, tzinfo=utc), b["datos_de"]
+    rondas = M.las_rondas(marcador)
+    assert rondas[-1]["momento"] == datetime(2026, 12, 31, 7, 0, tzinfo=utc)
+    # Sin `datos_de`, `visto` (hora de Madrid sin zona).
+    sin = copy.deepcopy(marcador)
+    entrada = list(sin["jornadas"].values())[-1]
+    entrada.pop("datos_de")
+    entrada["visto"] = "2026-12-31T08:30:00"
+    assert M.las_rondas(sin)[-1]["momento"] == datetime(2026, 12, 31, 7, 30, tzinfo=utc)
 
 
 def test_la_adelantada_se_ve_tambien_por_el_salto_y_por_el_calendario():
@@ -565,6 +751,33 @@ def test_el_monte_carlo_sembrado_da_siempre_lo_mismo():
     assert 0.28 < x["primero"] < 0.39 and 0.6 < x["top2"] < 0.73, x
 
 
+# Las cifras del Monte Carlo sembrado con el marcador de mentira (medidas
+# el 31/12/2026 con PYTHONHASHSEED 1 y 99, en TZ Europe/Madrid y UTC: las
+# mismas). P(1.º) y P(top 2) sin mejorar, con +4 y con +7, y las de tres
+# managers iguales con la semilla 1.
+REFERENCIA_SIN_MEJORAR = (0.101, 0.355)
+REFERENCIA_CON_MEJORA = [(0.37, 0.687), (0.628, 0.872)]
+REFERENCIA_TRES_IGUALES = (0.3305, 0.6585)
+
+
+def test_el_monte_carlo_da_los_numeros_de_referencia():
+    """Revision del 31/12: las cifras exactas con la semilla de la casa y
+    2.000 vueltas. Si cambia el orden de las llamadas al azar, la semilla o
+    el algoritmo, esto salta (comparar dos tiradas no lo ve)."""
+    marcador, _ = _la_temporada(once=(M.RONDA_DEL_ONCE_DE_LA_FASE, ONCE))
+    b = M.el_marcador_de_la_remontada(marcador, partidos=M.los_partidos(_calendario()),
+                                      clubes={p: "Girona" for p in ONCE},
+                                      puntos_por_jugador={p: 5.0 for p in ONCE},
+                                      ahora=AHORA, simulaciones=2_000)
+    p = b["probabilidades"]
+    assert (p["primero"], p["top2"]) == REFERENCIA_SIN_MEJORAR, (p["primero"], p["top2"])
+    assert [(c["primero"], c["top2"]) for c in p["con_mejora"]] == REFERENCIA_CON_MEJORA, p["con_mejora"]
+    x = M.las_probabilidades({YO: 0, POLLO: 0, LUISMI: 0},
+                             {u: {"media": 50, "desviacion": 15} for u in (YO, POLLO, LUISMI)},
+                             10, semilla=1, simulaciones=2_000)
+    assert (x["primero"], x["top2"]) == REFERENCIA_TRES_IGUALES, (x["primero"], x["top2"])
+
+
 def test_el_monte_carlo_en_los_extremos():
     medias = {u: {"media": 60, "desviacion": 15} for u in (YO, POLLO, LUISMI)}
     lejos = M.las_probabilidades({YO: 2000, POLLO: 900, LUISMI: 800}, medias, 5,
@@ -630,13 +843,18 @@ def test_el_modo_que_toca_por_hito():
                                       LUISMI: 40, OTRO: 30}))
         return M.las_rondas(_marcador(pasos))
 
-    # Antes de la J22: remontada, y la vista de la J22 con la de hoy.
+    # Antes de la J22: remontada, y la vista de la J22 con la de hoy (y
+    # con la J23-2 estimada: 30 mas que Pollo).
     rondas = temporada(21, {5: 100})
     d = M.las_distancias(rondas[-1]["acumulado"])
-    m = M.el_modo_que_toca(rondas, d, 21, ventaja_de_la_fase=30)
+    m = M.el_modo_que_toca(rondas, d, 21, fase={YO: 45, POLLO: 15, LUISMI: 10, OTRO: 44})
     assert m["modo"] == M.REMONTADA and m["hito"] is None
     assert m["vista"]["hito"] == 22 and m["vista"]["modo"] == M.ULTIMO_EMPUJON
     assert m["vista_con_la_fase"]["modo"] == M.SEGUIMOS
+    assert m["vista_con_la_fase"]["distancia"] == 70.0
+    assert m["con_la_fase"] is None
+    # Sin fase, sin lectura con la fase.
+    assert M.el_modo_que_toca(rondas, d, 21)["vista_con_la_fase"] is None
     # Tras la J22 a 85: ultimo empujon, aunque hoy (J24) este a 60.
     rondas = temporada(24, {5: 85, 23: -10, 24: -15})
     d = M.las_distancias(rondas[-1]["acumulado"])
@@ -654,6 +872,82 @@ def test_el_modo_que_toca_por_hito():
     rondas = temporada(33, {5: 61})
     m = M.el_modo_que_toca(rondas, M.las_distancias(rondas[-1]["acumulado"]), 33)
     assert m["hito"] == 33 and m["modo"] == M.PLATA and m["vista"] is None
+
+
+def test_con_la_fase_el_tercero_resta_lo_suyo():
+    """Revision del 31/12: con la J23-2 estimada se rehace la tabla. El
+    margen sobre el 3.º resta la estimacion del 3.º, no la del lider: con
+    un 3.º de «los demas» (44) y un margen real de 0, la J28 es plata (1
+    sobre el 3.º), no asalto (30)."""
+    def temporada(hasta):
+        pasos = []
+        for n in range(1, hasta + 1):
+            pasos.append((_ronda(n), {YO: 50, POLLO: 50 + (90 if n == 5 else 0),
+                                      LUISMI: 40, OTRO: 50}))
+        return M.las_rondas(_marcador(pasos))
+
+    fase = {YO: 45, POLLO: 15, LUISMI: 10, OTRO: 44}
+    rondas = temporada(25)
+    d = M.las_distancias(rondas[-1]["acumulado"])
+    assert d["distancia"] == 90 and d["sobre_el_tercero"] == 0 and d["segundo_rival"] == OTRO
+    con = M.con_la_fase(rondas[-1]["acumulado"], fase)
+    assert con["distancia"] == 60 and con["sobre_el_tercero"] == 1, con
+    m = M.el_modo_que_toca(rondas, d, 25, fase=fase)
+    assert m["vista"]["hito"] == 28
+    assert m["vista_con_la_fase"]["distancia"] == 60.0
+    assert m["vista_con_la_fase"]["sobre_el_tercero"] == 1.0
+    assert m["vista_con_la_fase"]["modo"] == M.PLATA, m["vista_con_la_fase"]
+    # Si el 3.º sacara poco en la J23-2, el margen si llega: asalto.
+    m = M.el_modo_que_toca(rondas, d, 25, fase={**fase, OTRO: 10})
+    assert m["vista_con_la_fase"]["sobre_el_tercero"] == 35.0
+    assert m["vista_con_la_fase"]["modo"] == M.ASALTO
+    # Si con la J23-2 el lider cambia, se mide al nuevo lider.
+    con = M.con_la_fase({YO: 100, POLLO: 120, LUISMI: 118}, {YO: 0, POLLO: 0, LUISMI: 10})
+    assert con["lider"] == LUISMI and con["distancia"] == 28
+    # Sin nosotros en la fase, o sin fase: None.
+    assert M.con_la_fase({YO: 1, POLLO: 2}, {POLLO: 3}) is None
+    assert M.con_la_fase({YO: 1, POLLO: 2}, None) is None
+    assert M.con_la_fase("x", {YO: 1}) is None
+
+
+def test_pasada_la_j22_el_modo_lleva_tambien_la_lectura_con_la_j23_2():
+    """Revision del 31/12: la J22 se cierra el 31/01, se revisa el 02/02 y
+    la J23-2 es el 07/02. Mientras quede fase, el modo en vigor lleva
+    tambien la lectura con la J23-2 estimada, y la tarjeta enseña las dos
+    si no dicen lo mismo."""
+    def temporada(hasta):
+        pasos = []
+        for n in range(1, hasta + 1):
+            pasos.append((_ronda(n), {YO: 50, POLLO: 50 + (90 if n == 5 else 0),
+                                      LUISMI: 40, OTRO: 30}))
+        return M.las_rondas(_marcador(pasos)), pasos
+
+    fase = {YO: 45, POLLO: 15, LUISMI: 10, OTRO: 44}
+    rondas, _ = temporada(24)
+    d = M.las_distancias(rondas[-1]["acumulado"])
+    m = M.el_modo_que_toca(rondas, d, 24, fase=fase)
+    assert m["hito"] == 22 and m["modo"] == M.ULTIMO_EMPUJON and m["distancia"] == 90
+    assert m["con_la_fase"]["hito"] == 22 and m["con_la_fase"]["modo"] == M.SEGUIMOS
+    assert m["con_la_fase"]["distancia"] == 60.0
+    # Ya sin fase (sumada), solo la lectura de siempre.
+    assert M.el_modo_que_toca(rondas, d, 24)["con_la_fase"] is None
+
+    # Todo junto: la J1-J14, la J23 adelantada con el once, la J15-J22 y
+    # sin calendario (la fase sigue mientras no se cierre su parte aparte).
+    pasos = [(_ronda(n), {YO: 50, POLLO: 50 + (90 if n == 5 else 0), LUISMI: 40, OTRO: 30})
+             for n in range(1, 15)]
+    pasos.append((M.RONDA_DEL_ONCE_DE_LA_FASE, {YO: 10, POLLO: 10, LUISMI: 10, OTRO: 10}))
+    pasos += [(_ronda(n), {YO: 50, POLLO: 50, LUISMI: 40, OTRO: 30}) for n in range(15, 23)]
+    marcador = _marcador(pasos, once=(M.RONDA_DEL_ONCE_DE_LA_FASE, ONCE))
+    b = M.el_marcador_de_la_remontada(marcador, puntos_por_jugador={p: 5.0 for p in ONCE},
+                                      simulaciones=200)
+    assert b["ok"] is True, b["falta"]
+    assert b["jornadas"]["ultima"] == 22 and b["fase"]["jornada"] == 23
+    # 11 x 16/20 x 5 = 44 nosotros; Pollo 15: 29 de ventaja, de 90 a 61.
+    assert b["fase"]["puntos"][YO] == 44.0 and b["fase"]["ventaja"] == 29.0
+    assert b["modo"]["modo"] == M.ULTIMO_EMPUJON and b["modo"]["con_la_fase"]["modo"] == M.SEGUIMOS
+    assert b["texto"].endswith("Modo: último empujón (con la J23-2 estimada: seguimos)"), b["texto"]
+    assert "Con la J23-2 estimada, la J22: seguimos (a 61)" in M.en_texto(b)
 
 
 # ------------------------------------------------------------------
@@ -782,6 +1076,32 @@ def test_apagado_el_status_es_identico_y_no_lee_nada():
     assert 'board.get("events")' in fuente
     publicar = inspect.getsource(tablero._publicar_el_marcador_de_la_remontada)
     assert "activo()" in publicar and ENV not in publicar
+
+
+def test_en_el_panel_solo_lo_toca_su_funcion():
+    """Revision del 31/12: `build_dashboard_state` entero no se monta en
+    esta prueba (lee la foto y los libros de produccion; ya lo monta
+    `test_el_ciclo_publica_v1`). Lo que se mira es que en
+    `dashboard_state.py` NADIE mas que `_publicar_el_marcador_de_la_remontada`
+    importe el modulo o escriba la clave, y que el montaje la llame una
+    sola vez: con eso y `test_apagado_el_status_es_identico_y_no_lee_nada`,
+    apagado el status.json no cambia."""
+    import ast
+
+    ruta = RAIZ / "src" / "telemetry" / "dashboard_state.py"
+    fuente = ruta.read_text(encoding="utf-8")
+    funciones = {n.name: ast.get_source_segment(fuente, n) or ""
+                 for n in ast.walk(ast.parse(fuente))
+                 if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))}
+    publicar = funciones["_publicar_el_marcador_de_la_remontada"]
+    for marca in ('"marcador_de_la_remontada"', "el_marcador_de_la_remontada as",
+                  "import el_marcador_de_la_remontada"):
+        en_el_fichero = fuente.count(marca)
+        assert en_el_fichero >= 1, marca
+        assert en_el_fichero == publicar.count(marca), (marca, en_el_fichero)
+    montaje = funciones["build_dashboard_state"]
+    assert montaje.count("_publicar_el_marcador_de_la_remontada(") == 1
+    assert fuente.count("_publicar_el_marcador_de_la_remontada(") == 2      # la llamada y el def
 
 
 def test_encendido_el_status_lleva_el_bloque():

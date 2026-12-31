@@ -16,7 +16,11 @@ QUE CALCULA (con lo que haya; lo que falte lo dice en `falta`)
     1. LA CLASIFICACION. Los puntos de cada manager de la ultima entrada
        del marcador (`data/intelligence/marcador.json`), y la distancia al
        1.º y al 2.º. «A X de Pollo» es la distancia al mejor de los demas
-       (hoy Pollo); si vamos primeros, cuanto le sacamos.
+       (hoy Pollo); si vamos primeros, cuanto le sacamos. LA-ESTRATEGIA
+       dice «de Pollo» porque el 31/12 Pollo es el lider: es la misma
+       lectura mientras vaya primero. Si otro le adelanta, la tarjeta
+       nombra al que va delante («A X de Luismi»), el detalle lo avisa y
+       `a_pollo` sigue diciendo a cuanto esta Pollo.
     2. LA MEDIA DE LAS ULTIMAS 8 JORNADAS de cada uno, y su desviacion.
        Lo de cada jornada sale de restar la clasificacion acumulada de dos
        entradas seguidas del marcador (la misma resta que ya usa
@@ -30,8 +34,9 @@ QUE CALCULA (con lo que haya; lo que falte lo dice en `falta`)
        `laliga_calendar.json` que usa el bot o, si no esta, el que se
        rehace con `calendar_changes.jsonl`), las jornadas despues de la
        ultima cerrada, sin la J23, que va aparte; y si alguna ya cerrada
-       tiene partidos por jugar, la parte que falta. Sin calendario, la 1
-       a la 38.
+       tiene partidos sin sumar (un aplazado), la parte que falta. Sin
+       calendario, la 1 a la 38; las que el calendario no trae cuentan
+       enteras y se dice en `falta`.
     4. LA PARTE 2 DE LA J23 (dom 07/02/2027). Con `rollingLockout` (desde
        el 01/12) Biwenger la puntua con el once guardado al empezar la J23
        (el del 02/12), y los vendidos SI puntuan (medido con la J8, ver
@@ -53,7 +58,8 @@ QUE CALCULA (con lo que haya; lo que falte lo dice en `falta`)
        d). La J23-2 entra como su estimacion, sin azar. Ademas, lo mismo
        con +4 y +7 por jornada para nosotros (la tabla del objetivo de
        LA-ESTRATEGIA), con los mismos numeros al azar.
-    6. EL MODO, con la tabla de hitos de LA-ESTRATEGIA:
+    6. EL MODO, con la tabla de hitos de LA-ESTRATEGIA (la distancia es
+       al lider, hoy Pollo; ver el punto 1):
 
            J22  a <= 84 de Pollo: seguimos; 85-119: ultimo empujon;
                 >= 120: modo plata (primas <= 6 %)
@@ -65,7 +71,25 @@ QUE CALCULA (con lo que haya; lo que falte lo dice en `falta`)
        fuera hoy (con la distancia real y con la J23-2 estimada). Pasado
        un hito, manda la distancia a la que se cerro esa jornada (la
        entrada del marcador de esa jornada; si no esta, la de hoy, y se
-       dice).
+       dice). Si la J23-2 aun no ha sumado, tambien la lectura con la
+       J23-2 estimada (`con_la_fase`), y la tarjeta enseña las dos si no
+       dicen lo mismo: no se elige por el dueño cual manda.
+
+LA REVISION (31/12/2026, V8): lo que se arreglo tras el revisor
+
+    - Con la J23-2 estimada se rehace la clasificacion entera (cada uno
+      con su estimacion), no solo la distancia al lider: el margen sobre
+      el 3.º de la J28 resta lo del 3.º, no lo de Pollo.
+    - La J23-2 y las partes de un aplazado cuentan hasta que Biwenger
+      cierra su ronda aparte, no hasta que empiezan sus partidos: sus
+      puntos no estan en la clasificacion hasta entonces.
+    - Pasada la J22, el modo en vigor lleva tambien la lectura con la
+      J23-2 si aun no se ha jugado (la revision es el 02/02 y la J23-2 el
+      07/02).
+    - La hora de cada entrada del marcador se lee con el lector de la
+      casa (`marcador._hora_del_sello`: el `+00:00` es hora de Madrid).
+    - Si el lider no es Pollo, se dice.
+    - Las jornadas que el calendario no trae cuentan enteras y se dice.
 
 NUNCA LANZA
 
@@ -159,8 +183,11 @@ PLATA = "PLATA"
 NORMAL = "NORMAL"
 ASALTO = "ASALTO"
 
+# LA-ESTRATEGIA dice «de Pollo» porque el 31/12 es el lider; aqui se mide
+# al lider (el mejor de los demas), la misma lectura mientras Pollo vaya
+# primero. Si no, la tarjeta lo avisa (ver `la_frase`).
 REGLAS = {
-    22: "J22: a 84 o menos de Pollo, seguimos; a 85-119, último empujón; "
+    22: "J22: a 84 o menos del líder, seguimos; a 85-119, último empujón; "
         "a 120 o más, modo plata",
     28: "J28: a menos de 45, normal; a 45-90 y con 20 o más sobre el 3.º, "
         "asalto; si no, plata",
@@ -218,7 +245,8 @@ def _num(valor):
 
 
 def _momento(valor):
-    """ISO o epoch a datetime con zona (sin zona, UTC). None si no se puede."""
+    """ISO o epoch a datetime con zona (sin zona, UTC). None si no se puede.
+    Para las horas de las entradas del marcador, `_sello`."""
     try:
         if isinstance(valor, bool) or valor is None:
             return None
@@ -226,6 +254,34 @@ def _momento(valor):
             return datetime.fromtimestamp(float(valor), tz=timezone.utc)
         t = datetime.fromisoformat(str(valor).strip().replace("Z", "+00:00"))
         return t if t.tzinfo is not None else t.replace(tzinfo=timezone.utc)
+    except Exception:                               # noqa: BLE001
+        return None
+
+
+def _sello(valor):
+    """
+    LA HORA DEL MARCADOR (31/12/2026, V8, revision). La hora de una
+    entrada del marcador (`datos_de`, `visto`, `escrito_en`) con su zona
+    de verdad, con el lector de la casa (`marcador._hora_del_sello`): el
+    sello de la foto es hora de Madrid guardada con la etiqueta `+00:00`,
+    y `visto` / `escrito_en` son hora de Madrid sin zona. Leidas como UTC
+    salian 1-2 h adelantadas (el 31/12, «08:15+00:00» eran las 07:15 UTC)
+    y ese desfase pasaba a la mediana del calendario de las adelantadas, al
+    `ahora` por defecto y a `datos_de`. Si el lector de la casa no se puede
+    importar, `_momento`. None si no se puede. Nunca lanza.
+    """
+    if isinstance(valor, bool) or valor is None:
+        return None
+    try:
+        from src.analysis.marcador import _hora_del_sello
+
+        t = _hora_del_sello(valor)
+    except Exception:                               # noqa: BLE001
+        t = _momento(valor)
+    try:
+        if t is not None and t.tzinfo is None:
+            t = t.replace(tzinfo=timezone.utc)
+        return t
     except Exception:                               # noqa: BLE001
         return None
 
@@ -366,9 +422,9 @@ def las_rondas(marcador, eventos=None, partidos=None) -> list:
                 "round_id": rid,
                 "clave": str(clave),
                 "orden": orden,
-                "momento": (_momento(entrada.get("datos_de"))
-                            or _momento(entrada.get("visto"))
-                            or _momento(entrada.get("escrito_en"))),
+                "momento": (_sello(entrada.get("datos_de"))
+                            or _sello(entrada.get("visto"))
+                            or _sello(entrada.get("escrito_en"))),
                 "acumulado": acumulado,
                 "nombres": nombres,
             })
@@ -583,28 +639,56 @@ def las_que_quedan(rondas, partidos=None, ahora=None) -> dict:
     Lo que queda por sumar despues de la ultima entrada del marcador:
 
         {"ultima": la ultima jornada entera cerrada,
-         "enteras": [numeros], "partes": {numero: fraccion por jugar},
+         "enteras": [numeros], "partes": {numero: fraccion sin sumar},
          "equivalentes": jornadas enteras + partes,
          "fase": {"jornada", "ronda", "partidos": [...] o None,
-                  "clubes": [claves] o None, "fecha"} o None,
+                  "clubes": [claves] o None, "fecha", "jugados"} o None,
+         "sin_calendario": [numeros que el calendario no trae],
          "de_donde": "CALENDARIO" o "SIN_CALENDARIO"}
 
     LA REGLA, por jornada (del calendario o, sin el, la 1 a la 38):
 
         - Con una parte adelantada ya cerrada (la J23 del 02/12): la FASE,
-          si aun tiene partidos por jugar (o, sin calendario, si no se ha
-          cerrado su parte aplazada). Se cuenta aparte.
+          mientras no se cierre su ronda aparte. Se cuenta aparte.
         - Despues de la ultima cerrada: entera. Biwenger no suma una
           ronda hasta que cierra, asi que la que se esta jugando cuenta
           entera.
-        - Cerrada y con partidos por jugar (un aplazado): la parte que
+        - Cerrada y con partidos sin sumar (un aplazado): la parte que
           falta.
+
+    HASTA QUE CIERRA, NO HASTA QUE EMPIEZA (31/12/2026, V8, revision).
+    La fase y las partes de un aplazado se cuentan mientras Biwenger no
+    cierre su ronda aparte, como las jornadas enteras: sus puntos no
+    entran en la clasificacion hasta entonces. Antes se daban por jugadas
+    en cuanto empezaban sus partidos y, el 07/02 por la tarde, la ventaja
+    de la J23-2 desaparecia unas horas (P(top 2) de 37 % a 26 %) hasta que
+    se cerraba la ronda. Ahora:
+
+        - LA FASE son los partidos de su jornada despues de la entrada de
+          la parte adelantada (sin su hora, los que quedan por jugar). Se
+          da por cerrada cuando se cierra despues su ronda aparte (la
+          `fase_cerrada` de siempre: el tablon le pone su numero) o, sin
+          tablon, cuando una ronda aparte sin numero suma despues del
+          ultimo partido de la fase. Si el calendario no le deja ningun
+          partido, no queda fase; si el calendario no trae su jornada, la
+          regla de sin calendario.
+        - LA PARTE de un aplazado son los partidos de una jornada cerrada
+          despues de su entrada (los que no entraron en ella) que no ha
+          sumado todavia una ronda aparte de ese numero (o sin numero)
+          escrita despues del partido. Sin la hora de la entrada, los que
+          quedan por jugar, como antes.
+
+    LAS QUE NO TRAE EL CALENDARIO (31/12/2026, V8, revision). Si el
+    calendario existe pero le faltan jornadas (o todos sus partidos sin
+    hora, que `los_partidos` descarta), las de despues de la ultima cuentan
+    enteras y van en `sin_calendario`, para decirlo. Antes no contaban y
+    el Monte Carlo salia demasiado cerrado.
 
     `ahora` sin zona es UTC; sin `ahora`, la hora de la ultima entrada del
     marcador (no el reloj). Nunca lanza.
     """
     salida = {"ultima": None, "enteras": [], "partes": {}, "equivalentes": 0.0,
-              "fase": None, "de_donde": "SIN_CALENDARIO"}
+              "fase": None, "sin_calendario": [], "de_donde": "SIN_CALENDARIO"}
     try:
         rondas = rondas or []
         ultima = la_ultima_jugada(rondas)
@@ -619,14 +703,26 @@ def las_que_quedan(rondas, partidos=None, ahora=None) -> dict:
         for f in rondas:
             if f.get("adelantada"):
                 adelantadas.setdefault(f["numero"], f)
+        # Las rondas aparte que ya sumaron (las partes aplazadas cerradas).
+        cerradas_aparte = [g for g in rondas
+                           if g.get("aparte") and g.get("medible") and not g.get("vacia")]
         # La parte aplazada de una adelantada ya cerrada (la J23 de
         # febrero, cuando se juegue): la fase ya sumo.
         fase_cerrada = {
             n for n, f in adelantadas.items()
-            if any(g.get("aparte") and g.get("numero") == n and g.get("medible")
-                   and not g.get("vacia") and rondas.index(g) > rondas.index(f)
-                   for g in rondas)
+            if any(g.get("numero") == n and rondas.index(g) > rondas.index(f)
+                   for g in cerradas_aparte)
         }
+        # La entrada de cada jornada entera cerrada (la ultima, si hay dos).
+        entera_de = {f["numero"]: f for f in _jugadas(rondas)}
+
+        def _ya_sumo(n, hora):
+            """Un partido de la jornada `n` jugado a `hora` ya esta en la
+            clasificacion: una ronda aparte de ese numero (o, sin tablon,
+            sin numero) se escribio despues."""
+            return any((g.get("numero") == n or g.get("numero") is None)
+                       and g.get("momento") is not None and g["momento"] >= hora
+                       for g in cerradas_aparte)
 
         por_jornada = {}
         for p in partidos or []:
@@ -634,34 +730,62 @@ def las_que_quedan(rondas, partidos=None, ahora=None) -> dict:
         con_calendario = bool(por_jornada) and ahora is not None
         if con_calendario:
             salida["de_donde"] = "CALENDARIO"
-            numeros = sorted(por_jornada)
+            desde = (ultima or 0) + 1
+            salida["sin_calendario"] = [
+                n for n in range(1, JORNADAS + 1)
+                if n not in por_jornada and (n >= desde or n in adelantadas)]
+            numeros = sorted(set(por_jornada) | set(salida["sin_calendario"]))
         else:
             numeros = list(range(1, JORNADAS + 1))
 
         for n in numeros:
             suyos = por_jornada.get(n) or []
-            pendientes = [p for p in suyos if p["hora"] > ahora] if con_calendario else None
             if n in adelantadas:
-                if (con_calendario and pendientes) or (not con_calendario and n not in fase_cerrada):
+                f = adelantadas[n]
+                cerrada = n in fase_cerrada
+                de_la_fase = None
+                if con_calendario and suyos:
+                    if f.get("momento") is not None:
+                        de_la_fase = [p for p in suyos if p["hora"] > f["momento"]]
+                    else:
+                        de_la_fase = [p for p in suyos if p["hora"] > ahora]
+                    if not de_la_fase:
+                        cerrada = True
+                    elif not cerrada:
+                        ultimo = max(p["hora"] for p in de_la_fase)
+                        cerrada = ultimo <= ahora and any(
+                            g.get("numero") is None and g.get("momento") is not None
+                            and g["momento"] >= ultimo for g in cerradas_aparte)
+                if not cerrada:
                     clubes = None
-                    if pendientes:
-                        clubes = sorted({c for p in pendientes
+                    if de_la_fase:
+                        clubes = sorted({c for p in de_la_fase
                                          for c in (_clave_de_equipo(p["casa"]),
                                                    _clave_de_equipo(p["fuera"])) if c})
                     salida["fase"] = {
                         "jornada": n,
-                        "ronda": adelantadas[n]["round_id"],
+                        "ronda": f["round_id"],
                         "partidos": ([{"casa": p["casa"], "fuera": p["fuera"],
-                                       "hora": p["hora"].isoformat()} for p in pendientes]
-                                     if pendientes else None),
+                                       "hora": p["hora"].isoformat()} for p in de_la_fase]
+                                     if de_la_fase else None),
                         "clubes": clubes,
-                        "fecha": min(p["hora"] for p in pendientes).isoformat() if pendientes else None,
+                        "fecha": (min(p["hora"] for p in de_la_fase).isoformat()
+                                  if de_la_fase else None),
+                        "jugados": (sum(1 for p in de_la_fase if p["hora"] <= ahora)
+                                    if de_la_fase else None),
                     }
                 continue
             if ultima is None or n > ultima:
                 salida["enteras"].append(n)
-            elif con_calendario and pendientes and suyos:
-                salida["partes"][n] = len(pendientes) / len(suyos)
+            elif con_calendario and suyos:
+                entrada = entera_de.get(n)
+                if entrada is None or entrada.get("momento") is None:
+                    sin_sumar = [p for p in suyos if p["hora"] > ahora]
+                else:
+                    sin_sumar = [p for p in suyos if p["hora"] > entrada["momento"]
+                                 and not _ya_sumo(n, p["hora"])]
+                if sin_sumar:
+                    salida["partes"][n] = len(sin_sumar) / len(suyos)
 
         salida["equivalentes"] = len(salida["enteras"]) + sum(salida["partes"].values())
         return salida
@@ -681,7 +805,8 @@ def la_fase(marcador, fase, *, clubes=None, puntos_por_jugador=None,
     Lo que estimamos que suma cada manager en la fase (la parte 2 de la
     J23), o None si no queda fase.
 
-        {"jornada", "ronda", "fecha", "clubes_que_juegan",
+        {"jornada", "ronda", "fecha", "jugados", "partidos_de_la_fase",
+         "clubes_que_juegan",
          "nuestros": [{"id", "nombre", "club", "juega", "puntos", "de_donde"}],
          "por_jugar", "sin_saber", "puntos": {uid: puntos},
          "estimacion": {uid: bool}, "notas": [...]}
@@ -764,6 +889,8 @@ def la_fase(marcador, fase, *, clubes=None, puntos_por_jugador=None,
             "jornada": fase.get("jornada"),
             "ronda": ronda,
             "fecha": fase.get("fecha"),
+            "jugados": fase.get("jugados"),
+            "partidos_de_la_fase": len(fase.get("partidos") or []) or None,
             "clubes_que_juegan": clubes_que_juegan,
             "nuestros": nuestros,
             "por_jugar": por_jugar,
@@ -900,44 +1027,92 @@ def el_modo(hito, distancia, sobre_el_tercero=None) -> dict:
         return salida
 
 
-def el_modo_que_toca(rondas, distancias, ultima, *, yo=YO, ventaja_de_la_fase=None) -> dict:
+def con_la_fase(acumulado, fase, yo=YO) -> dict | None:
+    """
+    LA CLASIFICACION CON LA J23-2 (31/12/2026, V8, revision). Las
+    distancias (`las_distancias`) de la clasificacion `acumulado` despues
+    de sumarle a cada manager su J23-2 estimada (`fase` {uid: puntos}; el
+    que no tenga, 0). Se rehace la tabla entera: el lider y el 3.º pueden
+    cambiar, y el margen sobre el 3.º resta lo del 3.º, no lo del lider.
+    Antes se le sumaba al margen la ventaja sobre el lider: con un 3.º de
+    «los demas» (44 de estimacion) y un margen real de 0, la J28 salia
+    asalto (30) en vez de plata (1). None sin fase, sin nosotros en ella o
+    sin poder. Nunca lanza.
+    """
+    try:
+        if not isinstance(fase, dict) or _num(fase.get(yo)) is None:
+            return None
+        if not isinstance(acumulado, dict):
+            return None
+        suma = {uid: _num(p) + (_num(fase.get(uid)) or 0.0)
+                for uid, p in acumulado.items() if _num(p) is not None}
+        return las_distancias(suma, yo)
+    except Exception:                               # noqa: BLE001
+        return None
+
+
+def _el_modo_de(hito, distancias):
+    """`el_modo` con unas distancias, redondeadas a 1 decimal (las de la
+    J23-2 son estimaciones con decimales: 64,96 sale 65,0, y el modo se
+    decide con el mismo numero que se enseña). None sin distancia."""
+    if not distancias or _num(distancias.get("distancia")) is None:
+        return None
+    d = round(_num(distancias["distancia"]), 1)
+    s = _num(distancias.get("sobre_el_tercero"))
+    return el_modo(hito, d, round(s, 1) if s is not None else None)
+
+
+def el_modo_que_toca(rondas, distancias, ultima, *, yo=YO, fase=None, acumulado=None) -> dict:
     """
     El modo de hoy. Antes de la J22, REMONTADA (el plan) y `vista`, lo que
-    diria la J22 si fuera hoy (y `vista_con_la_fase` con la distancia
-    menos la ventaja estimada de la J23-2, si la hay). Pasado un hito, el
-    de ese hito con la distancia a la que se cerro esa jornada (la entrada
-    del marcador de esa jornada entera; si no esta, la de hoy, y lo dice
-    `falta`), y la vista del siguiente con la de hoy. Nunca lanza.
+    diria la J22 si fuera hoy (y `vista_con_la_fase` con la clasificacion
+    de hoy mas la J23-2 estimada de cada uno, `fase` {uid: puntos}, si aun
+    no ha sumado). Pasado un hito, el de ese hito con la distancia a la
+    que se cerro esa jornada (la entrada del marcador de esa jornada
+    entera; si no esta, la de hoy, y lo dice `falta`), la vista del
+    siguiente con la de hoy y, si queda fase, `con_la_fase`: el mismo hito
+    con la J23-2 estimada sumada a la clasificacion de ese cierre.
+
+    EL MODO EN VIGOR TAMBIEN CON LA J23-2 (31/12/2026, V8, revision). La
+    J22 se cierra el 31/01, se revisa el 02/02 y la J23-2 es el 07/02.
+    LA-ESTRATEGIA llama «hueco real» al que queda con la J23-2 (~65) y
+    avisa de que, si falla, vuelve a ~95. Antes, cerrada la J22, solo
+    salia la lectura sin la J23-2; ahora salen las dos y el dueño decide.
+
+    `acumulado` es la clasificacion de hoy (por defecto, la de la ultima
+    entrada de `rondas`, la misma de la que salen `distancias`). Nunca
+    lanza.
     """
     salida = {"hito": None, "modo": None, "texto": None, "regla": None,
-              "distancia": None, "vista": None, "vista_con_la_fase": None, "falta": None}
+              "distancia": None, "vista": None, "vista_con_la_fase": None,
+              "con_la_fase": None, "falta": None}
     try:
         en_vigor = max((h for h in HITOS if ultima is not None and ultima >= h), default=None)
         siguiente = min((h for h in HITOS if ultima is None or ultima < h), default=None)
         hoy = distancias or {}
+        if acumulado is None and rondas:
+            acumulado = (rondas[-1] or {}).get("acumulado")
         if siguiente is not None and hoy.get("distancia") is not None:
             salida["vista"] = el_modo(siguiente, hoy.get("distancia"), hoy.get("sobre_el_tercero"))
-            v = _num(ventaja_de_la_fase)
-            if v is not None:
-                salida["vista_con_la_fase"] = el_modo(
-                    siguiente, hoy["distancia"] - v,
-                    (hoy.get("sobre_el_tercero") + v) if hoy.get("sobre_el_tercero") is not None else None)
+            salida["vista_con_la_fase"] = _el_modo_de(siguiente, con_la_fase(acumulado, fase, yo))
         if en_vigor is None:
             salida.update({"hito": None, "modo": REMONTADA, "texto": TEXTOS[REMONTADA],
                            "regla": "hasta la J22, el plan de la remontada",
                            "distancia": hoy.get("distancia")})
             return salida
-        en_el_hito = None
+        en_el_hito, acumulado_del_hito = None, None
         for f in _jugadas(rondas):
             if f["numero"] == en_vigor:
                 en_el_hito = las_distancias(f["acumulado"], yo)
+                acumulado_del_hito = f["acumulado"]
         if en_el_hito is None:
-            en_el_hito = hoy
+            en_el_hito, acumulado_del_hito = hoy, acumulado
             salida["falta"] = f"sin la clasificacion tras la J{en_vigor}: se usa la de hoy"
         modo = el_modo(en_vigor, en_el_hito.get("distancia"), en_el_hito.get("sobre_el_tercero"))
         salida.update({"hito": en_vigor, "modo": modo.get("modo"), "texto": modo.get("texto"),
                        "regla": modo.get("regla"), "distancia": en_el_hito.get("distancia"),
                        "sobre_el_tercero": en_el_hito.get("sobre_el_tercero")})
+        salida["con_la_fase"] = _el_modo_de(en_vigor, con_la_fase(acumulado_del_hito, fase, yo))
         if modo.get("falta"):
             salida["falta"] = modo["falta"]
         return salida
@@ -968,7 +1143,8 @@ def el_marcador_de_la_remontada(marcador, *, eventos=None, partidos=None, clubes
         falta               lo que ya falto al leer (se suma)
 
     `{"ok", "texto", "detalle", "nosotros", "clasificacion", "al_primero",
-    "al_segundo", "lider", "distancia", "distancia_con_la_fase",
+    "al_segundo", "lider", "distancia", "a_pollo", "distancia_con_la_fase",
+    "sobre_el_tercero_con_la_fase", "lider_con_la_fase",
     "medias", "jornadas", "fase", "probabilidades", "modo", "falta",
     "estimaciones", "version"}`. Nunca lanza.
     """
@@ -1000,6 +1176,10 @@ def el_marcador_de_la_remontada(marcador, *, eventos=None, partidos=None, clubes
         quedan = las_que_quedan(rondas, partidos, ahora)
         if quedan["de_donde"] != "CALENDARIO":
             falta.append("el calendario (se cuentan las jornadas 1 a 38)")
+        elif quedan.get("sin_calendario"):
+            falta.append("el calendario no trae las jornadas "
+                         + ", ".join(str(n) for n in quedan["sin_calendario"])
+                         + " (cuentan enteras)")
 
         managers = sorted(hoy["acumulado"])
         fase = la_fase(marcador, quedan.get("fase"), clubes=clubes,
@@ -1018,7 +1198,9 @@ def el_marcador_de_la_remontada(marcador, *, eventos=None, partidos=None, clubes
         lider = distancias["lider"]
         ventaja = None
         if fase and yo in puntos_de_la_fase and lider in puntos_de_la_fase:
-            ventaja = puntos_de_la_fase[yo] - puntos_de_la_fase[lider]
+            ventaja = round(puntos_de_la_fase[yo] - puntos_de_la_fase[lider], 2)
+        # Con la J23-2 estimada de cada uno, la clasificacion entera.
+        hoy_con_la_fase = con_la_fase(hoy["acumulado"], puntos_de_la_fase, yo) if fase else None
 
         probabilidades = las_probabilidades(
             hoy["acumulado"], medias["por_manager"], quedan["equivalentes"],
@@ -1037,7 +1219,8 @@ def el_marcador_de_la_remontada(marcador, *, eventos=None, partidos=None, clubes
                 + " (llevan la de los demas)")
 
         modo = el_modo_que_toca(rondas, distancias, quedan["ultima"], yo=yo,
-                                ventaja_de_la_fase=ventaja)
+                                fase=puntos_de_la_fase if fase else None,
+                                acumulado=hoy["acumulado"])
         if modo.get("falta"):
             falta.append(modo["falta"])
 
@@ -1069,8 +1252,19 @@ def el_marcador_de_la_remontada(marcador, *, eventos=None, partidos=None, clubes
             "lider": {"user_id": lider, "nombre": _nombre(lider, nombres)},
             "distancia": distancias["distancia"],
             "sobre_el_tercero": distancias["sobre_el_tercero"],
-            "distancia_con_la_fase": (round(distancias["distancia"] - ventaja, 1)
-                                      if ventaja is not None else None),
+            # A cuanto esta Pollo, el de LA-ESTRATEGIA, aunque no sea el
+            # lider (negativo si le sacamos).
+            "a_pollo": (hoy["acumulado"][POLLO] - distancias["puntos"]
+                        if _num(hoy["acumulado"].get(POLLO)) is not None else None),
+            "distancia_con_la_fase": (round(hoy_con_la_fase["distancia"], 1)
+                                      if hoy_con_la_fase else None),
+            "sobre_el_tercero_con_la_fase": (round(hoy_con_la_fase["sobre_el_tercero"], 1)
+                                             if hoy_con_la_fase
+                                             and hoy_con_la_fase.get("sobre_el_tercero") is not None
+                                             else None),
+            "lider_con_la_fase": ({"user_id": hoy_con_la_fase["lider"],
+                                   "nombre": _nombre(hoy_con_la_fase["lider"], nombres)}
+                                  if hoy_con_la_fase else None),
             "medias": {"jornadas": medias["jornadas"], "ventana": ventana},
             "jornadas": {
                 "ultima": quedan["ultima"],
@@ -1119,15 +1313,38 @@ def la_frase(bloque) -> tuple:
             donde = f"Primeros, {_coma(-d, 0)} por delante de {lider}"
         p = bloque.get("probabilidades") or {}
         modo = bloque.get("modo") or {}
+        # Pasado un hito, si la J23-2 aun no ha sumado y con ella el modo
+        # seria otro, las dos lecturas (ver `el_modo_que_toca`).
+        con = modo.get("con_la_fase") or {}
+        el_modo_dice = modo.get("texto") or "?"
+        if con.get("texto") and modo.get("texto") and con["texto"] != modo["texto"]:
+            el_modo_dice += f" (con la J23-2 estimada: {con['texto']})"
         partes = [donde, f"P(1.º) {_por_ciento(p.get('primero'))}",
                   f"P(top 2) {_por_ciento(p.get('top2'))}",
-                  f"Modo: {modo.get('texto') or '?'}"]
+                  f"Modo: {el_modo_dice}"]
         texto = " · ".join(partes)
 
         detalle = []
+        # LA-ESTRATEGIA mide a Pollo; si el que va delante es otro, se dice.
+        a_pollo = _num(bloque.get("a_pollo"))
+        lider_id = (bloque.get("lider") or {}).get("user_id")
+        if a_pollo is not None and lider_id is not None and lider_id != POLLO:
+            detalle.append(f"ojo: LA-ESTRATEGIA mide a Pollo y el mejor de los demás es "
+                           f"{lider} (Pollo, a {_coma(a_pollo, 0)})")
         dcf = _num(bloque.get("distancia_con_la_fase"))
-        if dcf is not None and d is not None and d > 0:
-            detalle.append(f"con la J23-2 (estimación): a {_coma(dcf, 0)}")
+        if dcf is not None:
+            # Si con la J23-2 el que va delante es otro, se le nombra.
+            otro = bloque.get("lider_con_la_fase") or {}
+            quien = (otro.get("nombre") if otro.get("nombre") and otro.get("user_id") != lider_id
+                     else None)
+            cuanto = int(round(dcf))
+            if cuanto > 0:
+                frase = f"a {_coma(dcf, 0)}" + (f" de {quien}" if quien else "")
+            elif cuanto == 0:
+                frase = "empatados" + (f" con {quien}" if quien else "")
+            else:
+                frase = f"{_coma(-dcf, 0)} por delante" + (f" de {quien}" if quien else "")
+            detalle.append(f"con la J23-2 (estimación): {frase}")
         j = bloque.get("jornadas") or {}
         if j.get("quedan") is not None:
             resto = f"quedan {j['quedan']} jornadas"
@@ -1185,6 +1402,10 @@ def en_texto(bloque) -> str:
                           + f" ({j.get('de_donde')}).")
         fase = bloque.get("fase")
         if fase:
+            if fase.get("jugados"):
+                lineas.append(f"J23-2: {fase['jugados']} de {fase.get('partidos_de_la_fase') or '?'} "
+                              f"partidos ya empezados; la ronda aun no ha cerrado y no ha "
+                              f"sumado: sigue contando.")
             lineas.append(f"J23-2 ({fase.get('fecha') or 'sin fecha'}): el once de la ronda "
                           f"{fase.get('ronda')}, {fase.get('por_jugar')} por jugar seguro y "
                           f"{fase.get('sin_saber')} sin saber su club; nosotros "
@@ -1207,6 +1428,10 @@ def en_texto(bloque) -> str:
         if modo:
             lineas.append("")
             lineas.append(f"Modo: {modo.get('texto')} ({modo.get('regla')}).")
+            con = modo.get("con_la_fase") or {}
+            if con.get("texto"):
+                lineas.append(f"  Con la J23-2 estimada, la J{con['hito']}: {con['texto']} "
+                              f"(a {_coma(con['distancia'], 0)}).")
             for clave in ("vista", "vista_con_la_fase"):
                 v = modo.get(clave) or {}
                 if v.get("texto"):
