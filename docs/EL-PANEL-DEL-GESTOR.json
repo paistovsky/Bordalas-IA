@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2027-01-01T08:24+01:00",
+   "tipo": "mercado",
+   "titulo": "Mejoras: no salió ninguna",
+   "texto": "Mañana del 01/01: no salió ningún medio ni defensa que cumpla (Moi Gómez 4,8 pts/partido; Ruibal al 60 % en FF; Suazo 4,83 M, por encima del tope). Saldo 2,16 M sin pujas; la caja de la J18 llega."
+  },
+  {
    "fecha": "2026-12-31T20:48+01:00",
    "tipo": "lab",
    "titulo": "Luismi ficha a Julián Álvarez",
@@ -233,12 +239,6 @@
    "tipo": "hecho",
    "titulo": "La puja nueva, en prueba",
    "texto": "Desde las 13:07 Pepe calcula en cada vuelta cuánto pujaría el rival más fuerte y qué puja haría él con la regla nueva, pero solo lo apunta: sigue pujando como siempre. Primera vuelta en verde y sin escrituras. Hoy no había nada que pujar. Se mide una semana y el mar 05/01 se decide si la puja nueva manda (solo si no habría perdido ninguna subasta que hoy gana)."
-  },
-  {
-   "fecha": "2026-12-26T10:38+01:00",
-   "tipo": "once",
-   "titulo": "Yamal, camino de la J18",
-   "texto": "Jornada Perfecta (10:00) ya lo pronostica titular para la J18 («todo indica que podría volver durante el parón»), y El Nacional (08:00) dice que el Barça lo recupera para el derbi. FF sigue con «baja hasta finales de diciembre». Biwenger: duda. Se decide el sáb 02/01 antes de las 13:45."
   }
  ]
 }
