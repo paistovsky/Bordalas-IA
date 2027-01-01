@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2027-01-01T14:39+01:00",
+   "tipo": "once",
+   "titulo": "Vigía 14:37: Yamal podría ser titular; Roberto, a vigilar",
+   "texto": "Flick sobre el derbi: «Lamine Yamal podría ser titular» (El Periódico y OkDiario, 14:25-14:29). Roberto: el Espanyol le deja negociar con el Everton (La Razón, 12:57); El 1900 dice que decide después del derbi y en Biwenger sigue subiendo (9,63 M). Solo vigilar: el once de la J18 no cambia."
+  },
+  {
    "fecha": "2027-01-01T08:24+01:00",
    "tipo": "mercado",
    "titulo": "Mejoras: no salió ninguna",
@@ -233,12 +239,6 @@
    "tipo": "lab",
    "titulo": "Versión 6, construida",
    "texto": "Medido desde el 23/12: las 5 operaciones salieron bien y la caja cuadra al euro (1.479.549). Un fallo: a Marc Santos lo vendió el motor viejo «por buen precio» sin necesitar el dinero, porque contó a Abde (sancionado) como cuarto defensa; nos obligó a comprar a Lago. Hoy no puede repetirse (todos menos Ure están protegidos) y se arregla en la versión 7. La versión 6 se publica el mar 29/12, todo apagado: el cierre de jornada vende primero a los que no son de «conservar», la prueba de la puja nueva mide mejor, los libros de pujas y jugadas se limpian, y la regla que impide a la ronda pisar el cierre queda lista para encenderla el martes. Dos ensayos en verde, sin escrituras."
-  },
-  {
-   "fecha": "2026-12-26T13:16+01:00",
-   "tipo": "hecho",
-   "titulo": "La puja nueva, en prueba",
-   "texto": "Desde las 13:07 Pepe calcula en cada vuelta cuánto pujaría el rival más fuerte y qué puja haría él con la regla nueva, pero solo lo apunta: sigue pujando como siempre. Primera vuelta en verde y sin escrituras. Hoy no había nada que pujar. Se mide una semana y el mar 05/01 se decide si la puja nueva manda (solo si no habría perdido ninguna subasta que hoy gana)."
   }
  ]
 }
