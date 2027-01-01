@@ -1,35 +1,35 @@
 # LAS PUJAS DE LOS RIVALES
 
-Actualizado con el tablon hasta el 31/12/2026 07:03 (hora de Madrid, invierno). Lo escribe `scripts/las_pujas_de_los_rivales.py` (el laboratorio, dos veces al dia). Prima = puja sobre el precio del dia que el jugador salio al mercado del Computer. Solo subastas del Computer (Biwenger enseña todas las pujas); las ventas entre managers no se ven.
+Actualizado con el tablon hasta el 01/01/2027 07:02 (hora de Madrid, invierno). Lo escribe `scripts/las_pujas_de_los_rivales.py` (el laboratorio, dos veces al dia). Prima = puja sobre el precio del dia que el jugador salio al mercado del Computer. Solo subastas del Computer (Biwenger enseña todas las pujas); las ventas entre managers no se ven.
 
 ## Lo que hace falta para ganar (subastas con dos o mas pujadores)
 
 | Tramo | Subastas | Prima ganadora mediana | p75 | p90 | Ultimos 14 dias (mediana) |
 |---|---|---|---|---|---|
 | <1 M | 5 | +9.2 % | +12.8 % | +14.8 % | +0.0 % (1) |
-| 1-3 M | 26 | +6.7 % | +18.1 % | +47.5 % | +17.7 % (9) |
-| 3-8 M | 28 | +15.8 % | +20.0 % | +25.8 % | +17.5 % (3) |
+| 1-3 M | 25 | +6.5 % | +18.1 % | +47.5 % | +17.7 % (9) |
+| 3-8 M | 27 | +15.8 % | +20.0 % | +25.8 % | +17.5 % (3) |
 | >=8 M | 7 | +28.4 % | +32.3 % | +34.0 % | +34.0 % (1) |
 
 ## Por manager
 
 | Manager | Pujas | Ganadas | % gana | Prima mediana | p90 | Por los que suben | Pujas >=8 M | Ultimos 14 dias (pujas / ganadas) |
 |---|---|---|---|---|---|---|---|---|
-| Luismi_Haz | 85 | 47 | 55 % | +1.7 % | +18.0 % | 84 % | 11 | 20 / 12 |
-| Pollo17 | 67 | 35 | 52 % | +3.8 % | +22.9 % | 95 % | 8 | 12 / 7 |
+| Luismi_Haz | 82 | 45 | 55 % | +1.7 % | +18.0 % | 84 % | 11 | 20 / 12 |
+| Pollo17 | 66 | 35 | 53 % | +3.9 % | +22.9 % | 95 % | 8 | 12 / 7 |
 | Pepe Bordalás | 34 | 20 | 59 % | +3.4 % | +14.8 % | 88 % | 1 | 9 / 6 |
-| Manzagool | 28 | 17 | 61 % | +14.4 % | +25.3 % | 88 % | 4 | 6 / 3 |
+| Manzagool | 25 | 16 | 64 % | +15.9 % | +25.3 % | 86 % | 4 | 5 / 2 |
 | DiosMande a Rodri al Palancas | 8 | 4 | 50 % | +0.0 % | +42.1 % | 75 % | 0 | 3 / 0 |
-| Mex | 3 | 3 | 100 % | +6.6 % | +34.9 % | 100 % | 0 | 0 / 0 |
 | Prinzipote | 2 | 2 | 100 % | +3.0 % | +3.7 % | 50 % | 0 | 0 / 0 |
+| Mex | 2 | 2 | 100 % | +20.7 % | +34.9 % | 100 % | 0 | 0 / 0 |
 
 ## Luismi_Haz
 
 | Tramo | Pujas | Ganadas | Prima mediana | p75 | p90 | Prima cuando gana (mediana) |
 |---|---|---|---|---|---|---|
 | <1 M | 13 | 9 | +0.6 % | +7.6 % | +13.3 % | +0.5 % |
-| 1-3 M | 33 | 17 | +0.8 % | +5.9 % | +15.0 % | +0.6 % |
-| 3-8 M | 28 | 14 | +3.8 % | +7.4 % | +18.0 % | +2.8 % |
+| 1-3 M | 31 | 16 | +0.8 % | +6.4 % | +15.0 % | +0.9 % |
+| 3-8 M | 27 | 13 | +2.8 % | +7.0 % | +18.0 % | +2.4 % |
 | >=8 M | 11 | 7 | +4.8 % | +18.3 % | +30.6 % | +0.3 % |
 
 Ultimas 10 pujas:
@@ -52,14 +52,15 @@ Ultimas 10 pujas:
 | Tramo | Pujas | Ganadas | Prima mediana | p75 | p90 | Prima cuando gana (mediana) |
 |---|---|---|---|---|---|---|
 | <1 M | 3 | 2 | +2.6 % | +9.2 % | +9.2 % | +9.2 % |
-| 1-3 M | 23 | 15 | +3.9 % | +7.1 % | +17.7 % | +4.3 % |
-| 3-8 M | 33 | 13 | +1.9 % | +9.1 % | +11.8 % | +1.6 % |
+| 1-3 M | 22 | 14 | +3.9 % | +7.1 % | +17.7 % | +4.3 % |
+| 3-8 M | 33 | 14 | +2.1 % | +9.6 % | +11.9 % | +2.1 % |
 | >=8 M | 8 | 5 | +23.1 % | +32.3 % | +75.6 % | +28.4 % |
 
 Ultimas 10 pujas:
 
 | Dia | Jugador | Precio | Puja | Prima | Sube | Resultado |
 |---|---|---|---|---|---|---|
+| 01/01 | Oblak | 3.840.000 | 4.707.000 | +22.6 % | si | GANA |
 | 28/12 | Boyé | 4.880.000 | 4.907.000 | +0.6 % | si | pierde (gano +19.9 %) |
 | 27/12 | Raphinha | 27.160.000 | 47.700.000 | +75.6 % | si | GANA |
 | 23/12 | Deossa | 3.080.000 | 3.470.000 | +12.7 % | si | GANA |
@@ -69,14 +70,13 @@ Ultimas 10 pujas:
 | 22/12 | Drkusic | 1.280.000 | 2.107.000 | +64.6 % | si | GANA |
 | 21/12 | Valverde | 13.920.000 | 17.107.000 | +22.9 % | si | pierde (gano +34.0 %) |
 | 20/12 | Gerenabarrena | 2.070.000 | 2.177.000 | +5.2 % | si | pierde (gano +50.7 %) |
-| 20/12 | Rüdiger | 2.970.000 | 3.407.000 | +14.7 % | si | pierde (gano +28.7 %) |
 
 ## Manzagool
 
 | Tramo | Pujas | Ganadas | Prima mediana | p75 | p90 | Prima cuando gana (mediana) |
 |---|---|---|---|---|---|---|
-| 1-3 M | 12 | 8 | +14.2 % | +25.3 % | +27.1 % | +18.3 % |
-| 3-8 M | 12 | 8 | +17.4 % | +20.0 % | +20.2 % | +17.5 % |
+| 1-3 M | 10 | 7 | +18.1 % | +25.3 % | +47.5 % | +18.3 % |
+| 3-8 M | 11 | 8 | +17.4 % | +20.0 % | +20.2 % | +17.5 % |
 | >=8 M | 4 | 1 | +14.7 % | +19.5 % | +19.5 % | +14.7 % |
 
 Ultimas 10 pujas:

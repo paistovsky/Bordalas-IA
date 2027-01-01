@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2027-01-01T20:48+01:00",
+   "tipo": "lab",
+   "titulo": "Pollo cambia a Aubameyang por Oblak",
+   "texto": "Pollo vendió hoy a Aubameyang al Computer (16,0 M; 111 pts en 14 jornadas) y compró a Oblak (4,71 M, +22,6 %). Luismi no se movió. Valor de plantilla: Pollo 157 M, Luismi 148 M, Pepe 81 M. Puntos: 1002 / 928 / 907. Sin votaciones ni cambios de reglas. Aubameyang queda libre: si sale en el mercado del Computer, la supervisión de la mañana lo mira."
+  },
+  {
    "fecha": "2027-01-01T18:38+01:00",
    "tipo": "once",
    "titulo": "Parte 01/01: todos listos para la J18",
@@ -233,12 +239,6 @@
    "tipo": "once",
    "titulo": "Parte del 26/12",
    "texto": "Para la J18 (sáb 02/01): Abde sancionado y Yamal en duda (FF aún «baja hasta finales de diciembre»; JP ya lo da titular). Lago, recién llegado, todavía sin dato en Pepe; FF lo tiene sano e importante en el Celta. El resto, bien. Nada que hacer hoy."
-  },
-  {
-   "fecha": "2026-12-26T14:43+01:00",
-   "tipo": "mercado",
-   "titulo": "Roberto, la Premier aprieta",
-   "texto": "Suben los rumores de que Roberto (titular nuestro) se va en enero: Goal (13:02, el Arsenal, 29 M de libras), SPORT (14:14) y La Razón (14:30, dos clubes que pagarían su cláusula). El mercado de LaLiga abre el 02/01, así que la J18 la juega con el Espanyol. De momento solo se vigila; si se confirma, se busca recambio antes de la J19."
   }
  ]
 }
