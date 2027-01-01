@@ -5794,3 +5794,6 @@
 {"dia":"2027-01-01","id":34483,"name":"Pedro Díaz","value":0,"price":630000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":null,"seller":"MANAGER"}
 {"dia":"2027-01-01","id":40075,"name":"Espart","value":0,"price":3840000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":null,"seller":"MANAGER"}
 {"dia":"2027-01-01","id":41940,"name":"Tsitaishvili","value":0,"price":1050000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":null,"seller":"MANAGER"}
+{"dia":"2027-01-01","id":26276,"name":"Ratiu","value":4420575,"price":5480000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":"SPECULATION","seller":"MANAGER"}
+{"dia":"2027-01-01","id":30789,"name":"Giuliano Simeone","value":3383100,"price":10400000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":"SPECULATION","seller":"MANAGER"}
+{"dia":"2027-01-01","id":37416,"name":"Deossa","value":0,"price":3690000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":null,"seller":"MANAGER"}
