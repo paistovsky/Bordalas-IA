@@ -296489,5 +296489,24 @@
         "amount": 261300
       }
     ]
+  },
+  {
+    "event_id": "26bce4fc4e864d07bc0b0300",
+    "date": 1798783342,
+    "type": "market",
+    "fixed": false,
+    "title": "",
+    "author": null,
+    "content": [
+      {
+        "player": 1897,
+        "to": {
+          "id": 14145555,
+          "name": "Pollo17",
+          "icon": "icons/13.png"
+        },
+        "amount": 4707000
+      }
+    ]
   }
 ]
