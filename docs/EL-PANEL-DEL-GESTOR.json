@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2027-01-01T18:38+01:00",
+   "tipo": "once",
+   "titulo": "Parte 01/01: todos listos para la J18",
+   "texto": "Once de la J18 sin cambios. Yamal, camino de titular: Flick confirma su vuelta para el derbi. Abde, sancionado en el banquillo. Apercibidos: Iglesias, Quagliata y Yamal."
+  },
+  {
    "fecha": "2027-01-01T14:39+01:00",
    "tipo": "once",
    "titulo": "Vigía 14:37: Yamal podría ser titular; Roberto, a vigilar",
@@ -233,12 +239,6 @@
    "tipo": "mercado",
    "titulo": "Roberto, la Premier aprieta",
    "texto": "Suben los rumores de que Roberto (titular nuestro) se va en enero: Goal (13:02, el Arsenal, 29 M de libras), SPORT (14:14) y La Razón (14:30, dos clubes que pagarían su cláusula). El mercado de LaLiga abre el 02/01, así que la J18 la juega con el Espanyol. De momento solo se vigila; si se confirma, se busca recambio antes de la J19."
-  },
-  {
-   "fecha": "2026-12-26T14:34+01:00",
-   "tipo": "lab",
-   "titulo": "Versión 6, construida",
-   "texto": "Medido desde el 23/12: las 5 operaciones salieron bien y la caja cuadra al euro (1.479.549). Un fallo: a Marc Santos lo vendió el motor viejo «por buen precio» sin necesitar el dinero, porque contó a Abde (sancionado) como cuarto defensa; nos obligó a comprar a Lago. Hoy no puede repetirse (todos menos Ure están protegidos) y se arregla en la versión 7. La versión 6 se publica el mar 29/12, todo apagado: el cierre de jornada vende primero a los que no son de «conservar», la prueba de la puja nueva mide mejor, los libros de pujas y jugadas se limpian, y la regla que impide a la ronda pisar el cierre queda lista para encenderla el martes. Dos ensayos en verde, sin escrituras."
   }
  ]
 }
