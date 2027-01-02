@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2027-01-02T07:49+01:00",
+   "tipo": "once",
+   "titulo": "Cierre de la J18: todo en orden",
+   "texto": "Caja 2,16 M sin pujas (por encima de 1 M). Once 3-4-3 con 11 que juegan, igual en Biwenger; Yamal vuelve y Abde, sancionado, en el banquillo. Primer partido hoy a las 14:00 (Rayo-Atlético); a las 13:14 se mira el acta."
+  },
+  {
    "fecha": "2027-01-01T23:38+01:00",
    "tipo": "once",
    "titulo": "Vigía 23:37: Roberto se queda; Iglesias tendrá competencia",
@@ -233,12 +239,6 @@
    "tipo": "mercado",
    "titulo": "Boyé, otra vez a por él",
    "texto": "Boyé vuelve al mercado del Computer (4,88 M). Pepe puja 5.849.900; se resuelve el lun 07:00. Si llega, se venden Isi, Ciss y Ure y la caja de la J18 queda por encima de 1 M. Rivales: Pollo ficha a Raphinha (47,7 M) y Luismi a Rodrygo."
-  },
-  {
-   "fecha": "2026-12-26T20:48+01:00",
-   "tipo": "lab",
-   "titulo": "Rivales, 26/12",
-   "texto": "Hoy ni Luismi ni Pollo han movido nada. Patrimonio: Pollo 165,3 M (+1,0 desde ayer), Luismi 131,1 M (+0,7) y Pepe 81,1 M (+0,5). Luismi sigue en negativo (-296.629) y tiene que vender antes del sáb 02/01 para que puntúe su once. Sin encuestas ni cambios de reglas."
   }
  ]
 }

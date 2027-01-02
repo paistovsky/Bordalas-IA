@@ -355,6 +355,17 @@ anadir nada, preguntate si estas construyendo comportamiento o una pantalla mas.
 
 ## Bitacora de despertares
 
+- **02/01 07:47 CIERRE DE LA J18** (primer partido hoy 14:00, Rayo-Atletico;
+  confirmado en solvency_clock.first_kickoff y en el calendario oficial).
+  Caja 2.162.249 sin pujas vivas: por encima de 1 M (el cierre, EN_POSITIVO;
+  nada que vender ni cancelar). Once 3-4-3 11/11 y Biwenger ya lo tiene igual:
+  Soria; Kike, Iglesias, Quagliata; Fofana, Olasagasti, Guido, Ivan; Yamal,
+  Roberto, Boye. Abde sancionado en el banquillo; Iglesias, Quagliata y Yamal
+  apercibidos (no sancionados). Yamal vuelve (Flick confirma su vuelta). Nadie
+  nuestro juega el Rayo-Atletico. Vueltas de las ultimas 12 h verdes. La
+  segunda mirada con el acta la hace el guardian de las 13:14. Turno del
+  cierre de la J19 creado (vie 08/01 07:47; Elche-Getafe 21:00, hora MARCA).
+
 - **29/12 18:20 EL MARCADOR (semana de paron, sin jornada).** Puntos igual:
   Pollo 1002, Luismi 928, Pepe 907 (3.o), a -95 y -21 (sin cambios). Sin
   rondas partidas abiertas (J23 en enero). Once: sin jornada. Patrimonio:
