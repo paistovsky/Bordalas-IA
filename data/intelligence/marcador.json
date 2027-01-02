@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2027-01-02T13:17:29.102676",
+  "updated_at": "2027-01-02T15:14:05.861700",
   "jornadas": {
     "4899": {
       "round_id": 4899,
@@ -4953,6 +4953,273 @@
             163,
             26271,
             35678
+          ]
+        }
+      }
+    },
+    "4916": {
+      "round_id": 4916,
+      "clave": "RONDA_EN_JUEGO",
+      "ronda_de_biwenger": 4915,
+      "escritura": 2,
+      "visto": "2027-01-02T15:14:05.861700",
+      "datos_de": "2027-01-02T15:13:21.176866+00:00",
+      "escrito_en": "2027-01-02T15:14:05.861700",
+      "clasificacion": [
+        {
+          "user_id": 14145555,
+          "name": "Pollo17",
+          "points": 1002
+        },
+        {
+          "user_id": 14156489,
+          "name": "Luismi_Haz",
+          "points": 928
+        },
+        {
+          "user_id": 14175949,
+          "name": "Pepe Bordalás",
+          "points": 907
+        },
+        {
+          "user_id": 14176382,
+          "name": "Manzagool",
+          "points": 840
+        },
+        {
+          "user_id": 14178736,
+          "name": "Mex",
+          "points": 804
+        },
+        {
+          "user_id": 14151726,
+          "name": "DiosMande a Rodri al Palancas",
+          "points": 711
+        },
+        {
+          "user_id": 14154203,
+          "name": "Prinzipote",
+          "points": 670
+        },
+        {
+          "user_id": 14456960,
+          "name": "Alvaro Retamosa Sanguino",
+          "points": 573
+        }
+      ],
+      "mi_user_id": 14175949,
+      "mi_once": {
+        "formation": "3-4-3",
+        "players": [
+          11,
+          28115,
+          23840,
+          40952,
+          43272,
+          29661,
+          163,
+          12403,
+          26271,
+          35678,
+          12494
+        ],
+        "guardado": "2026-12-31T06:22:29+00:00",
+        "regla": "PRIMERA_VISTA",
+        "visto_en": "2027-01-02T15:13:21.176866+00:00"
+      },
+      "once_editable": {
+        "formation": "3-4-3",
+        "players": [
+          11,
+          28115,
+          23840,
+          40952,
+          43272,
+          29661,
+          163,
+          12403,
+          26271,
+          35678,
+          12494
+        ],
+        "guardado": "2026-12-31T06:22:29+00:00",
+        "visto_en": "2027-01-02T15:13:21.176866+00:00"
+      },
+      "plantilla": [
+        {
+          "id": 11,
+          "name": "David Soria",
+          "position": 1
+        },
+        {
+          "id": 163,
+          "name": "Guido Rodríguez",
+          "position": 3
+        },
+        {
+          "id": 10158,
+          "name": "Guridi",
+          "position": 3
+        },
+        {
+          "id": 12403,
+          "name": "Iván Martín",
+          "position": 3
+        },
+        {
+          "id": 12494,
+          "name": "Boyé",
+          "position": 4
+        },
+        {
+          "id": 18251,
+          "name": "Sergio Herrera",
+          "position": 1
+        },
+        {
+          "id": 23840,
+          "name": "Juan Iglesias",
+          "position": 2
+        },
+        {
+          "id": 26271,
+          "name": "Yamal",
+          "position": 4
+        },
+        {
+          "id": 28115,
+          "name": "Kike Salas",
+          "position": 2
+        },
+        {
+          "id": 29661,
+          "name": "Olasagasti",
+          "position": 3
+        },
+        {
+          "id": 30510,
+          "name": "Abde Rebbach",
+          "position": 2
+        },
+        {
+          "id": 33474,
+          "name": "Lago",
+          "position": 2
+        },
+        {
+          "id": 35678,
+          "name": "Roberto Fernández",
+          "position": 4
+        },
+        {
+          "id": 40952,
+          "name": "Quagliata",
+          "position": 2
+        },
+        {
+          "id": 43272,
+          "name": "Fofana",
+          "position": 3
+        }
+      ],
+      "totales": {
+        "11": 94,
+        "163": 52,
+        "10158": 45,
+        "12403": 65,
+        "12494": 95,
+        "18251": 43,
+        "23840": 94,
+        "26271": 177,
+        "28115": 95,
+        "29661": 84,
+        "30510": 62,
+        "33474": 58,
+        "35678": 116,
+        "40952": 70,
+        "43272": 90
+      },
+      "once_alternativo": {
+        "formation": "4-3-3",
+        "players": [
+          11,
+          23840,
+          28115,
+          40952,
+          33474,
+          163,
+          29661,
+          43272,
+          26271,
+          35678,
+          12494
+        ],
+        "vara": "base"
+      },
+      "nombres": {
+        "11": "David Soria",
+        "163": "Guido Rodríguez",
+        "10158": "Guridi",
+        "12403": "Iván Martín",
+        "12494": "Boyé",
+        "18251": "Sergio Herrera",
+        "23840": "Juan Iglesias",
+        "26271": "Yamal",
+        "28115": "Kike Salas",
+        "29661": "Olasagasti",
+        "30510": "Abde Rebbach",
+        "33474": "Lago",
+        "35678": "Roberto Fernández",
+        "40952": "Quagliata",
+        "43272": "Fofana"
+      },
+      "onces_por_vara": {
+        "base": {
+          "formation": "4-3-3",
+          "players": [
+            11,
+            23840,
+            28115,
+            40952,
+            33474,
+            163,
+            29661,
+            43272,
+            26271,
+            35678,
+            12494
+          ]
+        },
+        "factores": {
+          "formation": "3-4-3",
+          "players": [
+            11,
+            23840,
+            28115,
+            40952,
+            163,
+            29661,
+            43272,
+            12403,
+            26271,
+            35678,
+            12494
+          ]
+        },
+        "actual": {
+          "formation": "3-4-3",
+          "players": [
+            11,
+            28115,
+            23840,
+            40952,
+            43272,
+            29661,
+            163,
+            12403,
+            26271,
+            35678,
+            12494
           ]
         }
       }
