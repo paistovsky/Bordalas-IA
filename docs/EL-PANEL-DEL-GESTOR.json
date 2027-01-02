@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2027-01-02T13:18+01:00",
+   "tipo": "once",
+   "titulo": "Once comprobado con el acta",
+   "texto": "13:14: el once de la J18 (3-4-3) está igual en Biwenger y todos juegan. Nadie nuestro en el Rayo-Atlético (14:00). Guido, en la lista del Valencia; Yamal vuelve, aunque Flick no garantiza que sea titular: como delantero, se queda. Caja 2,16 M sin pujas."
+  },
+  {
    "fecha": "2027-01-02T11:19+01:00",
    "tipo": "lab",
    "titulo": "Construcción aplazada: hoy se cierra la J18",
@@ -233,12 +239,6 @@
    "tipo": "lab",
    "titulo": "Rivales, 27/12",
    "texto": "Pollo ficha a Raphinha por 47,7 M y se queda con -34,9 M en caja: tiene que vender unos 35 M antes del sáb 02/01 14:00 o la J18 le cuenta 0. Luismi vendió a Hancko (5,45 M, a Prinzipote), Espí y Mendoza, y ganó a Rodrygo por 1,45 M (+12,5 %). Patrimonio: Pollo 146,3 M, Luismi 131,8 M, Pepe 81,6 M. Sin encuestas ni cambios de reglas."
-  },
-  {
-   "fecha": "2026-12-27T19:42+01:00",
-   "tipo": "hecho",
-   "titulo": "FutbolFantasy cambió su web",
-   "texto": "FutbolFantasy cambió su web el 22/12 y desde entonces Pepe decidía con los datos de ese día sin avisar: por eso Lago y Ure no tienen probabilidad de titular. Ya hay arreglo, probado y revisado; se publica el lunes por la mañana, en cuanto se sepa si llega Boyé."
   }
  ]
 }
