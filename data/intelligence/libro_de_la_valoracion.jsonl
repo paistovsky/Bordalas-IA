@@ -5868,3 +5868,5 @@
 {"dia":"2027-01-02","id":38194,"name":"Suazo","value":0,"price":4880000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":null,"seller":"MANAGER"}
 {"dia":"2027-01-02","id":41940,"name":"Tsitaishvili","value":0,"price":1050000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":null,"seller":"MANAGER"}
 {"dia":"2027-01-02","id":42517,"name":"Gabriel Jesus","value":0,"price":3310000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":null,"seller":"MANAGER"}
+{"dia":"2027-01-02","id":1897,"name":"Oblak","value":3888540,"price":3870000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":"XI_UPGRADE","seller":"MANAGER"}
+{"dia":"2027-01-02","id":37733,"name":"Kochorashvili","value":3022332,"price":2850000,"bid":0,"live_bid":0,"decision":"MERCADO_DE_RIVAL","intent":"SPECULATION","seller":"MANAGER"}
