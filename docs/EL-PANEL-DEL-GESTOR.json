@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2027-01-02T11:19+01:00",
+   "tipo": "lab",
+   "titulo": "Construcción aplazada: hoy se cierra la J18",
+   "texto": "El turno de construir de hoy no construye: la J18 empieza a las 14:00 y ese día no se toca código. La V8 ya está cerrada (se publica el mar 12/01); la V9, con la medida de la J18 en puntos reales, se construye el miércoles 06/01."
+  },
+  {
    "fecha": "2027-01-02T08:23+01:00",
    "tipo": "mercado",
    "titulo": "Mejoras: no salió ninguna",
@@ -233,12 +239,6 @@
    "tipo": "hecho",
    "titulo": "FutbolFantasy cambió su web",
    "texto": "FutbolFantasy cambió su web el 22/12 y desde entonces Pepe decidía con los datos de ese día sin avisar: por eso Lago y Ure no tienen probabilidad de titular. Ya hay arreglo, probado y revisado; se publica el lunes por la mañana, en cuanto se sepa si llega Boyé."
-  },
-  {
-   "fecha": "2026-12-27T18:40+01:00",
-   "tipo": "once",
-   "titulo": "Parte del 27/12",
-   "texto": "Para la J18: Abde sancionado y Yamal en duda, como ayer. Pepe no tiene la probabilidad de titular de Lago ni de Ure porque su copia de FutbolFantasy no se renueva desde el 22/12; lo estoy investigando para que esté al día antes del sábado."
   }
  ]
 }
