@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2027-01-02T18:38+01:00",
+   "tipo": "once",
+   "titulo": "Parte 02/01: todos listos para la J19",
+   "texto": "Nadie nuestro en riesgo para la J19 (vie 08/01). Abde vuelve tras la sanción; Iglesias, Quagliata y Yamal siguen apercibidos. Guido sumó 4 en la J18. Nada que tocar."
+  },
+  {
    "fecha": "2027-01-02T13:18+01:00",
    "tipo": "once",
    "titulo": "Once comprobado con el acta",
@@ -233,12 +239,6 @@
    "tipo": "mercado",
    "titulo": "Boyé es nuestro",
    "texto": "Ganamos a Boyé por 5,85 M (había 2 rivales) y se vendieron Isi (2,80 M), Ciss (3,10 M) y Ure (1,31 M), todos por encima del mínimo. Caja: 2,84 M; la J18 está cubierta. Mejoras de hoy: no salió ninguna."
-  },
-  {
-   "fecha": "2026-12-27T20:49+01:00",
-   "tipo": "lab",
-   "titulo": "Rivales, 27/12",
-   "texto": "Pollo ficha a Raphinha por 47,7 M y se queda con -34,9 M en caja: tiene que vender unos 35 M antes del sáb 02/01 14:00 o la J18 le cuenta 0. Luismi vendió a Hancko (5,45 M, a Prinzipote), Espí y Mendoza, y ganó a Rodrygo por 1,45 M (+12,5 %). Patrimonio: Pollo 146,3 M, Luismi 131,8 M, Pepe 81,6 M. Sin encuestas ni cambios de reglas."
   }
  ]
 }

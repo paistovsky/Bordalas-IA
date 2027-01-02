@@ -45,6 +45,21 @@ Ventanas de la J12 (vie 06/11 21:00): la mejora y la orden con venta
 emparejada pujan hasta la vuelta del jue 05/11 04:50 (40 h). Despues, solo
 lo que pague la caja entera.
 
+## 02/01/2027, 18:37 de Madrid (J18 EN JUEGO desde las 14:00; J19 vie 08/01 21:00, Elche-Getafe)
+
+Datos de Pepe (vuelta de las 18:07) y Biwenger (18:38). El once de la J18 ya
+no se toca. Levante-Valencia jugado: Guido 4; Olasagasti aún sin puntos en
+Biwenger. Saldo 2.162.249 sin pujas. Para la J19:
+- POR: Soria TITULAR (95); Herrera suplente nuestro.
+- DEF: Kike TITULAR (95); Iglesias TITULAR (95, apercibido; Gorosabel llega
+  al Sevilla, a vigilar desde la J19); Quagliata TITULAR (90, apercibido);
+  Lago suplente (80); Abde vuelve en la J19 tras la sanción.
+- MED: Fofana (95), Olasagasti (100) y Guido (100) TITULARES; Iván TITULAR
+  (70); Guridi suplente (80).
+- DEL: Roberto TITULAR (90); Boyé TITULAR (80); Yamal TITULAR probable (70,
+  apercibido; convocado para el derbi de esta noche, FF 13:43).
+Nada que hacer hoy.
+
 ## 01/01/2027, 18:37 de Madrid (J18 MAÑANA sáb 02/01 14:00, Rayo-Atlético)
 
 Pepe entra bien (vuelta de las 18:07). Saldo 2.162.249 sin pujas vivas.
@@ -248,15 +263,3 @@ Fofana 8, Isi 6, Iván 5, Ciss 4, Guido 1 = 54. Pendientes: Javi (Celta-Atlétic
 23/12). Yamal en DUDA (ya no lesionado): mirarlo para la J18. Puja viva por
 Guridi (1.019.900, se resuelve el lun 07:00); si llega, sale Ramón (el dueño,
 avisado a las 08:50). Saldo 1.758.549.
-
-## 19/12/2026, 18:37 de Madrid (J17 EN JUEGO desde las 14:00; J18 sáb 02/01 14:00)
-
-Datos de Pepe (vuelta de las 18:07) y Biwenger (18:38). El once de la J17 ya
-no se toca. Sevilla-Racing jugado (puntos de Biwenger): Kike 10, Iglesias 8,
-Fofana 8 e Iván 5 (titular confirmado en el acta). Faltan por jugar, todos
-«ok»: Soria (Getafe-Levante), Olasagasti (Levante), Javi (Celta-Atlético),
-Ciss e Isi (Rayo-Málaga, dom 14:00), Guido y Roberto (Valencia-Espanyol).
-Suplentes: Herrera, Marc Santos, Ramón (DUDA 50) y Abde (DUDA 60;
-apercibido; DEF desde el 23/12). Yamal LESIONADO: Biwenger da su vuelta a
-principios de enero (la J18 es el sáb 02/01: mirarlo esa semana). Saldo
-1.508.549 sin pujas. Nada que hacer hoy.
