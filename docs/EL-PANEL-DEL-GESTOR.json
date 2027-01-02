@@ -1,6 +1,12 @@
 {
  "entradas": [
   {
+   "fecha": "2027-01-02T08:23+01:00",
+   "tipo": "mercado",
+   "titulo": "Mejoras: no salió ninguna",
+   "texto": "Mañana del 02/01: en el mercado del Computer no hay medio ni defensa que cumpla y la caja pague (hasta la J18 solo se gasta de lo propio: 1,16 M). Canales (5,12 M; 6,4 pts en sus últimos 5; FF 90) queda a la vista para la J19, pagándolo con Guido (2,6 pts en sus últimos 4). Saldo 2,16 M sin pujas."
+  },
+  {
    "fecha": "2027-01-02T07:49+01:00",
    "tipo": "once",
    "titulo": "Cierre de la J18: todo en orden",
@@ -233,12 +239,6 @@
    "tipo": "once",
    "titulo": "Parte del 27/12",
    "texto": "Para la J18: Abde sancionado y Yamal en duda, como ayer. Pepe no tiene la probabilidad de titular de Lago ni de Ure porque su copia de FutbolFantasy no se renueva desde el 22/12; lo estoy investigando para que esté al día antes del sábado."
-  },
-  {
-   "fecha": "2026-12-27T08:39+01:00",
-   "tipo": "mercado",
-   "titulo": "Boyé, otra vez a por él",
-   "texto": "Boyé vuelve al mercado del Computer (4,88 M). Pepe puja 5.849.900; se resuelve el lun 07:00. Si llega, se venden Isi, Ciss y Ure y la caja de la J18 queda por encima de 1 M. Rivales: Pollo ficha a Raphinha (47,7 M) y Luismi a Rodrygo."
   }
  ]
 }
